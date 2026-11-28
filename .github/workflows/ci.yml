@@ -142,3 +142,40 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -p 5432 -U postgres -d feritapp_notes_test -v ON_ERROR_STOP=1 -f supabase/tests/notes_migration_verification.sql
+
+  catalog-security:
+    name: Catalog migration, Storage and tenant isolation
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: feritapp_catalog_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d feritapp_catalog_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Prepare isolated Supabase-compatible schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/catalog_supabase_baseline.sql
+      - name: Apply reproducible core schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261113000000_core_schema.sql
+      - name: Apply Catalog migration
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261128140540_catalogo_prenda.sql
+      - name: Verify Catalog constraints, RLS, Storage and cleanup lifecycle
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/tests/catalog_migration_verification.sql
