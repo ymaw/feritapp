@@ -1,0 +1,108 @@
+-- Catalog migration integration/security tests.
+-- Run after 20261113000000_core_schema.sql and 20261128140540_catalogo_prenda.sql.
+\set ON_ERROR_STOP on
+
+INSERT INTO public.catalog_items
+  (id,user_id,category,article,price)
+VALUES
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Vestidos','Vestido A',35000),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','Tops','Top B',12000);
+
+INSERT INTO public.sales
+  (id,user_id,cliente,articulo,precio,catalog_item_id)
+VALUES
+ ('cccccccc-cccc-4ccc-8ccc-cccccccccccc','11111111-1111-4111-8111-111111111111','Cliente A','Vestido A',35000,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+
+INSERT INTO public.catalog_item_photos
+  (id,user_id,catalog_item_id,storage_path,mime_type,byte_size,sort_order)
+VALUES
+ ('dddddddd-dddd-4ddd-8ddd-dddddddddddd','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg',
+  'image/jpeg',1024,0),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee','22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  '22222222-2222-4222-8222-222222222222/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.webp',
+  'image/webp',2048,0);
+
+INSERT INTO storage.objects(bucket_id,name)
+VALUES
+ ('catalogo-prendas','11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'),
+ ('catalogo-prendas','22222222-2222-4222-8222-222222222222/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee.webp');
+
+-- A linked sale must be unique per catalog item and ownership must match.
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO public.sales(user_id,cliente,articulo,precio,catalog_item_id)
+    VALUES ('11111111-1111-4111-8111-111111111111','Otro','Duplicada',35000,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    RAISE EXCEPTION 'Expected unique catalog sale constraint to reject duplicate link';
+  EXCEPTION WHEN unique_violation THEN NULL;
+  END;
+
+  BEGIN
+    INSERT INTO public.sales(user_id,cliente,articulo,precio,catalog_item_id)
+    VALUES ('22222222-2222-4222-8222-222222222222','Otro','Ownership mismatch',12000,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    RAISE EXCEPTION 'Expected composite owner FK to reject cross-tenant sale link';
+  EXCEPTION WHEN foreign_key_violation THEN NULL;
+  END;
+END $$;
+
+-- Queue rows intentionally outlive the catalog item until Storage cleanup is confirmed.
+INSERT INTO public.catalog_item_deletion_jobs(user_id,catalog_item_id,storage_path)
+VALUES ('11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg');
+
+-- Simulate authenticated user A: only their catalog, photo metadata and object are visible.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.catalog_items;
+  IF n <> 1 THEN RAISE EXCEPTION 'Catalog RLS leak/visibility failure for user A: %',n; END IF;
+  SELECT count(*) INTO n FROM public.catalog_item_photos;
+  IF n <> 1 THEN RAISE EXCEPTION 'Photo metadata RLS failure for user A: %',n; END IF;
+  SELECT count(*) INTO n FROM storage.objects WHERE bucket_id='catalogo-prendas';
+  IF n <> 1 THEN RAISE EXCEPTION 'Storage object RLS failure for user A: %',n; END IF;
+
+  BEGIN
+    INSERT INTO storage.objects(bucket_id,name)
+    VALUES ('catalogo-prendas','11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/orphan.jpg');
+    RAISE EXCEPTION 'Expected Storage policy to reject object without photo metadata';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
+-- Simulate authenticated user B: no access to user A data.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+DO $$
+DECLARE n integer;
+BEGIN
+  SELECT count(*) INTO n FROM public.catalog_items;
+  IF n <> 1 THEN RAISE EXCEPTION 'Catalog tenant isolation failed for user B: %',n; END IF;
+  SELECT count(*) INTO n FROM public.catalog_item_photos;
+  IF n <> 1 THEN RAISE EXCEPTION 'Photo tenant isolation failed for user B: %',n; END IF;
+  SELECT count(*) INTO n FROM storage.objects WHERE bucket_id='catalogo-prendas';
+  IF n <> 1 THEN RAISE EXCEPTION 'Storage tenant isolation failed for user B: %',n; END IF;
+END $$;
+RESET ROLE;
+
+-- Deleting a catalog item cascades its linked sale and photo metadata, but preserves
+-- the independent cleanup job until a trusted worker marks it complete.
+DELETE FROM public.catalog_items
+WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.sales WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') THEN
+    RAISE EXCEPTION 'Linked sale was not removed with catalog item';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.catalog_item_photos WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') THEN
+    RAISE EXCEPTION 'Photo metadata was not removed with catalog item';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.catalog_item_deletion_jobs WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND completed_at IS NULL) THEN
+    RAISE EXCEPTION 'Storage cleanup job did not survive catalog item deletion';
+  END IF;
+END $$;
+
+SELECT 'Catalog migration security tests passed' AS result;
