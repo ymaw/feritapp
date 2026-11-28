@@ -210,10 +210,7 @@ create table public.catalog_item_deletion_jobs (
   completed_at timestamptz null,
   created_at timestamptz not null default now(),
 
-  constraint catalog_item_deletion_jobs_item_owner_fkey
-    foreign key (catalog_item_id, user_id)
-    references public.catalog_items (id, user_id)
-    on delete cascade,
+  -- Intentionally no FK to catalog_items: cleanup jobs must survive item deletion.
   constraint catalog_item_deletion_jobs_storage_path_unique unique (storage_path),
   constraint catalog_item_deletion_jobs_attempts_nonnegative check (attempts >= 0),
   constraint catalog_item_deletion_jobs_path_owner
