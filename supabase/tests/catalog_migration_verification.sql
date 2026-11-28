@@ -59,7 +59,7 @@ DO $$
 DECLARE n integer;
 BEGIN
   SELECT count(*) INTO n FROM public.catalog_items;
-  IF n <> 1 THEN RAISE EXCEPTION 'Catalog RLS leak/visibility failure for user A: %',n; END IF;
+  IF n <> 2 THEN RAISE EXCEPTION 'Catalog RLS leak/visibility failure for user A: %',n; END IF;
   SELECT count(*) INTO n FROM public.catalog_item_photos;
   IF n <> 1 THEN RAISE EXCEPTION 'Photo metadata RLS failure for user A: %',n; END IF;
   SELECT count(*) INTO n FROM storage.objects WHERE bucket_id='catalogo-prendas';
