@@ -250,6 +250,12 @@ create policy catalogo_prendas_select_own
       where ci.id::text = (storage.foldername(name))[2]
         and ci.user_id = (select auth.uid())
         and ci.lifecycle_status in ('active', 'archived')
+        and exists (
+          select 1 from public.catalog_item_photos photo
+          where photo.user_id = (select auth.uid())
+            and photo.catalog_item_id = ci.id
+            and photo.storage_path = name
+        )
     )
   );
 
@@ -264,6 +270,12 @@ create policy catalogo_prendas_insert_own
       where ci.id::text = (storage.foldername(name))[2]
         and ci.user_id = (select auth.uid())
         and ci.lifecycle_status = 'active'
+        and exists (
+          select 1 from public.catalog_item_photos photo
+          where photo.user_id = (select auth.uid())
+            and photo.catalog_item_id = ci.id
+            and photo.storage_path = name
+        )
     )
   );
 
@@ -278,6 +290,12 @@ create policy catalogo_prendas_update_own
       where ci.id::text = (storage.foldername(name))[2]
         and ci.user_id = (select auth.uid())
         and ci.lifecycle_status = 'active'
+        and exists (
+          select 1 from public.catalog_item_photos photo
+          where photo.user_id = (select auth.uid())
+            and photo.catalog_item_id = ci.id
+            and photo.storage_path = name
+        )
     )
   )
   with check (
@@ -302,6 +320,13 @@ create policy catalogo_prendas_delete_own
       from public.catalog_items ci
       where ci.id::text = (storage.foldername(name))[2]
         and ci.user_id = (select auth.uid())
+        and ci.lifecycle_status = 'deleting'
+        and exists (
+          select 1 from public.catalog_item_photos photo
+          where photo.user_id = (select auth.uid())
+            and photo.catalog_item_id = ci.id
+            and photo.storage_path = name
+        )
     )
   );
 
