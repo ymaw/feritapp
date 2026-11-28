@@ -6,7 +6,8 @@ INSERT INTO public.catalog_items
   (id,user_id,category,article,price)
 VALUES
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','Vestidos','Vestido A',35000),
- ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','Tops','Top B',12000);
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','Tops','Top B',12000),
+ ('99999999-9999-4999-8999-999999999999','11111111-1111-4111-8111-111111111111','Faldas','Falda A2',18000);
 
 INSERT INTO public.sales
   (id,user_id,cliente,articulo,precio,catalog_item_id)
@@ -40,7 +41,7 @@ BEGIN
 
   BEGIN
     INSERT INTO public.sales(user_id,cliente,articulo,precio,catalog_item_id)
-    VALUES ('22222222-2222-4222-8222-222222222222','Otro','Ownership mismatch',12000,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    VALUES ('22222222-2222-4222-8222-222222222222','Otro','Ownership mismatch',12000,'99999999-9999-4999-8999-999999999999');
     RAISE EXCEPTION 'Expected composite owner FK to reject cross-tenant sale link';
   EXCEPTION WHEN foreign_key_violation THEN NULL;
   END;
