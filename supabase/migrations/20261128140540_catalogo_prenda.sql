@@ -394,7 +394,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
   v_client_name text := btrim(coalesce(p_client_name, ''));
@@ -478,7 +478,7 @@ begin
 
   return to_jsonb(v_sale);
 end;
-$;
+$$;
 
 
 -- Sales remains the commercial source of truth. When a linked sale changes its
@@ -489,7 +489,7 @@ returns trigger
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $$
 begin
   if new.catalog_item_id is null then
     return new;
@@ -524,7 +524,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 
 create trigger sales_sync_catalog_item_fields
 after insert or update of catalog_item_id, articulo, precio, categoria
@@ -715,7 +715,7 @@ returns jsonb
 language sql
 security invoker
 set search_path = ''
-as $ select private.assign_catalog_item(p_item_id, p_client_name); $;
+as $$ select private.assign_catalog_item(p_item_id, p_client_name); $$;
 
 -- PostgREST entry points: invoker context is preserved; privilege escalation is
 -- confined to the private implementations and cannot be reached via an exposed schema.
