@@ -167,7 +167,7 @@ BEGIN
     AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg';
 END $$;
 RESET ROLE;
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.catalog_items
@@ -315,7 +315,7 @@ BEGIN
 END $$;
 
 -- The linked-sale synchronization is an invoker trigger, not a callable privileged RPC.
-DO $
+DO $$
 DECLARE v_proc oid;
 BEGIN
   SELECT p.oid INTO v_proc
@@ -338,7 +338,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Linked sale synchronization trigger is missing';
   END IF;
-END $;
+END $$;
 
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
