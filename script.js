@@ -688,6 +688,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
     entered = true;
     currentUserEmail = user.email;
+    // Compartir la misma instancia autenticada; Catalogo no crea otro cliente.
+    window.dispatchEvent(new CustomEvent('feritapp:supabase-ready', { detail: { client: sb } }));
     document.getElementById('authGate').style.display = 'none';
     document.body.classList.remove('auth-locked');
     document.getElementById('appRoot').style.display = 'block';
