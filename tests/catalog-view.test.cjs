@@ -1,0 +1,38 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+test('catalog navigation exposes Stock, Archivadas and the existing Publicador', () => {
+  const html = read('index.html');
+  const script = read('script.js');
+  assert.match(html, /id="viewCatalog"/);
+  assert.match(html, /data-catalog-tab="active"/);
+  assert.match(html, /data-catalog-tab="archived"/);
+  assert.match(html, /data-catalog-tab="publisher"/);
+  assert.match(script, /catalog:\s*\{label:'Catálogo'.*view:'catalog'\}/);
+  assert.match(script, /getElementById\('viewCatalog'\)/);
+});
+
+test('existing publisher saves the current garment and optional photo to the catalog repository', () => {
+  const html = read('index.html');
+  const publisher = read('js/features/publisher/garment-publisher.js');
+  assert.match(html, /id="publisherSaveToCatalog"/);
+  assert.match(publisher, /repository\.createItem\(/);
+  assert.match(publisher, /repository\.uploadPhoto\(savedItem\.id, selectedPhoto, 0\)/);
+  assert.match(publisher, /feritapp:catalog-item-saved/);
+});
+
+test('catalog view uses repository lifecycle operations and safe text rendering', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const entry = read('js/features/catalog/entry.js');
+  assert.match(entry, /initCatalogView\(\)/);
+  assert.match(view, /repository\.listItems\(\{ lifecycleStatus: activeTab \}\)/);
+  assert.match(view, /repository\.archiveItem\(item\.id\)/);
+  assert.match(view, /repository\.restoreItem\(item\.id\)/);
+  assert.match(view, /repository\.deleteItem\(item\.id\)/);
+  assert.match(view, /heading\.textContent = item\.article/);
+  assert.doesNotMatch(view, /\.innerHTML\s*=/);
+});
