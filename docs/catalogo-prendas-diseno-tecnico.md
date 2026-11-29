@@ -186,9 +186,9 @@ Consulta efectuada sobre el proyecto FeritApp `tzajchnflgvdbmiwfyvj` (PostgreSQL
 Se incorporó en la migración aislada y sus pruebas:
 
 - catalog_item_photos.deletion_requested_at marca una foto en proceso de borrado. La metadata deja de ser visible y las políticas de Storage impiden volver a subir, reemplazar o mover ese objeto mientras la solicitud está pendiente.
-- private.request_catalog_photo_deletion(uuid) valida auth.uid(), crea la tarea durable y marca la metadata. No permite borrar metadata ni objetos directamente desde el cliente.
-- private.request_catalog_item_deletion(uuid) valida propiedad, encola todas las rutas de fotos y elimina en una única transacción la ficha, la venta vinculada y la metadata. La cola no depende de la ficha y sobrevive a los cascades.
-- private.claim_catalog_photo_deletion_jobs(integer) reclama tareas con FOR UPDATE SKIP LOCKED; también recupera reclamos abandonados durante más de 15 minutos. Solo service_role puede reclamar, completar o registrar fallos.
+- public.request_catalog_photo_deletion(uuid) valida auth.uid(), crea la tarea durable y marca la metadata. No permite borrar metadata ni objetos directamente desde el cliente.
+- public.request_catalog_item_deletion(uuid) valida propiedad, encola todas las rutas de fotos y elimina en una única transacción la ficha, la venta vinculada y la metadata. La cola no depende de la ficha y sobrevive a los cascades.
+- public.claim_catalog_photo_deletion_jobs(integer) reclama tareas con FOR UPDATE SKIP LOCKED; también recupera reclamos abandonados durante más de 15 minutos. Solo service_role puede reclamar, completar o registrar fallos.
 - Los fallos vuelven a la cola para reintento y pasan a failed después de ocho intentos. La UI no debe declarar la limpieza completada mientras haya tareas pendientes o fallidas.
 - supabase/functions/catalog-photo-cleanup/index.ts implementa el worker con JWT de usuario validado por Auth y service_role exclusivamente en el entorno Edge. No devuelve rutas ni datos de otros usuarios.
 
