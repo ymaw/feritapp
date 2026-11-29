@@ -465,6 +465,11 @@ document.addEventListener('DOMContentLoaded', function(){
     if(view === 'settings'){ syncNotifyControls(); showSettingsMenu(); }
   }
 
+  window.addEventListener('feritapp:navigate', function(event){
+    const targetView = event && event.detail && event.detail.view;
+    if (targetView) switchView(targetView);
+  });
+
   /* V12.56 — swipe horizontal más ágil, con detección temprana de dirección. */
   (function enableMainViewSwipe(){
     const order = ['dashboard','sales','deliveries'];
