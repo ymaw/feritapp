@@ -81,6 +81,22 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
+  -- Authenticated users may request photo cleanup, but cannot remove the object or metadata.
+  PERFORM private.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+  IF EXISTS (
+    SELECT 1 FROM public.catalog_item_photos
+    WHERE id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  ) THEN
+    RAISE EXCEPTION 'Deletion-requested photo metadata must be hidden from its owner';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_item_deletion_jobs
+    WHERE storage_path='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
+      AND status='pending'
+  ) THEN
+    RAISE EXCEPTION 'Photo cleanup request did not create a durable pending job';
+  END IF;
+
   DELETE FROM storage.objects
   WHERE bucket_id='catalogo-prendas'
     AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg';
@@ -111,9 +127,11 @@ RESET ROLE;
 
 -- Deleting a catalog item cascades its linked sale and photo metadata, but preserves
 -- the independent cleanup job until a trusted worker marks it complete.
-DELETE FROM public.catalog_items
-WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-DO $$
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
+SELECT private.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+RESET ROLE;
+DO $
 BEGIN
   IF EXISTS (SELECT 1 FROM public.sales WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') THEN
     RAISE EXCEPTION 'Linked sale was not removed with catalog item';
@@ -125,5 +143,27 @@ BEGIN
     RAISE EXCEPTION 'Storage cleanup job did not survive catalog item deletion';
   END IF;
 END $$;
+
+-- Only the trusted worker role can claim jobs; failed Storage removal is retryable.
+SET ROLE service_role;
+DO $
+DECLARE v_job uuid;
+BEGIN
+  SELECT id INTO v_job
+  FROM private.claim_catalog_photo_deletion_jobs(10)
+  LIMIT 1;
+  IF v_job IS NULL THEN
+    RAISE EXCEPTION 'Trusted worker could not claim a pending cleanup job';
+  END IF;
+  PERFORM private.fail_catalog_photo_deletion_job(v_job, 'simulated Storage failure');
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_item_deletion_jobs
+    WHERE id=v_job AND status='pending' AND completed_at IS NULL
+      AND attempts=1 AND last_error='simulated Storage failure'
+  ) THEN
+    RAISE EXCEPTION 'Failed cleanup job was not returned to retryable state';
+  END IF;
+END $;
+RESET ROLE;
 
 SELECT 'Catalog migration security tests passed' AS result;
