@@ -243,7 +243,19 @@ export function createCatalogRepository(client, options) {
       if (!byItem.has(photo.catalog_item_id)) byItem.set(photo.catalog_item_id, []);
       byItem.get(photo.catalog_item_id).push(photo);
     });
-    return items.map(item => Object.assign({}, item, { photos: byItem.get(item.id) || [] }));
+
+    // El estado comercial se consulta desde Ventas y nunca se edita en Catálogo.
+    const salesResult = await client.from('sales')
+      .select('id,catalog_item_id,cliente,pagado,entregado,retira,tercero,semana_asignada,fecha')
+      .eq('user_id', userId)
+      .in('catalog_item_id', ids);
+    const linkedSales = unwrap(salesResult, 'No se pudo consultar el estado comercial de las prendas') || [];
+    const saleByItem = new Map(linkedSales.map(sale => [sale.catalog_item_id, sale]));
+
+    return items.map(item => Object.assign({}, item, {
+      photos: byItem.get(item.id) || [],
+      sale: saleByItem.get(item.id) || null
+    }));
   }
 
   async function setLifecycleStatus(itemId, lifecycleStatus) {
