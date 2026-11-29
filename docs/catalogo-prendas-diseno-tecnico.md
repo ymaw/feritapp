@@ -212,3 +212,19 @@ Pruebas añadidas en `tests/catalog-repository.test.cjs`: validación de MIME/ta
 **Límite de esta fase:** la vista y los formularios de Catálogo todavía no consumen el repositorio; la integración de UI viene después de validar esta capa. La migración y la Edge Function siguen sin desplegarse en Supabase remoto. El worker no estará operativo hasta aplicar la migración y desplegar la función en el entorno correspondiente.
 
 La capa también incorpora transiciones explícitas `archiveItem` / `restoreItem` y filtros de lectura por estado (`active`, `archived`, `all`), sin borrar la ficha ni sus fotografías al archivar. La validación de fotografías comprueba además las firmas binarias JPEG, PNG y WebP antes de insertar metadata o enviar el archivo a Storage; no confía únicamente en el MIME declarado por el navegador.
+
+
+## Primera integración de interfaz (29/11/2026)
+
+Se incorporó la vista principal de Catálogo y se conectó el formulario existente del Publicador:
+
+- La navegación incluye Catálogo; dentro de la vista se accede a Stock y Archivadas. El acceso Publicador reutiliza la vista existente y no duplica el formulario ni el intérprete.
+- «Guardar en Catálogo» crea una ficha persistente con categoría, artículo, precio, marca, talle, observaciones y medidas; si hay fotografía, la sube al bucket privado después de insertar sus metadatos.
+- La creación usa un UUID estable durante los reintentos. Si el INSERT se confirma en PostgreSQL pero se pierde su respuesta, la siguiente solicitud consulta ese mismo ID antes de crear otra ficha.
+- Una falla al generar la URL firmada de vista previa ya no se interpreta como falla de la carga binaria: la foto no se vuelve a subir y la ficha continúa guardada. El listado tolera fallas individuales de URL temporal sin ocultar el resto del inventario.
+- Stock permite archivar; Archivadas permite restaurar. La eliminación definitiva solicita la RPC segura y muestra por separado el resultado de la limpieza de Storage, incluyendo tareas para reintento.
+- La UI construye las tarjetas con textContent y nodos DOM, no interpola datos de usuario mediante innerHTML.
+
+**Alcance todavía pendiente:** edición de fichas, confirmación manual de publicación externa, datos comerciales derivados de Ventas (cliente/pago/entrega), asignación y reasignación, y liberación del vínculo en los cuatro caminos de eliminación de Ventas. No se muestra información comercial hasta implementar esa relación. La migración y la Edge Function siguen sin desplegarse en Supabase remoto; las operaciones que dependen de ellas no están disponibles en producción.
+
+Se añadieron pruebas estáticas de integración de la vista y pruebas unitarias de idempotencia y fallo de URL firmada. No se considera que estén aprobadas hasta que se ejecuten en CI.
