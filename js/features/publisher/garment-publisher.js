@@ -616,6 +616,7 @@ export function initGarmentPublisher({ showToast }) {
       });
       saveToCatalogButton.disabled = true;
       saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentando…' : 'Guardando…';
+      let photoPreviewWarning = false;
       try {
         if (!pendingCatalogItemId) {
           pendingCatalogItemId = crypto.randomUUID();
@@ -633,7 +634,8 @@ export function initGarmentPublisher({ showToast }) {
         }
         await repository.createItem(pendingCatalogPayload);
         if (pendingCatalogPhoto) {
-          await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
+          const uploadedPhoto = await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
+          photoPreviewWarning = Boolean(uploadedPhoto && uploadedPhoto.preview_error);
         }
         const savedId = pendingCatalogItemId;
         pendingCatalogItemId = null;
@@ -642,7 +644,9 @@ export function initGarmentPublisher({ showToast }) {
         resetCurrentGarment();
         refreshLivePreview();
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedId } }));
-        feedback.textContent = 'Prenda guardada en Stock. La publicación en Facebook sigue siendo una acción independiente.';
+        feedback.textContent = photoPreviewWarning
+          ? 'Prenda guardada y fotografía subida, pero la vista previa temporal no pudo generarse. Revisá Stock más tarde.'
+          : 'Prenda guardada en Stock. La publicación en Facebook sigue siendo una acción independiente.';
       } catch (error) {
         feedback.textContent = pendingCatalogItemId
           ? 'La ficha ya fue creada o su confirmación quedó pendiente. No vuelvas a crear otra: podés reintentar la fotografía con este mismo formulario. ' +
