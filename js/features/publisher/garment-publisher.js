@@ -587,6 +587,7 @@ export function initGarmentPublisher({ showToast }) {
   refreshLivePreview();
 
 
+  let pendingCatalogItemId = null;
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
@@ -597,7 +598,7 @@ export function initGarmentPublisher({ showToast }) {
       }
       const data = collectData();
       const price = Number(String(data.price || '').replace(/[^0-9]/g, ''));
-      if (!data.category || !data.garmentName.trim() || !Number.isSafeInteger(price) || price < 0) {
+      if (!pendingCatalogItemId && (!data.category || !data.garmentName.trim() || !Number.isSafeInteger(price) || price < 0)) {
         feedback.textContent = 'Para guardar, completá categoría, artículo y precio en pesos.';
         return;
       }
@@ -612,40 +613,38 @@ export function initGarmentPublisher({ showToast }) {
         measurements[keys[measurement.label] || measurement.label] = measurement.value;
       });
       saveToCatalogButton.disabled = true;
-      saveToCatalogButton.textContent = 'Guardando…';
-      let savedItem;
+      saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentando…' : 'Guardando…';
       try {
-        savedItem = await repository.createItem({
-          category: data.category,
-          article: data.garmentName,
-          price: price,
-          brand: data.brand,
-          size: data.size,
-          observations: data.observations,
-          measurements: measurements
-        });
-      } catch (error) {
-        feedback.textContent = error && error.message ? error.message : 'No se pudo guardar la prenda.';
-        saveToCatalogButton.disabled = false;
-        saveToCatalogButton.textContent = 'Guardar en Catálogo';
-        return;
-      }
-      let photoSaved = true;
-      if (selectedPhoto) {
-        try {
-          await repository.uploadPhoto(savedItem.id, selectedPhoto, 0);
-        } catch (error) {
-          photoSaved = false;
-          feedback.textContent = 'La ficha se guardó, pero la fotografía no pudo completarse. ' +
-            (error && error.message ? error.message : 'Revisá el estado de limpieza antes de volver a intentarlo.');
+        if (!pendingCatalogItemId) {
+          const savedItem = await repository.createItem({
+            category: data.category,
+            article: data.garmentName,
+            price: price,
+            brand: data.brand,
+            size: data.size,
+            observations: data.observations,
+            measurements: measurements
+          });
+          pendingCatalogItemId = savedItem.id;
         }
+        if (selectedPhoto) {
+          await repository.uploadPhoto(pendingCatalogItemId, selectedPhoto, 0);
+        }
+        const savedId = pendingCatalogItemId;
+        pendingCatalogItemId = null;
+        resetCurrentGarment();
+        refreshLivePreview();
+        window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedId } }));
+        feedback.textContent = 'Prenda guardada en Stock. La publicación en Facebook sigue siendo una acción independiente.';
+      } catch (error) {
+        feedback.textContent = pendingCatalogItemId
+          ? 'La ficha ya fue creada o su confirmación quedó pendiente. No vuelvas a crear otra: podés reintentar la fotografía con este mismo formulario. ' +
+            (error && error.message ? error.message : '')
+          : (error && error.message ? error.message : 'No se pudo guardar la prenda.');
+      } finally {
+        saveToCatalogButton.disabled = false;
+        saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentar guardado' : 'Guardar en Catálogo';
       }
-      resetCurrentGarment();
-      refreshLivePreview();
-      window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedItem.id } }));
-      if (photoSaved) feedback.textContent = 'Prenda guardada en Stock. La publicación en Facebook sigue siendo una acción independiente.';
-      saveToCatalogButton.disabled = false;
-      saveToCatalogButton.textContent = 'Guardar en Catálogo';
     });
   }
 
