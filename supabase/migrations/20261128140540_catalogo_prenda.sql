@@ -354,7 +354,7 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
   v_photo public.catalog_item_photos%rowtype;
@@ -382,14 +382,14 @@ begin
   set deletion_requested_at = now()
   where id = p_photo_id and user_id = v_user_id;
 end;
-$;
+$$;
 
 create or replace function private.request_catalog_item_deletion(p_item_id uuid)
 returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_user_id uuid := auth.uid();
 begin
@@ -417,7 +417,7 @@ begin
   delete from public.catalog_items
   where id = p_item_id and user_id = v_user_id;
 end;
-$;
+$$;
 
 create or replace function private.claim_catalog_photo_deletion_jobs(p_limit integer default 20)
 returns table (
@@ -426,7 +426,7 @@ returns table (
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if p_limit < 1 or p_limit > 100 then
     raise exception 'Invalid batch size' using errcode = '22023';
@@ -451,14 +451,14 @@ begin
   where job.id = candidates.id
   returning job.id, job.user_id, job.catalog_item_id, job.storage_path, job.attempts;
 end;
-$;
+$$;
 
 create or replace function private.complete_catalog_photo_deletion_job(p_job_id uuid)
 returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_path text;
 begin
@@ -479,14 +479,14 @@ begin
       last_error = null
   where id = p_job_id;
 end;
-$;
+$$;
 
 create or replace function private.fail_catalog_photo_deletion_job(p_job_id uuid, p_error text)
 returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   update public.catalog_item_deletion_jobs
   set status = case when attempts >= 8 then 'failed' else 'pending' end,
@@ -498,7 +498,7 @@ begin
     raise exception 'Cleanup job is not claimed' using errcode = 'P0002';
   end if;
 end;
-$;
+$$;
 
 revoke all on all functions in schema private from public, anon, authenticated;
 grant execute on function private.request_catalog_photo_deletion(uuid) to authenticated;
