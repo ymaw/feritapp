@@ -42,6 +42,7 @@ test('catalog view uses repository lifecycle operations and safe text rendering'
   assert.match(view, /control\.disabled = true/);
   assert.match(view, /Categoría, artículo y precio se editan desde Ventas/);
   assert.match(view, /feritapp:sales-loaded/);
+  assert.match(view, /window\.addEventListener\('feritapp:sales-changed', function\(\) \{\s*if \(repository\) loadItems\(\);\s*\}\);/);
 
 
   assert.match(view, /repository\.updateItem\(item\.id/);
@@ -61,4 +62,14 @@ test('Sales and Catalog integration assets use fresh cache versions', () => {
   assert.match(html, /script\.js\?v=12\.138/);
   assert.match(html, /catalog\/entry\.js\?v=5/);
   assert.match(entry, /catalog-view\.js\?v=6/);
+});
+
+test('confirmed Sales updates and deletions notify the Catalog refresh listener', () => {
+  const script = read('script.js');
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(script, /function notifyCatalogSalesChanged\(\)\s*\{\s*window\.dispatchEvent\(new CustomEvent\('feritapp:sales-changed'\)\);\s*\}/);
+  assert.match(script, /if\(!upd\.data \|\| upd\.data\.length!==1\)[\s\S]*?notifyCatalogSalesChanged\(\);/);
+  assert.match(script, /if\(!updRes\.data \|\| updRes\.data\.length!==1\)[\s\S]*?notifyCatalogSalesChanged\(\);/);
+  assert.match(script, /if\(deletedIds\.size\)notifyCatalogSalesChanged\(\);/);
+  assert.match(view, /window\.addEventListener\('feritapp:sales-changed', function\(\) \{\s*if \(repository\) loadItems\(\);\s*\}\);/);
 });
