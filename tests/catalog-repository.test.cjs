@@ -96,6 +96,7 @@ function createUploadClient(options) {
     storage: { from: () => ({
       upload: async () => {
         calls.push('storage-upload');
+        if (options && options.uploadThrows) throw new Error('network timeout during upload');
         return options && options.uploadError
           ? { data: null, error: { message: 'storage unavailable' } }
           : { data: { path: photo.storage_path }, error: null };
@@ -309,4 +310,22 @@ test('assignItem calls the authenticated atomic assignment RPC and verifies its 
   assert.deepEqual(rpcCall.args, { p_item_id: itemId, p_client_name: 'Cliente Nuevo' });
   assert.equal(sale.catalog_item_id, itemId);
   await assert.rejects(() => repository.assignItem(itemId, '  '), /nombre del cliente/);
+});
+
+
+test('photo upload timeout requests durable cleanup just like a Storage error response', async () => {
+  const client = createUploadClient({ uploadThrows: true });
+  const repository = catalog.createCatalogRepository(client);
+  await assert.rejects(
+    repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', createJpegFile()),
+    error => error.code === 'PHOTO_UPLOAD_FAILED'
+      && error.cleanupRequested === true
+      && /network timeout during upload/.test(error.cause && error.cause.message)
+  );
+  assert.deepEqual(client.calls, [
+    'metadata-insert',
+    'storage-upload',
+    'rpc:request_catalog_photo_deletion',
+    'worker:catalog-photo-cleanup'
+  ]);
 });
