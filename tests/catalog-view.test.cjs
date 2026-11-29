@@ -30,7 +30,7 @@ test('catalog view uses repository lifecycle operations and safe text rendering'
   const view = read('js/features/catalog/catalog-view.js');
   const entry = read('js/features/catalog/entry.js');
   assert.match(entry, /initCatalogView\(\)/);
-  assert.match(view, /repository\.listItems\(\{ lifecycleStatus: activeTab \}\)/);
+  assert.match(view, /repository\.listItems\(\{ lifecycleStatus: requestedTab \}\)/);
   assert.match(view, /repository\.archiveItem\(item\.id\)/);
   assert.match(view, /repository\.restoreItem\(item\.id\)/);
   assert.match(view, /repository\.deleteItem\(item\.id\)/);
