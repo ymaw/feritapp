@@ -95,7 +95,9 @@ function createJpegFile() {\n  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 
           ? { data: null, error: { message: 'storage unavailable' } }
           : { data: { path: photo.storage_path }, error: null };
       },
-      createSignedUrl: async () => ({ data: { signedUrl: 'https://signed.invalid/photo' }, error: null })
+      createSignedUrl: async () => options && options.signedUrlError
+        ? { data: null, error: { message: 'signed URL unavailable' } }
+        : { data: { signedUrl: 'https://signed.invalid/photo' }, error: null }
     }) },
     functions: { invoke: async name => {
       calls.push('worker:' + name);
@@ -194,4 +196,14 @@ test('item creation reuses a stable UUID when the INSERT response is lost after 
   assert.equal(item.id, itemId);
   assert.equal(item.user_id, userId);
   assert.equal(insertAttempts, 1);
+});
+
+
+test('successful photo upload is not retried when only temporary preview signing fails', async () => {
+  const client = createUploadClient({ signedUrlError: true });
+  const repository = catalog.createCatalogRepository(client);
+  const result = await repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', createJpegFile());
+  assert.equal(result.signed_url, null);
+  assert.match(result.preview_error, /signed URL unavailable/);
+  assert.deepEqual(client.calls, ['metadata-insert', 'storage-upload']);
 });
