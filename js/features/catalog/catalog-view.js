@@ -98,6 +98,13 @@ export function initCatalogView() {
     const help = document.createElement('p');
     help.className = 'catalog-editor-help';
     help.textContent = 'Las medidas se conservan como datos estructurados. Si las modificás, ingresá un objeto JSON válido.';
+    if (item.sale) {
+      ['category', 'article', 'price'].forEach(function(name) {
+        const control = fields.querySelector('[name="' + name + '"]');
+        if (control) control.disabled = true;
+      });
+      help.textContent += ' Categoría, artículo y precio se editan desde Ventas para mantener sincronizada la ficha vinculada.';
+    }
     const actions = document.createElement('div');
     actions.className = 'catalog-item-actions';
     const save = createAction('Guardar cambios', 'save-btn', null);
@@ -118,7 +125,7 @@ export function initCatalogView() {
         setFeedback('Revisá las medidas: deben contener un objeto JSON válido.', true);
         return;
       }
-      const price = Number(formData.get('price'));
+      const price = item.sale ? Number(item.price) : Number(formData.get('price'));
       if (!Number.isSafeInteger(price) || price < 0) {
         setFeedback('El precio debe ser un importe entero no negativo en pesos.', true);
         return;
@@ -127,8 +134,8 @@ export function initCatalogView() {
       save.textContent = 'Guardando…';
       try {
         await repository.updateItem(item.id, {
-          category: formData.get('category'),
-          article: formData.get('article'),
+          category: item.sale ? item.category : formData.get('category'),
+          article: item.sale ? item.article : formData.get('article'),
           price,
           brand: formData.get('brand'),
           size: formData.get('size'),
@@ -248,7 +255,7 @@ export function initCatalogView() {
             await runItemAction(async function() {
               await repository.assignItem(item.id, clientName);
               window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
-            }, sale ? 'Prenda reasignada. La venta existente se conservó.' : 'Prenda asignada y venta creada.');
+            }, sale ? 'Prenda reasignada. La venta existente se conservó.' : 'Prenda asignada y venta creada.', false);
           }
         );
         if (assignmentBlocked) {
@@ -300,11 +307,11 @@ export function initCatalogView() {
     });
   }
 
-  async function runItemAction(action, successMessage) {
+  async function runItemAction(action, successMessage, reloadAfterAction) {
     try {
       await action();
       if (successMessage) setFeedback(successMessage);
-      await loadItems();
+      if (reloadAfterAction !== false) await loadItems();
     } catch (error) {
       setFeedback(error && error.message ? error.message : 'No se pudo completar la operación.', true);
     }
@@ -349,5 +356,8 @@ export function initCatalogView() {
     if (activeTab === 'active') loadItems();
   });
   window.addEventListener('feritapp:catalog-item-updated', loadItems);
+  window.addEventListener('feritapp:sales-loaded', function() {
+    if (repository) loadItems();
+  });
   setTab('active');
 }
