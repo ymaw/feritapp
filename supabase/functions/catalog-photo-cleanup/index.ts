@@ -18,12 +18,21 @@ Deno.serve(async (request: Request) => {
   }
 
   const projectUrl = Deno.env.get("SUPABASE_URL");
-  const serviceKey =
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ??
-    Deno.env.get("SUPABASE_SECRET_KEY");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
 
-  if (!projectUrl || !serviceKey) {
+  if (!projectUrl || !serviceKey || !anonKey) {
     return json(500, { error: "Cleanup worker is not configured" });
+  }
+
+  const userCheck = await fetch(`${projectUrl}/auth/v1/user`, {
+    headers: {
+      apikey: anonKey,
+      Authorization: request.headers.get("Authorization")!,
+    },
+  });
+  if (!userCheck.ok) {
+    return json(401, { error: "Authentication required" });
   }
 
   const serviceHeaders = {
