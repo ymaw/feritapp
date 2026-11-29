@@ -50,7 +50,8 @@ Deno.serve(async (request: Request) => {
     if (!response.ok) {
       throw new Error(`RPC ${name} failed with HTTP ${response.status}`);
     }
-    return response.json();
+    const payload = await response.text();
+    return payload ? JSON.parse(payload) : null;
   };
 
   let jobs: Array<{
