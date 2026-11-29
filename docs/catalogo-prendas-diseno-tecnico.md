@@ -239,3 +239,11 @@ Se añadieron pruebas estáticas de integración de la vista y pruebas unitarias
 - La edición no cambia ciclo de vida, fotografías ni campos comerciales; estos últimos siguen pendientes de integración con Ventas.
 
 Se agregaron pruebas para preservar publication_status y published_at al editar, y para validar las transiciones explícitas del estado de publicación. Estas pruebas todavía deben ejecutarse en CI.
+
+
+## Integración de estado comercial de solo lectura (29/11/2026)
+
+- El repositorio del Catálogo consulta la venta vinculada por catalog_item_id y devuelve cliente, pago y entrega como metadatos de solo lectura.
+- La vista muestra «Cliente», «Pago» y «Entrega» cuando existe una venta vinculada; si no existe, muestra que la prenda no tiene cliente ni venta asignada.
+- script.js conserva catalog_item_id en el modelo de venta para preparar la integración de los flujos de edición y eliminación.
+- El Catálogo no modifica cliente, pago ni entrega. La asignación, reasignación, sincronización de campos compartidos y liberación del vínculo al borrar desde Ventas siguen pendientes.
