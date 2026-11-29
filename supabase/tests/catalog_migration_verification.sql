@@ -219,7 +219,7 @@ BEGIN
      OR has_function_privilege('authenticated', 'public.fail_catalog_photo_deletion_job(uuid,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Cleanup RPC grants expose privileged operations to an unauthorized role';
   END IF;
-END $;
+END $$;
 
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
