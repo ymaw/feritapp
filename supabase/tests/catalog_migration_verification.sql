@@ -110,7 +110,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Storage object was removed before trusted cleanup';
   END IF;
-END $;
+END $$;
 SET ROLE authenticated;
 DO $$
 BEGIN
