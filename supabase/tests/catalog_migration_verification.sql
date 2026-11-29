@@ -82,7 +82,7 @@ BEGIN
   END;
 
   -- Authenticated users may request photo cleanup, but cannot remove the object or metadata.
-  PERFORM private.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+  PERFORM public.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
   IF EXISTS (
     SELECT 1 FROM public.catalog_item_photos
     WHERE id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
@@ -115,7 +115,7 @@ SET ROLE authenticated;
 DO $$
 BEGIN
   BEGIN
-    PERFORM private.claim_catalog_photo_deletion_jobs(1);
+    PERFORM public.claim_catalog_photo_deletion_jobs(1);
     RAISE EXCEPTION 'Authenticated users must not claim trusted cleanup jobs';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -135,12 +135,12 @@ BEGIN
   SELECT count(*) INTO n FROM storage.objects WHERE bucket_id='catalogo-prendas';
   IF n <> 1 THEN RAISE EXCEPTION 'Storage tenant isolation failed for user B: %',n; END IF;
   BEGIN
-    PERFORM private.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    PERFORM public.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
     RAISE EXCEPTION 'User B must not delete user A catalog item';
   EXCEPTION WHEN no_data_found THEN NULL;
   END;
   BEGIN
-    PERFORM private.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+    PERFORM public.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
     RAISE EXCEPTION 'User B must not request deletion of user A photo';
   EXCEPTION WHEN no_data_found THEN NULL;
   END;
@@ -151,7 +151,7 @@ RESET ROLE;
 -- the independent cleanup job until a trusted worker marks it complete.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
-SELECT private.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+SELECT public.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 RESET ROLE;
 DO $$
 BEGIN
@@ -172,12 +172,12 @@ DO $$
 DECLARE v_job uuid;
 BEGIN
   SELECT id INTO v_job
-  FROM private.claim_catalog_photo_deletion_jobs(10)
+  FROM public.claim_catalog_photo_deletion_jobs(10)
   LIMIT 1;
   IF v_job IS NULL THEN
     RAISE EXCEPTION 'Trusted worker could not claim a pending cleanup job';
   END IF;
-  PERFORM private.fail_catalog_photo_deletion_job(v_job, 'simulated Storage failure');
+  PERFORM public.fail_catalog_photo_deletion_job(v_job, 'simulated Storage failure');
   IF NOT EXISTS (
     SELECT 1 FROM public.catalog_item_deletion_jobs
     WHERE id=v_job AND status='pending' AND completed_at IS NULL
