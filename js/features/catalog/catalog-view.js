@@ -43,7 +43,7 @@ export function initCatalogView() {
     button.type = 'button';
     button.className = className || 'secondary-btn';
     button.textContent = label;
-    button.addEventListener('click', handler);
+    if (typeof handler === 'function') button.addEventListener('click', handler);
     return button;
   }
 
