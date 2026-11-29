@@ -131,7 +131,7 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 SELECT private.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 RESET ROLE;
-DO $
+DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM public.sales WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') THEN
     RAISE EXCEPTION 'Linked sale was not removed with catalog item';
@@ -146,7 +146,7 @@ END $$;
 
 -- Only the trusted worker role can claim jobs; failed Storage removal is retryable.
 SET ROLE service_role;
-DO $
+DO $$
 DECLARE v_job uuid;
 BEGIN
   SELECT id INTO v_job
@@ -163,7 +163,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Failed cleanup job was not returned to retryable state';
   END IF;
-END $;
+END $$;
 RESET ROLE;
 
 SELECT 'Catalog migration security tests passed' AS result;
