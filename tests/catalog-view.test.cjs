@@ -38,6 +38,11 @@ test('catalog view uses repository lifecycle operations and safe text rendering'
   assert.match(view, /sale\.pagado \|\| sale\.entregado/);
   assert.match(view, /Reasignación no disponible/);
   assert.match(view, /feritapp:sales-reload-requested/);
+  assert.match(view, /if \(item\.sale\)/);
+  assert.match(view, /control\.disabled = true/);
+  assert.match(view, /Categoría, artículo y precio se editan desde Ventas/);
+  assert.match(view, /feritapp:sales-loaded/);
+
 
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
