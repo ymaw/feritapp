@@ -50,6 +50,11 @@ Deno.serve(async (request: Request) => {
   if (!userCheck.ok) {
     return json(401, { error: "Authentication required" });
   }
+  const authenticatedUser = await userCheck.json();
+  const userId = authenticatedUser?.id;
+  if (typeof userId !== "string") {
+    return json(401, { error: "Could not resolve authenticated user" });
+  }
 
   const serviceHeaders = {
     apikey: serviceKey,
@@ -78,6 +83,7 @@ Deno.serve(async (request: Request) => {
   try {
     jobs = await rpc("claim_catalog_photo_deletion_jobs", {
       p_limit: 20,
+      p_user_id: userId,
     });
   } catch {
     return json(503, { error: "Could not claim cleanup jobs" });
