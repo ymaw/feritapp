@@ -588,6 +588,8 @@ export function initGarmentPublisher({ showToast }) {
 
 
   let pendingCatalogItemId = null;
+  let pendingCatalogPayload = null;
+  let pendingCatalogPhoto = null;
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
@@ -616,7 +618,9 @@ export function initGarmentPublisher({ showToast }) {
       saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentando…' : 'Guardando…';
       try {
         if (!pendingCatalogItemId) {
-          const savedItem = await repository.createItem({
+          pendingCatalogItemId = crypto.randomUUID();
+          pendingCatalogPayload = {
+            id: pendingCatalogItemId,
             category: data.category,
             article: data.garmentName,
             price: price,
@@ -624,14 +628,17 @@ export function initGarmentPublisher({ showToast }) {
             size: data.size,
             observations: data.observations,
             measurements: measurements
-          });
-          pendingCatalogItemId = savedItem.id;
+          };
+          pendingCatalogPhoto = selectedPhoto;
         }
-        if (selectedPhoto) {
-          await repository.uploadPhoto(pendingCatalogItemId, selectedPhoto, 0);
+        await repository.createItem(pendingCatalogPayload);
+        if (pendingCatalogPhoto) {
+          await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
         }
         const savedId = pendingCatalogItemId;
         pendingCatalogItemId = null;
+        pendingCatalogPayload = null;
+        pendingCatalogPhoto = null;
         resetCurrentGarment();
         refreshLivePreview();
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedId } }));
