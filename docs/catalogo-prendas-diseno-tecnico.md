@@ -86,7 +86,7 @@ Flujo propuesto:
 4. Si falla una foto, no se informa éxito; el registro pendiente y la cola conservan lo necesario para reintentar sin restaurar la venta ni exponer la prenda.
 5. La limpieza debe poder reintentarse al volver a abrir la aplicación. No se afirma que la publicación externa de Facebook haya sido eliminada.
 
-Las RPC privilegiadas, si fueran necesarias, deben vivir en un esquema no expuesto, verificar `auth.uid()` dentro de la función y conceder EXECUTE solo a `authenticated`. No se añadirá una función SECURITY DEFINER pública.
+Las RPC de solicitud y limpieza se publican en `public` porque PostgREST/Edge Functions deben poder invocarlas. Por ello, cada función SECURITY DEFINER revoca EXECUTE explícitamente a `PUBLIC`, `anon` y `authenticated`, y concede EXECUTE únicamente a `authenticated` (solicitudes que validan `auth.uid()`) o `service_role` (worker). Todas fijan `search_path = ''` y califican los objetos por esquema. No se otorgan permisos globales sobre funciones del esquema.
 
 ## Compatibilidad con el código existente
 
