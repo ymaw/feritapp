@@ -13,7 +13,7 @@ const baseCss = fs.readFileSync('css/style.css', 'utf8');
 assert.match(html, /id="viewPublisher"/);
 assert.match(html, /id="publisherPhoto"[^>]*accept="image\/jpeg,image\/png,image\/webp"/);
 assert.match(html, /id="publisherPostText"/);
-assert.match(entry, /import \{ initGarmentPublisher \} from '\.\/garment-publisher\.js'/);
+assert.match(entry, /import \{ initGarmentPublisher \} from '\.\/garment-publisher\.js(?:\?v=\d+)?'/);
 assert.match(entry, /import \{ initAudioVisualizer \} from '\.\/audio-visualizer\.js'/);
 assert.match(entry, /initGarmentPublisher\(/);
 assert.match(entry, /initAudioVisualizer\(\)/);
