@@ -305,12 +305,21 @@ export function createCatalogRepository(client, options) {
       .single();
     const savedMetadata = unwrap(metadataResult, 'No se pudo registrar la fotografia');
 
-    const upload = await client.storage.from(BUCKET).upload(path, file, {
-      contentType: file.type,
-      cacheControl: '3600',
-      upsert: false
-    });
-    if (upload && upload.error) {
+    let upload = null;
+    let uploadFailure = null;
+    try {
+      upload = await client.storage.from(BUCKET).upload(path, file, {
+        contentType: file.type,
+        cacheControl: '3600',
+        upsert: false
+      });
+      if (upload && upload.error) uploadFailure = upload.error;
+    } catch (error) {
+      // Los timeouts pueden ocurrir antes o después de que Storage haya recibido el objeto.
+      // En ambos casos se solicita limpieza usando la metadata ya registrada.
+      uploadFailure = error;
+    }
+    if (uploadFailure) {
       let cleanupRequested = false;
       let cleanupResult = null;
       try {
@@ -318,6 +327,8 @@ export function createCatalogRepository(client, options) {
         if (!request || !request.error) {
           cleanupRequested = true;
           cleanupResult = await runCleanupWorker();
+        } else {
+          cleanupResult = { invoked: false, error: request.error.message || 'No se pudo solicitar la limpieza.' };
         }
       } catch (cleanupError) {
         cleanupResult = { invoked: false, error: cleanupError.message || 'No se pudo solicitar la limpieza.' };
@@ -326,7 +337,7 @@ export function createCatalogRepository(client, options) {
         'La fotografia no se pudo subir. ' + (cleanupRequested
           ? 'Se solicito su limpieza segura; el estado puede quedar pendiente hasta que el worker este disponible.'
           : 'No se pudo confirmar la limpieza automatica; la metadata se conserva para evitar dejar un objeto sin trazabilidad.'),
-        { cause: upload.error, cleanupRequested, cleanupResult, code: 'PHOTO_UPLOAD_FAILED' }
+        { cause: uploadFailure, cleanupRequested, cleanupResult, code: 'PHOTO_UPLOAD_FAILED' }
       );
     }
 
