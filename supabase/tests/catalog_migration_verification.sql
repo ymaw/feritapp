@@ -292,6 +292,7 @@ BEGIN
   WHERE n.nspname = 'private'
     AND p.prosecdef
     AND p.proname IN (
+      'assign_catalog_item',
       'request_catalog_photo_deletion',
       'request_catalog_item_deletion',
       'claim_catalog_photo_deletion_jobs',
