@@ -210,7 +210,16 @@ BEGIN
   IF v_count <> 5 THEN
     RAISE EXCEPTION 'Expected five privileged cleanup implementations in private, found %', v_count;
   END IF;
-END $$;
+
+  IF has_function_privilege('anon', 'public.request_catalog_photo_deletion(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.request_catalog_item_deletion(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.claim_catalog_photo_deletion_jobs(integer,uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.claim_catalog_photo_deletion_jobs(integer,uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.complete_catalog_photo_deletion_job(uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.fail_catalog_photo_deletion_job(uuid,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Cleanup RPC grants expose privileged operations to an unauthorized role';
+  END IF;
+END $;
 
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
@@ -219,6 +228,12 @@ DECLARE
   v_job uuid;
   v_path text;
 BEGIN
+  IF EXISTS (
+    SELECT 1 FROM public.claim_catalog_photo_deletion_jobs(10, '22222222-2222-4222-8222-222222222222')
+  ) THEN
+    RAISE EXCEPTION 'Worker claim crossed the authenticated owner boundary';
+  END IF;
+
   SELECT id, storage_path INTO v_job, v_path
   FROM public.claim_catalog_photo_deletion_jobs(10, '11111111-1111-4111-8111-111111111111')
   LIMIT 1;
