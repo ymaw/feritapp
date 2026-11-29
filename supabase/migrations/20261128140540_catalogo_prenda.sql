@@ -116,6 +116,7 @@ create table public.catalog_item_photos (
   byte_size bigint not null,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
+  deletion_requested_at timestamptz null,
 
   constraint catalog_item_photos_item_owner_fkey
     foreign key (catalog_item_id, user_id)
@@ -153,6 +154,7 @@ create policy catalog_item_photos_select_own
         and ci.user_id = (select auth.uid())
         and ci.lifecycle_status in ('active', 'archived')
     )
+    and deletion_requested_at is null
   );
 
 create policy catalog_item_photos_insert_own
@@ -179,6 +181,7 @@ create policy catalog_item_photos_update_own
         and ci.user_id = (select auth.uid())
         and ci.lifecycle_status in ('active', 'archived')
     )
+    and deletion_requested_at is null
   )
   with check (
     (select auth.uid()) = user_id
@@ -189,6 +192,7 @@ create policy catalog_item_photos_update_own
         and ci.user_id = (select auth.uid())
         and ci.lifecycle_status in ('active', 'archived')
     )
+    and deletion_requested_at is null
   );
 
 revoke all on public.catalog_item_photos from public, anon, authenticated;
@@ -255,6 +259,7 @@ create policy catalogo_prendas_select_own
           where photo.user_id = (select auth.uid())
             and photo.catalog_item_id = ci.id
             and photo.storage_path = name
+            and photo.deletion_requested_at is null
         )
     )
   );
@@ -329,5 +334,176 @@ create policy catalogo_prendas_delete_own
         )
     )
   );
+
+
+-- Privileged photo cleanup primitives live outside exposed schemas. Clients can
+-- request cleanup only for their own records; only service_role can claim/finalize jobs.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated, service_role;
+
+alter table public.catalog_item_deletion_jobs
+  add column status text not null default 'pending',
+  add column claimed_at timestamptz null;
+alter table public.catalog_item_deletion_jobs
+  add constraint catalog_item_deletion_jobs_status
+  check (status in ('pending', 'processing', 'completed', 'failed'));
+
+create or replace function private.request_catalog_photo_deletion(p_photo_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+  v_photo public.catalog_item_photos%rowtype;
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+
+  select * into v_photo
+  from public.catalog_item_photos
+  where id = p_photo_id and user_id = v_user_id
+    and deletion_requested_at is null
+  for update;
+
+  if not found then
+    raise exception 'Photo not found or cleanup already requested' using errcode = 'P0002';
+  end if;
+
+  insert into public.catalog_item_deletion_jobs
+    (user_id, catalog_item_id, storage_path)
+  values (v_photo.user_id, v_photo.catalog_item_id, v_photo.storage_path)
+  on conflict (storage_path) do nothing;
+
+  update public.catalog_item_photos
+  set deletion_requested_at = now()
+  where id = p_photo_id and user_id = v_user_id;
+end;
+$;
+
+create or replace function private.request_catalog_item_deletion(p_item_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+
+  perform 1 from public.catalog_items
+  where id = p_item_id and user_id = v_user_id
+    and lifecycle_status in ('active', 'archived')
+  for update;
+
+  if not found then
+    raise exception 'Catalog item not found or already deleting' using errcode = 'P0002';
+  end if;
+
+  insert into public.catalog_item_deletion_jobs
+    (user_id, catalog_item_id, storage_path)
+  select photo.user_id, photo.catalog_item_id, photo.storage_path
+  from public.catalog_item_photos photo
+  where photo.catalog_item_id = p_item_id and photo.user_id = v_user_id
+  on conflict (storage_path) do nothing;
+
+  -- The queue is durable before cascades remove the item, linked sale and metadata.
+  delete from public.catalog_items
+  where id = p_item_id and user_id = v_user_id;
+end;
+$;
+
+create or replace function private.claim_catalog_photo_deletion_jobs(p_limit integer default 20)
+returns table (
+  id uuid, user_id uuid, catalog_item_id uuid, storage_path text, attempts integer
+)
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if p_limit < 1 or p_limit > 100 then
+    raise exception 'Invalid batch size' using errcode = '22023';
+  end if;
+
+  return query
+  with candidates as (
+    select job.id
+    from public.catalog_item_deletion_jobs job
+    where job.status = 'pending'
+      and job.completed_at is null
+    order by job.created_at, job.id
+    for update skip locked
+    limit p_limit
+  )
+  update public.catalog_item_deletion_jobs job
+  set status = 'processing',
+      claimed_at = now(),
+      attempts = job.attempts + 1
+  from candidates
+  where job.id = candidates.id
+  returning job.id, job.user_id, job.catalog_item_id, job.storage_path, job.attempts;
+end;
+$;
+
+create or replace function private.complete_catalog_photo_deletion_job(p_job_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_path text;
+begin
+  select job.storage_path into v_path
+  from public.catalog_item_deletion_jobs job
+  where job.id = p_job_id and job.status = 'processing'
+  for update;
+
+  if not found then
+    raise exception 'Cleanup job is not claimed' using errcode = 'P0002';
+  end if;
+
+  delete from public.catalog_item_photos
+  where storage_path = v_path;
+
+  update public.catalog_item_deletion_jobs
+  set status = 'completed', completed_at = now(), claimed_at = null,
+      last_error = null
+  where id = p_job_id;
+end;
+$;
+
+create or replace function private.fail_catalog_photo_deletion_job(p_job_id uuid, p_error text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  update public.catalog_item_deletion_jobs
+  set status = case when attempts >= 8 then 'failed' else 'pending' end,
+      claimed_at = null,
+      last_error = left(coalesce(p_error, 'Storage cleanup failed'), 1000)
+  where id = p_job_id and status = 'processing';
+
+  if not found then
+    raise exception 'Cleanup job is not claimed' using errcode = 'P0002';
+  end if;
+end;
+$;
+
+revoke all on all functions in schema private from public, anon, authenticated;
+grant execute on function private.request_catalog_photo_deletion(uuid) to authenticated;
+grant execute on function private.request_catalog_item_deletion(uuid) to authenticated;
+grant execute on function private.claim_catalog_photo_deletion_jobs(integer) to service_role;
+grant execute on function private.complete_catalog_photo_deletion_job(uuid) to service_role;
+grant execute on function private.fail_catalog_photo_deletion_job(uuid, text) to service_role;
 
 commit;
