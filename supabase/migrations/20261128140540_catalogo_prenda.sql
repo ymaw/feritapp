@@ -1,6 +1,6 @@
 -- FeritApp: esquema inicial del Catalogo de prendas.
--- Esquema inicial aislado. No implementa aun RPCs de asignacion ni borrado.
--- Las transiciones a "deleting" y la cola se reservan para operaciones servidoras.
+-- Esquema de Catálogo: persistencia, asignación/reasignación auditada y borrado seguro.
+-- La limpieza binaria de Storage queda a cargo de un worker de confianza.
 
 begin;
 
@@ -381,9 +381,9 @@ create policy catalogo_prendas_delete_own
   );
 
 
--- Privileged photo cleanup primitives live outside exposed schemas. Clients can
--- request cleanup only for their own records; only service_role can claim/finalize jobs.
--- Privileged implementations stay in a non-exposed schema. Public RPC wrappers below
+-- Privileged catalog operations live outside exposed schemas. The assignment
+-- function validates auth.uid() and ownership; cleanup requests are owner-scoped,
+-- while only service_role can claim/finalize Storage jobs. Public RPC wrappers below
 -- are SECURITY INVOKER and have only role-specific EXECUTE grants.
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
