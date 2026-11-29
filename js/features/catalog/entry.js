@@ -8,7 +8,7 @@ function initializeCatalog(event) {
   if (!client || client === activeClient) return;
   activeClient = client;
   const repository = createCatalogRepository(client);
-  // La vista de Catálogo consumirá esta API en la siguiente fase.
+  // La vista de Catálogo utiliza el repositorio asociado a la sesión activa.
   window.FeritCatalogRepository = repository;
   window.dispatchEvent(new CustomEvent('feritapp:catalog-ready', {
     detail: { repository }
