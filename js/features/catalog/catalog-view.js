@@ -193,6 +193,21 @@ export function initCatalogView() {
       const publication = document.createElement('span');
       publication.className = 'catalog-publication-state';
       publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
+      const commercial = document.createElement('div');
+      commercial.className = 'catalog-commercial-readonly';
+      const sale = item.sale;
+      const commercialLines = sale
+        ? [
+            'Cliente: ' + (sale.cliente || 'Sin cliente'),
+            'Pago: ' + (sale.pagado ? 'Abonado' : 'Pendiente'),
+            'Entrega: ' + (sale.entregado ? 'Entregado' : 'Pendiente')
+          ]
+        : ['Sin cliente asignado', 'Sin venta vinculada'];
+      commercialLines.forEach(function(line) {
+        const detail = document.createElement('span');
+        detail.textContent = line;
+        commercial.appendChild(detail);
+      });
       const actions = document.createElement('div');
       actions.className = 'catalog-item-actions';
 
@@ -252,7 +267,7 @@ export function initCatalogView() {
         }, '');
       }));
 
-      content.append(heading, meta, price, publication, actions);
+      content.append(heading, meta, price, publication, commercial, actions);
       card.append(media, content);
       itemsRoot.appendChild(card);
     });
