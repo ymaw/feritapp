@@ -210,3 +210,69 @@ test('successful photo upload is not retried when only temporary preview signing
   assert.match(result.preview_error, /signed URL unavailable/);
   assert.deepEqual(client.calls, ['metadata-insert', 'storage-upload']);
 });
+
+
+test('editing an item preserves its publication status and timestamp', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const itemId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  const original = {
+    id: itemId, user_id: userId, category: 'Camisas', article: 'Camisa lino',
+    price: 24000, brand: 'Marca', size: 'M', observations: 'Original',
+    measurements: { chest: '52' }, publication_status: 'published',
+    published_at: '2026-11-20T12:00:00.000Z'
+  };
+  let updatePayload = null;
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) },
+    from: () => {
+      let mode = 'select';
+      const filters = {};
+      const builder = {
+        select() { return this; },
+        update(payload) { mode = 'update'; updatePayload = payload; return this; },
+        eq(key, value) { filters[key] = value; return this; },
+        maybeSingle: async () => ({
+          data: mode === 'update'
+            ? { ...original, ...updatePayload }
+            : (filters.id === itemId && filters.user_id === userId ? original : null),
+          error: null
+        })
+      };
+      return builder;
+    },
+    storage: { from() {} },
+    functions: { invoke() {} }
+  };
+  const repository = catalog.createCatalogRepository(client);
+  const updated = await repository.updateItem(itemId, { article: 'Camisa lino premium', price: 26000 });
+  assert.equal(updated.article, 'Camisa lino premium');
+  assert.equal(updatePayload.publication_status, 'published');
+  assert.equal(updatePayload.published_at, original.published_at);
+  assert.equal(updatePayload.brand, 'Marca');
+  assert.deepEqual(updatePayload.measurements, { chest: '52' });
+});
+
+test('publication status changes only after an explicit repository request', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const itemId = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  let updatePayload = null;
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) },
+    from: () => {
+      const builder = {
+        update(payload) { updatePayload = payload; return this; },
+        eq() { return this; },
+        select() { return this; },
+        maybeSingle: async () => ({ data: { id: itemId, user_id: userId, ...updatePayload }, error: null })
+      };
+      return builder;
+    },
+    storage: { from() {} },
+    functions: { invoke() {} }
+  };
+  const repository = catalog.createCatalogRepository(client);
+  const result = await repository.setPublicationStatus(itemId, 'published');
+  assert.equal(result.publication_status, 'published');
+  assert.ok(updatePayload.published_at);
+  await assert.rejects(repository.setPublicationStatus(itemId, 'shared'), /estado de publicación no es válido/);
+});
