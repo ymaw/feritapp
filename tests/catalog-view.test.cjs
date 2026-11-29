@@ -53,3 +53,12 @@ test('catalog view uses repository lifecycle operations and safe text rendering'
   assert.match(view, /heading\.textContent = item\.article/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
+
+
+test('Sales and Catalog integration assets use fresh cache versions', () => {
+  const html = read('index.html');
+  const entry = read('js/features/catalog/entry.js');
+  assert.match(html, /script\.js\?v=12\.138/);
+  assert.match(html, /catalog\/entry\.js\?v=5/);
+  assert.match(entry, /catalog-view\.js\?v=6/);
+});
