@@ -247,3 +247,22 @@ Se agregaron pruebas para preservar publication_status y published_at al editar,
 - La vista muestra «Cliente», «Pago» y «Entrega» cuando existe una venta vinculada; si no existe, muestra que la prenda no tiene cliente ni venta asignada.
 - script.js conserva catalog_item_id en el modelo de venta para preparar la integración de los flujos de edición y eliminación.
 - El Catálogo no modifica cliente, pago ni entrega. La asignación, reasignación, sincronización de campos compartidos y liberación del vínculo al borrar desde Ventas siguen pendientes.
+
+
+## Integración transaccional con Ventas (29/11/2026)
+
+- La asignación desde Stock invoca `public.assign_catalog_item`. La implementación privilegiada vive en `private.assign_catalog_item`, es `SECURITY DEFINER`, fija `search_path = ''`, valida `auth.uid()` y bloquea la ficha durante la operación.
+- Si la prenda no tiene venta vinculada, crea una sola fila en `sales` con el `catalog_item_id` de la ficha. Si ya existe una venta, la reasignación modifica esa misma fila: conserva su ID y no duplica ventas ni altera el mecanismo de Ranking.
+- La reasignación se rechaza si la venta está abonada o entregada. Repetir la asignación al mismo cliente es idempotente.
+- Cada asignación/reasignación exitosa deja un evento con prenda, venta, operación, cliente anterior/nuevo y fecha. El historial no depende de una FK a la ficha o a la venta, por lo que sobrevive a su eliminación.
+- El RPC mantiene el nombre del cliente en `clients` para el autocompletado. La UI ofrece Asignar/Cambiar cliente solo en Stock y bloquea visualmente las prendas abonadas o entregadas.
+- La edición de los campos compartidos `articulo`, `categoria` y `precio` desde Ventas se sincroniza mediante un trigger `SECURITY INVOKER` dentro de la misma transacción. El trigger respeta RLS y grants del usuario; rechaza artículo/categoría vacíos y precios no enteros o no positivos para ventas vinculadas.
+- La app vuelve a cargar Ventas, Entregas, Ranking y Catálogo tras una asignación confirmada para que las vistas comerciales reflejen la fila persistida.
+
+## Eliminación y vínculo de Catálogo (29/11/2026)
+
+- Las eliminaciones individual, grupal, desde el editor de cliente y de historial completo comparten una función que compara todos los IDs solicitados con los realmente devueltos por PostgreSQL.
+- La ventana de deshacer de 10 segundos se conserva. Si el servidor confirma un borrado parcial, la restauración local excluye los IDs cuya eliminación sí fue confirmada; no se muestran como ventas existentes.
+- Borrar una venta desde Ventas libera el vínculo por la eliminación de la fila `sales`; la ficha y sus fotografías no se eliminan porque la FK tiene cascada desde ficha hacia venta, no al revés.
+
+**Validación y despliegue:** los cambios SQL están incorporados a la migración inicial de Catálogo, que continúa sin aplicarse al proyecto Supabase remoto. No se desplegó la Edge Function ni se ejecutaron operaciones remotas. Las pruebas SQL/estáticas agregadas deben completar el workflow de GitHub Actions antes de considerar esta fase aprobada.
