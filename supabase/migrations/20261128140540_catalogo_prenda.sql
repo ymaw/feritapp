@@ -405,6 +405,8 @@ on public.sales
 for each row
 execute function private.sync_catalog_item_from_sale();
 
+revoke all on function private.sync_catalog_item_from_sale() from public, anon, authenticated;
+
 alter table public.catalog_item_deletion_jobs
   add column status text not null default 'pending',
   add column claimed_at timestamptz null;
