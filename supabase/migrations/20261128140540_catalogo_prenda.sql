@@ -436,7 +436,8 @@ begin
   with candidates as (
     select job.id
     from public.catalog_item_deletion_jobs job
-    where job.status = 'pending'
+    where (job.status = 'pending'
+        or (job.status = 'processing' and job.claimed_at < now() - interval '15 minutes'))
       and job.completed_at is null
     order by job.created_at, job.id
     for update skip locked
