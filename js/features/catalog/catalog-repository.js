@@ -351,6 +351,22 @@ export function createCatalogRepository(client, options) {
     return runCleanupWorker();
   }
 
+  async function assignItem(itemId, clientName) {
+    if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
+    const normalizedClient = String(clientName || '').trim();
+    if (!normalizedClient) throw new TypeError('Ingresá el nombre del cliente.');
+    const userId = await currentUserId();
+    const result = await client.rpc('assign_catalog_item', {
+      p_item_id: itemId,
+      p_client_name: normalizedClient
+    });
+    const sale = unwrap(result, 'No se pudo asignar la prenda');
+    if (!sale || sale.user_id !== userId || sale.catalog_item_id !== itemId || !sale.id) {
+      throw new CatalogRepositoryError('El servidor no confirmó el vínculo comercial de esta prenda.');
+    }
+    return sale;
+  }
+
   async function deleteItem(itemId) {
     if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
     const request = await client.rpc('request_catalog_item_deletion', { p_item_id: itemId });
@@ -367,6 +383,7 @@ export function createCatalogRepository(client, options) {
     restoreItem,
     uploadPhoto,
     removePhoto,
+    assignItem,
     deleteItem,
     processPendingPhotoCleanup: runCleanupWorker
   });
