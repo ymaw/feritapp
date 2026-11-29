@@ -517,12 +517,12 @@ $$;
 
 revoke all on function private.request_catalog_photo_deletion(uuid) from public, anon, authenticated;
 revoke all on function private.request_catalog_item_deletion(uuid) from public, anon, authenticated;
-revoke all on function private.claim_catalog_photo_deletion_jobs(integer) from public, anon, authenticated;
+revoke all on function private.claim_catalog_photo_deletion_jobs(integer, uuid) from public, anon, authenticated;
 revoke all on function private.complete_catalog_photo_deletion_job(uuid) from public, anon, authenticated;
 revoke all on function private.fail_catalog_photo_deletion_job(uuid, text) from public, anon, authenticated;
 grant execute on function private.request_catalog_photo_deletion(uuid) to authenticated;
 grant execute on function private.request_catalog_item_deletion(uuid) to authenticated;
-grant execute on function private.claim_catalog_photo_deletion_jobs(integer) to service_role;
+grant execute on function private.claim_catalog_photo_deletion_jobs(integer, uuid) to service_role;
 grant execute on function private.complete_catalog_photo_deletion_job(uuid) to service_role;
 grant execute on function private.fail_catalog_photo_deletion_job(uuid, text) to service_role;
 
