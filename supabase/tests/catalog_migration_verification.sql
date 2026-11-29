@@ -115,7 +115,7 @@ SET ROLE authenticated;
 DO $$
 BEGIN
   BEGIN
-    PERFORM public.claim_catalog_photo_deletion_jobs(1);
+    PERFORM public.claim_catalog_photo_deletion_jobs(1, '11111111-1111-4111-8111-111111111111');
     RAISE EXCEPTION 'Authenticated users must not claim trusted cleanup jobs';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -173,6 +173,45 @@ BEGIN
   END IF;
 END $$;
 
+
+-- Privileged implementations must remain outside exposed schemas.
+DO $
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'public'
+    AND p.prosecdef
+    AND p.proname IN (
+      'request_catalog_photo_deletion',
+      'request_catalog_item_deletion',
+      'claim_catalog_photo_deletion_jobs',
+      'complete_catalog_photo_deletion_job',
+      'fail_catalog_photo_deletion_job'
+    );
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'SECURITY DEFINER cleanup functions must not be exposed in public';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'private'
+    AND p.prosecdef
+    AND p.proname IN (
+      'request_catalog_photo_deletion',
+      'request_catalog_item_deletion',
+      'claim_catalog_photo_deletion_jobs',
+      'complete_catalog_photo_deletion_job',
+      'fail_catalog_photo_deletion_job'
+    );
+  IF v_count <> 5 THEN
+    RAISE EXCEPTION 'Expected five privileged cleanup implementations in private, found %', v_count;
+  END IF;
+END $;
+
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
 DO $$
@@ -181,7 +220,7 @@ DECLARE
   v_path text;
 BEGIN
   SELECT id, storage_path INTO v_job, v_path
-  FROM public.claim_catalog_photo_deletion_jobs(10)
+  FROM public.claim_catalog_photo_deletion_jobs(10, '11111111-1111-4111-8111-111111111111')
   LIMIT 1;
   IF v_job IS NULL THEN
     RAISE EXCEPTION 'Trusted worker could not claim a pending cleanup job';
@@ -197,7 +236,7 @@ BEGIN
   END IF;
 
   SELECT id, storage_path INTO v_job, v_path
-  FROM public.claim_catalog_photo_deletion_jobs(10)
+  FROM public.claim_catalog_photo_deletion_jobs(10, '11111111-1111-4111-8111-111111111111')
   LIMIT 1;
   IF v_job IS NULL THEN
     RAISE EXCEPTION 'Worker could not reclaim a retryable cleanup job';
