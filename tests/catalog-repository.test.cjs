@@ -152,3 +152,46 @@ test('photo signature verification accepts real JPEG, PNG and WebP headers', asy
     }), expected);
   }
 });
+
+
+test('item creation reuses a stable UUID when the INSERT response is lost after commit', async () => {
+  const userId = '11111111-1111-4111-8111-111111111111';
+  const itemId = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+  let stored = null;
+  let insertAttempts = 0;
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) },
+    from: () => {
+      const filters = {};
+      let insertMode = false;
+      let payload = null;
+      const builder = {
+        insert(value) { insertMode = true; payload = value; insertAttempts += 1; return this; },
+        select() { return this; },
+        eq(key, value) { filters[key] = value; return this; },
+        single: async () => {
+          stored = { ...payload, user_id: userId };
+          return { data: null, error: { message: 'connection timeout after commit' } };
+        },
+        maybeSingle: async () => ({
+          data: !insertMode && stored && stored.id === filters.id && stored.user_id === filters.user_id ? stored : null,
+          error: null
+        })
+      };
+      return builder;
+    },
+    storage: { from() {} },
+    functions: { invoke() {} }
+  };
+  const repository = catalog.createCatalogRepository(client);
+  const item = await repository.createItem({
+    id: itemId,
+    category: 'Pantalones',
+    article: 'Jean recto',
+    price: 35000,
+    measurements: {}
+  });
+  assert.equal(item.id, itemId);
+  assert.equal(item.user_id, userId);
+  assert.equal(insertAttempts, 1);
+});
