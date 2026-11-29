@@ -1957,6 +1957,20 @@ document.addEventListener('DOMContentLoaded', function(){
     return op.id;
   }
 
+  async function deleteSalesRowsAndVerify(ids, onDeleted){
+    const expectedIds=Array.from(new Set((ids||[]).map(String)));
+    if(!expectedIds.length)return [];
+    const result=await sb.from('sales').delete().in('id',expectedIds).select('id');
+    if(result.error)throw result.error;
+    const deletedIds=new Set((result.data||[]).map(function(item){return String(item.id);}));
+    if(typeof onDeleted==='function')onDeleted(deletedIds);
+    const missingIds=expectedIds.filter(function(id){return !deletedIds.has(id);});
+    if(missingIds.length){
+      throw new Error('No se pudieron confirmar todas las ventas eliminadas ('+missingIds.length+' pendientes).');
+    }
+    return Array.from(deletedIds);
+  }
+
   function undoPendingDeletion(id){
     const index=pendingUndoOperations.findIndex(function(item){return item.id===id;});
     if(index<0)return;
@@ -1974,16 +1988,17 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!uniqueIds.length)return;
     const removed=sales.filter(function(item){return uniqueIds.includes(String(item.id));});
     if(!removed.length){showToast('No se encontraron ventas para eliminar.');return;}
+    if(removed.length!==uniqueIds.length){showToast('No se pudieron identificar todas las ventas seleccionadas. Actualizá la pantalla e intentá nuevamente.');return;}
+    const confirmedDeletedIds=new Set();
     sales=sales.filter(function(item){return !uniqueIds.includes(String(item.id));});
     render();
     scheduleUndoableDeletion({
       message:(removed.length===1?'Venta eliminada.':'Ventas eliminadas: '+removed.length+'.')+' Podés deshacer',
-      undo:function(){sales=sales.concat(removed);},
+      undo:function(){
+        sales=sales.concat(removed.filter(function(item){return !confirmedDeletedIds.has(String(item.id));}));
+      },
       commit:async function(){
-        const result=await sb.from('sales').delete().in('id',uniqueIds).select('id');
-        if(result.error)throw result.error;
-        const deletedIds=new Set((result.data||[]).map(function(item){return String(item.id);}));
-        if(!deletedIds.size)throw new Error('No se eliminó ninguna venta.');
+        await deleteSalesRowsAndVerify(uniqueIds,function(ids){confirmedDeletedIds=ids;});
       }
     });
   }
@@ -2033,15 +2048,16 @@ document.addEventListener('DOMContentLoaded', function(){
   async function deleteSale(id){
     const removed=sales.filter(function(item){return String(item.id)===String(id);});
     if(!removed.length){showToast('No se encontró la venta para eliminar.');return;}
+    const confirmedDeletedIds=new Set();
     sales=sales.filter(function(item){return String(item.id)!==String(id);});
     render();
     scheduleUndoableDeletion({
       message:'Venta eliminada. Podés deshacer',
-      undo:function(){sales=sales.concat(removed);},
+      undo:function(){
+        sales=sales.concat(removed.filter(function(item){return !confirmedDeletedIds.has(String(item.id));}));
+      },
       commit:async function(){
-        const result=await sb.from('sales').delete().eq('id',id).select('id');
-        if(result.error)throw result.error;
-        if(!result.data||result.data.length===0)throw new Error('La venta no se eliminó.');
+        await deleteSalesRowsAndVerify([id],function(ids){confirmedDeletedIds=ids;});
       }
     });
   }
@@ -4116,13 +4132,16 @@ document.addEventListener('DOMContentLoaded', function(){
         }
         if(removedIds.length){
           const removedSales=sales.filter(function(x){return removedIds.includes(x.id);});
+          if(removedSales.length!==removedIds.length)throw new Error('No se pudieron identificar todos los artículos quitados.');
+          const confirmedDeletedIds=new Set();
           sales=sales.filter(function(x){return !removedIds.includes(x.id);});
           scheduleUndoableDeletion({
             message:(removedSales.length===1?'Artículo quitado.':'Artículos quitados: '+removedSales.length+'.')+' Podés deshacer',
-            undo:function(){sales=sales.concat(removedSales);},
+            undo:function(){
+              sales=sales.concat(removedSales.filter(function(item){return !confirmedDeletedIds.has(String(item.id));}));
+            },
             commit:async function(){
-              const delRes=await sb.from('sales').delete().in('id',removedIds);
-              if(delRes.error)throw delRes.error;
+              await deleteSalesRowsAndVerify(removedIds,function(ids){confirmedDeletedIds=ids;});
             }
           });
         }
@@ -4249,14 +4268,18 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!confirm('¿Quitar todo el historial de ventas? Vas a tener 10 segundos para deshacerlo.')) return;
     const previousSales=sales.slice();
     if(!previousSales.length){showToast('No hay ventas para eliminar.');return;}
+    const historyIds=previousSales.map(function(item){return String(item.id);});
+    if(new Set(historyIds).size!==historyIds.length){showToast('No se pudo verificar el historial. Actualizá la pantalla antes de eliminarlo.');return;}
+    const confirmedDeletedIds=new Set();
     sales=[];
     render();
     scheduleUndoableDeletion({
       message:'Historial quitado. Podés deshacer',
-      undo:function(){sales=sales.concat(previousSales);},
+      undo:function(){
+        sales=sales.concat(previousSales.filter(function(item){return !confirmedDeletedIds.has(String(item.id));}));
+      },
       commit:async function(){
-        const result=await sb.from('sales').delete().neq('id','00000000-0000-0000-0000-000000000000');
-        if(result.error)throw result.error;
+        await deleteSalesRowsAndVerify(historyIds,function(ids){confirmedDeletedIds=ids;});
       }
     });
   });
