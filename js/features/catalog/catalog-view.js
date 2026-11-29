@@ -73,7 +73,9 @@ export function initCatalogView() {
         media.appendChild(image);
       } else {
         const placeholder = document.createElement('span');
-        placeholder.textContent = 'Sin fotografía';
+        placeholder.textContent = firstPhoto && firstPhoto.preview_error
+          ? 'Fotografía guardada · vista previa no disponible'
+          : 'Sin fotografía';
         media.appendChild(placeholder);
       }
 
