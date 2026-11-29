@@ -14,7 +14,7 @@ export function initCatalogView() {
 
   let repository = null;
   let activeTab = 'active';
-  let loading = false;
+  let loadVersion = 0;
 
   function setFeedback(message, isError) {
     feedback.textContent = message || '';
@@ -149,20 +149,21 @@ export function initCatalogView() {
   }
 
   async function loadItems() {
-    if (!repository || loading) return;
-    loading = true;
+    if (!repository) return;
+    const requestVersion = ++loadVersion;
+    const requestedTab = activeTab;
     itemsRoot.textContent = 'Cargando prendas…';
     try {
-      const items = await repository.listItems({ lifecycleStatus: activeTab });
+      const items = await repository.listItems({ lifecycleStatus: requestedTab });
+      if (requestVersion !== loadVersion || requestedTab !== activeTab) return;
       renderItems(items);
     } catch (error) {
+      if (requestVersion !== loadVersion || requestedTab !== activeTab) return;
       itemsRoot.replaceChildren();
       const message = document.createElement('p');
       message.className = 'catalog-empty is-error';
       message.textContent = error && error.message ? error.message : 'No se pudo cargar el Catálogo.';
       itemsRoot.appendChild(message);
-    } finally {
-      loading = false;
     }
   }
 
