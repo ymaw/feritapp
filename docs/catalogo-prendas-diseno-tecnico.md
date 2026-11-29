@@ -193,3 +193,20 @@ Se incorporó en la migración aislada y sus pruebas:
 - supabase/functions/catalog-photo-cleanup/index.ts implementa el worker con JWT de usuario validado por Auth y service_role exclusivamente en el entorno Edge. No devuelve rutas ni datos de otros usuarios.
 
 **Pendiente antes de integrar Catálogo:** ejecutar la migración y las pruebas en CI/local aislado; configurar y desplegar la Edge Function; conectar la invocación desde la aplicación tras solicitar un borrado y al iniciar sesión; diseñar una señal visible/diagnóstico para tareas que superen los reintentos. No se desplegó ni se ejecutó nada en el Supabase remoto.
+
+
+## Implementación de la capa de persistencia (rama, no desplegada)
+
+Se incorporó `js/features/catalog/catalog-repository.js` como capa de acceso inyectable. No crea otro cliente Supabase ni contiene credenciales: recibe la instancia `sb` ya autenticada desde `script.js` mediante el evento interno `feritapp:supabase-ready`. La inicialización modular publica la API de repositorio para la futura vista de Catálogo.
+
+Operaciones implementadas:
+- Crear y actualizar fichas con validación de categoría, artículo, precio entero ARS y medidas objeto.
+- Listar fichas propias y sus metadatos de fotos, generando URLs firmadas temporales del bucket privado.
+- Subir fotos JPEG/PNG/WebP de hasta 12 MiB: primero inserta metadata autorizada, después sube el objeto; no usa URLs `blob:` como persistencia.
+- Ante un fallo de upload, solicita la limpieza durable mediante `request_catalog_photo_deletion` y trata de ejecutar el worker. Nunca elimina objetos Storage directamente desde el navegador ni declara exitosa una limpieza que no pudo confirmar.
+- Solicitar borrado individual o total mediante RPC y luego invocar `catalog-photo-cleanup`.
+- Reintentar limpieza pendiente al llamar `processPendingPhotoCleanup`.
+
+Pruebas añadidas en `tests/catalog-repository.test.cjs`: validación de MIME/tamaño, contrato de cliente inyectado, orden metadata→Storage y compensación segura ante fallo de upload.
+
+**Límite de esta fase:** la vista y los formularios de Catálogo todavía no consumen el repositorio; la integración de UI viene después de validar esta capa. La migración y la Edge Function siguen sin desplegarse en Supabase remoto. El worker no estará operativo hasta aplicar la migración y desplegar la función en el entorno correspondiente.
