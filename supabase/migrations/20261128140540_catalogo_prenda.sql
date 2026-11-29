@@ -105,6 +105,41 @@ create unique index sales_catalog_item_id_unique
 create index sales_user_catalog_item_idx
   on public.sales (user_id, catalog_item_id)
   where catalog_item_id is not null;
+ 
+-- Assignment history is retained even if a catalog item or sale is later deleted.
+create table public.catalog_item_assignment_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  catalog_item_id uuid not null,
+  sale_id uuid not null,
+  operation text not null,
+  previous_client text null,
+  new_client text not null,
+  occurred_at timestamptz not null default now(),
+  constraint catalog_item_assignment_events_operation
+    check (operation in ('assigned', 'reassigned')),
+  constraint catalog_item_assignment_events_new_client
+    check (length(btrim(new_client)) > 0),
+  constraint catalog_item_assignment_events_client_change
+    check (
+      (operation = 'assigned' and previous_client is null)
+      or (operation = 'reassigned' and previous_client is not null
+          and previous_client <> new_client)
+    )
+);
+
+create index catalog_item_assignment_events_owner_item_idx
+  on public.catalog_item_assignment_events (user_id, catalog_item_id, occurred_at desc);
+
+alter table public.catalog_item_assignment_events enable row level security;
+create policy catalog_item_assignment_events_select_own
+  on public.catalog_item_assignment_events for select to authenticated
+  using ((select auth.uid()) = user_id);
+
+revoke all on public.catalog_item_assignment_events from public, anon, authenticated;
+grant select on public.catalog_item_assignment_events to authenticated;
+grant all on public.catalog_item_assignment_events to service_role;
+
 
 create table public.catalog_item_photos (
   id uuid primary key default gen_random_uuid(),
@@ -354,6 +389,85 @@ create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to authenticated, service_role;
 
+create or replace function private.assign_catalog_item(p_item_id uuid, p_client_name text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_user_id uuid := auth.uid();
+  v_client_name text := btrim(coalesce(p_client_name, ''));
+  v_item public.catalog_items%rowtype;
+  v_sale public.sales%rowtype;
+  v_previous_client text;
+  v_operation text;
+begin
+  if v_user_id is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  if p_item_id is null or v_client_name = '' then
+    raise exception 'A catalog item and client name are required' using errcode = '22023';
+  end if;
+
+  select * into v_item
+  from public.catalog_items
+  where id = p_item_id
+    and user_id = v_user_id
+    and lifecycle_status = 'active'
+  for update;
+
+  if not found then
+    raise exception 'Catalog item not found or not assignable' using errcode = 'P0002';
+  end if;
+  if v_item.price <= 0 then
+    raise exception 'A catalog item must have a positive price before assignment' using errcode = '23514';
+  end if;
+
+  select * into v_sale
+  from public.sales
+  where catalog_item_id = p_item_id
+    and user_id = v_user_id
+  for update;
+
+  if found then
+    if v_sale.cliente = v_client_name then
+      return to_jsonb(v_sale);
+    end if;
+    if v_sale.pagado then
+      raise exception 'A paid catalog item cannot be reassigned' using errcode = '23514';
+    end if;
+    if v_sale.entregado then
+      raise exception 'A delivered catalog item cannot be reassigned' using errcode = '23514';
+    end if;
+
+    v_previous_client := v_sale.cliente;
+    update public.sales
+    set cliente = v_client_name
+    where id = v_sale.id and user_id = v_user_id
+    returning * into v_sale;
+    v_operation := 'reassigned';
+  else
+    insert into public.sales (
+      user_id, cliente, articulo, precio, categoria, catalog_item_id
+    ) values (
+      v_user_id, v_client_name, v_item.article, v_item.price, v_item.category, v_item.id
+    )
+    returning * into v_sale;
+    v_operation := 'assigned';
+  end if;
+
+  insert into public.catalog_item_assignment_events (
+    user_id, catalog_item_id, sale_id, operation, previous_client, new_client
+  ) values (
+    v_user_id, v_item.id, v_sale.id, v_operation, v_previous_client, v_client_name
+  );
+
+  return to_jsonb(v_sale);
+end;
+$;
+
+
 -- Sales remains the commercial source of truth. When a linked sale changes its
 -- shared fields, mirror them into the catalog item in the same PostgreSQL
 -- transaction. SECURITY INVOKER keeps the caller's RLS and column grants active.
@@ -569,6 +683,9 @@ begin
 end;
 $$;
 
+revoke all on function private.assign_catalog_item(uuid, text) from public, anon, authenticated;
+grant execute on function private.assign_catalog_item(uuid, text) to authenticated;
+
 revoke all on function private.request_catalog_photo_deletion(uuid) from public, anon, authenticated;
 revoke all on function private.request_catalog_item_deletion(uuid) from public, anon, authenticated;
 revoke all on function private.claim_catalog_photo_deletion_jobs(integer, uuid) from public, anon, authenticated;
@@ -579,6 +696,13 @@ grant execute on function private.request_catalog_item_deletion(uuid) to authent
 grant execute on function private.claim_catalog_photo_deletion_jobs(integer, uuid) to service_role;
 grant execute on function private.complete_catalog_photo_deletion_job(uuid) to service_role;
 grant execute on function private.fail_catalog_photo_deletion_job(uuid, text) to service_role;
+
+create or replace function public.assign_catalog_item(p_item_id uuid, p_client_name text)
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $ select private.assign_catalog_item(p_item_id, p_client_name); $;
 
 -- PostgREST entry points: invoker context is preserved; privilege escalation is
 -- confined to the private implementations and cannot be reached via an exposed schema.
@@ -607,6 +731,9 @@ as $$ select private.complete_catalog_photo_deletion_job(p_job_id); $$;
 create or replace function public.fail_catalog_photo_deletion_job(p_job_id uuid, p_error text)
 returns void language sql security invoker set search_path = ''
 as $$ select private.fail_catalog_photo_deletion_job(p_job_id, p_error); $$;
+
+revoke all on function public.assign_catalog_item(uuid, text) from public, anon, authenticated;
+grant execute on function public.assign_catalog_item(uuid, text) to authenticated;
 
 revoke all on function public.request_catalog_photo_deletion(uuid) from public, anon, authenticated;
 revoke all on function public.request_catalog_item_deletion(uuid) from public, anon, authenticated;
