@@ -101,7 +101,7 @@ BEGIN
   END IF;
 END $$;
 RESET ROLE;
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.catalog_item_deletion_jobs
@@ -110,6 +110,11 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Photo cleanup request did not create a durable pending job';
   END IF;
+  BEGIN
+    PERFORM private.claim_catalog_photo_deletion_jobs(1);
+    RAISE EXCEPTION 'Authenticated users must not claim trusted cleanup jobs';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
 END $;
 
 -- Simulate authenticated user B: no access to user A data.
@@ -124,6 +129,11 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'Photo tenant isolation failed for user B: %',n; END IF;
   SELECT count(*) INTO n FROM storage.objects WHERE bucket_id='catalogo-prendas';
   IF n <> 1 THEN RAISE EXCEPTION 'Storage tenant isolation failed for user B: %',n; END IF;
+  BEGIN
+    PERFORM private.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+    RAISE EXCEPTION 'User B must not request deletion of user A photo';
+  EXCEPTION WHEN no_data_found THEN NULL;
+  END;
 END $$;
 RESET ROLE;
 
