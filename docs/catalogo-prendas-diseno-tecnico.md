@@ -210,3 +210,5 @@ Operaciones implementadas:
 Pruebas añadidas en `tests/catalog-repository.test.cjs`: validación de MIME/tamaño, contrato de cliente inyectado, orden metadata→Storage y compensación segura ante fallo de upload.
 
 **Límite de esta fase:** la vista y los formularios de Catálogo todavía no consumen el repositorio; la integración de UI viene después de validar esta capa. La migración y la Edge Function siguen sin desplegarse en Supabase remoto. El worker no estará operativo hasta aplicar la migración y desplegar la función en el entorno correspondiente.
+
+La capa también incorpora transiciones explícitas `archiveItem` / `restoreItem` y filtros de lectura por estado (`active`, `archived`, `all`), sin borrar la ficha ni sus fotografías al archivar. La validación de fotografías comprueba además las firmas binarias JPEG, PNG y WebP antes de insertar metadata o enviar el archivo a Storage; no confía únicamente en el MIME declarado por el navegador.
