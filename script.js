@@ -447,9 +447,10 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('viewRanking').style.display = (view === 'ranking') ? 'block' : 'none';
     document.getElementById('viewNotes').style.display = (view === 'notes') ? 'block' : 'none';
     document.getElementById('viewPublisher').style.display = (view === 'publisher') ? 'block' : 'none';
+    document.getElementById('viewCatalog').style.display = (view === 'catalog') ? 'block' : 'none';
     document.getElementById('viewSettings').style.display = (view === 'settings') ? 'block' : 'none';
 
-    let titles = { dashboard:'Inicio', sales:'Ventas', clients:'Ventas', deliveries:'Entregas', ranking:'Ranking de clientes', notes:'Mis notas', publisher:'Publicador', settings:'Configuración' };
+    let titles = { dashboard:'Inicio', sales:'Ventas', clients:'Ventas', deliveries:'Entregas', ranking:'Ranking de clientes', notes:'Mis notas', publisher:'Publicador', catalog:'Catálogo', settings:'Configuración' };
     document.getElementById('viewHeading').textContent = titles[view] || 'Dashboard';
 
     document.querySelectorAll('.nav-item[data-view], .sidebar-item[data-view]').forEach(function(btn){
@@ -460,6 +461,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(view === 'deliveries'){ renderDeliveriesView(); }
     if(view === 'ranking'){ rankingVisibleCount = 5; renderTopClients(); }
     if(view === 'notes'){ loadNotes(); }
+    if(view === 'catalog'){ window.dispatchEvent(new CustomEvent('feritapp:catalog-view-enter')); }
     if(view === 'settings'){ syncNotifyControls(); showSettingsMenu(); }
   }
 
@@ -572,6 +574,7 @@ document.addEventListener('DOMContentLoaded', function(){
     sales:{label:'Ventas',icon:'▤',view:'sales'},
     deliveries:{label:'Entregas',icon:'<svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m3.8 7.2 8.2 4 8.2-4M12 11.2V21M8 5l8.5 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',view:'deliveries'},
     notes:{label:'Notas',icon:'✎',view:'notes'},
+    catalog:{label:'Catálogo',icon:'▦',view:'catalog'},
     publisher:{label:'Publicador',icon:'✦',view:'publisher'},
     ranking:{label:'Ranking',icon:'♕',view:'ranking'}
   };
