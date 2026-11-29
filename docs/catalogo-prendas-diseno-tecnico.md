@@ -1,6 +1,6 @@
 # Catálogo de prendas — diseño técnico
 
-Estado: diseño previo a implementación. Este documento no aplica cambios en Supabase ni altera el comportamiento de Ventas.
+Estado: diseño técnico y seguimiento de implementación en la rama feature/catalogo-prendas. Los cambios descritos no se han aplicado al proyecto Supabase remoto.
 
 ## Alcance y reglas funcionales confirmadas
 
@@ -179,3 +179,17 @@ Consulta efectuada sobre el proyecto FeritApp `tzajchnflgvdbmiwfyvj` (PostgreSQL
 7. Probar aislamiento entre dos usuarios, asociación cruzada, carga/lectura/borrado de fotos y fallos parciales antes de integrar la UI.
 
 **Estado:** auditoría remota de esquema y Storage completada en modo lectura. No se modificó el proyecto Supabase conectado.
+
+
+## Implementación segura de limpieza de fotografías (rama, pendiente de validación)
+
+Se incorporó en la migración aislada y sus pruebas:
+
+- catalog_item_photos.deletion_requested_at marca una foto en proceso de borrado. La metadata deja de ser visible y las políticas de Storage impiden volver a subir, reemplazar o mover ese objeto mientras la solicitud está pendiente.
+- private.request_catalog_photo_deletion(uuid) valida auth.uid(), crea la tarea durable y marca la metadata. No permite borrar metadata ni objetos directamente desde el cliente.
+- private.request_catalog_item_deletion(uuid) valida propiedad, encola todas las rutas de fotos y elimina en una única transacción la ficha, la venta vinculada y la metadata. La cola no depende de la ficha y sobrevive a los cascades.
+- private.claim_catalog_photo_deletion_jobs(integer) reclama tareas con FOR UPDATE SKIP LOCKED; también recupera reclamos abandonados durante más de 15 minutos. Solo service_role puede reclamar, completar o registrar fallos.
+- Los fallos vuelven a la cola para reintento y pasan a failed después de ocho intentos. La UI no debe declarar la limpieza completada mientras haya tareas pendientes o fallidas.
+- supabase/functions/catalog-photo-cleanup/index.ts implementa el worker con JWT de usuario validado por Auth y service_role exclusivamente en el entorno Edge. No devuelve rutas ni datos de otros usuarios.
+
+**Pendiente antes de integrar Catálogo:** ejecutar la migración y las pruebas en CI/local aislado; configurar y desplegar la Edge Function; conectar la invocación desde la aplicación tras solicitar un borrado y al iniciar sesión; diseñar una señal visible/diagnóstico para tareas que superen los reintentos. No se desplegó ni se ejecutó nada en el Supabase remoto.
