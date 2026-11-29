@@ -255,6 +255,32 @@ BEGIN
   END IF;
 END $$;
 
+-- The linked-sale synchronization is an invoker trigger, not a callable privileged RPC.
+DO $
+DECLARE v_proc oid;
+BEGIN
+  SELECT p.oid INTO v_proc
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname='private' AND p.proname='sync_catalog_item_from_sale'
+    AND p.prorettype='pg_catalog.trigger'::regtype
+    AND NOT p.prosecdef;
+  IF v_proc IS NULL THEN
+    RAISE EXCEPTION 'Expected a SECURITY INVOKER catalog synchronization trigger function';
+  END IF;
+  IF has_function_privilege('authenticated', v_proc, 'EXECUTE') THEN
+    RAISE EXCEPTION 'Authenticated users must not invoke the internal trigger function directly';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname='sales_sync_catalog_item_fields'
+      AND tgrelid='public.sales'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Linked sale synchronization trigger is missing';
+  END IF;
+END $;
+
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
 DO $$
