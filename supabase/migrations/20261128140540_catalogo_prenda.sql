@@ -432,6 +432,12 @@ begin
 
   if found then
     if v_sale.cliente = v_client_name then
+      insert into public.clients (user_id, name)
+      select v_user_id, v_client_name
+      where not exists (
+        select 1 from public.clients
+        where user_id = v_user_id and lower(name) = lower(v_client_name)
+      );
       return to_jsonb(v_sale);
     end if;
     if v_sale.pagado then
@@ -456,6 +462,13 @@ begin
     returning * into v_sale;
     v_operation := 'assigned';
   end if;
+
+  insert into public.clients (user_id, name)
+  select v_user_id, v_client_name
+  where not exists (
+    select 1 from public.clients
+    where user_id = v_user_id and lower(name) = lower(v_client_name)
+  );
 
   insert into public.catalog_item_assignment_events (
     user_id, catalog_item_id, sale_id, operation, previous_client, new_client
