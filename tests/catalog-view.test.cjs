@@ -34,6 +34,9 @@ test('catalog view uses repository lifecycle operations and safe text rendering'
   assert.match(view, /repository\.archiveItem\(item\.id\)/);
   assert.match(view, /repository\.restoreItem\(item\.id\)/);
   assert.match(view, /repository\.deleteItem\(item\.id\)/);
+  assert.match(view, /repository\.updateItem\(item\.id/);
+  assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
+  assert.match(view, /JSON\.parse\(String\(formData\.get\('measurements'\)/);
   assert.match(view, /heading\.textContent = item\.article/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
