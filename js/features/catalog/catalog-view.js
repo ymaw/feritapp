@@ -359,5 +359,8 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-loaded', function() {
     if (repository) loadItems();
   });
+  window.addEventListener('feritapp:sales-changed', function() {
+    if (repository) loadItems();
+  });
   setTab('active');
 }

@@ -1962,13 +1962,41 @@ document.addEventListener('DOMContentLoaded', function(){
     return op.id;
   }
 
+  function notifyCatalogSalesChanged(){
+    window.dispatchEvent(new CustomEvent('feritapp:sales-changed'));
+  }
+
   async function deleteSalesRowsAndVerify(ids, onDeleted){
     const expectedIds=Array.from(new Set((ids||[]).map(String)));
     if(!expectedIds.length)return [];
-    const result=await sb.from('sales').delete().in('id',expectedIds).select('id');
-    if(result.error)throw result.error;
-    const deletedIds=new Set((result.data||[]).map(function(item){return String(item.id);}));
+    let result;
+    try{
+      result=await sb.from('sales').delete().in('id',expectedIds).select('id');
+    }catch(error){
+      result={error:error};
+    }
+
+    let deletedIds=new Set((result && result.data || []).map(function(item){return String(item.id);}));
+    if(result && result.error){
+      // Una desconexion puede ocurrir despues del COMMIT. Consultar las filas
+      // restantes evita restaurar en pantalla una venta que ya fue eliminada.
+      let verification;
+      try{
+        verification=await sb.from('sales').select('id').in('id',expectedIds);
+      }catch(verificationError){
+        throw result.error;
+      }
+      if(!verification || verification.error)throw result.error;
+      const remainingIds=new Set((verification.data||[]).map(function(item){return String(item.id);}));
+      deletedIds=new Set(expectedIds.filter(function(id){return !remainingIds.has(id);}));
+      if(typeof onDeleted==='function')onDeleted(deletedIds);
+      if(deletedIds.size)notifyCatalogSalesChanged();
+      if(remainingIds.size)throw result.error;
+      return Array.from(deletedIds);
+    }
+
     if(typeof onDeleted==='function')onDeleted(deletedIds);
+    if(deletedIds.size)notifyCatalogSalesChanged();
     const missingIds=expectedIds.filter(function(id){return !deletedIds.has(id);});
     if(missingIds.length){
       throw new Error('No se pudieron confirmar todas las ventas eliminadas ('+missingIds.length+' pendientes).');
@@ -4127,8 +4155,10 @@ document.addEventListener('DOMContentLoaded', function(){
           if(rowId){
             const upd = await sb.from('sales').update(saleData).eq('id',rowId).select();
             if(upd.error) throw upd.error;
+            if(!upd.data || upd.data.length!==1) throw new Error('No se pudo confirmar la actualización de uno de los artículos.');
             const idx = sales.findIndex(function(x){return x.id===rowId;});
-            if(idx!==-1 && upd.data && upd.data[0]) sales[idx]=mapRowToSale(upd.data[0]);
+            if(idx!==-1) sales[idx]=mapRowToSale(upd.data[0]);
+            notifyCatalogSalesChanged();
           }else{
             const ins = await sb.from('sales').insert(saleData).select();
             if(ins.error) throw ins.error;
@@ -4165,8 +4195,10 @@ document.addEventListener('DOMContentLoaded', function(){
         };
         let updRes = await sb.from('sales').update(saleData).eq('id', editingSaleId).select();
         if(updRes.error) throw updRes.error;
+        if(!updRes.data || updRes.data.length!==1) throw new Error('No se pudo confirmar la actualización de la venta.');
         let idx = sales.findIndex(function(s){ return s.id === editingSaleId; });
         if(idx !== -1){ sales[idx] = mapRowToSale(updRes.data[0]); }
+        notifyCatalogSalesChanged();
 
         // Artículos extra agregados durante esta edición (además del que
         // se estaba corrigiendo) se guardan como ventas nuevas del mismo cliente.

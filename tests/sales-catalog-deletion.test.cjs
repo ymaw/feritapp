@@ -27,3 +27,19 @@ test('undo restores only sales whose deletion was not confirmed', () => {
   assert.match(script, /removedSales\.length!==removedIds\.length/);
   assert.match(script, /removed\.length!==uniqueIds\.length/);
 });
+
+
+test('confirmed sale deletions refresh Catalog and recover ambiguous network outcomes', () => {
+  assert.match(script, /function notifyCatalogSalesChanged\(\)/);
+  assert.match(script, /window\.dispatchEvent\(new CustomEvent\('feritapp:sales-changed'\)\)/);
+  assert.match(script, /\.select\('id'\)\.in\('id',expectedIds\)/);
+  assert.match(script, /if\(deletedIds\.size\)notifyCatalogSalesChanged\(\)/);
+  assert.match(script, /Una desconexion puede ocurrir despues del COMMIT/);
+});
+
+test('Sales edits confirm returned rows and refresh linked Catalog fields', () => {
+  assert.match(script, /upd\.data\.length!==1/);
+  assert.match(script, /updRes\.data\.length!==1/);
+  assert.match(script, /notifyCatalogSalesChanged\(\)/);
+  assert.match(script, /catalog_item_id: row\.catalog_item_id \|\| null/);
+});
