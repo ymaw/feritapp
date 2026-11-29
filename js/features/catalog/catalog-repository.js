@@ -198,9 +198,17 @@ export function createCatalogRepository(client, options) {
       .order('sort_order', { ascending: true });
     const photos = unwrap(photoResult, 'No se pudieron cargar las fotografias') || [];
     const signedPhotos = await Promise.all(photos.map(async photo => {
-      const signed = await client.storage.from(BUCKET).createSignedUrl(photo.storage_path, settings.signedUrlSeconds);
-      const data = unwrap(signed, 'No se pudo generar una vista temporal de la fotografia');
-      return Object.assign({}, photo, { signed_url: data.signedUrl });
+      try {
+        const signed = await client.storage.from(BUCKET).createSignedUrl(photo.storage_path, settings.signedUrlSeconds);
+        const data = unwrap(signed, 'No se pudo generar una vista temporal de la fotografia');
+        return Object.assign({}, photo, { signed_url: data.signedUrl });
+      } catch (error) {
+        // Una URL temporal fallida no debe ocultar el resto del inventario.
+        return Object.assign({}, photo, {
+          signed_url: null,
+          preview_error: error && error.message ? error.message : 'No se pudo generar la vista previa.'
+        });
+      }
     }));
     const byItem = new Map();
     signedPhotos.forEach(photo => {
@@ -282,9 +290,18 @@ export function createCatalogRepository(client, options) {
       );
     }
 
-    const signed = await client.storage.from(BUCKET).createSignedUrl(path, settings.signedUrlSeconds);
-    const signedData = unwrap(signed, 'La fotografia se subio, pero no se pudo generar su vista previa');
-    return Object.assign({}, savedMetadata, { signed_url: signedData.signedUrl });
+    try {
+      const signed = await client.storage.from(BUCKET).createSignedUrl(path, settings.signedUrlSeconds);
+      const signedData = unwrap(signed, 'La fotografia se subio, pero no se pudo generar su vista previa');
+      return Object.assign({}, savedMetadata, { signed_url: signedData.signedUrl });
+    } catch (error) {
+      // El objeto ya existe en Storage: devolver éxito de persistencia evita
+      // que el formulario repita la carga y cree una segunda fotografía.
+      return Object.assign({}, savedMetadata, {
+        signed_url: null,
+        preview_error: error && error.message ? error.message : 'La fotografia se subio, pero no se pudo generar su vista previa.'
+      });
+    }
   }
 
   async function removePhoto(photoId) {
