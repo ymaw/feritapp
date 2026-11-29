@@ -586,6 +586,69 @@ export function initGarmentPublisher({ showToast }) {
   renderPreviewPhotos();
   refreshLivePreview();
 
+
+  const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
+  if (saveToCatalogButton) {
+    saveToCatalogButton.addEventListener('click', async function() {
+      const repository = window.FeritCatalogRepository;
+      if (!repository) {
+        feedback.textContent = 'Iniciá sesión y esperá a que el Catálogo esté disponible para guardar la prenda.';
+        return;
+      }
+      const data = collectData();
+      const price = Number(String(data.price || '').replace(/[^0-9]/g, ''));
+      if (!data.category || !data.garmentName.trim() || !Number.isSafeInteger(price) || price < 0) {
+        feedback.textContent = 'Para guardar, completá categoría, artículo y precio en pesos.';
+        return;
+      }
+      const measurements = {};
+      data.measurements.forEach(function(measurement) {
+        if (!measurement.value) return;
+        const keys = {
+          'Cintura':'waist', 'Tiro delantero':'front_rise', 'Cadera':'hip',
+          'Largo':'length', 'Bota':'boot', 'Sisa':'armhole',
+          'Alto':'height', 'Hombros':'shoulders'
+        };
+        measurements[keys[measurement.label] || measurement.label] = measurement.value;
+      });
+      saveToCatalogButton.disabled = true;
+      saveToCatalogButton.textContent = 'Guardando…';
+      let savedItem;
+      try {
+        savedItem = await repository.createItem({
+          category: data.category,
+          article: data.garmentName,
+          price: price,
+          brand: data.brand,
+          size: data.size,
+          observations: data.observations,
+          measurements: measurements
+        });
+      } catch (error) {
+        feedback.textContent = error && error.message ? error.message : 'No se pudo guardar la prenda.';
+        saveToCatalogButton.disabled = false;
+        saveToCatalogButton.textContent = 'Guardar en Catálogo';
+        return;
+      }
+      let photoSaved = true;
+      if (selectedPhoto) {
+        try {
+          await repository.uploadPhoto(savedItem.id, selectedPhoto, 0);
+        } catch (error) {
+          photoSaved = false;
+          feedback.textContent = 'La ficha se guardó, pero la fotografía no pudo completarse. ' +
+            (error && error.message ? error.message : 'Revisá el estado de limpieza antes de volver a intentarlo.');
+        }
+      }
+      resetCurrentGarment();
+      refreshLivePreview();
+      window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedItem.id } }));
+      if (photoSaved) feedback.textContent = 'Prenda guardada en Stock. La publicación en Facebook sigue siendo una acción independiente.';
+      saveToCatalogButton.disabled = false;
+      saveToCatalogButton.textContent = 'Guardar en Catálogo';
+    });
+  }
+
   document.getElementById('publisherGenerate').addEventListener('click', function() {
     const currentData = collectData();
     const items = queuedGarments.slice();
