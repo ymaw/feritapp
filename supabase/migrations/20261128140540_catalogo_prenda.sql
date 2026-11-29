@@ -353,6 +353,58 @@ create policy catalogo_prendas_delete_own
 create schema if not exists private;
 revoke all on schema private from public, anon, authenticated;
 grant usage on schema private to authenticated, service_role;
+
+-- Sales remains the commercial source of truth. When a linked sale changes its
+-- shared fields, mirror them into the catalog item in the same PostgreSQL
+-- transaction. SECURITY INVOKER keeps the caller's RLS and column grants active.
+create or replace function private.sync_catalog_item_from_sale()
+returns trigger
+language plpgsql
+security invoker
+set search_path = ''
+as $
+begin
+  if new.catalog_item_id is null then
+    return new;
+  end if;
+
+  if new.articulo is null or length(btrim(new.articulo)) = 0 then
+    raise exception 'A linked catalog item requires a non-empty article'
+      using errcode = '23514';
+  end if;
+  if new.categoria is null or length(btrim(new.categoria)) = 0 then
+    raise exception 'A linked catalog item requires a non-empty category'
+      using errcode = '23514';
+  end if;
+  if new.precio is null or new.precio <= 0 or new.precio <> trunc(new.precio) then
+    raise exception 'A linked catalog item requires a positive whole-peso price'
+      using errcode = '23514';
+  end if;
+
+  update public.catalog_items
+  set category = btrim(new.categoria),
+      article = btrim(new.articulo),
+      price = new.precio::bigint,
+      updated_at = now()
+  where id = new.catalog_item_id
+    and user_id = new.user_id
+    and lifecycle_status in ('active', 'archived');
+
+  if not found then
+    raise exception 'The linked catalog item is not available to this sale owner'
+      using errcode = '23503';
+  end if;
+
+  return new;
+end;
+$;
+
+create trigger sales_sync_catalog_item_fields
+after insert or update of catalog_item_id, articulo, precio, categoria
+on public.sales
+for each row
+execute function private.sync_catalog_item_from_sale();
+
 alter table public.catalog_item_deletion_jobs
   add column status text not null default 'pending',
   add column claimed_at timestamptz null;
