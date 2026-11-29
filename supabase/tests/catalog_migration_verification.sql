@@ -89,14 +89,6 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Deletion-requested photo metadata must be hidden from its owner';
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM public.catalog_item_deletion_jobs
-    WHERE storage_path='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
-      AND status='pending'
-  ) THEN
-    RAISE EXCEPTION 'Photo cleanup request did not create a durable pending job';
-  END IF;
-
   DELETE FROM storage.objects
   WHERE bucket_id='catalogo-prendas'
     AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg';
@@ -109,6 +101,16 @@ BEGIN
   END IF;
 END $$;
 RESET ROLE;
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_item_deletion_jobs
+    WHERE storage_path='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
+      AND status='pending'
+  ) THEN
+    RAISE EXCEPTION 'Photo cleanup request did not create a durable pending job';
+  END IF;
+END $;
 
 -- Simulate authenticated user B: no access to user A data.
 SET ROLE authenticated;
