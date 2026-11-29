@@ -1067,6 +1067,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     render();
     resetForm();
+    window.dispatchEvent(new CustomEvent('feritapp:sales-loaded'));
   }
 
 
