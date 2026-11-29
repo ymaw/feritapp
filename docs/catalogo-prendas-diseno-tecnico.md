@@ -86,7 +86,7 @@ Flujo propuesto:
 4. Si falla una foto, no se informa éxito; el registro pendiente y la cola conservan lo necesario para reintentar sin restaurar la venta ni exponer la prenda.
 5. La limpieza debe poder reintentarse al volver a abrir la aplicación. No se afirma que la publicación externa de Facebook haya sido eliminada.
 
-Las RPC de solicitud y limpieza se publican en `public` porque PostgREST/Edge Functions deben poder invocarlas. Por ello, cada función SECURITY DEFINER revoca EXECUTE explícitamente a `PUBLIC`, `anon` y `authenticated`, y concede EXECUTE únicamente a `authenticated` (solicitudes que validan `auth.uid()`) o `service_role` (worker). Todas fijan `search_path = ''` y califican los objetos por esquema. No se otorgan permisos globales sobre funciones del esquema.
+Las implementaciones privilegiadas viven en el esquema no expuesto `private` como SECURITY DEFINER, con `search_path = ''` y objetos calificados por esquema. Las funciones RPC públicas son envoltorios SECURITY INVOKER: solicitudes para authenticated y tareas del worker solo para service_role. Se revocan permisos a PUBLIC/anon y no se exponen las implementaciones internas por PostgREST.
 
 ## Compatibilidad con el código existente
 
@@ -186,9 +186,9 @@ Consulta efectuada sobre el proyecto FeritApp `tzajchnflgvdbmiwfyvj` (PostgreSQL
 Se incorporó en la migración aislada y sus pruebas:
 
 - catalog_item_photos.deletion_requested_at marca una foto en proceso de borrado. La metadata deja de ser visible y las políticas de Storage impiden volver a subir, reemplazar o mover ese objeto mientras la solicitud está pendiente.
-- public.request_catalog_photo_deletion(uuid) valida auth.uid(), crea la tarea durable y marca la metadata. No permite borrar metadata ni objetos directamente desde el cliente.
-- public.request_catalog_item_deletion(uuid) valida propiedad, encola todas las rutas de fotos y elimina en una única transacción la ficha, la venta vinculada y la metadata. La cola no depende de la ficha y sobrevive a los cascades.
-- public.claim_catalog_photo_deletion_jobs(integer) reclama tareas con FOR UPDATE SKIP LOCKED; también recupera reclamos abandonados durante más de 15 minutos. Solo service_role puede reclamar, completar o registrar fallos.
+- private.request_catalog_photo_deletion(uuid), invocada por su wrapper público SECURITY INVOKER, valida auth.uid(), crea la tarea durable y marca la metadata. No permite borrar metadata ni objetos directamente desde el cliente.
+- private.request_catalog_item_deletion(uuid), invocada por su wrapper público SECURITY INVOKER, valida propiedad, encola todas las rutas de fotos y elimina en una única transacción la ficha, la venta vinculada y la metadata. La cola no depende de la ficha y sobrevive a los cascades.
+- private.claim_catalog_photo_deletion_jobs(integer, uuid) reclama solo tareas del usuario autenticado verificado por el worker con FOR UPDATE SKIP LOCKED; también recupera reclamos abandonados durante más de 15 minutos. Solo service_role puede reclamar, completar o registrar fallos.
 - Los fallos vuelven a la cola para reintento y pasan a failed después de ocho intentos. La UI no debe declarar la limpieza completada mientras haya tareas pendientes o fallidas.
 - supabase/functions/catalog-photo-cleanup/index.ts implementa el worker con JWT de usuario validado por Auth y service_role exclusivamente en el entorno Edge. No devuelve rutas ni datos de otros usuarios.
 
