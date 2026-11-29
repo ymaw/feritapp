@@ -650,6 +650,7 @@
       <label for="publisherPostText">Texto para Facebook</label>
       <textarea id="publisherPostText" class="publisher-post-text" rows="12" placeholder="La plantilla generada aparecerá acá. También podés escribir o editar directamente." spellcheck="true"></textarea>
       <div class="publisher-actions publisher-share-actions">
+        <button class="save-btn" id="publisherSaveToCatalog" type="button">Guardar en Catálogo</button>
         <button class="save-btn" id="publisherCopy" type="button">Copiar texto</button>
         <button class="secondary-btn" id="publisherShare" type="button">Compartir publicación</button>
       </div>
@@ -667,6 +668,35 @@
     </section>
   </div>
 </div>
+</div>
+
+<div class="app-view" id="viewCatalog" style="display:none;">
+  <div class="view-hero sales-heading-card catalog-hero">
+    <span class="sales-heading-mark" aria-hidden="true">▦</span>
+    <div class="sales-heading-copy">
+      <div class="view-hero-kicker">INVENTARIO</div>
+      <h2>Catálogo de prendas</h2>
+      <p>Guardá tus prendas, organizá el stock y consultá las que archivaste.</p>
+    </div>
+  </div>
+  <div class="section-block catalog-section">
+    <div class="catalog-tabs" role="group" aria-label="Apartados del Catálogo">
+      <button class="catalog-tab" data-catalog-tab="publisher" type="button">Publicador</button>
+      <button class="catalog-tab active" data-catalog-tab="active" type="button" aria-pressed="true">Stock</button>
+      <button class="catalog-tab" data-catalog-tab="archived" type="button" aria-pressed="false">Archivadas</button>
+    </div>
+    <div class="catalog-toolbar">
+      <div>
+        <p class="section-title" id="catalogListTitle">Stock</p>
+        <p class="catalog-subtitle" id="catalogListDescription">Prendas guardadas, publicadas o sin publicar.</p>
+      </div>
+      <button class="save-btn" id="catalogNewItemBtn" type="button">＋ Nueva prenda</button>
+    </div>
+    <p class="catalog-feedback" id="catalogFeedback" role="status" aria-live="polite"></p>
+    <div class="catalog-items-grid" id="catalogItems" aria-live="polite">
+      <div class="catalog-empty">Iniciá sesión para consultar tu Catálogo.</div>
+    </div>
+  </div>
 </div>
 <nav aria-label="Navegación principal" class="bottom-nav" id="bottomNav">
 <button class="nav-item active" data-nav-slot="1" data-nav-key="dashboard" data-view="dashboard" type="button">
