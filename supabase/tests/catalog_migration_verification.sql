@@ -171,7 +171,7 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Catalog deletion removed Storage before the worker ran';
   END IF;
-END $;
+END $$;
 
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
