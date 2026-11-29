@@ -12,6 +12,7 @@ test('catalog navigation exposes Stock, Archivadas and the existing Publicador',
   assert.match(html, /data-catalog-tab="active"/);
   assert.match(html, /data-catalog-tab="archived"/);
   assert.match(html, /data-catalog-tab="publisher"/);
+  assert.match(html, /data-view="catalog" data-nav-key="catalog"/);
   assert.match(script, /catalog:\s*\{label:'Catálogo'.*view:'catalog'\}/);
   assert.match(script, /getElementById\('viewCatalog'\)/);
 });
