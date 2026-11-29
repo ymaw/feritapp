@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 let catalog;
 test.before(async () => {
@@ -37,4 +39,16 @@ test('repository exposes only explicit catalog operations and the private bucket
   ]);
   assert.equal(catalog.CATALOG_PHOTO_BUCKET, 'catalogo-prendas');
   assert.equal(catalog.CATALOG_PHOTO_MAX_BYTES, 12 * 1024 * 1024);
+});
+
+test('catalog repository receives the existing authenticated client without creating another one', () => {
+  const script = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8');
+  const entry = fs.readFileSync(path.join(__dirname, '..', 'js/features/catalog/entry.js'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(script, /feritapp:supabase-ready/);
+  assert.match(script, /detail:\s*\{\s*client:\s*sb\s*\}/);
+  assert.match(entry, /createCatalogRepository\(client\)/);
+  assert.match(entry, /feritapp:supabase-ready/);
+  assert.match(html, /js\/features\/catalog\/entry\.js/);
+  assert.doesNotMatch(entry, /createClient\s*\(/);
 });
