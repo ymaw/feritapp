@@ -88,6 +88,55 @@ BEGIN
       precio=36000
   WHERE id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
+  -- Assign an unassigned item, then reassign an unpaid and undelivered sale in place.
+  PERFORM public.assign_catalog_item('99999999-9999-4999-8999-999999999999', 'Cliente nuevo');
+  PERFORM public.assign_catalog_item('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Cliente reasignado');
+  -- Repeating the same assignment is idempotent and must not add audit noise.
+  PERFORM public.assign_catalog_item('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Cliente reasignado');
+
+  UPDATE public.sales
+  SET pagado=true
+  WHERE catalog_item_id='99999999-9999-4999-8999-999999999999';
+  BEGIN
+    PERFORM public.assign_catalog_item('99999999-9999-4999-8999-999999999999', 'Cliente no permitido');
+    RAISE EXCEPTION 'Expected paid catalog item reassignment to be rejected';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+
+  UPDATE public.sales
+  SET entregado=true
+  WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  BEGIN
+    PERFORM public.assign_catalog_item('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Cliente no permitido');
+    RAISE EXCEPTION 'Expected delivered catalog item reassignment to be rejected';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+
+  SELECT count(*) INTO n
+  FROM public.catalog_item_assignment_events
+  WHERE user_id='11111111-1111-4111-8111-111111111111';
+  IF n <> 2 THEN
+    RAISE EXCEPTION 'Expected exactly two successful assignment audit events, found %',n;
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.sales
+    WHERE id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+      AND cliente='Cliente reasignado'
+      AND entregado=true
+      AND catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  ) THEN
+    RAISE EXCEPTION 'Reassignment must update the existing sale row without duplication';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_item_assignment_events
+    WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND operation='reassigned'
+      AND previous_client='Cliente A'
+      AND new_client='Cliente reasignado'
+  ) THEN
+    RAISE EXCEPTION 'Reassignment audit trail is incomplete';
+  END IF;
+
   -- Catalog prices are whole ARS pesos; an invalid sale edit must roll back.
   BEGIN
     UPDATE public.sales
@@ -168,6 +217,13 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'Photo tenant isolation failed for user B: %',n; END IF;
   SELECT count(*) INTO n FROM storage.objects WHERE bucket_id='catalogo-prendas';
   IF n <> 1 THEN RAISE EXCEPTION 'Storage tenant isolation failed for user B: %',n; END IF;
+  SELECT count(*) INTO n FROM public.catalog_item_assignment_events;
+  IF n <> 0 THEN RAISE EXCEPTION 'Assignment audit rows leaked across tenants: %',n; END IF;
+  BEGIN
+    PERFORM public.assign_catalog_item('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Cliente intruso');
+    RAISE EXCEPTION 'User B must not assign user A catalog items';
+  EXCEPTION WHEN no_data_found THEN NULL;
+  END;
   BEGIN
     PERFORM public.request_catalog_item_deletion('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
     RAISE EXCEPTION 'User B must not delete user A catalog item';
@@ -219,6 +275,7 @@ BEGIN
   WHERE n.nspname = 'public'
     AND p.prosecdef
     AND p.proname IN (
+      'assign_catalog_item',
       'request_catalog_photo_deletion',
       'request_catalog_item_deletion',
       'claim_catalog_photo_deletion_jobs',
@@ -241,11 +298,13 @@ BEGIN
       'complete_catalog_photo_deletion_job',
       'fail_catalog_photo_deletion_job'
     );
-  IF v_count <> 5 THEN
-    RAISE EXCEPTION 'Expected five privileged cleanup implementations in private, found %', v_count;
+  IF v_count <> 6 THEN
+    RAISE EXCEPTION 'Expected six privileged implementations in private, found %', v_count;
   END IF;
 
-  IF has_function_privilege('anon', 'public.request_catalog_photo_deletion(uuid)', 'EXECUTE')
+  IF has_function_privilege('anon', 'public.assign_catalog_item(uuid,text)', 'EXECUTE')
+     OR NOT has_function_privilege('authenticated', 'public.assign_catalog_item(uuid,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.request_catalog_photo_deletion(uuid)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.request_catalog_item_deletion(uuid)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.claim_catalog_photo_deletion_jobs(integer,uuid)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.claim_catalog_photo_deletion_jobs(integer,uuid)', 'EXECUTE')
