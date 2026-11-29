@@ -47,6 +47,107 @@ export function initCatalogView() {
     return button;
   }
 
+  function createEditorField(labelText, name, value, type) {
+    const wrapper = document.createElement('label');
+    wrapper.className = 'catalog-editor-field';
+    const label = document.createElement('span');
+    label.textContent = labelText;
+    const control = type === 'textarea' ? document.createElement('textarea') : document.createElement('input');
+    control.name = name;
+    if (type !== 'textarea') control.type = type || 'text';
+    control.value = value == null ? '' : String(value);
+    if (name === 'price') {
+      control.inputMode = 'numeric';
+      control.min = '0';
+      control.step = '1';
+      control.required = true;
+    }
+    if (name === 'category' || name === 'article') control.required = true;
+    wrapper.append(label, control);
+    return wrapper;
+  }
+
+  function openEditor(card, item) {
+    const existing = card.querySelector('.catalog-editor');
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    const form = document.createElement('form');
+    form.className = 'catalog-editor';
+    form.noValidate = false;
+    const heading = document.createElement('h4');
+    heading.textContent = 'Editar ficha';
+    const fields = document.createElement('div');
+    fields.className = 'catalog-editor-grid';
+    fields.append(
+      createEditorField('Categoría', 'category', item.category),
+      createEditorField('Artículo', 'article', item.article),
+      createEditorField('Precio (ARS)', 'price', item.price, 'number'),
+      createEditorField('Marca', 'brand', item.brand),
+      createEditorField('Talle', 'size', item.size),
+      createEditorField('Observaciones', 'observations', item.observations, 'textarea')
+    );
+    const measurementsField = createEditorField(
+      'Medidas (JSON)',
+      'measurements',
+      JSON.stringify(item.measurements || {}, null, 2),
+      'textarea'
+    );
+    measurementsField.querySelector('textarea').spellcheck = false;
+    const help = document.createElement('p');
+    help.className = 'catalog-editor-help';
+    help.textContent = 'Las medidas se conservan como datos estructurados. Si las modificás, ingresá un objeto JSON válido.';
+    const actions = document.createElement('div');
+    actions.className = 'catalog-item-actions';
+    const save = createAction('Guardar cambios', 'save-btn', null);
+    save.type = 'submit';
+    const cancel = createAction('Cancelar', 'secondary-btn', function() { form.remove(); });
+    actions.append(save, cancel);
+    form.append(heading, fields, measurementsField, help, actions);
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const formData = new FormData(form);
+      let measurements;
+      try {
+        measurements = JSON.parse(String(formData.get('measurements') || '{}'));
+        if (!measurements || typeof measurements !== 'object' || Array.isArray(measurements)) {
+          throw new TypeError('Las medidas deben ser un objeto JSON.');
+        }
+      } catch (error) {
+        setFeedback('Revisá las medidas: deben contener un objeto JSON válido.', true);
+        return;
+      }
+      const price = Number(formData.get('price'));
+      if (!Number.isSafeInteger(price) || price < 0) {
+        setFeedback('El precio debe ser un importe entero no negativo en pesos.', true);
+        return;
+      }
+      save.disabled = true;
+      save.textContent = 'Guardando…';
+      try {
+        await repository.updateItem(item.id, {
+          category: formData.get('category'),
+          article: formData.get('article'),
+          price,
+          brand: formData.get('brand'),
+          size: formData.get('size'),
+          observations: formData.get('observations'),
+          measurements
+        });
+        setFeedback('Ficha actualizada. El estado de publicación y las fotografías se conservaron.');
+        window.dispatchEvent(new CustomEvent('feritapp:catalog-item-updated', { detail: { itemId: item.id } }));
+        form.remove();
+      } catch (error) {
+        setFeedback(error && error.message ? error.message : 'No se pudo actualizar la ficha.', true);
+        save.disabled = false;
+        save.textContent = 'Guardar cambios';
+      }
+    });
+    card.appendChild(form);
+    form.querySelector('input')?.focus();
+  }
+
   function renderItems(items) {
     itemsRoot.replaceChildren();
     if (!items.length) {
@@ -94,6 +195,25 @@ export function initCatalogView() {
       publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
       const actions = document.createElement('div');
       actions.className = 'catalog-item-actions';
+
+      actions.appendChild(createAction('Editar ficha', 'secondary-btn', function() {
+        openEditor(card, item);
+      }));
+      actions.appendChild(createAction(
+        item.publication_status === 'published' ? 'Marcar como sin publicar' : 'Confirmar publicación',
+        'secondary-btn',
+        async function() {
+          const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
+          const prompt = nextStatus === 'published'
+            ? '¿Confirmás que esta prenda ya fue publicada en Facebook? Compartir desde el Publicador no cambia este estado.'
+            : '¿Querés corregir el estado y marcar esta prenda como sin publicar?';
+          if (!window.confirm(prompt)) return;
+          await runItemAction(
+            function() { return repository.setPublicationStatus(item.id, nextStatus); },
+            nextStatus === 'published' ? 'Publicación confirmada.' : 'Estado actualizado a Sin publicar.'
+          );
+        }
+      ));
 
       if (activeTab === 'active') {
         actions.appendChild(createAction('Archivar', 'secondary-btn', function() {
