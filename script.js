@@ -1989,7 +1989,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const removed=sales.filter(function(item){return uniqueIds.includes(String(item.id));});
     if(!removed.length){showToast('No se encontraron ventas para eliminar.');return;}
     if(removed.length!==uniqueIds.length){showToast('No se pudieron identificar todas las ventas seleccionadas. Actualizá la pantalla e intentá nuevamente.');return;}
-    const confirmedDeletedIds=new Set();
+    let confirmedDeletedIds=new Set();
     sales=sales.filter(function(item){return !uniqueIds.includes(String(item.id));});
     render();
     scheduleUndoableDeletion({
@@ -2048,7 +2048,7 @@ document.addEventListener('DOMContentLoaded', function(){
   async function deleteSale(id){
     const removed=sales.filter(function(item){return String(item.id)===String(id);});
     if(!removed.length){showToast('No se encontró la venta para eliminar.');return;}
-    const confirmedDeletedIds=new Set();
+    let confirmedDeletedIds=new Set();
     sales=sales.filter(function(item){return String(item.id)!==String(id);});
     render();
     scheduleUndoableDeletion({
@@ -4133,7 +4133,7 @@ document.addEventListener('DOMContentLoaded', function(){
         if(removedIds.length){
           const removedSales=sales.filter(function(x){return removedIds.includes(x.id);});
           if(removedSales.length!==removedIds.length)throw new Error('No se pudieron identificar todos los artículos quitados.');
-          const confirmedDeletedIds=new Set();
+          let confirmedDeletedIds=new Set();
           sales=sales.filter(function(x){return !removedIds.includes(x.id);});
           scheduleUndoableDeletion({
             message:(removedSales.length===1?'Artículo quitado.':'Artículos quitados: '+removedSales.length+'.')+' Podés deshacer',
@@ -4270,7 +4270,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!previousSales.length){showToast('No hay ventas para eliminar.');return;}
     const historyIds=previousSales.map(function(item){return String(item.id);});
     if(new Set(historyIds).size!==historyIds.length){showToast('No se pudo verificar el historial. Actualizá la pantalla antes de eliminarlo.');return;}
-    const confirmedDeletedIds=new Set();
+    let confirmedDeletedIds=new Set();
     sales=[];
     render();
     scheduleUndoableDeletion({
