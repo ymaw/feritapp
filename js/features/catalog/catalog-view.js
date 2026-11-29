@@ -115,7 +115,19 @@ export function initCatalogView() {
             setFeedback('La prenda se eliminó de la base de datos, pero la limpieza de fotografías quedó pendiente: ' +
               (result.error || 'el worker no está disponible') + '. No se informó la limpieza como completada.', true);
           } else {
-            setFeedback('La prenda se eliminó y la limpieza de fotografías fue enviada al worker.');
+            const worker = result && result.data ? result.data : {};
+            const completed = Number(worker.completed || 0);
+            const retryable = Number(worker.retryable || 0);
+            const claimed = Number(worker.claimed || 0);
+            if (retryable > 0) {
+              setFeedback('La ficha se eliminó. El worker completó ' + completed +
+                ' limpieza(s) y dejó ' + retryable + ' para reintento.', true);
+            } else if (claimed > 0) {
+              setFeedback('La ficha se eliminó. El worker completó ' + completed +
+                ' tarea(s) de limpieza en este lote; puede haber más tareas para las próximas ejecuciones.');
+            } else {
+              setFeedback('La ficha se eliminó y la solicitud quedó registrada. El worker no encontró tareas pendientes en este intento.');
+            }
           }
         }, '');
       }));
