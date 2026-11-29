@@ -228,3 +228,14 @@ Se incorporó la vista principal de Catálogo y se conectó el formulario existe
 **Alcance todavía pendiente:** edición de fichas, confirmación manual de publicación externa, datos comerciales derivados de Ventas (cliente/pago/entrega), asignación y reasignación, y liberación del vínculo en los cuatro caminos de eliminación de Ventas. No se muestra información comercial hasta implementar esa relación. La migración y la Edge Function siguen sin desplegarse en Supabase remoto; las operaciones que dependen de ellas no están disponibles en producción.
 
 Se añadieron pruebas estáticas de integración de la vista y pruebas unitarias de idempotencia y fallo de URL firmada. No se considera que estén aprobadas hasta que se ejecuten en CI.
+
+
+## Edición de fichas y estado de publicación (29/11/2026)
+
+- Stock y Archivadas permiten abrir un editor de ficha con categoría, artículo, precio entero en ARS, marca, talle, observaciones y medidas estructuradas (JSON).
+- La actualización consulta primero la ficha del usuario y combina los campos editados con los existentes. Así una edición parcial no reinicia el estado de publicación ni elimina la fecha de publicación.
+- El estado «Publicada en Facebook» solo cambia mediante una confirmación explícita de que la publicación externa ya se realizó. Compartir desde el Publicador no modifica automáticamente el estado.
+- El estado puede corregirse de forma explícita a «Sin publicar». La operación actualiza published_at de forma coherente.
+- La edición no cambia ciclo de vida, fotografías ni campos comerciales; estos últimos siguen pendientes de integración con Ventas.
+
+Se agregaron pruebas para preservar publication_status y published_at al editar, y para validar las transiciones explícitas del estado de publicación. Estas pruebas todavía deben ejecutarse en CI.
