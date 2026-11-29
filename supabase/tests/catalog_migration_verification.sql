@@ -71,6 +71,26 @@ BEGIN
     RAISE EXCEPTION 'Expected Storage policy to reject object without photo metadata';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
+
+  -- Active photos cannot be removed directly by the authenticated client.
+  -- Their metadata must remain until a trusted cleanup operation confirms Storage removal.
+  BEGIN
+    DELETE FROM public.catalog_item_photos
+    WHERE id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+    RAISE EXCEPTION 'Expected direct photo metadata deletion to be denied';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  DELETE FROM storage.objects
+  WHERE bucket_id='catalogo-prendas'
+    AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg';
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.objects
+    WHERE bucket_id='catalogo-prendas'
+      AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
+  ) THEN
+    RAISE EXCEPTION 'Active photo Storage object was unexpectedly deleted';
+  END IF;
 END $$;
 RESET ROLE;
 
