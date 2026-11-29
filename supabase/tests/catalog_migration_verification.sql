@@ -81,6 +81,30 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 
+  -- Editing a linked sale mirrors shared fields into the catalog item atomically.
+  UPDATE public.sales
+  SET articulo='Vestido A actualizado',
+      categoria='Vestidos especiales',
+      precio=36000
+  WHERE id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+
+  -- Catalog prices are whole ARS pesos; an invalid sale edit must roll back.
+  BEGIN
+    UPDATE public.sales
+    SET precio=36000.50
+    WHERE id='cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+    RAISE EXCEPTION 'Expected linked catalog sale to reject fractional pesos';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.sales
+    WHERE id='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+      AND precio=36000
+  ) THEN
+    RAISE EXCEPTION 'Rejected linked sale update changed the sale row';
+  END IF;
+
   -- Authenticated users may request photo cleanup, but cannot remove the object or metadata.
   PERFORM public.request_catalog_photo_deletion('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
   IF EXISTS (
@@ -94,8 +118,18 @@ BEGIN
     AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg';
 END $$;
 RESET ROLE;
-DO $$
+DO $
 BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_items
+    WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND article='Vestido A actualizado'
+      AND category='Vestidos especiales'
+      AND price=36000
+  ) THEN
+    RAISE EXCEPTION 'Linked sale fields were not synchronized to the catalog item';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM public.catalog_item_deletion_jobs
     WHERE storage_path='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
