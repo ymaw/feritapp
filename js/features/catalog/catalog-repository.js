@@ -164,7 +164,14 @@ export function createCatalogRepository(client, options) {
   async function updateItem(itemId, input) {
     if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
     const userId = await currentUserId();
-    const payload = normalizeItem(input);
+    const existingResult = await client.from('catalog_items')
+      .select('*')
+      .eq('id', itemId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    const existing = unwrap(existingResult, 'No se pudo consultar la ficha antes de editarla');
+    if (!existing) throw new CatalogRepositoryError('La prenda no existe o no se pudo actualizar.', { code: 'ITEM_NOT_FOUND' });
+    const payload = normalizeItem(Object.assign({}, existing, input || {}));
     const result = await client.from('catalog_items')
       .update(payload)
       .eq('id', itemId)
@@ -172,6 +179,27 @@ export function createCatalogRepository(client, options) {
       .select('*')
       .maybeSingle();
     const item = unwrap(result, 'No se pudo actualizar la prenda');
+    if (!item) throw new CatalogRepositoryError('La prenda no existe o no se pudo actualizar.', { code: 'ITEM_NOT_FOUND' });
+    return item;
+  }
+
+  async function setPublicationStatus(itemId, publicationStatus) {
+    if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
+    if (publicationStatus !== 'published' && publicationStatus !== 'unpublished') {
+      throw new TypeError('El estado de publicación no es válido.');
+    }
+    const userId = await currentUserId();
+    const payload = {
+      publication_status: publicationStatus,
+      published_at: publicationStatus === 'published' ? new Date().toISOString() : null
+    };
+    const result = await client.from('catalog_items')
+      .update(payload)
+      .eq('id', itemId)
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+    const item = unwrap(result, 'No se pudo actualizar el estado de publicación');
     if (!item) throw new CatalogRepositoryError('La prenda no existe o no se pudo actualizar.', { code: 'ITEM_NOT_FOUND' });
     return item;
   }
@@ -321,6 +349,7 @@ export function createCatalogRepository(client, options) {
   return Object.freeze({
     createItem,
     updateItem,
+    setPublicationStatus,
     listItems,
     archiveItem,
     restoreItem,
