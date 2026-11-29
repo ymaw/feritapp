@@ -109,9 +109,7 @@ function createJpegFile() {\n  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 
 test('photo upload registers authorized metadata before uploading the private object', async () => {
   const client = createUploadClient();
   const repository = catalog.createCatalogRepository(client);
-  const result = await repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', {
-    type: 'image/jpeg', size: 100
-  });
+  const result = await repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', createJpegFile());
   assert.equal(result.signed_url, 'https://signed.invalid/photo');
   assert.deepEqual(client.calls, ['metadata-insert', 'storage-upload']);
 });
