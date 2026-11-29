@@ -137,12 +137,25 @@ export function createCatalogRepository(client, options) {
   async function createItem(input) {
     const userId = await currentUserId();
     const payload = normalizeItem(input);
+    const itemId = input.id || crypto.randomUUID();
+    payload.id = itemId;
     const result = await client.from('catalog_items')
       .insert(payload)
       .select('*')
       .single();
+    if (result && result.error) {
+      // Un timeout puede ocurrir después de que PostgreSQL confirmó el INSERT.
+      // Consultar el UUID idempotente evita crear una segunda ficha al reintentar.
+      const existingResult = await client.from('catalog_items')
+        .select('*')
+        .eq('id', itemId)
+        .eq('user_id', userId)
+        .maybeSingle();
+      const existing = unwrap(existingResult, 'No se pudo verificar la ficha creada');
+      if (existing) return existing;
+    }
     const item = unwrap(result, 'No se pudo guardar la prenda');
-    if (!item || item.user_id !== userId) {
+    if (!item || item.user_id !== userId || item.id !== itemId) {
       throw new CatalogRepositoryError('El servidor no confirmo la propiedad de la prenda.');
     }
     return item;
