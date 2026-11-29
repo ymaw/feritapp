@@ -34,8 +34,8 @@ test('repository exposes only explicit catalog operations and the private bucket
   };
   const repository = catalog.createCatalogRepository(client);
   assert.deepEqual(Object.keys(repository).sort(), [
-    'createItem', 'deleteItem', 'listItems', 'processPendingPhotoCleanup',
-    'removePhoto', 'updateItem', 'uploadPhoto'
+    'archiveItem', 'createItem', 'deleteItem', 'listItems', 'processPendingPhotoCleanup',
+    'removePhoto', 'restoreItem', 'updateItem', 'uploadPhoto'
   ]);
   assert.equal(catalog.CATALOG_PHOTO_BUCKET, 'catalogo-prendas');
   assert.equal(catalog.CATALOG_PHOTO_MAX_BYTES, 12 * 1024 * 1024);
