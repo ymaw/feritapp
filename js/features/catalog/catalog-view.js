@@ -231,6 +231,33 @@ export function initCatalogView() {
       ));
 
       if (activeTab === 'active') {
+        const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
+        const assignmentAction = createAction(
+          assignmentBlocked ? 'Reasignación no disponible' : (sale ? 'Cambiar cliente' : 'Asignar cliente'),
+          'secondary-btn',
+          async function() {
+            const clientName = window.prompt(
+              sale ? 'Ingresá el nuevo cliente para esta prenda:' : 'Ingresá el cliente al que querés asignar esta prenda:',
+              sale ? (sale.cliente || '') : ''
+            );
+            if (clientName === null) return;
+            if (!clientName.trim()) {
+              setFeedback('Ingresá un nombre de cliente válido.', true);
+              return;
+            }
+            await runItemAction(async function() {
+              await repository.assignItem(item.id, clientName);
+              window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
+            }, sale ? 'Prenda reasignada. La venta existente se conservó.' : 'Prenda asignada y venta creada.');
+          }
+        );
+        if (assignmentBlocked) {
+          assignmentAction.disabled = true;
+          assignmentAction.title = sale.pagado
+            ? 'No se puede reasignar una prenda abonada.'
+            : 'No se puede reasignar una prenda entregada.';
+        }
+        actions.appendChild(assignmentAction);
         actions.appendChild(createAction('Archivar', 'secondary-btn', function() {
           runItemAction(function() { return repository.archiveItem(item.id); }, 'Prenda archivada.');
         }));
