@@ -175,7 +175,7 @@ END $$;
 
 
 -- Privileged implementations must remain outside exposed schemas.
-DO $
+DO $$
 DECLARE
   v_count integer;
 BEGIN
@@ -210,7 +210,7 @@ BEGIN
   IF v_count <> 5 THEN
     RAISE EXCEPTION 'Expected five privileged cleanup implementations in private, found %', v_count;
   END IF;
-END $;
+END $$;
 
 -- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
