@@ -276,3 +276,11 @@ test('publication status changes only after an explicit repository request', asy
   assert.ok(updatePayload.published_at);
   await assert.rejects(repository.setPublicationStatus(itemId, 'shared'), /estado de publicación no es válido/);
 });
+
+
+test('catalog repository loads linked sales as read-only metadata', () => {
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js/features/catalog/catalog-repository.js'), 'utf8');
+  assert.match(source, /from\('sales'\)/);
+  assert.match(source, /select\('id,catalog_item_id,cliente,pagado,entregado/);
+  assert.match(source, /sale: saleByItem\.get\(item\.id\) \|\| null/);
+});
