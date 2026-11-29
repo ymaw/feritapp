@@ -1,0 +1,252 @@
+// Persistencia del Catalogo de prendas. Recibe el cliente Supabase ya autenticado;
+// nunca crea clientes ni contiene credenciales.
+const BUCKET = 'catalogo-prendas';
+const CLEANUP_FUNCTION = 'catalog-photo-cleanup';
+const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
+const PHOTO_TYPES = Object.freeze({
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp'
+});
+const ITEM_FIELDS = Object.freeze([
+  'category', 'article', 'price', 'brand', 'size', 'observations',
+  'measurements', 'publication_status', 'published_at', 'lifecycle_status'
+]);
+
+export class CatalogRepositoryError extends Error {
+  constructor(message, options) {
+    super(message);
+    this.name = 'CatalogRepositoryError';
+    this.code = options && options.code ? options.code : 'CATALOG_ERROR';
+    this.cause = options && options.cause ? options.cause : undefined;
+    this.cleanupRequested = Boolean(options && options.cleanupRequested);
+    this.cleanupResult = options && options.cleanupResult ? options.cleanupResult : null;
+  }
+}
+
+function unwrap(result, action) {
+  if (!result || result.error) {
+    throw new CatalogRepositoryError(
+      action + ': ' + (result && result.error && result.error.message
+        ? result.error.message : 'respuesta vacia del servidor'),
+      { cause: result && result.error }
+    );
+  }
+  return result.data;
+}
+
+function requireClient(client) {
+  if (!client || typeof client.from !== 'function' || !client.storage || !client.functions) {
+    throw new TypeError('Se requiere la instancia autenticada de Supabase de FeritApp.');
+  }
+}
+
+function normalizeItem(input) {
+  if (!input || typeof input !== 'object') throw new TypeError('Datos de prenda invalidos.');
+  const category = String(input.category || '').trim();
+  const article = String(input.article || '').trim();
+  const price = Number(input.price);
+  if (!category || !article) throw new TypeError('La categoria y el articulo son obligatorios.');
+  if (!Number.isSafeInteger(price) || price < 0) {
+    throw new TypeError('El precio debe ser un importe entero no negativo en pesos.');
+  }
+  const measurements = input.measurements == null ? {} : input.measurements;
+  if (!measurements || typeof measurements !== 'object' || Array.isArray(measurements)) {
+    throw new TypeError('Las medidas deben tener formato de objeto.');
+  }
+  return {
+    category,
+    article,
+    price,
+    brand: String(input.brand || '').trim() || null,
+    size: String(input.size || '').trim() || null,
+    observations: String(input.observations || '').trim() || null,
+    measurements,
+    publication_status: input.publication_status === 'published' ? 'published' : 'unpublished',
+    published_at: input.publication_status === 'published'
+      ? (input.published_at || new Date().toISOString()) : null
+  };
+}
+
+export function validateCatalogPhotoFile(file) {
+  if (!file || typeof file !== 'object') throw new TypeError('Selecciona una fotografia.');
+  if (!Object.prototype.hasOwnProperty.call(PHOTO_TYPES, file.type)) {
+    throw new TypeError('Formato no compatible. Usa JPG, PNG o WebP.');
+  }
+  if (!Number.isSafeInteger(file.size) || file.size < 1 || file.size > MAX_PHOTO_BYTES) {
+    throw new TypeError('La fotografia debe pesar entre 1 byte y 12 MiB.');
+  }
+  return PHOTO_TYPES[file.type];
+}
+
+export function createCatalogRepository(client, options) {
+  requireClient(client);
+  const settings = Object.assign({ signedUrlSeconds: 300 }, options || {});
+
+  async function currentUserId() {
+    const result = await client.auth.getUser();
+    const user = unwrap(result, 'No se pudo validar la sesion');
+    if (!user || !user.user || !user.user.id) {
+      throw new CatalogRepositoryError('La sesion no tiene un usuario autenticado.', { code: 'AUTH_REQUIRED' });
+    }
+    return user.user.id;
+  }
+
+  async function ensureOwnedActiveItem(itemId, userId) {
+    const result = await client.from('catalog_items')
+      .select('id,user_id,lifecycle_status')
+      .eq('id', itemId)
+      .eq('user_id', userId)
+      .eq('lifecycle_status', 'active')
+      .maybeSingle();
+    const item = unwrap(result, 'No se pudo validar la prenda');
+    if (!item) throw new CatalogRepositoryError('La prenda no existe o no esta disponible.', { code: 'ITEM_NOT_FOUND' });
+    return item;
+  }
+
+  async function runCleanupWorker() {
+    const result = await client.functions.invoke(CLEANUP_FUNCTION, { body: {} });
+    if (result && result.error) {
+      return { invoked: false, error: result.error.message || 'No se pudo ejecutar la limpieza.' };
+    }
+    return { invoked: true, data: result ? result.data : null };
+  }
+
+  async function createItem(input) {
+    const userId = await currentUserId();
+    const payload = normalizeItem(input);
+    const result = await client.from('catalog_items')
+      .insert(payload)
+      .select('*')
+      .single();
+    const item = unwrap(result, 'No se pudo guardar la prenda');
+    if (!item || item.user_id !== userId) {
+      throw new CatalogRepositoryError('El servidor no confirmo la propiedad de la prenda.');
+    }
+    return item;
+  }
+
+  async function updateItem(itemId, input) {
+    if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
+    const userId = await currentUserId();
+    const payload = normalizeItem(input);
+    const result = await client.from('catalog_items')
+      .update(payload)
+      .eq('id', itemId)
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+    const item = unwrap(result, 'No se pudo actualizar la prenda');
+    if (!item) throw new CatalogRepositoryError('La prenda no existe o no se pudo actualizar.', { code: 'ITEM_NOT_FOUND' });
+    return item;
+  }
+
+  async function listItems(options) {
+    const userId = await currentUserId();
+    const includeArchived = Boolean(options && options.includeArchived);
+    let query = client.from('catalog_items').select('*').eq('user_id', userId);
+    query = query.in('lifecycle_status', includeArchived ? ['active', 'archived'] : ['active']);
+    const itemResult = await query.order('created_at', { ascending: false });
+    const items = unwrap(itemResult, 'No se pudo cargar el Catalogo') || [];
+    if (!items.length) return [];
+
+    const ids = items.map(item => item.id);
+    const photoResult = await client.from('catalog_item_photos')
+      .select('id,user_id,catalog_item_id,storage_path,mime_type,byte_size,sort_order,created_at')
+      .eq('user_id', userId)
+      .in('catalog_item_id', ids)
+      .is('deletion_requested_at', null)
+      .order('sort_order', { ascending: true });
+    const photos = unwrap(photoResult, 'No se pudieron cargar las fotografias') || [];
+    const signedPhotos = await Promise.all(photos.map(async photo => {
+      const signed = await client.storage.from(BUCKET).createSignedUrl(photo.storage_path, settings.signedUrlSeconds);
+      const data = unwrap(signed, 'No se pudo generar una vista temporal de la fotografia');
+      return Object.assign({}, photo, { signed_url: data.signedUrl });
+    }));
+    const byItem = new Map();
+    signedPhotos.forEach(photo => {
+      if (!byItem.has(photo.catalog_item_id)) byItem.set(photo.catalog_item_id, []);
+      byItem.get(photo.catalog_item_id).push(photo);
+    });
+    return items.map(item => Object.assign({}, item, { photos: byItem.get(item.id) || [] }));
+  }
+
+  async function uploadPhoto(itemId, file, sortOrder) {
+    const extension = validateCatalogPhotoFile(file);
+    const userId = await currentUserId();
+    await ensureOwnedActiveItem(itemId, userId);
+    const photoId = crypto.randomUUID();
+    const path = userId + '/' + itemId + '/' + photoId + '.' + extension;
+    const metadata = {
+      id: photoId,
+      catalog_item_id: itemId,
+      storage_path: path,
+      mime_type: file.type,
+      byte_size: file.size,
+      sort_order: Number.isSafeInteger(sortOrder) && sortOrder >= 0 ? sortOrder : 0
+    };
+
+    // Storage INSERT exige que exista primero el metadata autorizado.
+    const metadataResult = await client.from('catalog_item_photos')
+      .insert(metadata)
+      .select('id,user_id,catalog_item_id,storage_path,mime_type,byte_size,sort_order,created_at')
+      .single();
+    const savedMetadata = unwrap(metadataResult, 'No se pudo registrar la fotografia');
+
+    const upload = await client.storage.from(BUCKET).upload(path, file, {
+      contentType: file.type,
+      cacheControl: '3600',
+      upsert: false
+    });
+    if (upload && upload.error) {
+      let cleanupRequested = false;
+      let cleanupResult = null;
+      try {
+        const request = await client.rpc('request_catalog_photo_deletion', { p_photo_id: photoId });
+        if (!request || !request.error) {
+          cleanupRequested = true;
+          cleanupResult = await runCleanupWorker();
+        }
+      } catch (cleanupError) {
+        cleanupResult = { invoked: false, error: cleanupError.message || 'No se pudo solicitar la limpieza.' };
+      }
+      throw new CatalogRepositoryError(
+        'La fotografia no se pudo subir. ' + (cleanupRequested
+          ? 'Se solicito su limpieza segura; el estado puede quedar pendiente hasta que el worker este disponible.'
+          : 'No se pudo confirmar la limpieza automatica; la metadata se conserva para evitar dejar un objeto sin trazabilidad.'),
+        { cause: upload.error, cleanupRequested, cleanupResult, code: 'PHOTO_UPLOAD_FAILED' }
+      );
+    }
+
+    const signed = await client.storage.from(BUCKET).createSignedUrl(path, settings.signedUrlSeconds);
+    const signedData = unwrap(signed, 'La fotografia se subio, pero no se pudo generar su vista previa');
+    return Object.assign({}, savedMetadata, { signed_url: signedData.signedUrl });
+  }
+
+  async function removePhoto(photoId) {
+    if (!photoId) throw new TypeError('Falta el identificador de la fotografia.');
+    const request = await client.rpc('request_catalog_photo_deletion', { p_photo_id: photoId });
+    unwrap(request, 'No se pudo solicitar el borrado de la fotografia');
+    return runCleanupWorker();
+  }
+
+  async function deleteItem(itemId) {
+    if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
+    const request = await client.rpc('request_catalog_item_deletion', { p_item_id: itemId });
+    unwrap(request, 'No se pudo solicitar el borrado de la prenda');
+    return runCleanupWorker();
+  }
+
+  return Object.freeze({
+    createItem,
+    updateItem,
+    listItems,
+    uploadPhoto,
+    removePhoto,
+    deleteItem,
+    processPendingPhotoCleanup: runCleanupWorker
+  });
+}
+
+export const CATALOG_PHOTO_BUCKET = BUCKET;
+export const CATALOG_PHOTO_MAX_BYTES = MAX_PHOTO_BYTES;
