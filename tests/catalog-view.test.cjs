@@ -21,7 +21,7 @@ test('existing publisher saves the current garment and optional photo to the cat
   const publisher = read('js/features/publisher/garment-publisher.js');
   assert.match(html, /id="publisherSaveToCatalog"/);
   assert.match(publisher, /repository\.createItem\(/);
-  assert.match(publisher, /repository\\.uploadPhoto\\(pendingCatalogItemId, pendingCatalogPhoto, 0\\)/);
+  assert.match(publisher, /repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
   assert.match(publisher, /feritapp:catalog-item-saved/);
 });
 
