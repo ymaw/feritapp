@@ -106,7 +106,7 @@ export function initCatalogView() {
       }
       actions.appendChild(createAction('Eliminar definitivamente', 'catalog-delete-btn', async function() {
         const confirmed = window.confirm(
-          '¿Eliminar definitivamente esta prenda? La operación también elimina su venta vinculada, si existe, y solicita borrar todas sus fotografías. No se puede deshacer.'
+          '¿Eliminar definitivamente esta prenda? También se elimina su venta vinculada, incluso si está abonada o entregada; desaparece de Ventas, Entregas, Ranking y los totales del cliente. Se solicita borrar todas sus fotografías. No se puede deshacer.'
         );
         if (!confirmed) return;
         await runItemAction(async function() {
