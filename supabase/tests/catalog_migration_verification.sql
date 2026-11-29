@@ -92,13 +92,6 @@ BEGIN
   DELETE FROM storage.objects
   WHERE bucket_id='catalogo-prendas'
     AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg';
-  IF NOT EXISTS (
-    SELECT 1 FROM storage.objects
-    WHERE bucket_id='catalogo-prendas'
-      AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
-  ) THEN
-    RAISE EXCEPTION 'Active photo Storage object was unexpectedly deleted';
-  END IF;
 END $$;
 RESET ROLE;
 DO $$
@@ -110,7 +103,14 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Photo cleanup request did not create a durable pending job';
   END IF;
-END $$;
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.objects
+    WHERE bucket_id='catalogo-prendas'
+      AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
+  ) THEN
+    RAISE EXCEPTION 'Storage object was removed before trusted cleanup';
+  END IF;
+END $;
 SET ROLE authenticated;
 DO $$
 BEGIN
