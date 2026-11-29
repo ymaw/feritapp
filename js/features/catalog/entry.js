@@ -1,4 +1,5 @@
 import { createCatalogRepository } from './catalog-repository.js';
+import { initCatalogView } from './catalog-view.js';
 
 let activeClient = null;
 
@@ -14,4 +15,5 @@ function initializeCatalog(event) {
   }));
 }
 
+initCatalogView();
 window.addEventListener('feritapp:supabase-ready', initializeCatalog);
