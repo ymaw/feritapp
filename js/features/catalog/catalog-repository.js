@@ -165,9 +165,13 @@ export function createCatalogRepository(client, options) {
 
   async function listItems(options) {
     const userId = await currentUserId();
-    const includeArchived = Boolean(options && options.includeArchived);
+    const requestedStatus = options && options.lifecycleStatus;
+    const allowedStatuses = ['active', 'archived', 'all'];
+    const lifecycleStatus = requestedStatus && allowedStatuses.includes(requestedStatus)
+      ? requestedStatus : 'active';
     let query = client.from('catalog_items').select('*').eq('user_id', userId);
-    query = query.in('lifecycle_status', includeArchived ? ['active', 'archived'] : ['active']);
+    if (lifecycleStatus === 'all') query = query.in('lifecycle_status', ['active', 'archived']);
+    else query = query.eq('lifecycle_status', lifecycleStatus);
     const itemResult = await query.order('created_at', { ascending: false });
     const items = unwrap(itemResult, 'No se pudo cargar el Catalogo') || [];
     if (!items.length) return [];
@@ -191,6 +195,31 @@ export function createCatalogRepository(client, options) {
       byItem.get(photo.catalog_item_id).push(photo);
     });
     return items.map(item => Object.assign({}, item, { photos: byItem.get(item.id) || [] }));
+  }
+
+  async function setLifecycleStatus(itemId, lifecycleStatus) {
+    if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
+    if (lifecycleStatus !== 'active' && lifecycleStatus !== 'archived') {
+      throw new TypeError('El estado de la prenda no es valido.');
+    }
+    const userId = await currentUserId();
+    const result = await client.from('catalog_items')
+      .update({ lifecycle_status: lifecycleStatus, updated_at: new Date().toISOString() })
+      .eq('id', itemId)
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+    const item = unwrap(result, 'No se pudo actualizar el estado de la prenda');
+    if (!item) throw new CatalogRepositoryError('La prenda no existe o no se pudo actualizar.', { code: 'ITEM_NOT_FOUND' });
+    return item;
+  }
+
+  async function archiveItem(itemId) {
+    return setLifecycleStatus(itemId, 'archived');
+  }
+
+  async function restoreItem(itemId) {
+    return setLifecycleStatus(itemId, 'active');
   }
 
   async function uploadPhoto(itemId, file, sortOrder) {
@@ -263,6 +292,8 @@ export function createCatalogRepository(client, options) {
     createItem,
     updateItem,
     listItems,
+    archiveItem,
+    restoreItem,
     uploadPhoto,
     removePhoto,
     deleteItem,
