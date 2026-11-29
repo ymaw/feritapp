@@ -53,7 +53,7 @@ test('catalog repository receives the existing authenticated client without crea
   assert.doesNotMatch(entry, /createClient\s*\(/);
 });
 
-function createUploadClient(options) {
+function createJpegFile() {\n  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);\n  return { type: 'image/jpeg', size: 100, slice: () => ({ arrayBuffer: async () => bytes.buffer }) };\n}\n\nfunction createUploadClient(options) {
   const calls = [];
   const userId = '11111111-1111-4111-8111-111111111111';
   const itemId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -118,7 +118,7 @@ test('failed photo upload requests durable cleanup and invokes the worker withou
   const client = createUploadClient({ uploadError: true });
   const repository = catalog.createCatalogRepository(client);
   await assert.rejects(
-    repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', { type: 'image/jpeg', size: 100 }),
+    repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', createJpegFile()),
     error => error.code === 'PHOTO_UPLOAD_FAILED' && error.cleanupRequested === true
   );
   assert.deepEqual(client.calls, [
@@ -128,4 +128,27 @@ test('failed photo upload requests durable cleanup and invokes the worker withou
     'worker:catalog-photo-cleanup'
   ]);
   assert.equal(client.calls.some(call => call.includes('remove')), false);
+});
+
+test('photo signature verification rejects a declared MIME that does not match its bytes', async () => {
+  const fakePng = {
+    type: 'image/png',
+    size: 100,
+    slice: () => ({ arrayBuffer: async () => Uint8Array.from([0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0]).buffer })
+  };
+  await assert.rejects(catalog.verifyCatalogPhotoSignature(fakePng), /no coincide con su formato/);
+});
+
+test('photo signature verification accepts real JPEG, PNG and WebP headers', async () => {
+  const fixtures = [
+    ['image/jpeg', [0xff, 0xd8, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0], 'jpg'],
+    ['image/png', [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0], 'png'],
+    ['image/webp', [0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50], 'webp']
+  ];
+  for (const [type, header, expected] of fixtures) {
+    const bytes = Uint8Array.from(header);
+    assert.equal(await catalog.verifyCatalogPhotoSignature({
+      type, size: 100, slice: () => ({ arrayBuffer: async () => bytes.buffer })
+    }), expected);
+  }
 });
