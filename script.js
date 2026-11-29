@@ -954,6 +954,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function mapRowToSale(row){
     return {
       id: row.id,
+      catalog_item_id: row.catalog_item_id || null,
       fecha: row.fecha,
       semana_asignada: row.semana_asignada || null,
       cliente: row.cliente,
