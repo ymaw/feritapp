@@ -54,8 +54,11 @@ test('catalog repository receives the existing authenticated client without crea
 });
 
 function createJpegFile() {
-  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);\n  return { type: 'image/jpeg', size: 100, slice: () => ({ arrayBuffer: async () => bytes.buffer }) };
-}\n\nfunction createUploadClient(options) {
+  const bytes = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+  return { type: 'image/jpeg', size: 100, slice: () => ({ arrayBuffer: async () => bytes.buffer }) };
+}
+
+function createUploadClient(options) {
   const calls = [];
   const userId = '11111111-1111-4111-8111-111111111111';
   const itemId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
