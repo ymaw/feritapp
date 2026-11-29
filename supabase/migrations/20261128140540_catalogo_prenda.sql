@@ -348,9 +348,11 @@ create policy catalogo_prendas_delete_own
 
 -- Privileged photo cleanup primitives live outside exposed schemas. Clients can
 -- request cleanup only for their own records; only service_role can claim/finalize jobs.
--- These narrowly granted RPCs live in public so PostgREST/Edge Functions can call them.
--- Every SECURITY DEFINER function below has explicit EXECUTE grants; PUBLIC and anon
--- receive none. User-initiated operations validate auth.uid() inside the function.
+-- Privileged implementations stay in a non-exposed schema. Public RPC wrappers below
+-- are SECURITY INVOKER and have only role-specific EXECUTE grants.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated, service_role;
 alter table public.catalog_item_deletion_jobs
   add column status text not null default 'pending',
   add column claimed_at timestamptz null;
@@ -358,7 +360,7 @@ alter table public.catalog_item_deletion_jobs
   add constraint catalog_item_deletion_jobs_status
   check (status in ('pending', 'processing', 'completed', 'failed'));
 
-create or replace function public.request_catalog_photo_deletion(p_photo_id uuid)
+create or replace function private.request_catalog_photo_deletion(p_photo_id uuid)
 returns void
 language plpgsql
 security definer
@@ -393,7 +395,7 @@ begin
 end;
 $$;
 
-create or replace function public.request_catalog_item_deletion(p_item_id uuid)
+create or replace function private.request_catalog_item_deletion(p_item_id uuid)
 returns void
 language plpgsql
 security definer
@@ -428,7 +430,7 @@ begin
 end;
 $$;
 
-create or replace function public.claim_catalog_photo_deletion_jobs(p_limit integer default 20)
+create or replace function private.claim_catalog_photo_deletion_jobs(p_limit integer default 20, p_user_id uuid default null)
 returns table (
   id uuid, user_id uuid, catalog_item_id uuid, storage_path text, attempts integer
 )
@@ -440,6 +442,9 @@ begin
   if p_limit < 1 or p_limit > 100 then
     raise exception 'Invalid batch size' using errcode = '22023';
   end if;
+  if p_user_id is null then
+    raise exception 'A cleanup owner is required' using errcode = '22023';
+  end if;
 
   return query
   with candidates as (
@@ -448,6 +453,7 @@ begin
     where (job.status = 'pending'
         or (job.status = 'processing' and job.claimed_at < now() - interval '15 minutes'))
       and job.completed_at is null
+      and (p_user_id is null or job.user_id = p_user_id)
     order by job.created_at, job.id
     for update skip locked
     limit p_limit
@@ -462,7 +468,7 @@ begin
 end;
 $$;
 
-create or replace function public.complete_catalog_photo_deletion_job(p_job_id uuid)
+create or replace function private.complete_catalog_photo_deletion_job(p_job_id uuid)
 returns void
 language plpgsql
 security definer
@@ -490,7 +496,7 @@ begin
 end;
 $$;
 
-create or replace function public.fail_catalog_photo_deletion_job(p_job_id uuid, p_error text)
+create or replace function private.fail_catalog_photo_deletion_job(p_job_id uuid, p_error text)
 returns void
 language plpgsql
 security definer
@@ -509,14 +515,53 @@ begin
 end;
 $$;
 
+revoke all on function private.request_catalog_photo_deletion(uuid) from public, anon, authenticated;
+revoke all on function private.request_catalog_item_deletion(uuid) from public, anon, authenticated;
+revoke all on function private.claim_catalog_photo_deletion_jobs(integer) from public, anon, authenticated;
+revoke all on function private.complete_catalog_photo_deletion_job(uuid) from public, anon, authenticated;
+revoke all on function private.fail_catalog_photo_deletion_job(uuid, text) from public, anon, authenticated;
+grant execute on function private.request_catalog_photo_deletion(uuid) to authenticated;
+grant execute on function private.request_catalog_item_deletion(uuid) to authenticated;
+grant execute on function private.claim_catalog_photo_deletion_jobs(integer) to service_role;
+grant execute on function private.complete_catalog_photo_deletion_job(uuid) to service_role;
+grant execute on function private.fail_catalog_photo_deletion_job(uuid, text) to service_role;
+
+-- PostgREST entry points: invoker context is preserved; privilege escalation is
+-- confined to the private implementations and cannot be reached via an exposed schema.
+create or replace function public.request_catalog_photo_deletion(p_photo_id uuid)
+returns void language sql security invoker set search_path = ''
+as $$ select private.request_catalog_photo_deletion(p_photo_id); $$;
+
+create or replace function public.request_catalog_item_deletion(p_item_id uuid)
+returns void language sql security invoker set search_path = ''
+as $$ select private.request_catalog_item_deletion(p_item_id); $$;
+
+create or replace function public.claim_catalog_photo_deletion_jobs(
+  p_limit integer default 20,
+  p_user_id uuid default null
+)
+returns table (
+  id uuid, user_id uuid, catalog_item_id uuid, storage_path text, attempts integer
+)
+language sql security invoker set search_path = ''
+as $$ select * from private.claim_catalog_photo_deletion_jobs(p_limit, p_user_id); $$;
+
+create or replace function public.complete_catalog_photo_deletion_job(p_job_id uuid)
+returns void language sql security invoker set search_path = ''
+as $$ select private.complete_catalog_photo_deletion_job(p_job_id); $$;
+
+create or replace function public.fail_catalog_photo_deletion_job(p_job_id uuid, p_error text)
+returns void language sql security invoker set search_path = ''
+as $$ select private.fail_catalog_photo_deletion_job(p_job_id, p_error); $$;
+
 revoke all on function public.request_catalog_photo_deletion(uuid) from public, anon, authenticated;
 revoke all on function public.request_catalog_item_deletion(uuid) from public, anon, authenticated;
-revoke all on function public.claim_catalog_photo_deletion_jobs(integer) from public, anon, authenticated;
+revoke all on function public.claim_catalog_photo_deletion_jobs(integer, uuid) from public, anon, authenticated;
 revoke all on function public.complete_catalog_photo_deletion_job(uuid) from public, anon, authenticated;
 revoke all on function public.fail_catalog_photo_deletion_job(uuid, text) from public, anon, authenticated;
 grant execute on function public.request_catalog_photo_deletion(uuid) to authenticated;
 grant execute on function public.request_catalog_item_deletion(uuid) to authenticated;
-grant execute on function public.claim_catalog_photo_deletion_jobs(integer) to service_role;
+grant execute on function public.claim_catalog_photo_deletion_jobs(integer, uuid) to service_role;
 grant execute on function public.complete_catalog_photo_deletion_job(uuid) to service_role;
 grant execute on function public.fail_catalog_photo_deletion_job(uuid, text) to service_role;
 
