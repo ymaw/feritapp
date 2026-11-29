@@ -1070,6 +1070,10 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
 
+  window.addEventListener('feritapp:sales-reload-requested', function(){
+    if(entered) loadSales();
+  });
+
   /* ---------------- Notas personales ---------------- */
   let notesCache = [];
   let notesClients = [];
