@@ -164,19 +164,29 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.catalog_item_deletion_jobs WHERE catalog_item_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND completed_at IS NULL) THEN
     RAISE EXCEPTION 'Storage cleanup job did not survive catalog item deletion';
   END IF;
-END $$;
+  IF NOT EXISTS (
+    SELECT 1 FROM storage.objects
+    WHERE bucket_id='catalogo-prendas'
+      AND name='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
+  ) THEN
+    RAISE EXCEPTION 'Catalog deletion removed Storage before the worker ran';
+  END IF;
+END $;
 
--- Only the trusted worker role can claim jobs; failed Storage removal is retryable.
+-- Only the trusted worker role can claim jobs; failures retry and success finalizes.
 SET ROLE service_role;
 DO $$
-DECLARE v_job uuid;
+DECLARE
+  v_job uuid;
+  v_path text;
 BEGIN
-  SELECT id INTO v_job
+  SELECT id, storage_path INTO v_job, v_path
   FROM public.claim_catalog_photo_deletion_jobs(10)
   LIMIT 1;
   IF v_job IS NULL THEN
     RAISE EXCEPTION 'Trusted worker could not claim a pending cleanup job';
   END IF;
+
   PERFORM public.fail_catalog_photo_deletion_job(v_job, 'simulated Storage failure');
   IF NOT EXISTS (
     SELECT 1 FROM public.catalog_item_deletion_jobs
@@ -184,6 +194,31 @@ BEGIN
       AND attempts=1 AND last_error='simulated Storage failure'
   ) THEN
     RAISE EXCEPTION 'Failed cleanup job was not returned to retryable state';
+  END IF;
+
+  SELECT id, storage_path INTO v_job, v_path
+  FROM public.claim_catalog_photo_deletion_jobs(10)
+  LIMIT 1;
+  IF v_job IS NULL THEN
+    RAISE EXCEPTION 'Worker could not reclaim a retryable cleanup job';
+  END IF;
+
+  DELETE FROM storage.objects
+  WHERE bucket_id='catalogo-prendas' AND name=v_path;
+  PERFORM public.complete_catalog_photo_deletion_job(v_job);
+
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_item_deletion_jobs
+    WHERE id=v_job AND status='completed' AND completed_at IS NOT NULL
+      AND attempts=2
+  ) THEN
+    RAISE EXCEPTION 'Successful cleanup did not finalize its durable job';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM storage.objects
+    WHERE bucket_id='catalogo-prendas' AND name=v_path
+  ) THEN
+    RAISE EXCEPTION 'Storage object remained after successful cleanup';
   END IF;
 END $$;
 RESET ROLE;
