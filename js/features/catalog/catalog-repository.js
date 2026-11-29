@@ -79,6 +79,28 @@ export function validateCatalogPhotoFile(file) {
   return PHOTO_TYPES[file.type];
 }
 
+export async function verifyCatalogPhotoSignature(file) {
+  const extension = validateCatalogPhotoFile(file);
+  if (typeof file.slice !== 'function') {
+    throw new TypeError('No se pudo verificar el contenido real de la fotografia.');
+  }
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const isJpeg = extension === 'jpg'
+    && header.length >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+  const isPng = extension === 'png'
+    && header.length >= 8
+    && header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4e && header[3] === 0x47
+    && header[4] === 0x0d && header[5] === 0x0a && header[6] === 0x1a && header[7] === 0x0a;
+  const isWebp = extension === 'webp'
+    && header.length >= 12
+    && String.fromCharCode(...header.slice(0, 4)) === 'RIFF'
+    && String.fromCharCode(...header.slice(8, 12)) === 'WEBP';
+  if (!isJpeg && !isPng && !isWebp) {
+    throw new TypeError('El contenido de la fotografia no coincide con su formato declarado.');
+  }
+  return extension;
+}
+
 export function createCatalogRepository(client, options) {
   requireClient(client);
   const settings = Object.assign({ signedUrlSeconds: 300 }, options || {});
@@ -172,7 +194,7 @@ export function createCatalogRepository(client, options) {
   }
 
   async function uploadPhoto(itemId, file, sortOrder) {
-    const extension = validateCatalogPhotoFile(file);
+    const extension = await verifyCatalogPhotoSignature(file);
     const userId = await currentUserId();
     await ensureOwnedActiveItem(itemId, userId);
     const photoId = crypto.randomUUID();
