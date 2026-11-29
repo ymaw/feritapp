@@ -34,7 +34,7 @@ test('repository exposes only explicit catalog operations and the private bucket
   };
   const repository = catalog.createCatalogRepository(client);
   assert.deepEqual(Object.keys(repository).sort(), [
-    'archiveItem', 'createItem', 'deleteItem', 'listItems', 'processPendingPhotoCleanup',
+    'archiveItem', 'assignItem', 'createItem', 'deleteItem', 'listItems', 'processPendingPhotoCleanup',
     'removePhoto', 'restoreItem', 'setPublicationStatus', 'updateItem', 'uploadPhoto'
   ]);
   assert.equal(catalog.CATALOG_PHOTO_BUCKET, 'catalogo-prendas');
@@ -283,4 +283,30 @@ test('catalog repository loads linked sales as read-only metadata', () => {
   assert.match(source, /from\('sales'\)/);
   assert.match(source, /select\('id,catalog_item_id,cliente,pagado,entregado/);
   assert.match(source, /sale: saleByItem\.get\(item\.id\) \|\| null/);
+});
+
+
+test('assignItem calls the authenticated atomic assignment RPC and verifies its owner', async () => {
+  const itemId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const userId = '11111111-1111-4111-8111-111111111111';
+  let rpcCall = null;
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: userId } }, error: null }) },
+    from() {},
+    storage: { from() {} },
+    functions: { invoke() {} },
+    rpc: async (name, args) => {
+      rpcCall = { name, args };
+      return {
+        data: { id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', user_id: userId, catalog_item_id: itemId },
+        error: null
+      };
+    }
+  };
+  const repository = catalog.createCatalogRepository(client);
+  const sale = await repository.assignItem(itemId, '  Cliente Nuevo  ');
+  assert.equal(rpcCall.name, 'assign_catalog_item');
+  assert.deepEqual(rpcCall.args, { p_item_id: itemId, p_client_name: 'Cliente Nuevo' });
+  assert.equal(sale.catalog_item_id, itemId);
+  await assert.rejects(() => repository.assignItem(itemId, '  '), /nombre del cliente/);
 });
