@@ -81,8 +81,8 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
 test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
-  assert.match(html, /script\.js\?v=12\.140/);
-  assert.match(html, /publisher\/entry\.js\?v=4/);
+  assert.match(html, /script\.js\?v=12\.142/);
+  assert.match(html, /publisher\/entry\.js\?v=6/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
   assert.match(entry, /catalog-view\.js\?v=9/);
 });
@@ -123,5 +123,5 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=10/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=12/);
 });
