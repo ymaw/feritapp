@@ -229,7 +229,7 @@ test('voice bars follow speech-recognition events and stop with the dictation se
 test('publisher reuses the New Sale speech recognition flow and keeps transcript editable before interpretation', async ({ page }) => {
   await openAuthenticatedApp(page);
   await expect(page.locator('#publisherDictationStart')).toBeEnabled();
-  await expect(page.locator('#publisherDictationStatus')).toContainText('Dictá los datos de la prenda y completá sus campos automáticamente.');
+  await expect(page.locator('#publisherDictationStatus')).toContainText('Dictá la prenda y revisá los datos sugeridos.');
   await page.locator('#publisherDictationStart').click();
   await expect(page.locator('#publisherDictationStop')).toBeEnabled();
   expect(await page.evaluate(() => {
@@ -311,7 +311,7 @@ test('dictation normalizes noisy size labels, numeric brand names and apocopated
   await openAuthenticatedApp(page);
   await page.locator('#publisherTranscript').fill('Pantalón negro, marca cuarenta y siete street, taye veintiún, cintura cuarenta y uno centímetros.');
   await page.locator('#publisherUseTranscript').click();
-  await expect(page.locator('#publisherBrand')).toHaveValue('47 street');
+  await expect(page.locator('#publisherBrand')).toHaveValue('47 Street');
   await expect(page.locator('#publisherSize')).toHaveValue('21');
   await expect(page.locator('#publisherWaist')).toHaveValue('41');
 });
@@ -367,7 +367,7 @@ test('dictation maps dress measurements including sisa and keeps grouped ARS pri
 
   await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
   await expect(page.locator('#publisherGarmentName')).toHaveValue(/vestido negro/i);
-  await expect(page.locator('#publisherBrand')).toHaveValue('osira');
+  await expect(page.locator('#publisherBrand')).toHaveValue('Osira');
   await expect(page.locator('#publisherSize')).toHaveValue('2');
   await expect(page.locator('#publisherLength')).toHaveValue('37');
   await expect(page.locator('#publisherSisa')).toHaveValue('25');
@@ -387,7 +387,7 @@ test('dictation keeps grouped currency price intact before following observation
 
   await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
   await expect(page.locator('#publisherGarmentName')).toHaveValue(/vestido negro/i);
-  await expect(page.locator('#publisherBrand')).toHaveValue('cociuco');
+  await expect(page.locator('#publisherBrand')).toHaveValue('Cociuco');
   await expect(page.locator('#publisherSize')).toHaveValue('2');
   await expect(page.locator('#publisherSisa')).toHaveValue('35');
   await expect(page.locator('#publisherLength')).toHaveValue('102');
@@ -548,7 +548,7 @@ test('dictation separates garment names from positive descriptions, details and 
   await interpret.click();
   await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
   await expect(garment).toHaveValue('Vestido negro');
-  await expect(observations).toHaveValue('es muy hermoso, tiene un detalle en el bolsillo izquierdo y le falta un botón');
+  await expect(observations).toHaveValue('Es muy hermoso, tiene un detalle en el bolsillo izquierdo y le falta un botón');
 
   await transcript.fill('Camisa blanca tiene una pequeña mancha en el puño derecho.');
   await interpret.click();
