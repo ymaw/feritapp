@@ -536,7 +536,9 @@ revoke all on function private.sync_catalog_item_from_sale() from public, anon, 
 
 alter table public.catalog_item_deletion_jobs
   add column status text not null default 'pending',
-  add column claimed_at timestamptz null;
+  add column claimed_at timestamptz null,
+  -- Delay first cleanup so an upload that timed out locally can still finish remotely.
+  add column available_at timestamptz not null default (now() + interval '2 minutes');
 alter table public.catalog_item_deletion_jobs
   add constraint catalog_item_deletion_jobs_status
   check (status in ('pending', 'processing', 'completed', 'failed'));
@@ -631,8 +633,10 @@ begin
   with candidates as (
     select job.id
     from public.catalog_item_deletion_jobs job
-    where (job.status = 'pending'
-        or (job.status = 'processing' and job.claimed_at < now() - interval '15 minutes'))
+    where (
+        (job.status = 'pending' and job.available_at <= now())
+        or (job.status = 'processing' and job.claimed_at < now() - interval '15 minutes')
+      )
       and job.completed_at is null
       and (p_user_id is null or job.user_id = p_user_id)
     order by job.created_at, job.id
@@ -685,8 +689,11 @@ set search_path = ''
 as $$
 begin
   update public.catalog_item_deletion_jobs
-  set status = case when attempts >= 8 then 'failed' else 'pending' end,
+  set status = 'pending',
       claimed_at = null,
+      -- Keep retrying indefinitely with bounded exponential backoff (2–256 min).
+      -- A failed attempt never strands a user's private photo permanently.
+      available_at = now() + make_interval(mins => least(256, (2 ^ least(attempts, 8))::integer)),
       last_error = left(coalesce(p_error, 'Storage cleanup failed'), 1000)
   where id = p_job_id and status = 'processing';
 
