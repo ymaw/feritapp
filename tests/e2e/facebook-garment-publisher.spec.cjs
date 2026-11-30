@@ -234,7 +234,7 @@ test('voice bars follow speech-recognition events and stop with the dictation se
       { 0: { transcript: 'Pantalón negro' }, isFinal: false }
     ] });
   });
-  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz reconocida');
+  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz detectada por el reconocedor');
   await expect(visualizer).toHaveClass(/is-speaking/);
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
