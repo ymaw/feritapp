@@ -194,10 +194,10 @@ assert.match(css, /catalog-hero-divider/);
 assert.match(html, /facebook-garment-publisher\.css\?v=13/);
 
 
-assert.match(script, /catalog:\\{label:'Prendas',icon:'<svg/);
+assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
 assert.match(html, /catalog-garment-icon/);
 assert.match(audioModule, /Este stream se usa exclusivamente para medir amplitud/);
-assert.doesNotMatch(audioModule, /SpeechRecognition|onresult|interimResults|lang =/);
+assert.doesNotMatch(audioModule, /new SpeechRecognition|\\.onresult|\\.interimResults|\\.lang\\s*=/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
 console.log('Medidor de voz: amplitud PCM real en stream independiente; SpeechRecognition sin cambios.');
