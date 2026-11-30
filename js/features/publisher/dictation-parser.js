@@ -156,8 +156,88 @@ export function parseGarmentDictation(transcript) {
     if (!match) return [];
     if (order === 'number-before-label') {
       const prefix = numericText.slice(0, match.index);
-      const segmentStart = Math.max(prefix.lastIndexOf(','), prefix.lastIndexOf(';'), prefix.lastIndexOf('.')) + 1;
-      if (measurementLabelPattern.test(prefix.slice(segmentStart))) return [];
+      const precedingLabels = Array.from(prefix.matchAll(new RegExp(measurementLabelSource, 'gi')));
+      const previousLabel = precedingLabels[precedingLabels.length - 1];
+      if (previousLabel) {
+        const beforeLabel = prefix.slice(0, previousLabel.index);
+        const afterLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
+        const numberBeforeLabel = new RegExp(NUMBER_CAPTURE + '\\\\s*(?:cm|centimetros?)?\\\\s+de\\\\s*
+    return [{ key, match, index: match.index }];
+  }).sort((a, b) => a.index - b.index);
+  for (const { key, match } of measurementMatches) {
+    if (!result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
+  }
+
+  let remainder = text;
+  const removals = [
+    brandExpression,
+    sizeExpression,
+    PRICE_EXPRESSION,
+    ...measurementNames.flatMap(([key, label]) => [
+      new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?', 'iu'),
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label, 'iu'),
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label, 'iu')
+    ])
+  ];
+  for (const expression of removals) remainder = remainder.replace(expression, ' ');
+  if (categoryRule) {
+    const garmentPrefix = result.garmentName || categoryRule[1];
+    const normalizedRemainder = remainder.trimStart();
+    if (normalizedRemainder.toLocaleLowerCase('es').startsWith(garmentPrefix.toLocaleLowerCase('es'))) {
+      remainder = normalizedRemainder.slice(garmentPrefix.length);
+    }
+  }
+  remainder = remainder.replace(/\bmedidas?\b/giu, ' ');
+  remainder = remainder.replace(/\bde(?:\s+de)+\b/giu, 'de');
+  remainder = remainder.replace(/^\s*(?:de|del|y|con)\b\s*/i, ' ');
+  remainder = remainder.replace(/\s+\b(?:de|del|y|con)\b\s*$/i, ' ');
+  remainder = remainder.replace(/^\s*(?:es\s+)?(?:un|una|el|la)\s+/i, ' ');
+  remainder = remainder.replace(/\b(?:y|con)\s*(?=[,.;])/gi, ' ');
+  result.observations = capitalizeFirstWord(clean(remainder));
+  return result;
+}
+, 'i').test(beforeLabel);
+        const numberAfterLabel = new RegExp(NUMBER_CAPTURE + '\\\\s*(?:cm|centimetros?)?\\\\s*
+    return [{ key, match, index: match.index }];
+  }).sort((a, b) => a.index - b.index);
+  for (const { key, match } of measurementMatches) {
+    if (!result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
+  }
+
+  let remainder = text;
+  const removals = [
+    brandExpression,
+    sizeExpression,
+    PRICE_EXPRESSION,
+    ...measurementNames.flatMap(([key, label]) => [
+      new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?', 'iu'),
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label, 'iu'),
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label, 'iu')
+    ])
+  ];
+  for (const expression of removals) remainder = remainder.replace(expression, ' ');
+  if (categoryRule) {
+    const garmentPrefix = result.garmentName || categoryRule[1];
+    const normalizedRemainder = remainder.trimStart();
+    if (normalizedRemainder.toLocaleLowerCase('es').startsWith(garmentPrefix.toLocaleLowerCase('es'))) {
+      remainder = normalizedRemainder.slice(garmentPrefix.length);
+    }
+  }
+  remainder = remainder.replace(/\bmedidas?\b/giu, ' ');
+  remainder = remainder.replace(/\bde(?:\s+de)+\b/giu, 'de');
+  remainder = remainder.replace(/^\s*(?:de|del|y|con)\b\s*/i, ' ');
+  remainder = remainder.replace(/\s+\b(?:de|del|y|con)\b\s*$/i, ' ');
+  remainder = remainder.replace(/^\s*(?:es\s+)?(?:un|una|el|la)\s+/i, ' ');
+  remainder = remainder.replace(/\b(?:y|con)\s*(?=[,.;])/gi, ' ');
+  result.observations = capitalizeFirstWord(clean(remainder));
+  return result;
+}
+, 'i').test(afterLabel);
+        // No reasignar el valor de una etiqueta anterior ("tiro 38 cm de alto"),
+        // pero permitir una nueva medida si la etiqueta previa ya tenía su propio valor
+        // antes de ella ("80 cm de cadera y 100 cm de largo").
+        if (!numberBeforeLabel && !numberAfterLabel) return [];
+      }
     }
     return [{ key, match, index: match.index }];
   }).sort((a, b) => a.index - b.index);
