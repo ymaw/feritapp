@@ -144,14 +144,22 @@ export function parseGarmentDictation(transcript) {
     ['height', '(?:el\\s+)?(?:alto|altura)'],
     ['shoulders', '(?:los\\s+)?hombros?']
   ];
+  const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
+  const measurementLabelPattern = new RegExp('\\b(?:' + measurementLabelSource + ')\\b', 'i');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
-    [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i')],
-    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')],
-    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+de\\s+' + label + measurementBoundary, 'i')]
+    [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i'), 'label-before-number'],
+    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i'), 'number-before-label'],
+    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+de\\s+' + label + measurementBoundary, 'i'), 'number-before-label']
   ]);
-  const measurementMatches = measurementExpressions.flatMap(([key, expression]) => {
+  const measurementMatches = measurementExpressions.flatMap(([key, expression, order]) => {
     const match = expression.exec(numericText);
-    return match ? [{ key, match, index: match.index }] : [];
+    if (!match) return [];
+    if (order === 'number-before-label') {
+      const prefix = numericText.slice(0, match.index);
+      const segmentStart = Math.max(prefix.lastIndexOf(','), prefix.lastIndexOf(';'), prefix.lastIndexOf('.')) + 1;
+      if (measurementLabelPattern.test(prefix.slice(segmentStart))) return [];
+    }
+    return [{ key, match, index: match.index }];
   }).sort((a, b) => a.index - b.index);
   for (const { key, match } of measurementMatches) {
     if (!result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
