@@ -26,8 +26,14 @@ export function initCatalogView() {
     const publisherPanel = document.getElementById('viewPublisher');
     const stockPanel = root.querySelector('.catalog-stock-panel');
     const isPublisher = tab === 'publisher';
-    if (publisherPanel) publisherPanel.style.display = isPublisher ? 'block' : 'none';
-    if (stockPanel) stockPanel.style.display = isPublisher ? 'none' : 'block';
+    if (publisherPanel) {
+      publisherPanel.hidden = !isPublisher;
+      publisherPanel.style.setProperty('display', isPublisher ? 'block' : 'none', 'important');
+    }
+    if (stockPanel) {
+      stockPanel.hidden = isPublisher;
+      stockPanel.style.setProperty('display', isPublisher ? 'none' : 'block', 'important');
+    }
     root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
       const selected = button.getAttribute('data-catalog-tab') === tab;
       button.classList.toggle('active', selected);
