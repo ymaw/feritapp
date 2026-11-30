@@ -160,9 +160,9 @@ export function parseGarmentDictation(transcript) {
       if (previousLabel) {
         const beforeLabel = prefix.slice(0, previousLabel.index);
         const afterLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
-        const spokenOrNumericValue = '(?:' + NUMBER_PHRASE_SOURCE + '|\\\\d+(?:[,.]\\\\d+)?)';
-        const valueBeforeLabel = new RegExp(spokenOrNumericValue + '(?:\\\\s*(?:cm|centimetros?))?\\\\s+de\\\\s*$', 'i').test(beforeLabel);
-        const valueAfterLabel = new RegExp(spokenOrNumericValue + '(?:\\\\s*(?:cm|centimetros?))?\\\\s*$', 'i').test(afterLabel);
+        const spokenOrNumericValue = '(?:' + NUMBER_PHRASE_SOURCE + '|\\d+(?:[,.]\\d+)?)';
+        const valueBeforeLabel = new RegExp(spokenOrNumericValue + '(?:\\s*(?:cm|centimetros?))?\\s+de\\s*$', 'i').test(beforeLabel);
+        const valueAfterLabel = new RegExp(spokenOrNumericValue + '(?:\\s*(?:cm|centimetros?))?\\s*$', 'i').test(afterLabel);
         // Solo bloquear si la etiqueta anterior todavía no tiene un valor propio.
         // Así no se reutiliza "38" en "tiro 38 cm de alto", pero sí se acepta
         // "80 cm de cadera y 100 cm de largo" o "cadera 35, 38 de tiro".
@@ -204,7 +204,7 @@ export function parseGarmentDictation(transcript) {
   return result;
 }
 , 'i').test(beforeLabel);
-        const numberAfterLabel = new RegExp(NUMBER_CAPTURE + '\\\\s*(?:cm|centimetros?)?\\\\s*
+        const numberAfterLabel = new RegExp(NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)?\\s*
     return [{ key, match, index: match.index }];
   }).sort((a, b) => a.index - b.index);
   for (const { key, match } of measurementMatches) {
