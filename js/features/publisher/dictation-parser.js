@@ -145,7 +145,6 @@ export function parseGarmentDictation(transcript) {
     ['shoulders', '(?:los\\s+)?hombros?']
   ];
   const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
-  const measurementLabelPattern = new RegExp('\\b(?:' + measurementLabelSource + ')\\b', 'i');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
     [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i'), 'label-before-number'],
     [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i'), 'number-before-label'],
@@ -159,14 +158,13 @@ export function parseGarmentDictation(transcript) {
       const precedingLabels = Array.from(prefix.matchAll(new RegExp(measurementLabelSource, 'gi')));
       const previousLabel = precedingLabels[precedingLabels.length - 1];
       if (previousLabel) {
-        const beforeLabel = prefix.slice(0, previousLabel.index);
-        const afterLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
-        const numberBeforeLabel = new RegExp(NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)?\\s+de\\s*' + '$', 'i').test(beforeLabel);
-        const numberAfterLabel = new RegExp(NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)?\\s*' + '$', 'i').test(afterLabel);
-        // No reasignar el valor de una etiqueta anterior (\"tiro 38 cm de alto\"),
-        // pero permitir una nueva medida si la etiqueta previa ya tenía su propio valor
-        // antes de ella (\"80 cm de cadera y 100 cm de largo\").
-        if (!numberBeforeLabel && !numberAfterLabel) return [];
+        const textAfterPreviousLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
+        const hasUnassignedNumberAfterPreviousLabel = new RegExp(NUMBER_CAPTURE, 'i').test(textAfterPreviousLabel);
+        // Evitar reutilizar el número de una medida anterior:
+        // "tiro 38 cm de alto" no debe convertir 38 en Alto.
+        // En cambio, "80 cm de cadera y 100 cm de largo" y
+        // "cadera 35, 38 de tiro" contienen un nuevo número después de la etiqueta previa.
+        if (hasUnassignedNumberAfterPreviousLabel) return [];
       }
     }
     return [{ key, match, index: match.index }];
