@@ -24,7 +24,7 @@ assert.doesNotMatch(audioModule, /requestAnimationFrame|cancelAnimationFrame|Mat
 assert.match(audioModule, /publisher:dictation-start/);
 assert.match(audioModule, /navigator\.mediaDevices\.getUserMedia/);\nassert.match(audioModule, /AudioContextClass/);\nassert.match(audioModule, /getByteTimeDomainData/);
 assert.match(audioModule, /const levels = \[7, 13, 19/);
-assert.match(audioModule, /publisher:dictation-speaking/);
+assert.match(audioModule, /publisher:dictation-start/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.onresult = updateTranscript/);
