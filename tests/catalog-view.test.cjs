@@ -125,7 +125,7 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=13/);
+  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=15/);
 });
 
 
