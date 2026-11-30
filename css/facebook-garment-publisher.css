@@ -661,3 +661,67 @@
     min-width: 0;
   }
 }
+
+
+/* Encabezado de Publicador con el mismo componente visual que Stock y Archivadas. */
+#viewCatalog .catalog-hero,
+#viewCatalog #viewPublisher > .publisher-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: min(1120px, calc(100% - 60px));
+  max-width: 1120px;
+  margin: 22px auto 18px;
+  padding: 15px 18px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgba(20,16,40,.06);
+}
+#viewCatalog .catalog-hero .sales-heading-mark,
+#viewCatalog #viewPublisher > .publisher-hero .sales-heading-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(var(--primary-rgb),.13);
+  color: var(--primary-soft);
+  font-size: calc(22px * var(--font-scale,1));
+}
+#viewCatalog .catalog-hero h2,
+#viewCatalog #viewPublisher > .publisher-hero h2 {
+  margin: 0 0 3px;
+  color: var(--text);
+  font-size: calc(clamp(18px,2vw,22px) * var(--font-scale,1));
+  line-height: 1.2;
+}
+#viewCatalog .catalog-hero p,
+#viewCatalog #viewPublisher > .publisher-hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--font-scale,1));
+  line-height: 1.35;
+}
+@media (max-width: 640px) {
+  #viewCatalog .catalog-hero,
+  #viewCatalog #viewPublisher > .publisher-hero {
+    align-items: flex-start;
+    gap: 11px;
+    padding: 15px;
+  }
+  #viewCatalog .catalog-hero .sales-heading-mark,
+  #viewCatalog #viewPublisher > .publisher-hero .sales-heading-mark {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    font-size: calc(20px * var(--font-scale,1));
+  }
+  #viewCatalog .catalog-hero p,
+  #viewCatalog #viewPublisher > .publisher-hero p {
+    font-size: calc(12px * var(--font-scale,1));
+  }
+}
