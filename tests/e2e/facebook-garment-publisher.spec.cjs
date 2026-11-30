@@ -216,15 +216,7 @@ test('mobile preview stays inline below the editor without opening a modal', asy
 
 test('voice bars follow speech-recognition events and stop with the dictation session', async ({ page }) => {
   await openAuthenticatedApp(page);
-  await page.evaluate(() => {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        configurable: true,
-        value: async () => { throw new Error('Audio input intentionally unavailable for deterministic fallback coverage'); }
-      });
-    }
-  });
-  await page.locator('#publisherDictationStart').click();
+    await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
   await expect(visualizer).toHaveClass(/is-active/);
   await expect(visualizer).toHaveClass(/is-listening/);
@@ -234,7 +226,7 @@ test('voice bars follow speech-recognition events and stop with the dictation se
       { 0: { transcript: 'Pantalón negro' }, isFinal: false }
     ] });
   });
-  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz detectada por el reconocedor');
+  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz detectada · dictando');
   await expect(visualizer).toHaveClass(/is-speaking/);
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
@@ -526,7 +518,7 @@ test('voice visualizer switches from listening to speech and back using recognit
     ] });
   });
   await expect(visualizer).toHaveClass(/is-speaking/);
-  await expect(page.locator('#publisherAudioLevel')).toContainText(/Voz reconocida|esperando voz|no se pudo medir/i);
+  await expect(page.locator('#publisherAudioLevel')).toContainText(/Voz detectada · dictando|esperando que hables/i);
   await expect(visualizer).toHaveClass(/is-listening/, { timeout: 2500 });
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
