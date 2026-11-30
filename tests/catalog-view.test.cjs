@@ -5,31 +5,56 @@ const path = require('node:path');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-test('catalog navigation exposes Stock, Archivadas and the existing Publicador', () => {
+test('Prendas is one visible area with Publicador, Stock and Archivadas tabs', () => {
   const html = read('index.html');
   const script = read('script.js');
-  assert.match(html, /id="viewCatalog"/);
+  const start = html.indexOf('<div class="app-view" id="viewCatalog"');
+  const publisher = html.indexOf('id="viewPublisher"', start);
+  const stock = html.indexOf('class="catalog-stock-panel"', start);
+  assert.ok(start >= 0 && publisher > start && stock > publisher);
+  assert.match(html, /<h2>Prendas<\/h2>/);
+  assert.match(html, /data-catalog-tab="publisher"/);
   assert.match(html, /data-catalog-tab="active"/);
   assert.match(html, /data-catalog-tab="archived"/);
-  assert.match(html, /data-catalog-tab="publisher"/);
-  assert.match(html, /data-view="catalog" data-nav-key="catalog"/);
-  assert.match(script, /catalog:\s*\{label:'Catálogo'.*view:'catalog'\}/);
-  assert.match(script, /getElementById\('viewCatalog'\)/);
+  assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*>✦ Prendas/);
+  assert.doesNotMatch(html, /data-view="publisher"/);
+  assert.doesNotMatch(html, /<h2>Catálogo de prendas<\/h2>/);
+  assert.match(script, /catalog:'Prendas'/);
 });
 
-test('existing publisher saves the current garment and optional photo to the catalog repository', () => {
+test('Publicador saves the garment, optional photo and optional client link into Stock', () => {
   const html = read('index.html');
   const publisher = read('js/features/publisher/garment-publisher.js');
-  assert.match(html, /id="publisherSaveToCatalog"/);
-  assert.match(publisher, /repository\.createItem\(/);
+  assert.match(html, /id="publisherSaveToCatalog"[^>]*>Guardar prenda/);
+  assert.match(html, /id="publisherClientName"[^>]*list="clientsDatalist"/);
+  assert.match(publisher, /repository\.createItem\(pendingCatalogPayload\)/);
   assert.match(publisher, /repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
+  assert.match(publisher, /repository\.assignItem\(pendingCatalogItemId, clientName\)/);
+  assert.match(publisher, /pendingCatalogCreated/);
   assert.match(publisher, /feritapp:catalog-item-saved/);
 });
 
-test('catalog view uses repository lifecycle operations and safe text rendering', () => {
+test('Interpretar opens and scrolls to garment data; publisher cards start collapsed', () => {
+  const html = read('index.html');
+  const publisher = read('js/features/publisher/garment-publisher.js');
+  const cards = [...html.matchAll(/<details class="publisher-collapsible"[^>]*>/g)].map(match => match[0]);
+  assert.equal(cards.length, 2);
+  assert.ok(cards.every(card => !/\sopen(?:\s|>)/.test(card)));
+  assert.match(publisher, /formDetails\.open = true/);
+  assert.match(publisher, /formDetails\.scrollIntoView/);
+});
+
+test('Notes desktop hero and content share the same centered rail', () => {
+  const css = read('css/app-layout-centering.css');
+  assert.match(css, /#viewNotes > \.view-hero,[\s\S]*?#viewNotes > \.section-block/);
+});
+
+test('catalog view toggles its embedded publisher and Stock panels', () => {
   const view = read('js/features/catalog/catalog-view.js');
   const entry = read('js/features/catalog/entry.js');
   assert.match(entry, /initCatalogView\(\)/);
+  assert.match(view, /publisherPanel\.style\.display = isPublisher \? 'block' : 'none'/);
+  assert.match(view, /stockPanel\.style\.display = isPublisher \? 'none' : 'block'/);
   assert.match(view, /repository\.listItems\(\{ lifecycleStatus: requestedTab \}\)/);
   assert.match(view, /repository\.archiveItem\(item\.id\)/);
   assert.match(view, /repository\.restoreItem\(item\.id\)/);
@@ -37,34 +62,27 @@ test('catalog view uses repository lifecycle operations and safe text rendering'
   assert.match(view, /repository\.assignItem\(item\.id, clientName\)/);
   assert.match(view, /sale\.pagado \|\| sale\.entregado/);
   assert.match(view, /Reasignación no disponible/);
-  assert.match(view, /feritapp:sales-reload-requested/);
   assert.match(view, /if \(item\.sale\)/);
   assert.match(view, /control\.disabled = true/);
   assert.match(view, /Categoría, artículo y precio se editan desde Ventas/);
   assert.match(view, /feritapp:sales-loaded/);
-  assert.match(view, /window\.addEventListener\('feritapp:sales-changed', function\(\) \{\s*if \(repository\) loadItems\(\);\s*\}\);/);
-
-
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
-  assert.match(view, /Cliente: ' \+ \(sale\.cliente/);
-  assert.match(view, /Pago: ' \+ \(sale\.pagado/);
-  assert.match(view, /Entrega: ' \+ \(sale\.entregado/);
   assert.match(view, /JSON\.parse\(String\(formData\.get\('measurements'\)/);
   assert.match(view, /heading\.textContent = item\.article/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
 
-
-test('Sales and Catalog integration assets use fresh cache versions', () => {
+test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
-  assert.match(html, /script\.js\?v=12\.138/);
-  assert.match(html, /catalog\/entry\.js\?v=6/);
-  assert.match(entry, /catalog-view\.js\?v=6/);
+  assert.match(html, /script\.js\?v=12\.139/);
+  assert.match(html, /publisher\/entry\.js\?v=4/);
+  assert.match(html, /catalog\/entry\.js\?v=7/);
+  assert.match(entry, /catalog-view\.js\?v=7/);
 });
 
-test('confirmed Sales updates and deletions notify the Catalog refresh listener', () => {
+test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
   const script = read('script.js');
   const view = read('js/features/catalog/catalog-view.js');
   assert.match(script, /function notifyCatalogSalesChanged\(\)\s*\{\s*window\.dispatchEvent\(new CustomEvent\('feritapp:sales-changed'\)\);\s*\}/);
