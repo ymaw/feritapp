@@ -43,7 +43,7 @@ export function initAudioVisualizer() {
       smoothedLevel = smoothedLevel * 0.72 + rms * 0.28;
       const voiceDetected = smoothedLevel >= 0.035;
       setSpeaking(voiceDetected, voiceDetected
-        ? 'Voz detectada · nivel de micrófono en tiempo real'
+        ? 'Sonido detectado · nivel de micrófono en tiempo real'
         : 'Micrófono activo · esperando que hables');
 
       const bucketSize = Math.max(1, Math.floor(frequencyData.length / Math.max(1, bars.length)));
