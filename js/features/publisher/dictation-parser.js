@@ -161,7 +161,14 @@ export function parseGarmentDictation(transcript) {
       if (previousLabel) {
         const beforeLabel = prefix.slice(0, previousLabel.index);
         const afterLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
-        const numberBeforeLabel = new RegExp(NUMBER_CAPTURE + '\\\\s*(?:cm|centimetros?)?\\\\s+de\\\\s*
+        const numberBeforeLabel = new RegExp(NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)?\\s+de\\s*' + '$', 'i').test(beforeLabel);
+        const numberAfterLabel = new RegExp(NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)?\\s*' + '$', 'i').test(afterLabel);
+        // No reasignar el valor de una etiqueta anterior (\"tiro 38 cm de alto\"),
+        // pero permitir una nueva medida si la etiqueta previa ya tenía su propio valor
+        // antes de ella (\"80 cm de cadera y 100 cm de largo\").
+        if (!numberBeforeLabel && !numberAfterLabel) return [];
+      }
+    }
     return [{ key, match, index: match.index }];
   }).sort((a, b) => a.index - b.index);
   for (const { key, match } of measurementMatches) {
