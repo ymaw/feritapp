@@ -145,7 +145,7 @@ assert.match(moduleSource, /\['boot', 'publisherBoot'\]/);
 assert.match(moduleSource, /\['sisa', 'publisherSisa'\]/);
 assert.match(moduleSource, /label: 'Bota'/);
 assert.match(parserSource, /presos\?/);
-assert.match(parserSource, /\['boot', '\(\?:la\\\\s\+\)\?bota'\]/);
+assert.match(parserSource, /\['boot', '\(\?:la\\\s\+\)\?bota'\]/);
 
 assert.match(html, /id="publisherHeight"/);
 assert.match(html, /id="publisherShoulders"/);
@@ -156,8 +156,8 @@ assert.match(parserSource, /medidas\?/);
 
 assert.match(parserSource, /capitalizeFirstWord/);
 assert.match(html, /id="publisherMeasurementsDisclosure"/);
-assert.match(html, /<summary class="publisher-card-heading(?:\\s[^"]*)?">[\s\S]*?Datos de la prenda/);
-assert.match(html, /<summary class="publisher-card-heading(?:\\s[^"]*)?">[\s\S]*?Vista Previa/);
+assert.match(html, /<summary class="publisher-card-heading(?:\s[^"]*)?">[\s\S]*?Datos de la prenda/);
+assert.match(html, /<summary class="publisher-card-heading(?:\s[^"]*)?">[\s\S]*?Vista Previa/);
 assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
 assert.match(css, /publisher-photo-upload/);
 assert.match(css, /#278c72/);
