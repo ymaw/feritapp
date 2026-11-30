@@ -4398,3 +4398,9 @@ textarea,
 @media (min-width: 900px) {
   body.auth-locked > nav#sidebar.sidebar { display: none !important; }
 }
+
+
+/* Prioridad explícita: el bloqueo de autenticación prevalece sobre el layout desktop. */
+@media (min-width: 900px) {
+  html body.auth-locked > nav#sidebar.sidebar { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+}
