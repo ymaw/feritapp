@@ -183,8 +183,9 @@ BEGIN
     SELECT 1 FROM public.catalog_item_deletion_jobs
     WHERE storage_path='11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/dddddddd-dddd-4ddd-8ddd-dddddddddddd.jpg'
       AND status='pending'
+      AND available_at > now()
   ) THEN
-    RAISE EXCEPTION 'Photo cleanup request did not create a durable pending job';
+    RAISE EXCEPTION 'Photo cleanup request must create a durable job with a late-upload safety window';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM storage.objects
@@ -354,11 +355,17 @@ BEGIN
     RAISE EXCEPTION 'Worker claim crossed the authenticated owner boundary';
   END IF;
 
+  -- The first claim is deliberately delayed to protect uploads whose client timed out.
+  UPDATE public.catalog_item_deletion_jobs
+  SET available_at=now()
+  WHERE completed_at IS NULL
+    AND user_id='11111111-1111-4111-8111-111111111111';
+
   SELECT id, storage_path INTO v_job, v_path
   FROM public.claim_catalog_photo_deletion_jobs(10, '11111111-1111-4111-8111-111111111111')
   LIMIT 1;
   IF v_job IS NULL THEN
-    RAISE EXCEPTION 'Trusted worker could not claim a pending cleanup job';
+    RAISE EXCEPTION 'Trusted worker could not claim a due cleanup job';
   END IF;
 
   PERFORM public.fail_catalog_photo_deletion_job(v_job, 'simulated Storage failure');
@@ -366,15 +373,38 @@ BEGIN
     SELECT 1 FROM public.catalog_item_deletion_jobs
     WHERE id=v_job AND status='pending' AND completed_at IS NULL
       AND attempts=1 AND last_error='simulated Storage failure'
+      AND available_at > now()
   ) THEN
-    RAISE EXCEPTION 'Failed cleanup job was not returned to retryable state';
+    RAISE EXCEPTION 'Failed cleanup job was not returned with a delayed retry';
   END IF;
 
+  -- Simulate elapsed backoff, then prove a job remains retryable beyond eight attempts.
+  UPDATE public.catalog_item_deletion_jobs
+  SET attempts=8, available_at=now()
+  WHERE id=v_job;
   SELECT id, storage_path INTO v_job, v_path
   FROM public.claim_catalog_photo_deletion_jobs(10, '11111111-1111-4111-8111-111111111111')
   LIMIT 1;
   IF v_job IS NULL THEN
     RAISE EXCEPTION 'Worker could not reclaim a retryable cleanup job';
+  END IF;
+  PERFORM public.fail_catalog_photo_deletion_job(v_job, 'simulated repeated Storage failure');
+  IF NOT EXISTS (
+    SELECT 1 FROM public.catalog_item_deletion_jobs
+    WHERE id=v_job AND status='pending' AND completed_at IS NULL
+      AND attempts=9 AND available_at > now()
+  ) THEN
+    RAISE EXCEPTION 'Cleanup jobs must remain retryable after eight attempts';
+  END IF;
+
+  UPDATE public.catalog_item_deletion_jobs
+  SET available_at=now()
+  WHERE id=v_job;
+  SELECT id, storage_path INTO v_job, v_path
+  FROM public.claim_catalog_photo_deletion_jobs(10, '11111111-1111-4111-8111-111111111111')
+  LIMIT 1;
+  IF v_job IS NULL THEN
+    RAISE EXCEPTION 'Worker could not reclaim a repeatedly failed cleanup job';
   END IF;
 
   DELETE FROM storage.objects
@@ -384,7 +414,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.catalog_item_deletion_jobs
     WHERE id=v_job AND status='completed' AND completed_at IS NOT NULL
-      AND attempts=2
+      AND attempts=10
   ) THEN
     RAISE EXCEPTION 'Successful cleanup did not finalize its durable job';
   END IF;
