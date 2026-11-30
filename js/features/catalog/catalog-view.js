@@ -33,6 +33,7 @@ export function initCatalogView() {
       button.classList.toggle('active', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+    if (newItemButton) newItemButton.hidden = tab !== 'active';
     if (isPublisher) return;
     activeTab = tab;
     title.textContent = TAB_LABELS[tab].title;
