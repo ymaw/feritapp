@@ -366,5 +366,5 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-changed', function() {
     if (repository) loadItems();
   });
-  setTab('active');
+  setTab('publisher');
 }
