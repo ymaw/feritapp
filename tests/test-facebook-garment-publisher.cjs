@@ -136,7 +136,7 @@ assert.match(css, /publisher-photo-action/);
 assert.match(moduleSource, /if \(dictationRequested\)[\s\S]*?finalTranscriptParts = transcriptField\.value\.trim\(\)/);
 assert.match(audioModule, /is-listening/);
 assert.match(audioModule, /is-speaking/);
-assert.match(audioModule, /getByteTimeDomainData/);
+assert.match(audioModule, /publisher:dictation-speaking/);
 assert.match(css, /publisher-audio-visualizer\.is-active\.is-listening/);
 assert.match(css, /publisher-audio-visualizer\.is-active\.is-speaking/);
 
@@ -148,7 +148,7 @@ assert.match(script, /stroke="currentColor" stroke-width="1\.8"/);
 assert.match(parserSource, /sort\(\(a, b\) => a\.index - b\.index\)/);
 assert.match(parserSource, /measurementNames\.flatMap/);
 assert.match(parserSource, /centimetros/);
-assert.doesNotMatch(audioModule, /publisher:dictation-speaking/);
+assert.match(audioModule, /publisher:dictation-speaking/);
 assert.match(audioModule, /is-speaking/);
 assert.match(script, /function renderCategoryManager\(\)/);
 assert.match(script, /function persistNewCategory\(name\)/);
