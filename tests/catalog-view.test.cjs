@@ -20,6 +20,9 @@ test('Prendas is one visible area with Publicador, Stock and Archivadas tabs', (
   assert.doesNotMatch(html, /data-view="publisher"/);
   assert.doesNotMatch(html, /<h2>Catálogo de prendas<\/h2>/);
   assert.match(script, /catalog:'Prendas'/);
+  assert.match(script, /catalog:\{label:'Prendas',icon:'✦',view:'catalog'\}/);
+  assert.doesNotMatch(script, /publisher:\{label:'Publicador'/);
+  assert.match(script, /key === 'publisher' \? 'catalog' : key/);
 });
 
 test('Publicador saves the garment, optional photo and optional client link into Stock', () => {
