@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true } = {}) {
+async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true, expandPublisherPreview = true } = {}) {
   await page.addInitScript(({ standalone }) => {
     Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
     const originalMatchMedia = window.matchMedia.bind(window);
@@ -119,6 +119,10 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible').first();
     if (!(await formDetails.evaluate(element => element.open))) await formDetails.locator(':scope > summary').click();
   }
+  if (expandPublisherPreview) {
+    const previewDetails = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
+    if (!(await previewDetails.evaluate(element => element.open))) await previewDetails.locator(':scope > summary').click();
+  }
 }
 
 test('publisher stages garments with separate photo previews, removes safely and shares all files', async ({ page }) => {
@@ -234,7 +238,7 @@ test('voice bars follow speech-recognition events and stop with the dictation se
 test('publisher reuses the New Sale speech recognition flow and keeps transcript editable before interpretation', async ({ page }) => {
   await openAuthenticatedApp(page);
   await expect(page.locator('#publisherDictationStart')).toBeEnabled();
-  await expect(page.locator('#publisherDictationStatus')).toContainText('Dictá los datos de la prenda y completá sus campos automáticamente.');
+  await expect(page.locator('#publisherDictationStatus')).toContainText('Dictá la prenda y revisá los datos sugeridos.');
   await page.locator('#publisherDictationStart').click();
   await expect(page.locator('#publisherDictationStop')).toBeEnabled();
   expect(await page.evaluate(() => {
@@ -763,7 +767,7 @@ test('dictation recovers talle when speech recognition transcribes calle before 
 });
 
 test('publisher sections and measurement group collapse and expand; photo follows observations', async ({ page }) => {
-  await openAuthenticatedApp(page, { expandPublisherForm: false });
+  await openAuthenticatedApp(page, { expandPublisherForm: false, expandPublisherPreview: false });
   const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible');
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
   await formDetails.locator(':scope > summary').click();
