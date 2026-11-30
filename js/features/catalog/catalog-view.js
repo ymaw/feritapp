@@ -26,8 +26,8 @@ export function initCatalogView() {
     const publisherPanel = document.getElementById('viewPublisher');
     const stockPanel = root.querySelector('.catalog-stock-panel');
     const isPublisher = tab === 'publisher';
-    if (publisherPanel) publisherPanel.style.display = isPublisher ? 'block' : 'none';
-    if (stockPanel) stockPanel.style.display = isPublisher ? 'none' : 'block';
+    if (publisherPanel) {\n      publisherPanel.hidden = !isPublisher;\n      publisherPanel.style.display = '';\n    }
+    if (stockPanel) {\n      stockPanel.hidden = isPublisher;\n      stockPanel.style.display = '';\n    }
     root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
       const selected = button.getAttribute('data-catalog-tab') === tab;
       button.classList.toggle('active', selected);
