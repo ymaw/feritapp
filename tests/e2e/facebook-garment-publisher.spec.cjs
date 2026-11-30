@@ -216,6 +216,14 @@ test('mobile preview stays inline below the editor without opening a modal', asy
 
 test('voice bars follow speech-recognition events and stop with the dictation session', async ({ page }) => {
   await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        configurable: true,
+        value: async () => { throw new Error('Audio input intentionally unavailable for deterministic fallback coverage'); }
+      });
+    }
+  });
   await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
   await expect(visualizer).toHaveClass(/is-active/);
@@ -226,7 +234,7 @@ test('voice bars follow speech-recognition events and stop with the dictation se
       { 0: { transcript: 'Pantalón negro' }, isFinal: false }
     ] });
   });
-  await expect(page.locator('#publisherAudioLevel')).toContainText(/Voz (detectada|reconocida)/g);
+  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz reconocida');
   await expect(visualizer).toHaveClass(/is-speaking/);
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
@@ -768,6 +776,14 @@ test('dictation recovers talle when speech recognition transcribes calle before 
 
 test('publisher sections and measurement group collapse and expand; photo follows observations', async ({ page }) => {
   await openAuthenticatedApp(page, { expandPublisherForm: false, expandPublisherPreview: false });
+  const preview = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
+  await expect(preview).not.toHaveAttribute('open', '');
+  await expect(preview.locator('.publisher-collapsible-content')).toBeHidden();
+  await preview.locator(':scope > summary').click();
+  await expect(preview.locator('.publisher-collapsible-content')).toBeVisible();
+  await preview.locator(':scope > summary').click();
+  await expect(preview.locator('.publisher-collapsible-content')).toBeHidden();
+
   const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible');
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
   await formDetails.locator(':scope > summary').click();
@@ -785,9 +801,4 @@ test('publisher sections and measurement group collapse and expand; photo follow
   await expect(page.locator('#publisherMeasurements')).toBeVisible();
   const positions = await page.evaluate(() => ['publisherObservations','publisherPhoto'].map(id => Array.from(document.querySelectorAll('#viewPublisher input,#viewPublisher textarea')).findIndex(el => el.id === id)));
   expect(positions[1]).toBeGreaterThan(positions[0]);
-  const preview = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
-  await preview.locator('summary').click();
-  await expect(preview.locator('.publisher-collapsible-content')).toBeHidden();
-  await preview.locator('summary').click();
-  await expect(preview.locator('.publisher-collapsible-content')).toBeVisible();
 });
