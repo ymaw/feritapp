@@ -570,7 +570,22 @@
     <div class="notes-list" id="notesList" aria-live="polite"><div class="notes-empty">Todavía no tenés notas guardadas.</div></div>
   </div>
 </div>
-<div class="app-view" id="viewPublisher" style="display:none;">
+<div class="app-view" id="viewCatalog" style="display:none;">
+  <div class="view-hero sales-heading-card catalog-hero">
+    <span class="sales-heading-mark" aria-hidden="true">▦</span>
+    <div class="sales-heading-copy">
+      <div class="view-hero-kicker">INVENTARIO</div>
+      <h2>Prendas</h2>
+      <p>Publicá, organizá y consultá todas tus prendas desde un solo lugar.</p>
+    </div>
+  </div>
+  <div class="section-block catalog-section">
+    <div class="catalog-tabs" role="group" aria-label="Apartados de prendas">
+      <button class="catalog-tab" data-catalog-tab="publisher" type="button">Publicador</button>
+      <button class="catalog-tab active" data-catalog-tab="active" type="button" aria-pressed="true">Stock</button>
+      <button class="catalog-tab" data-catalog-tab="archived" type="button" aria-pressed="false">Archivadas</button>
+    </div>
+    <div id="viewPublisher" class="catalog-publisher-panel" style="display:none;">
   <div class="view-hero publisher-hero sales-heading-card">
     <span class="sales-heading-mark" aria-hidden="true">✦</span>
     <div class="sales-heading-copy">
@@ -604,10 +619,11 @@
         </div>
       </section>
     <section class="publisher-card" aria-labelledby="publisherFormTitle">
-      <details class="publisher-collapsible" open>
+      <details class="publisher-collapsible">
         <summary class="publisher-card-heading publisher-dashboard-summary weekly-summary-heading"><span class="dashboard-toggle-main"><span class="dashboard-history-icon" aria-hidden="true">▤</span><span class="dashboard-toggle-copy"><span class="section-title" id="publisherFormTitle">Datos de la prenda</span><span class="publisher-muted">Datos generales, medidas y fotografía.</span></span></span><span class="weekly-summary-chevron" aria-hidden="true">⌄</span></summary>
         <div class="publisher-collapsible-content">
       <div class="publisher-fields-grid">
+        <div class="field publisher-client-field"><label for="publisherClientName">Asignar a un cliente (opcional)</label><input id="publisherClientName" list="clientsDatalist" type="text" placeholder="Dejar vacío para guardar en Stock"/></div>
         <div class="field"><label for="publisherCategory">Categoría</label><select id="publisherCategory" class="publisher-category-select"><option value="">Seleccioná una categoría</option><option>Pantalones</option><option>Capris</option><option>Polleras</option><option>Vestidos</option><option>Camisas</option><option>Remeras</option><option>Musculosas</option><option>Accesorios</option><option>Zapatillas</option><option>Otros</option></select></div>
         <div class="field"><label for="publisherGarmentName">Prenda / artículo</label><input id="publisherGarmentName" maxlength="100" placeholder="Ej.: Capri de gabardina"/></div>
         <div class="field"><label for="publisherBrand">Marca</label><input id="publisherBrand" maxlength="80" placeholder="Ej.: Ossira"/></div>
@@ -650,7 +666,7 @@
       <label for="publisherPostText">Texto para Facebook</label>
       <textarea id="publisherPostText" class="publisher-post-text" rows="12" placeholder="La plantilla generada aparecerá acá. También podés escribir o editar directamente." spellcheck="true"></textarea>
       <div class="publisher-actions publisher-share-actions">
-        <button class="save-btn" id="publisherSaveToCatalog" type="button">Guardar en Catálogo</button>
+        <button class="save-btn" id="publisherSaveToCatalog" type="button">Guardar prenda</button>
         <button class="save-btn" id="publisherCopy" type="button">Copiar texto</button>
         <button class="secondary-btn" id="publisherShare" type="button">Compartir publicación</button>
       </div>
@@ -668,22 +684,7 @@
     </section>
   </div>
 </div>
-
-<div class="app-view" id="viewCatalog" style="display:none;">
-  <div class="view-hero sales-heading-card catalog-hero">
-    <span class="sales-heading-mark" aria-hidden="true">▦</span>
-    <div class="sales-heading-copy">
-      <div class="view-hero-kicker">INVENTARIO</div>
-      <h2>Catálogo de prendas</h2>
-      <p>Guardá tus prendas, organizá el stock y consultá las que archivaste.</p>
-    </div>
-  </div>
-  <div class="section-block catalog-section">
-    <div class="catalog-tabs" role="group" aria-label="Apartados del Catálogo">
-      <button class="catalog-tab" data-catalog-tab="publisher" type="button">Publicador</button>
-      <button class="catalog-tab active" data-catalog-tab="active" type="button" aria-pressed="true">Stock</button>
-      <button class="catalog-tab" data-catalog-tab="archived" type="button" aria-pressed="false">Archivadas</button>
-    </div>
+    <div class="catalog-stock-panel">
     <div class="catalog-toolbar">
       <div>
         <p class="section-title" id="catalogListTitle">Stock</p>
@@ -693,7 +694,8 @@
     </div>
     <p class="catalog-feedback" id="catalogFeedback" role="status" aria-live="polite"></p>
     <div class="catalog-items-grid" id="catalogItems" aria-live="polite">
-      <div class="catalog-empty">Iniciá sesión para consultar tu Catálogo.</div>
+      <div class="catalog-empty">Iniciá sesión para consultar tu Stock.</div>
+    </div>
     </div>
   </div>
 </div>
@@ -721,8 +723,7 @@
 <button class="sidebar-item" data-view="notes" data-nav-key="notes" type="button">✎ Notas</button>
 <button class="sidebar-item" data-view="deliveries" data-nav-key="deliveries" type="button"><span aria-hidden="true" class="sidebar-delivery-icon"><svg aria-hidden="true" focusable="false" viewbox="0 0 24 24"><path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z"></path><path d="m3.8 7.2 8.2 4 8.2-4M12 11.2V21M8 5l8.5 4"></path></svg></span> Entregas</button>
 <button class="sidebar-item" data-view="ranking" data-nav-key="ranking" type="button">♕ Ranking</button>
-<button class="sidebar-item" data-view="catalog" data-nav-key="catalog" type="button">▦ Catálogo</button>
-<button class="sidebar-item" data-view="publisher" data-nav-key="publisher" type="button">✦ Publicador</button>
+<button class="sidebar-item" data-view="catalog" data-nav-key="catalog" type="button">✦ Prendas</button>
 <button class="sidebar-item" data-view="settings" data-nav-key="settings" type="button">⚙ Configuración</button>
 </div>
 <button class="sidebar-item sidebar-logout" id="sidebarLogoutBtn" type="button">🚪 Cerrar sesión</button>
