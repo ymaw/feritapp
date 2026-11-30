@@ -116,8 +116,6 @@ export function initGarmentPublisher({ showToast }) {
     activeRecognition.onstart = function() {
       if (recognition !== activeRecognition) return;
       isDictating = true;
-      dictationNoticeMessage = '';
-      startRetryCount = 0;
       dictationStatus.textContent = 'Escuchando. Podés hablar con naturalidad y hacer pausas; la sesión continuará hasta que pulses «Detener dictado».';
       updateDictationControls();
       if (!audioMeterStarted) {
@@ -125,46 +123,33 @@ export function initGarmentPublisher({ showToast }) {
         window.dispatchEvent(new Event('publisher:dictation-start'));
       }
     };
-    activeRecognition.onspeechstart = function() {
-      if (recognition !== activeRecognition) return;
-      dictationStatus.textContent = 'Voz detectada. Transcribiendo en español (Argentina)…';
-      window.dispatchEvent(new Event('publisher:dictation-speaking'));
-    };
-    activeRecognition.onspeechend = function() {
-      if (recognition !== activeRecognition) return;
-      dictationStatus.textContent = 'Procesando lo que dijiste…';
-    };
     activeRecognition.onresult = updateTranscript;
     activeRecognition.onerror = function(event) {
       if (recognition !== activeRecognition) return;
       const messages = {
         'not-allowed': 'No se concedió permiso para usar el micrófono.',
-        'service-not-allowed': 'Chrome o el servicio de reconocimiento bloqueó el dictado.',
-        'audio-capture': 'El reconocimiento no pudo acceder al micrófono.',
-        'language-not-supported': 'El servicio de reconocimiento no admite es-AR.',
-        'network': 'El servicio de reconocimiento de voz no respondió por un problema de red. Revisá la conexión e intentá nuevamente.',
-        'no-speech': 'El navegador recibió la sesión, pero no devolvió palabras. Hablá cerca del micrófono y evitá pausas largas.',
-        'aborted': 'El navegador interrumpió momentáneamente el reconocimiento de voz.'
+        'service-not-allowed': 'El navegador o dispositivo bloqueó el reconocimiento de voz.',
+        'audio-capture': 'No se encontró un micrófono disponible.',
+        'language-not-supported': 'El navegador no admite el idioma de reconocimiento configurado.',
+        'network': 'No se pudo conectar con el servicio de reconocimiento. Revisá tu conexión e intentá nuevamente.'
       };
-      const errorCode = String(event.error || 'desconocido');
-      if (errorCode === 'no-speech' || errorCode === 'aborted') {
-        dictationNoticeMessage = messages[errorCode] + ' Se reintentará automáticamente.';
-        dictationStatus.textContent = dictationNoticeMessage;
-        return;
+      if (messages[event.error]) {
+        dictationErrorMessage = messages[event.error];
+        dictationRequested = false;
+        audioMeterStarted = false;
+        window.dispatchEvent(new Event('publisher:dictation-stop'));
+        dictationStatus.textContent = dictationErrorMessage;
       }
-      dictationErrorMessage = (messages[errorCode] || 'Falló el reconocimiento de voz.') + ' Código: ' + errorCode + '.';
-      dictationRequested = false;
-      audioMeterStarted = false;
-      window.dispatchEvent(new Event('publisher:dictation-stop'));
-      dictationStatus.textContent = dictationErrorMessage;
+      // "no-speech" y errores transitorios no cierran el flujo: onend reintentará
+      // mientras el usuario no haya pulsado Detener.
     };
     activeRecognition.onend = function() {
       if (recognition !== activeRecognition) return;
       recognition = null;
       if (dictationRequested && !dictationErrorMessage) {
-        dictationStatus.textContent = dictationNoticeMessage || (transcriptField.value.trim()
+        dictationStatus.textContent = transcriptField.value.trim()
           ? 'Pausa breve detectada. Retomando la escucha…'
-          : 'Esperando voz…');
+          : 'Esperando voz…';
         restartTimer = window.setTimeout(function() {
           restartTimer = null;
           startRecognitionSession();
@@ -187,21 +172,11 @@ export function initGarmentPublisher({ showToast }) {
       activeRecognition.start();
     } catch (error) {
       recognition = null;
-      startRetryCount += 1;
-      if (dictationRequested && startRetryCount <= 2) {
-        dictationStatus.textContent = 'Reintentando iniciar el reconocimiento de voz…';
+      if (dictationRequested) {
         restartTimer = window.setTimeout(function() {
           restartTimer = null;
           startRecognitionSession();
         }, 400);
-      } else {
-        dictationRequested = false;
-        isDictating = false;
-        audioMeterStarted = false;
-        window.dispatchEvent(new Event('publisher:dictation-stop'));
-        dictationErrorMessage = 'No se pudo iniciar el reconocimiento de voz. ' + (error && error.name ? 'Error: ' + error.name + '.' : 'Revisá el permiso del micrófono y volvé a intentar.');
-        dictationStatus.textContent = dictationErrorMessage;
-        updateDictationControls();
       }
     }
   }
