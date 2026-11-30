@@ -112,7 +112,8 @@ async function openAuthenticatedApp(page, { standalone = false } = {}) {
     ].join('\\n'));
   }
   await expect(page.locator('#appRoot')).toBeVisible();
-  await page.locator('#sidebar [data-view="publisher"]').click();
+  await page.locator('#sidebar [data-view="catalog"]').click();
+  await page.locator('#viewCatalog [data-catalog-tab="publisher"]').click();
   await expect(page.locator('#viewPublisher')).toBeVisible();
 }
 
