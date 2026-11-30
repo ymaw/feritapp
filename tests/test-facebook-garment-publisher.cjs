@@ -21,6 +21,8 @@ assert.match(html, /js\/features\/publisher\/entry\.js/);
 assert.match(audioModule, /cancelAnimationFrame/);
 assert.match(audioModule, /requestAnimationFrame/);
 assert.match(audioModule, /publisher:dictation-speaking/);
+assert.doesNotMatch(audioModule, /getUserMedia/);
+assert.match(moduleSource, /onspeechstart = function\(\)[\s\S]*?publisher:dictation-speaking/);
 assert.match(audioModule, /document\.visibilityState === 'hidden'/);
 assert.match(moduleSource, /function abortDictationForLifecycle\(\)/);
 assert.match(moduleSource, /activeRecognition\.abort\(\)/);
