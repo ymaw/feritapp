@@ -91,7 +91,9 @@ function createUploadClient(options) {
     from: table => builder(table),
     rpc: async (name) => {
       calls.push('rpc:' + name);
-      return { data: null, error: null };
+      return options && options.cleanupRpcError
+        ? { data: null, error: { message: 'cleanup request unavailable' } }
+        : { data: null, error: null };
     },
     storage: { from: () => ({
       upload: async () => {
@@ -107,7 +109,9 @@ function createUploadClient(options) {
     }) },
     functions: { invoke: async name => {
       calls.push('worker:' + name);
-      return { data: { completed: 1 }, error: null };
+      return options && options.workerError
+        ? { data: null, error: { message: 'cleanup worker unavailable' } }
+        : { data: { completed: 1 }, error: null };
     } }
   };
 }
@@ -134,6 +138,40 @@ test('failed photo upload requests durable cleanup and invokes the worker withou
     'worker:catalog-photo-cleanup'
   ]);
   assert.equal(client.calls.some(call => call.includes('remove')), false);
+});
+
+test('photo upload keeps metadata traceable when the durable cleanup request fails', async () => {
+  const client = createUploadClient({ uploadError: true, cleanupRpcError: true });
+  const repository = catalog.createCatalogRepository(client);
+  await assert.rejects(
+    repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', createJpegFile()),
+    error => error.code === 'PHOTO_UPLOAD_FAILED'
+      && error.cleanupRequested === false
+      && error.cleanupResult.error === 'cleanup request unavailable'
+  );
+  assert.deepEqual(client.calls, [
+    'metadata-insert',
+    'storage-upload',
+    'rpc:request_catalog_photo_deletion'
+  ]);
+});
+
+test('photo upload reports a queued cleanup when the worker cannot be reached', async () => {
+  const client = createUploadClient({ uploadError: true, workerError: true });
+  const repository = catalog.createCatalogRepository(client);
+  await assert.rejects(
+    repository.uploadPhoto('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', createJpegFile()),
+    error => error.code === 'PHOTO_UPLOAD_FAILED'
+      && error.cleanupRequested === true
+      && error.cleanupResult.invoked === false
+      && error.cleanupResult.error === 'cleanup worker unavailable'
+  );
+  assert.deepEqual(client.calls, [
+    'metadata-insert',
+    'storage-upload',
+    'rpc:request_catalog_photo_deletion',
+    'worker:catalog-photo-cleanup'
+  ]);
 });
 
 test('photo signature verification rejects a declared MIME that does not match its bytes', async () => {
