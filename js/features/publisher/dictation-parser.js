@@ -147,7 +147,7 @@ export function parseGarmentDictation(transcript) {
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
     [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i')],
     [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')],
-    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')]
+    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+de\\s+' + label + measurementBoundary, 'i')]
   ]);
   const measurementMatches = measurementExpressions.flatMap(([key, expression]) => {
     const match = expression.exec(numericText);
