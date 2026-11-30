@@ -4,7 +4,7 @@ export function initAudioVisualizer() {
   if (!visualizer || !levelLabel) return;
   const bars = Array.from(visualizer.querySelectorAll('span'));
   let animationFrame = 0, active = false, mediaStream = null, audioContext = null;
-  let analyser = null, frequencyData = null, timeData = null, smoothedLevel = 0, requestToken = 0;
+  let analyser = null, frequencyData = null, timeData = null, smoothedLevel = 0, requestToken = 0, speakingTimer = null;
   function releaseAudioResources() {
     const stream = mediaStream, context = audioContext, source = analyser;
     mediaStream = null; audioContext = null; analyser = null; frequencyData = null; timeData = null; smoothedLevel = 0;
@@ -80,12 +80,33 @@ export function initAudioVisualizer() {
   function stop() {
     requestToken += 1; active = false;
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    animationFrame = 0; releaseAudioResources();
+    animationFrame = 0;
+    if (speakingTimer) window.clearTimeout(speakingTimer);
+    speakingTimer = null;
+    releaseAudioResources();
     visualizer.classList.remove('is-active', 'is-listening', 'is-speaking');
     visualizer.style.setProperty('--voice-level', '0');
     bars.forEach(bar => { bar.style.height = '4px'; bar.style.opacity = ''; });
     levelLabel.textContent = 'Micrófono inactivo.';
   }
+  function onSpeechDetected() {
+    if (!active) return;
+    if (!analyser) {
+      visualizer.classList.add('is-speaking');
+      visualizer.classList.remove('is-listening');
+      levelLabel.textContent = 'Voz detectada por el reconocedor · transcribiendo';
+    }
+    if (speakingTimer) window.clearTimeout(speakingTimer);
+    speakingTimer = window.setTimeout(() => {
+      speakingTimer = null;
+      if (active && !analyser) {
+        visualizer.classList.remove('is-speaking');
+        visualizer.classList.add('is-listening');
+        levelLabel.textContent = 'Reconocimiento activo · esperando voz';
+      }
+    }, 850);
+  }
+  window.addEventListener('publisher:dictation-speaking', onSpeechDetected);
   window.addEventListener('publisher:dictation-start', start);
   window.addEventListener('publisher:dictation-stop', stop);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stop(); });
