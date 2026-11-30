@@ -187,4 +187,4 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 2);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=12/);
+assert.match(html, /facebook-garment-publisher\.css\?v=13/);
