@@ -1,5 +1,5 @@
 import { initGarmentPublisher } from './garment-publisher.js?v=3';
-import { initAudioVisualizer } from './audio-visualizer.js?v=2;
+import { initAudioVisualizer } from './audio-visualizer.js?v=2';
 
 let initialized = false;
 let initializing = false;
