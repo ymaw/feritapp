@@ -755,3 +755,31 @@
     font-size: calc(12px * var(--font-scale,1));
   }
 }
+
+
+/* Los encabezados de Publicador, Stock y Archivadas usan solo una barra vertical. */
+#viewCatalog .catalog-hero .catalog-hero-divider {
+  display: block;
+  flex: 0 0 3px;
+  align-self: stretch;
+  min-height: 38px;
+  max-height: 48px;
+  border-radius: 999px;
+  background: var(--primary);
+}
+@media (max-width: 640px) {
+  #viewCatalog .catalog-hero .catalog-hero-divider {
+    min-height: 34px;
+    max-height: 42px;
+  }
+}
+
+/* En reposo las barras permanecen quietas; solo cambian ante voz reconocida. */
+#viewPublisher .publisher-audio-visualizer:not(.is-speaking) span {
+  height: 4px !important;
+  opacity: .55;
+  transition: height 120ms ease, opacity 120ms ease;
+}
+#viewPublisher .publisher-audio-visualizer.is-speaking span {
+  transition: height 90ms ease, opacity 90ms ease;
+}
