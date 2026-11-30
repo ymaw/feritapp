@@ -760,7 +760,7 @@ test('publisher sections and measurement group collapse and expand; photo follow
   const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible');
   await formDetails.locator('summary.publisher-card-heading').click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
-  await formDetails.locator('summary').click();
+  await formDetails.locator('summary.publisher-card-heading').click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeVisible();
   await page.locator('#publisherCategory').selectOption({ label: 'Vestidos' });
   const measurements = page.locator('#publisherMeasurementsDisclosure');
