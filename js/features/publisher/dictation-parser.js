@@ -158,13 +158,15 @@ export function parseGarmentDictation(transcript) {
       const precedingLabels = Array.from(prefix.matchAll(new RegExp(measurementLabelSource, 'gi')));
       const previousLabel = precedingLabels[precedingLabels.length - 1];
       if (previousLabel) {
-        const textAfterPreviousLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
-        const hasUnassignedNumberAfterPreviousLabel = new RegExp(NUMBER_CAPTURE, 'i').test(textAfterPreviousLabel);
-        // Evitar reutilizar el número de una medida anterior:
-        // "tiro 38 cm de alto" no debe convertir 38 en Alto.
-        // En cambio, "80 cm de cadera y 100 cm de largo" y
-        // "cadera 35, 38 de tiro" contienen un nuevo número después de la etiqueta previa.
-        if (hasUnassignedNumberAfterPreviousLabel) return [];
+        const beforeLabel = prefix.slice(0, previousLabel.index);
+        const afterLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
+        const spokenOrNumericValue = '(?:' + NUMBER_PHRASE_SOURCE + '|\\\\d+(?:[,.]\\\\d+)?)';
+        const valueBeforeLabel = new RegExp(spokenOrNumericValue + '(?:\\\\s*(?:cm|centimetros?))?\\\\s+de\\\\s*$', 'i').test(beforeLabel);
+        const valueAfterLabel = new RegExp(spokenOrNumericValue + '(?:\\\\s*(?:cm|centimetros?))?\\\\s*$', 'i').test(afterLabel);
+        // Solo bloquear si la etiqueta anterior todavía no tiene un valor propio.
+        // Así no se reutiliza "38" en "tiro 38 cm de alto", pero sí se acepta
+        // "80 cm de cadera y 100 cm de largo" o "cadera 35, 38 de tiro".
+        if (!valueBeforeLabel && !valueAfterLabel) return [];
       }
     }
     return [{ key, match, index: match.index }];
