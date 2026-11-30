@@ -59,9 +59,9 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   const view = read('js/features/catalog/catalog-view.js');
   const entry = read('js/features/catalog/entry.js');
   assert.match(entry, /initCatalogView\(\)/);
-  assert.match(view, /publisherPanel\.style\.display = isPublisher \? 'block' : 'none'/);
+  assert.match(view, /publisherPanel\.hidden = !isPublisher/);
   assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
-  assert.match(view, /stockPanel\.style\.display = isPublisher \? 'none' : 'block'/);
+  assert.match(view, /stockPanel\.hidden = isPublisher/);
   assert.match(view, /repository\.listItems\(\{ lifecycleStatus: requestedTab \}\)/);
   assert.match(view, /repository\.archiveItem\(item\.id\)/);
   assert.match(view, /repository\.restoreItem\(item\.id\)/);
@@ -76,7 +76,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
   assert.match(view, /JSON\.parse\(String\(formData\.get\('measurements'\)/);
-  assert.match(view, /heading\\.textContent = item\\.article/);
+  assert.match(view, /heading\.textContent = item\.article/);
   assert.match(view, /catalog-item-summary/);
   assert.match(view, /aria-expanded/);
   assert.match(view, /catalog-item-details/);
@@ -87,10 +87,10 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
 test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
-  assert.match(html, /script\.js\?v=12\.140/);
+  assert.match(html, /script\.js\?v=12\.141/);
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
-  assert.match(entry, /catalog-view\.js\?v=9/);
+  assert.match(entry, /catalog-view\.js\?v=10/);
 });
 
 test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
@@ -129,7 +129,7 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=15/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=16/);
 });
 
 
