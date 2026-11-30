@@ -663,6 +663,36 @@
 }
 
 
+
+/* Stock y Archivadas usan exactamente la misma tarjeta de encabezado que Publicador. */
+#viewCatalog .catalog-toolbar.catalog-hero {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+#viewCatalog .catalog-toolbar.catalog-hero .sales-heading-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#viewCatalog .catalog-toolbar.catalog-hero .catalog-subtitle {
+  margin: 3px 0 0;
+}
+#viewCatalog .catalog-toolbar.catalog-hero > #catalogNewItemBtn {
+  flex: 0 0 auto;
+  align-self: center;
+  width: auto;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  #viewCatalog .catalog-toolbar.catalog-hero {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  #viewCatalog .catalog-toolbar.catalog-hero > #catalogNewItemBtn {
+    width: 100%;
+  }
+}
+
 /* Encabezado de Publicador con el mismo componente visual que Stock y Archivadas. */
 #viewCatalog .catalog-hero,
 #viewCatalog #viewPublisher > .publisher-hero {
