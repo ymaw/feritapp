@@ -78,7 +78,7 @@ create policy catalog_items_update_own
 revoke all on public.catalog_items from public, anon, authenticated;
 grant select on public.catalog_items to authenticated;
 grant insert (
-  category, article, price, brand, size, observations, measurements,
+  id, category, article, price, brand, size, observations, measurements,
   publication_status, published_at
 ) on public.catalog_items to authenticated;
 grant update (
