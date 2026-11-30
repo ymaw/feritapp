@@ -62,6 +62,33 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
       stop() { this.stopped = true; queueMicrotask(() => this.onresult?.({ results: [{ 0: { transcript: 'Vestido negro, marca Ossira, talle M, precio treinta y cinco mil pesos.' }, isFinal: true }] })); queueMicrotask(() => this.onend?.()); }
       abort() { this.aborted = true; queueMicrotask(() => this.onend?.()); }
     };
+    // Simula una fuente de audio independiente para probar el medidor por amplitud real,
+    // sin acoplarlo a los eventos de SpeechRecognition.
+    window.__qaMicAmplitude = 0;
+    const mockTrack = { stopped: false, stop() { this.stopped = true; } };
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: async () => ({ getTracks: () => [mockTrack] }) }
+    });
+    window.AudioContext = class {
+      constructor() { this.state = 'running'; }
+      createAnalyser() {
+        return {
+          fftSize: 512,
+          smoothingTimeConstant: 0,
+          getByteTimeDomainData(buffer) {
+            const amplitude = Math.max(0, Math.min(1, window.__qaMicAmplitude));
+            for (let index = 0; index < buffer.length; index += 1) {
+              buffer[index] = 128 + (index % 2 ? 1 : -1) * Math.round(amplitude * 120);
+            }
+          }
+        };
+      }
+      createMediaStreamSource() { return { connect() {} }; }
+      close() { this.state = 'closed'; return Promise.resolve(); }
+      resume() { this.state = 'running'; return Promise.resolve(); }
+    };
+    window.__qaMicTrack = mockTrack;
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: data => Boolean(data.files?.length) });
     Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.__sharePayload = data; } });
   }, { standalone });
@@ -214,23 +241,19 @@ test('mobile preview stays inline below the editor without opening a modal', asy
   expect(order.preview).toBeGreaterThan(order.editor);
 });
 
-test('voice bars follow speech-recognition events and stop with the dictation session', async ({ page }) => {
+test('voice bars follow microphone amplitude independently and stop with the dictation session', async ({ page }) => {
   await openAuthenticatedApp(page);
-    await page.locator('#publisherDictationStart').click();
+  await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
   await expect(visualizer).toHaveClass(/is-active/);
   await expect(visualizer).toHaveClass(/is-listening/);
-  await page.evaluate(() => {
-    const recognition = window.__speechRecognitionInstances[0];
-    recognition.onresult({ resultIndex: 0, results: [
-      { 0: { transcript: 'Pantalón negro' }, isFinal: false }
-    ] });
-  });
-  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz detectada · dictando');
+  await page.evaluate(() => { window.__qaMicAmplitude = 0.35; });
   await expect(visualizer).toHaveClass(/is-speaking/);
+  await expect(page.locator('#publisherAudioLevel')).toContainText('Nivel de voz detectado por el micrófono');
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
   expect(await page.evaluate(() => window.__speechRecognitionInstances[0].stopped)).toBe(true);
+  expect(await page.evaluate(() => window.__qaMicTrack.stopped)).toBe(true);
   await expect(page.locator('#publisherDictationStart')).toBeEnabled();
 });
 
@@ -506,20 +529,15 @@ test('editing the transcript during continuous dictation preserves edits and app
   await expect(page.locator('#publisherDictationStop')).toBeEnabled();
 });
 
-test('voice visualizer switches from listening to speech and back using recognition events', async ({ page }) => {
+test('voice visualizer returns to listening when microphone amplitude falls', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
   await expect(visualizer).toHaveClass(/is-listening/);
-  await page.evaluate(() => {
-    const recognition = window.__speechRecognitionInstances[0];
-    recognition.onresult({ resultIndex: 0, results: [
-      { 0: { transcript: 'Estoy hablando' }, isFinal: false }
-    ] });
-  });
+  await page.evaluate(() => { window.__qaMicAmplitude = 0.4; });
   await expect(visualizer).toHaveClass(/is-speaking/);
-  await expect(page.locator('#publisherAudioLevel')).toContainText(/Voz detectada · dictando|esperando que hables/i);
-  await expect(visualizer).toHaveClass(/is-listening/, { timeout: 2500 });
+  await page.evaluate(() => { window.__qaMicAmplitude = 0; });
+  await expect(visualizer).toHaveClass(/is-listening/);
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
 });
