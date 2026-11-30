@@ -563,3 +563,69 @@
 
 .catalog-commercial-readonly{display:grid;gap:4px;width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--muted);font-size:12px;line-height:1.45;}
 .catalog-commercial-readonly span{overflow-wrap:anywhere;}
+
+
+/* Ajustes de integración de Prendas: el Publicador comparte el carril de la sección. */
+@media (min-width: 900px) {
+  #viewCatalog #viewPublisher {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  #viewCatalog #viewPublisher > .publisher-hero,
+  #viewCatalog #viewPublisher > .publisher-layout {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  #viewCatalog #viewPublisher > .publisher-hero {
+    margin-top: 18px;
+    margin-bottom: 14px;
+  }
+  #viewCatalog #viewPublisher .publisher-share-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+  }
+}
+#viewCatalog #viewPublisher .publisher-share-actions > button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+#viewCatalog .catalog-toolbar {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+#viewCatalog .catalog-toolbar > .save-btn {
+  align-self: flex-end;
+}
+#viewCatalog #catalogNewItemBtn[hidden] {
+  display: none !important;
+}
+@media (max-width: 899px) {
+  #viewCatalog #viewPublisher .publisher-share-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #viewCatalog .catalog-toolbar {
+    align-items: stretch;
+  }
+  #viewCatalog .catalog-toolbar > .save-btn {
+    align-self: stretch;
+  }
+}
