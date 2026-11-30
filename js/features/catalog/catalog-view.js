@@ -373,11 +373,15 @@ export function initCatalogView() {
     }
   }
 
-  root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
-    button.addEventListener('click', function() {
-      setTab(button.getAttribute('data-catalog-tab'));
-    });
-  });
+  // Captura la selección desde el contenedor: evita que manejadores globales
+  // de navegación interfieran con las pestañas anidadas de Prendas.
+  root.addEventListener('click', function(event) {
+    const button = event.target.closest('[data-catalog-tab]');
+    if (!button || !root.contains(button)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setTab(button.getAttribute('data-catalog-tab'));
+  }, true);
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
       setTab('publisher');
