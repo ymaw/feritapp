@@ -538,7 +538,7 @@ alter table public.catalog_item_deletion_jobs
   add column status text not null default 'pending',
   add column claimed_at timestamptz null,
   -- Delay first cleanup so an upload that timed out locally can still finish remotely.
-  add column available_at timestamptz not null default (now() + interval '2 minutes');
+  add column available_at timestamptz not null default (now() + interval '15 minutes');
 alter table public.catalog_item_deletion_jobs
   add constraint catalog_item_deletion_jobs_status
   check (status in ('pending', 'processing', 'completed', 'failed'));
