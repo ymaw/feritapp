@@ -648,6 +648,7 @@ export function initGarmentPublisher({ showToast }) {
         if (pendingCatalogPhoto) {
           const uploadedPhoto = await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
           photoPreviewWarning = Boolean(uploadedPhoto && uploadedPhoto.preview_error);
+          pendingCatalogPhoto = null;
         }
         if (clientName) await repository.assignItem(pendingCatalogItemId, clientName);
         const savedId = pendingCatalogItemId;
