@@ -17,7 +17,10 @@ function initializeCatalog(event) {
     if (cleanupInFlight) return;
     cleanupInFlight = true;
     try {
-      await repository.processPendingPhotoCleanup();
+      const result = await repository.processPendingPhotoCleanup();
+      if (result && result.invoked === false) {
+        console.warn('[FeritApp] La limpieza de fotografías sigue pendiente:', result.error);
+      }
     } catch (error) {
       console.warn('[FeritApp] No se pudo ejecutar la limpieza pendiente de fotografías.', error);
     } finally {
