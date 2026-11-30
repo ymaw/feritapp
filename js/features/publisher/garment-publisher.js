@@ -335,6 +335,13 @@ export function initGarmentPublisher({ showToast }) {
     }
     updateCategoryTemplate();
     refreshLivePreview();
+    const formDetails = document.querySelector('#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-collapsible');
+    if (formDetails) {
+      formDetails.open = true;
+      window.requestAnimationFrame(function() {
+        formDetails.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
     transcriptField.value = transcript;
     updateDictationControls();
     dictationStatus.textContent = applied.length
@@ -590,15 +597,17 @@ export function initGarmentPublisher({ showToast }) {
   let pendingCatalogItemId = null;
   let pendingCatalogPayload = null;
   let pendingCatalogPhoto = null;
+  let pendingCatalogCreated = false;
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
       const repository = window.FeritCatalogRepository;
       if (!repository) {
-        feedback.textContent = 'Iniciá sesión y esperá a que el Catálogo esté disponible para guardar la prenda.';
+        feedback.textContent = 'Iniciá sesión y esperá a que Prendas esté disponible para guardar.';
         return;
       }
       const data = collectData();
+      const clientName = readValue('publisherClientName');
       const price = Number(String(data.price || '').replace(/[^0-9]/g, ''));
       if (!pendingCatalogItemId && (!data.category || !data.garmentName.trim() || !Number.isSafeInteger(price) || price < 0)) {
         feedback.textContent = 'Para guardar, completá categoría, artículo y precio en pesos.';
@@ -632,21 +641,28 @@ export function initGarmentPublisher({ showToast }) {
           };
           pendingCatalogPhoto = selectedPhoto;
         }
-        await repository.createItem(pendingCatalogPayload);
+        if (!pendingCatalogCreated) {
+          await repository.createItem(pendingCatalogPayload);
+          pendingCatalogCreated = true;
+        }
         if (pendingCatalogPhoto) {
           const uploadedPhoto = await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
           photoPreviewWarning = Boolean(uploadedPhoto && uploadedPhoto.preview_error);
         }
+        if (clientName) await repository.assignItem(pendingCatalogItemId, clientName);
         const savedId = pendingCatalogItemId;
         pendingCatalogItemId = null;
         pendingCatalogPayload = null;
         pendingCatalogPhoto = null;
+        pendingCatalogCreated = false;
         resetCurrentGarment();
+        const clientField = document.getElementById('publisherClientName');
+        if (clientField) clientField.value = '';
         refreshLivePreview();
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedId } }));
         feedback.textContent = photoPreviewWarning
-          ? 'Prenda guardada y fotografía subida, pero la vista previa temporal no pudo generarse. Revisá Stock más tarde.'
-          : 'Prenda guardada en Stock. La publicación en Facebook sigue siendo una acción independiente.';
+          ? 'Prenda guardada' + (clientName ? ' y asignada a ' + clientName : '') + ', pero la vista previa temporal no pudo generarse. Revisá Stock más tarde.'
+          : 'Prenda guardada' + (clientName ? ' y asignada a ' + clientName : ' en Stock') + '. La publicación en Facebook sigue siendo una acción independiente.';
       } catch (error) {
         feedback.textContent = pendingCatalogItemId
           ? 'La ficha ya fue creada o su confirmación quedó pendiente. No vuelvas a crear otra: podés reintentar la fotografía con este mismo formulario. ' +
@@ -654,7 +670,7 @@ export function initGarmentPublisher({ showToast }) {
           : (error && error.message ? error.message : 'No se pudo guardar la prenda.');
       } finally {
         saveToCatalogButton.disabled = false;
-        saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentar guardado' : 'Guardar en Catálogo';
+        saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentar guardado' : 'Guardar prenda';
       }
     });
   }
