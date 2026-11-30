@@ -1038,10 +1038,13 @@ document.addEventListener('DOMContentLoaded', function(){
     try{
       const navigationRes = await sb.from('user_settings').select('navigation_slots').maybeSingle();
       const savedSlots = navigationRes.data && navigationRes.data.navigation_slots;
-      if(Array.isArray(savedSlots) && savedSlots.length === 4
-        && new Set(savedSlots).size === 4
-        && savedSlots.every(function(key){return Object.prototype.hasOwnProperty.call(NAVIGATION_OPTIONS,key);})){
-        navigationSlots = savedSlots.slice();
+      const normalizedSlots = Array.isArray(savedSlots)
+        ? savedSlots.map(function(key){ return key === 'publisher' ? 'catalog' : key; })
+        : [];
+      if(normalizedSlots.length === 4
+        && new Set(normalizedSlots).size === 4
+        && normalizedSlots.every(function(key){return Object.prototype.hasOwnProperty.call(NAVIGATION_OPTIONS,key);})){
+        navigationSlots = normalizedSlots;
       }else{
         navigationSlots = DEFAULT_NAVIGATION_SLOTS.slice();
       }
