@@ -117,7 +117,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
   await expect(page.locator('#viewPublisher')).toBeVisible();
   if (expandPublisherForm) {
     const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible').first();
-    if (!(await formDetails.evaluate(element => element.open))) await formDetails.locator('summary').click();
+    if (!(await formDetails.evaluate(element => element.open))) await formDetails.locator(':scope > summary').click();
   }
 }
 
