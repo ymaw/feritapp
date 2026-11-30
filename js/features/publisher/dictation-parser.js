@@ -162,6 +162,7 @@ export function parseGarmentDictation(transcript) {
     ...measurementNames.flatMap(([key, label]) => [
       new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?', 'iu'),
       new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label, 'iu')
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label, 'iu')
     ])
   ];
   for (const expression of removals) remainder = remainder.replace(expression, ' ');
