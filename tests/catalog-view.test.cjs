@@ -12,17 +12,17 @@ test('Prendas is one visible area with Publicador, Stock and Archivadas tabs', (
   const publisher = html.indexOf('id="viewPublisher"', start);
   const stock = html.indexOf('class="catalog-stock-panel"', start);
   assert.ok(start >= 0 && publisher > start && stock > publisher);
-  assert.match(html, /<h2>Prendas<\/h2>/);
+  assert.match(html, /<h2><span class="catalog-garment-icon"[\s\S]*?<\/h2>/);
   assert.match(html, /data-catalog-tab="publisher"/);
   assert.match(html, /data-catalog-tab="active"/);
   assert.match(html, /data-catalog-tab="archived"/);
   assert.match(html, /id="viewPublisher" class="catalog-publisher-panel"[\s\S]*?<div class="catalog-toolbar view-hero sales-heading-card catalog-hero">/);
   assert.match(html, /<div class="catalog-toolbar view-hero sales-heading-card catalog-hero">[\s\S]*?id="catalogListTitle"/);
-  assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*>✦ Prendas/);
+  assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*><span class="sidebar-garment-icon">/);
   assert.doesNotMatch(html, /data-view="publisher"/);
   assert.doesNotMatch(html, /<h2>Catálogo de prendas<\/h2>/);
   assert.match(script, /catalog:'Prendas'/);
-  assert.match(script, /catalog:\{label:'Prendas',icon:'✦',view:'catalog'\}/);
+  assert.match(script, /catalog:\{label:'Prendas',icon:'<svg[\s\S]*?view:'catalog'\}/);
   assert.doesNotMatch(script, /publisher:\{label:'Publicador'/);
   assert.match(script, /key === 'publisher' \? 'catalog' : key/);
 });
@@ -76,7 +76,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
   assert.match(view, /JSON\.parse\(String\(formData\.get\('measurements'\)/);
-  assert.match(view, /heading\.textContent = item\.article/);
+  assert.match(view, /heading\.textContent = item\.article/);\n  assert.match(view, /catalog-item-summary/);\n  assert.match(view, /aria-expanded/);\n  assert.match(view, /catalog-item-details/);\n  assert.match(view, /catalog-status-badge/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
 
@@ -126,4 +126,18 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
   assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=13/);
+});
+
+
+test('Stock previews show publication/client badges and expand on click or keyboard', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /summary\.addEventListener\('click'/);
+  assert.match(view, /summary\.setAttribute\('aria-expanded', String\(expanded\)\)/);
+  assert.match(view, /Publicado/);
+  assert.match(view, /Sin publicar/);
+  assert.match(view, /catalog-client-badge/);
+  assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.catalog-status-badge\.is-published/);
+  assert.match(css, /\.catalog-status-badge\.is-unpublished/);
 });
