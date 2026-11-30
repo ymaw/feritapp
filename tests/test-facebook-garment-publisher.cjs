@@ -169,3 +169,9 @@ assert.match(css, /#278c72/);
 assert.match(moduleSource, /resizeObservationsField/);
 
 assert.match(parserSource, /tale\|calle/);
+
+assert.match(moduleSource, /dictationNoticeMessage/);
+assert.match(moduleSource, /Código: '\s*\+ errorCode/);
+assert.match(moduleSource, /no-speech/);
+assert.match(html, /class="view-hero publisher-hero sales-heading-card catalog-hero"/);
+assert.match(html, /facebook-garment-publisher\.css\?v=11/);
