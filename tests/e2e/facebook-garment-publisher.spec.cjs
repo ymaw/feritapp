@@ -58,6 +58,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     window.__speechRecognitionInstances = [];
     window.__qaMicAmplitude = 0;
     window.__qaMicStreamRequests = 0;
+    window.__qaMicSamples = 0;
     const mockTrack = { stopped: false, stop() { this.stopped = true; } };
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
@@ -70,6 +71,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
           fftSize: 512,
           smoothingTimeConstant: 0.35,
           getByteTimeDomainData(buffer) {
+            window.__qaMicSamples += 1;
             const amplitude = Math.max(0, Math.min(1, window.__qaMicAmplitude));
             for (let index = 0; index < buffer.length; index += 1) {
               buffer[index] = 128 + (index % 2 ? 1 : -1) * Math.round(amplitude * 120);
@@ -247,14 +249,13 @@ test('voice bars reflect real microphone amplitude independently of speech recog
   await expect(visualizer).toHaveClass(/is-active/);
   await expect(visualizer).toHaveClass(/is-listening/);
   await expect.poll(() => page.evaluate(() => window.__qaMicStreamRequests)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__qaMicSamples)).toBeGreaterThan(0);
 
   const heightsAtSilence = await page.locator('#publisherAudioVisualizer span').evaluateAll(nodes => nodes.map(node => parseFloat(node.style.height)));
   await page.evaluate(() => { window.__qaMicAmplitude = 0.7; });
-  await expect.poll(async () => page.locator('#publisherAudioVisualizer span').evaluateAll(nodes => nodes.map(node => parseFloat(node.style.height))))
-    .toEqual(heightsAtSilence.map(() => expect.any(Number)));
+  await expect.poll(() => visualizer.evaluate(node => node.classList.contains('is-speaking'))).toBe(true);
   const heightsWhileSpeaking = await page.locator('#publisherAudioVisualizer span').evaluateAll(nodes => nodes.map(node => parseFloat(node.style.height)));
   expect(heightsWhileSpeaking.some((height, index) => height > heightsAtSilence[index] + 2)).toBe(true);
-  await expect(visualizer).toHaveClass(/is-speaking/);
   await expect(page.locator('#publisherAudioLevel')).toContainText('Nivel de voz detectado');
 
   // A SpeechRecognition result must not control the microphone level meter.
