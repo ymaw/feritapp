@@ -54,7 +54,6 @@ export function initGarmentPublisher({ showToast }) {
   const queuedGarments = [];
   const queuedList = document.getElementById('publisherQueuedGarments');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const isMobileSpeechBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
   const dictationStart = document.getElementById('publisherDictationStart');
   const dictationStop = document.getElementById('publisherDictationStop');
   const transcriptField = document.getElementById('publisherTranscript');
@@ -111,7 +110,7 @@ export function initGarmentPublisher({ showToast }) {
     const activeRecognition = new SpeechRecognition();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
-    activeRecognition.continuous = !isMobileSpeechBrowser;
+    activeRecognition.continuous = true;
     activeRecognition.interimResults = true;
     activeRecognition.maxAlternatives = 1;
     activeRecognition.onstart = function() {
