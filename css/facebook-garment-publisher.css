@@ -774,13 +774,8 @@
   }
 }
 
-/* En reposo las barras permanecen quietas; solo cambian ante voz reconocida. */
-#viewPublisher .publisher-audio-visualizer:not(.is-speaking) span {
-  height: 4px !important;
-  opacity: .55;
-  transition: height 120ms ease, opacity 120ms ease;
-}
-#viewPublisher .publisher-audio-visualizer.is-speaking span {
+/* Las alturas las controla el nivel RMS del micrófono en cada frame. */
+#viewPublisher .publisher-audio-visualizer span {
   transition: height 90ms ease, opacity 90ms ease;
 }
 
