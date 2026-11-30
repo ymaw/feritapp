@@ -19,14 +19,10 @@ assert.match(entry, /import \{ initAudioVisualizer \} from '\.\/audio-visualizer
 assert.match(entry, /initGarmentPublisher\(/);
 assert.match(entry, /initAudioVisualizer\(\)/);
 assert.match(html, /js\/features\/publisher\/entry\.js/);
-assert.match(audioModule, /getByteTimeDomainData/);
-assert.match(audioModule, /requestAnimationFrame/);
-assert.match(audioModule, /getByteTimeDomainData/);
-assert.doesNotMatch(audioModule, /const levels =|Math\.sin/);
+assert.match(audioModule, /publisher:dictation-speaking/);
+assert.doesNotMatch(audioModule, /navigator\.mediaDevices\.getUserMedia|AudioContext|createAnalyser/);
+assert.match(audioModule, /const levels = \[/);
 assert.match(audioModule, /publisher:dictation-start/);
-assert.match(audioModule, /navigator\.mediaDevices\.getUserMedia/);
-assert.match(audioModule, /AudioContextClass/);
-assert.match(audioModule, /getByteTimeDomainData/);
 
 assert.match(audioModule, /publisher:dictation-start/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
@@ -196,8 +192,8 @@ assert.match(html, /facebook-garment-publisher\.css\?v=16/);
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
 assert.match(html, /catalog-garment-icon/);
-assert.match(audioModule, /Este stream se usa exclusivamente para medir amplitud/);
-assert.doesNotMatch(audioModule, /new SpeechRecognition|\\.onresult|\\.interimResults|\\.lang\\s*=/);
+assert.doesNotMatch(audioModule, /navigator\.mediaDevices\.getUserMedia|AudioContext|createAnalyser/);
+assert.match(audioModule, /publisher:dictation-speaking/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
-console.log('Medidor de voz: amplitud PCM real en stream independiente; SpeechRecognition sin cambios.');
+console.log('Medidor de voz: señalización del reconocimiento existente, sin captura paralela del micrófono.');
