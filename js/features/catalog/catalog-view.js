@@ -190,6 +190,32 @@ export function initCatalogView() {
         media.appendChild(placeholder);
       }
 
+      const summary = document.createElement('button');
+      summary.type = 'button';
+      summary.className = 'catalog-item-summary';
+      summary.setAttribute('aria-expanded', 'false');
+      const summaryTitle = document.createElement('strong');
+      summaryTitle.textContent = item.article || 'Prenda';
+      const summaryBadges = document.createElement('span');
+      summaryBadges.className = 'catalog-item-summary-badges';
+      const publicationBadge = document.createElement('span');
+      publicationBadge.className = 'catalog-status-badge ' +
+        (item.publication_status === 'published' ? 'is-published' : 'is-unpublished');
+      publicationBadge.textContent = item.publication_status === 'published' ? 'Publicado' : 'Sin publicar';
+      const clientBadge = document.createElement('span');
+      clientBadge.className = 'catalog-status-badge catalog-client-badge';
+      clientBadge.textContent = item.sale && item.sale.cliente ? item.sale.cliente : 'Sin cliente';
+      summaryBadges.append(publicationBadge, clientBadge);
+      summary.append(summaryTitle, summaryBadges);
+      const details = document.createElement('div');
+      details.className = 'catalog-item-details';
+      details.hidden = true;
+      summary.addEventListener('click', function() {
+        const expanded = !card.classList.contains('is-expanded');
+        card.classList.toggle('is-expanded', expanded);
+        details.hidden = !expanded;
+        summary.setAttribute('aria-expanded', String(expanded));
+      });
       const content = document.createElement('div');
       content.className = 'catalog-item-content';
       const heading = document.createElement('h3');
@@ -305,7 +331,8 @@ export function initCatalogView() {
       }));
 
       content.append(heading, meta, price, publication, commercial, actions);
-      card.append(media, content);
+      details.append(media, content);
+      card.append(summary, details);
       itemsRoot.appendChild(card);
     });
   }
