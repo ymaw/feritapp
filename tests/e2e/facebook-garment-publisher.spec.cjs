@@ -693,6 +693,13 @@ test('dictation uses field labels as boundaries without relying on punctuation o
       length: '100',
       price: '50000'
     }
+,    {
+      text: 'Vestido negro cadera 80 tiro 38 alto 45',
+      category: 'Vestidos',
+      hip: '80',
+      rise: '38',
+      height: '45'
+    }
   ];
 
   for (const item of cases) {
@@ -704,9 +711,11 @@ test('dictation uses field labels as boundaries without relying on punctuation o
     await expect(page.locator('#publisherSize')).toHaveValue(item.size);
     if (item.waist) await expect(page.locator('#publisherWaist')).toHaveValue(item.waist);
     if (item.hip) await expect(page.locator('#publisherHip')).toHaveValue(item.hip);
+    if (item.rise) await expect(page.locator('#publisherRise')).toHaveValue(item.rise);
+    if (item.height) await expect(page.locator('#publisherHeight')).toHaveValue(item.height);
     if (item.length) await expect(page.locator('#publisherLength')).toHaveValue(item.length);
     if (item.sisa) await expect(page.locator('#publisherSisa')).toHaveValue(item.sisa);
-    await expect(page.locator('#publisherPrice')).toHaveValue(item.price);
+    if (item.price) await expect(page.locator('#publisherPrice')).toHaveValue(item.price);
   }
 });
 
