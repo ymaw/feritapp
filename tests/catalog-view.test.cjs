@@ -33,6 +33,7 @@ test('Publicador saves the garment, optional photo and optional client link into
   assert.match(publisher, /repository\.createItem\(pendingCatalogPayload\)/);
   assert.match(publisher, /repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
   assert.match(publisher, /repository\.assignItem\(pendingCatalogItemId, clientName\)/);
+  assert.match(publisher, /feritapp:sales-reload-requested/);
   assert.match(publisher, /pendingCatalogCreated/);
   assert.match(publisher, /feritapp:catalog-item-saved/);
 });
