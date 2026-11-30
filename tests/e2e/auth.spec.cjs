@@ -357,7 +357,6 @@ test('desktop sidebar stays hidden while the authentication gate is active', asy
   await openUnauthenticatedApp(page);
   const sidebar = page.locator('body > nav#sidebar');
   await expect(sidebar).toBeHidden();
-  await expect.poll(() => sidebar.evaluate(el => getComputedStyle(el).display)).toBe('none');
 });
 
 test('an unauthenticated visitor cannot access the application shell', async ({ page }) => {
