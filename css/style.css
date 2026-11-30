@@ -4392,3 +4392,9 @@ textarea,
     pointer-events: none !important;
   }
 }
+
+
+/* La regla de layout persistente nunca debe prevalecer sobre el bloqueo de autenticación. */
+@media (min-width: 900px) {
+  body.auth-locked > nav#sidebar.sidebar { display: none !important; }
+}
