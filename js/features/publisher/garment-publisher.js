@@ -54,6 +54,7 @@ export function initGarmentPublisher({ showToast }) {
   const queuedGarments = [];
   const queuedList = document.getElementById('publisherQueuedGarments');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const isMobileSpeechBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
   const dictationStart = document.getElementById('publisherDictationStart');
   const dictationStop = document.getElementById('publisherDictationStop');
   const transcriptField = document.getElementById('publisherTranscript');
@@ -110,7 +111,7 @@ export function initGarmentPublisher({ showToast }) {
     const activeRecognition = new SpeechRecognition();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
-    activeRecognition.continuous = true;
+    activeRecognition.continuous = !isMobileSpeechBrowser;
     activeRecognition.interimResults = true;
     activeRecognition.maxAlternatives = 1;
     activeRecognition.onstart = function() {
@@ -695,10 +696,11 @@ export function initGarmentPublisher({ showToast }) {
           ? 'Prenda guardada' + (clientName ? ' y asignada a ' + clientName : '') + ', pero la vista previa temporal no pudo generarse. Revisá Stock más tarde.'
           : 'Prenda guardada' + (clientName ? ' y asignada a ' + clientName : ' en Stock') + '. La publicación en Facebook sigue siendo una acción independiente.';
       } catch (error) {
-        feedback.textContent = pendingCatalogItemId
-          ? 'La ficha ya fue creada o su confirmación quedó pendiente. No vuelvas a crear otra: podés reintentar la fotografía con este mismo formulario. ' +
+        feedback.textContent = pendingCatalogCreated
+          ? 'La prenda quedó creada, pero falta completar un paso del guardado. No se va a duplicar: podés reintentar con este mismo formulario. ' +
             (error && error.message ? error.message : '')
-          : (error && error.message ? error.message : 'No se pudo guardar la prenda.');
+          : 'No se pudo confirmar la creación de la prenda. Podés reintentar y se conservará el mismo identificador para evitar duplicados. ' +
+            (error && error.message ? error.message : '');
       } finally {
         saveToCatalogButton.disabled = false;
         saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentar guardado' : 'Guardar prenda';
