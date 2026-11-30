@@ -65,6 +65,7 @@ export function initGarmentPublisher({ showToast }) {
   let dictationRequested = false;
   let dictationErrorMessage = '';
   let dictationNoticeMessage = '';
+  let startRetryCount = 0;
   let restartTimer = null;
   let audioMeterStarted = false;
   let dictationRequestsMeasurements = false;
@@ -116,12 +117,17 @@ export function initGarmentPublisher({ showToast }) {
       if (recognition !== activeRecognition) return;
       isDictating = true;
       dictationNoticeMessage = '';
+      startRetryCount = 0;
       dictationStatus.textContent = 'Escuchando. Podés hablar con naturalidad y hacer pausas; la sesión continuará hasta que pulses «Detener dictado».';
       updateDictationControls();
       if (!audioMeterStarted) {
         audioMeterStarted = true;
         window.dispatchEvent(new Event('publisher:dictation-start'));
       }
+    };
+    activeRecognition.onspeechstart = function() {
+      if (recognition !== activeRecognition) return;
+      dictationStatus.textContent = 'Voz detectada. Transcribiendo en español (Argentina)…';
     };
     activeRecognition.onresult = updateTranscript;
     activeRecognition.onerror = function(event) {
@@ -133,11 +139,11 @@ export function initGarmentPublisher({ showToast }) {
         'language-not-supported': 'El servicio de reconocimiento no admite es-AR.',
         'network': 'El servicio de reconocimiento de voz no respondió por un problema de red. Revisá la conexión e intentá nuevamente.',
         'no-speech': 'El navegador recibió la sesión, pero no devolvió palabras. Hablá cerca del micrófono y evitá pausas largas.',
-        'aborted': 'El navegador interrumpió el reconocimiento de voz.'
+        'aborted': 'El navegador interrumpió momentáneamente el reconocimiento de voz.'
       };
       const errorCode = String(event.error || 'desconocido');
-      if (errorCode === 'no-speech') {
-        dictationNoticeMessage = messages[errorCode] + ' (no-speech).';
+      if (errorCode === 'no-speech' || errorCode === 'aborted') {
+        dictationNoticeMessage = messages[errorCode] + ' Se reintentará automáticamente.';
         dictationStatus.textContent = dictationNoticeMessage;
         return;
       }
@@ -176,11 +182,21 @@ export function initGarmentPublisher({ showToast }) {
       activeRecognition.start();
     } catch (error) {
       recognition = null;
-      if (dictationRequested) {
+      startRetryCount += 1;
+      if (dictationRequested && startRetryCount <= 2) {
+        dictationStatus.textContent = 'Reintentando iniciar el reconocimiento de voz…';
         restartTimer = window.setTimeout(function() {
           restartTimer = null;
           startRecognitionSession();
         }, 400);
+      } else {
+        dictationRequested = false;
+        isDictating = false;
+        audioMeterStarted = false;
+        window.dispatchEvent(new Event('publisher:dictation-stop'));
+        dictationErrorMessage = 'No se pudo iniciar el reconocimiento de voz. ' + (error && error.name ? 'Error: ' + error.name + '.' : 'Revisá el permiso del micrófono y volvé a intentar.');
+        dictationStatus.textContent = dictationErrorMessage;
+        updateDictationControls();
       }
     }
   }
