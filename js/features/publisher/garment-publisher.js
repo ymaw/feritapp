@@ -64,6 +64,7 @@ export function initGarmentPublisher({ showToast }) {
   let isDictating = false;
   let dictationRequested = false;
   let dictationErrorMessage = '';
+  let dictationNoticeMessage = '';
   let restartTimer = null;
   let audioMeterStarted = false;
   let dictationRequestsMeasurements = false;
@@ -114,6 +115,7 @@ export function initGarmentPublisher({ showToast }) {
     activeRecognition.onstart = function() {
       if (recognition !== activeRecognition) return;
       isDictating = true;
+      dictationNoticeMessage = '';
       dictationStatus.textContent = 'Escuchando. Podés hablar con naturalidad y hacer pausas; la sesión continuará hasta que pulses «Detener dictado».';
       updateDictationControls();
       if (!audioMeterStarted) {
@@ -126,28 +128,32 @@ export function initGarmentPublisher({ showToast }) {
       if (recognition !== activeRecognition) return;
       const messages = {
         'not-allowed': 'No se concedió permiso para usar el micrófono.',
-        'service-not-allowed': 'El navegador o dispositivo bloqueó el reconocimiento de voz.',
-        'audio-capture': 'No se encontró un micrófono disponible.',
-        'language-not-supported': 'El navegador no admite el idioma de reconocimiento configurado.',
-        'network': 'No se pudo conectar con el servicio de reconocimiento. Revisá tu conexión e intentá nuevamente.'
+        'service-not-allowed': 'Chrome o el servicio de reconocimiento bloqueó el dictado.',
+        'audio-capture': 'El reconocimiento no pudo acceder al micrófono.',
+        'language-not-supported': 'El servicio de reconocimiento no admite es-AR.',
+        'network': 'El servicio de reconocimiento de voz no respondió por un problema de red. Revisá la conexión e intentá nuevamente.',
+        'no-speech': 'El navegador recibió la sesión, pero no devolvió palabras. Hablá cerca del micrófono y evitá pausas largas.',
+        'aborted': 'El navegador interrumpió el reconocimiento de voz.'
       };
-      if (messages[event.error]) {
-        dictationErrorMessage = messages[event.error];
-        dictationRequested = false;
-        audioMeterStarted = false;
-        window.dispatchEvent(new Event('publisher:dictation-stop'));
-        dictationStatus.textContent = dictationErrorMessage;
+      const errorCode = String(event.error || 'desconocido');
+      if (errorCode === 'no-speech') {
+        dictationNoticeMessage = messages[errorCode] + ' (no-speech).';
+        dictationStatus.textContent = dictationNoticeMessage;
+        return;
       }
-      // "no-speech" y errores transitorios no cierran el flujo: onend reintentará
-      // mientras el usuario no haya pulsado Detener.
+      dictationErrorMessage = (messages[errorCode] || 'Falló el reconocimiento de voz.') + ' Código: ' + errorCode + '.';
+      dictationRequested = false;
+      audioMeterStarted = false;
+      window.dispatchEvent(new Event('publisher:dictation-stop'));
+      dictationStatus.textContent = dictationErrorMessage;
     };
     activeRecognition.onend = function() {
       if (recognition !== activeRecognition) return;
       recognition = null;
       if (dictationRequested && !dictationErrorMessage) {
-        dictationStatus.textContent = transcriptField.value.trim()
+        dictationStatus.textContent = dictationNoticeMessage || (transcriptField.value.trim()
           ? 'Pausa breve detectada. Retomando la escucha…'
-          : 'Esperando voz…';
+          : 'Esperando voz…');
         restartTimer = window.setTimeout(function() {
           restartTimer = null;
           startRecognitionSession();
