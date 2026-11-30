@@ -131,6 +131,7 @@ export function initGarmentPublisher({ showToast }) {
     activeRecognition.onspeechstart = function() {
       if (recognition !== activeRecognition) return;
       dictationStatus.textContent = 'Voz detectada. Transcribiendo en español (Argentina)…';
+      window.dispatchEvent(new Event('publisher:dictation-speaking'));
     };
     activeRecognition.onspeechend = function() {
       if (recognition !== activeRecognition) return;
