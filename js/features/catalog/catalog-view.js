@@ -218,6 +218,7 @@ export function initCatalogView() {
       summaryTitle.textContent = item.article || 'Prenda';
       const summaryPrice = document.createElement('span');
       summaryPrice.textContent = '
+      const heading = document.createElement('h3');
       heading.textContent = item.article || 'Prenda';
       const meta = document.createElement('p');
       meta.className = 'catalog-item-meta';
@@ -399,7 +400,6 @@ export function initCatalogView() {
   setTab('publisher');
 }
  + Number(item.price || 0).toLocaleString('es-AR');
-      summaryCopy.append(summaryTitle, summaryPrice);
       const summaryBadges = document.createElement('span');
       summaryBadges.className = 'catalog-item-summary-badges';
       const publicationBadge = document.createElement('span');
@@ -410,11 +410,8 @@ export function initCatalogView() {
       clientBadge.className = 'catalog-status-badge catalog-client-badge';
       clientBadge.textContent = item.sale && item.sale.cliente ? item.sale.cliente : 'Sin cliente';
       summaryBadges.append(publicationBadge, clientBadge);
-      const disclosure = document.createElement('span');
-      disclosure.className = 'catalog-item-disclosure';
-      disclosure.textContent = '⌄';
-      disclosure.setAttribute('aria-hidden', 'true');
-      summary.append(thumbnail, summaryCopy, summaryBadges, disclosure);
+      summaryCopy.append(summaryTitle, summaryPrice);
+      summary.append(thumbnail, summaryCopy, summaryBadges);
       const details = document.createElement('div');
       details.className = 'catalog-item-details';
       details.hidden = true;
@@ -423,7 +420,6 @@ export function initCatalogView() {
         card.classList.toggle('is-expanded', expanded);
         details.hidden = !expanded;
         summary.setAttribute('aria-expanded', String(expanded));
-        disclosure.textContent = expanded ? '⌃' : '⌄';
       });
       const content = document.createElement('div');
       content.className = 'catalog-item-content';
@@ -540,8 +536,7 @@ export function initCatalogView() {
       }));
 
       content.append(heading, meta, price, publication, commercial, actions);
-      details.append(media, content);
-      card.append(summary, details);
+      card.append(media, content);
       itemsRoot.appendChild(card);
     });
   }
@@ -575,14 +570,11 @@ export function initCatalogView() {
     }
   }
 
-  root.addEventListener('click', function(event) {
-    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest('[data-catalog-tab]');
-    if (!button || !root.contains(button)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setTab(button.getAttribute('data-catalog-tab'));
-  }, true);
+  root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
+    button.addEventListener('click', function() {
+      setTab(button.getAttribute('data-catalog-tab'));
+    });
+  });
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
       setTab('publisher');
