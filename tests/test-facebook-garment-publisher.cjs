@@ -145,7 +145,8 @@ assert.match(moduleSource, /\['boot', 'publisherBoot'\]/);
 assert.match(moduleSource, /\['sisa', 'publisherSisa'\]/);
 assert.match(moduleSource, /label: 'Bota'/);
 assert.match(parserSource, /presos\?/);
-assert.match(parserSource, /\['boot',/);\nassert.match(parserSource, /bota/);
+assert.match(parserSource, /\['boot',/);
+assert.match(parserSource, /bota/);
 
 assert.match(html, /id="publisherHeight"/);
 assert.match(html, /id="publisherShoulders"/);
