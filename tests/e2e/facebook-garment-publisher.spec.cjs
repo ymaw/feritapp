@@ -759,7 +759,7 @@ test('dictation recovers talle when speech recognition transcribes calle before 
 test('publisher sections and measurement group collapse and expand; photo follows observations', async ({ page }) => {
   await openAuthenticatedApp(page);
   const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible');
-  await formDetails.locator('summary').click();
+  await formDetails.locator('summary').first().click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
   await formDetails.locator('summary').click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeVisible();
