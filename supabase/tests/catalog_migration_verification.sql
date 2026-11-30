@@ -58,6 +58,9 @@ SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111'
 DO $$
 DECLARE n integer;
 BEGIN
+  IF NOT has_column_privilege('authenticated', 'public.catalog_items', 'id', 'INSERT') THEN
+    RAISE EXCEPTION 'Authenticated role must be allowed to insert the generated catalog item UUID';
+  END IF;
   SELECT count(*) INTO n FROM public.catalog_items;
   IF n <> 2 THEN RAISE EXCEPTION 'Catalog RLS leak/visibility failure for user A: %',n; END IF;
   SELECT count(*) INTO n FROM public.catalog_item_photos;
