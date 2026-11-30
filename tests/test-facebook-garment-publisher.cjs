@@ -98,6 +98,7 @@ assert.match(moduleSource, /photos\.forEach/);
 assert.match(css, /publisher-photo-preview\.is-gallery/);
 assert.match(html, /id="publisherOpenPreview"/);
 assert.match(css, /publisher-audio-visualizer/);
+assert.doesNotMatch(css, /publisher-audio-visualizer:not\\(\\.is-speaking\\)[^{]*\\{[^}]*height:\\s*4px\\s*!important/);
 assert.match(css, /color-scheme:dark/);
 assert.match(css, /publisher-preview-modal/);
 assert.match(moduleSource, /function getPreviewFocusableElements\(\)/);
