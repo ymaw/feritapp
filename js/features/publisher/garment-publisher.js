@@ -650,7 +650,10 @@ export function initGarmentPublisher({ showToast }) {
           photoPreviewWarning = Boolean(uploadedPhoto && uploadedPhoto.preview_error);
           pendingCatalogPhoto = null;
         }
-        if (clientName) await repository.assignItem(pendingCatalogItemId, clientName);
+        if (clientName) {
+          await repository.assignItem(pendingCatalogItemId, clientName);
+          window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
+        }
         const savedId = pendingCatalogItemId;
         pendingCatalogItemId = null;
         pendingCatalogPayload = null;
