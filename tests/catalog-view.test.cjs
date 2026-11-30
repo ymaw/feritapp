@@ -116,3 +116,12 @@ test('New garment action is separated from the Stock heading and hidden in Archi
   assert.match(css, /#viewCatalog \.catalog-toolbar\s*\{[\s\S]*?flex-direction:\s*column/);
   assert.match(css, /#viewCatalog #catalogNewItemBtn\[hidden\]/);
 });
+
+
+test('Prendas primary actions stay compact on desktop without changing mobile full-width behavior', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
+  assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
+  assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=9/);
+});
