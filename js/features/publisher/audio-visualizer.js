@@ -57,12 +57,17 @@ export function initAudioVisualizer() {
       for (let i = 0; i < timeData.length; i += 1) { const sample = (timeData[i] - 128) / 128; sumSquares += sample * sample; }
       const rms = Math.sqrt(sumSquares / timeData.length);
       smoothedLevel = smoothedLevel * 0.72 + rms * 0.28;
-      const voiceDetected = smoothedLevel >= 0.035;
+      const voiceDetected = smoothedLevel >= 0.045;
       visualizer.classList.toggle('is-speaking', voiceDetected);
       visualizer.classList.toggle('is-listening', !voiceDetected);
       levelLabel.textContent = voiceDetected ? 'Sonido detectado · nivel de micrófono en tiempo real' : 'Micrófono activo · esperando que hables';
       const bucketSize = Math.max(1, Math.floor(frequencyData.length / Math.max(1, bars.length)));
       bars.forEach((bar, index) => {
+        if (!voiceDetected) {
+          bar.style.height = '4px';
+          bar.style.opacity = '0.45';
+          return;
+        }
         const start = index * bucketSize, end = Math.min(frequencyData.length, start + bucketSize);
         let total = 0; for (let bin = start; bin < end; bin += 1) total += frequencyData[bin];
         const average = end > start ? total / (end - start) / 255 : 0;
