@@ -28,6 +28,8 @@ assert.match(html, /id="viewPublisher" class="catalog-publisher-panel"/);
 assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*>✦ Prendas/);
 assert.doesNotMatch(html, /data-view="publisher"/);
 assert.match(script, /catalog:'Prendas'/);
+assert.match(script, /catalog:\{label:'Prendas',icon:'✦',view:'catalog'\}/);
+assert.doesNotMatch(script, /publisher:\{label:'Publicador'/);
 assert.match(script, /viewCatalog/);
 assert.match(moduleSource, /MEASUREMENT_CATEGORIES = new Set\(\['pantalones', 'capris', 'polleras', 'vestidos'\]\)/);
 assert.match(moduleSource, /dictationRequestsMeasurements \|\| MEASUREMENT_CATEGORIES/);
