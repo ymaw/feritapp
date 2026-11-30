@@ -101,9 +101,9 @@ test('confirmed Sales updates and deletions notify the Stock refresh listener', 
 test('publisher desktop rail and share actions are aligned and visually consistent', () => {
   const html = read('index.html');
   const css = read('css/facebook-garment-publisher.css');
-  assert.match(html, /id="publisherSaveToCatalog"[^>]*class="save-btn"/);
-  assert.match(html, /id="publisherCopy"[^>]*class="save-btn"/);
-  assert.match(html, /id="publisherShare"[^>]*class="save-btn"/);
+  assert.match(html, /class="save-btn" id="publisherSaveToCatalog"/);
+  assert.match(html, /class="save-btn" id="publisherCopy"/);
+  assert.match(html, /class="save-btn" id="publisherShare"/);
   assert.match(css, /#viewCatalog #viewPublisher\s*\{[\s\S]*?width:\s*100%[\s\S]*?margin:\s*0/);
   assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(css, /#viewCatalog #viewPublisher \.publisher-share-actions > button/);
