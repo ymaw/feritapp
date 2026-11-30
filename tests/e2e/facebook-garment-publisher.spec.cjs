@@ -56,6 +56,31 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     };
     window.__sharePayload = null;
     window.__speechRecognitionInstances = [];
+    window.__qaMicAmplitude = 0;
+    const mockTrack = { stopped: false, stop() { this.stopped = true; } };
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: async () => ({ getTracks: () => [mockTrack] }) }
+    });
+    window.AudioContext = class {
+      constructor() { this.state = 'running'; }
+      createAnalyser() {
+        return {
+          fftSize: 512,
+          smoothingTimeConstant: 0.35,
+          getByteTimeDomainData(buffer) {
+            const amplitude = Math.max(0, Math.min(1, window.__qaMicAmplitude));
+            for (let index = 0; index < buffer.length; index += 1) {
+              buffer[index] = 128 + (index % 2 ? 1 : -1) * Math.round(amplitude * 120);
+            }
+          }
+        };
+      }
+      createMediaStreamSource() { return { connect() {} }; }
+      close() { this.state = 'closed'; return Promise.resolve(); }
+      resume() { this.state = 'running'; return Promise.resolve(); }
+    };
+    window.__qaMicTrack = mockTrack;
     window.SpeechRecognition = class {
       constructor() { this.handlers = {}; window.__speechRecognitionInstances.push(this); }
       start() { this.started = true; queueMicrotask(() => this.onstart?.()); }
@@ -506,21 +531,22 @@ test('editing the transcript during continuous dictation preserves edits and app
   await expect(page.locator('#publisherDictationStop')).toBeEnabled();
 });
 
-test('voice visualizer returns to listening after recognized speech pauses', async ({ page }) => {
+test('voice bars follow real microphone volume and stop without changing speech recognition', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
+  const bars = visualizer.locator('span');
   await expect(visualizer).toHaveClass(/is-listening/);
-  await page.evaluate(() => {
-    const recognition = window.__speechRecognitionInstances[0];
-    recognition.onresult({ resultIndex: 0, results: [
-      { 0: { transcript: 'Estoy hablando' }, isFinal: false }
-    ] });
-  });
+  await expect.poll(() => bars.first().evaluate(element => parseFloat(element.style.height))).toBeLessThan(6);
+  await page.evaluate(() => { window.__qaMicAmplitude = 0.55; });
   await expect(visualizer).toHaveClass(/is-speaking/);
+  await expect.poll(() => bars.first().evaluate(element => parseFloat(element.style.height))).toBeGreaterThan(10);
+  await page.evaluate(() => { window.__qaMicAmplitude = 0; });
   await expect(visualizer).toHaveClass(/is-listening/, { timeout: 2500 });
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
+  expect(await page.evaluate(() => window.__qaMicTrack.stopped)).toBe(true);
+  expect(await page.evaluate(() => window.__speechRecognitionInstances[0].stopped)).toBe(true);
 });
 
 
