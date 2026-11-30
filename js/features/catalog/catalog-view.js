@@ -22,19 +22,21 @@ export function initCatalogView() {
   }
 
   function setTab(tab) {
-    if (tab === 'publisher') {
-      window.dispatchEvent(new CustomEvent('feritapp:navigate', { detail: { view: 'publisher' } }));
-      return;
-    }
-    if (!TAB_LABELS[tab]) return;
-    activeTab = tab;
-    title.textContent = TAB_LABELS[tab].title;
-    description.textContent = TAB_LABELS[tab].description;
+    if (tab !== 'publisher' && !TAB_LABELS[tab]) return;
+    const publisherPanel = document.getElementById('viewPublisher');
+    const stockPanel = root.querySelector('.catalog-stock-panel');
+    const isPublisher = tab === 'publisher';
+    if (publisherPanel) publisherPanel.style.display = isPublisher ? 'block' : 'none';
+    if (stockPanel) stockPanel.style.display = isPublisher ? 'none' : 'block';
     root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
       const selected = button.getAttribute('data-catalog-tab') === tab;
       button.classList.toggle('active', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+    if (isPublisher) return;
+    activeTab = tab;
+    title.textContent = TAB_LABELS[tab].title;
+    description.textContent = TAB_LABELS[tab].description;
     loadItems();
   }
 
@@ -343,7 +345,9 @@ export function initCatalogView() {
   });
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
-      window.dispatchEvent(new CustomEvent('feritapp:navigate', { detail: { view: 'publisher' } }));
+      setTab('publisher');
+      const panel = document.getElementById('viewPublisher');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 
