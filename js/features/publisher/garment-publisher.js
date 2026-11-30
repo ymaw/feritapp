@@ -110,10 +110,7 @@ export function initGarmentPublisher({ showToast }) {
     const activeRecognition = new SpeechRecognition();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
-    // Chrome en Android suele cerrar o no vaciar correctamente sesiones continuas de Web Speech.
-    // En móviles usamos sesiones cortas y las reabrimos desde onend, conservando los fragmentos finales.
-    const isMobileSpeechBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-    activeRecognition.continuous = !isMobileSpeechBrowser;
+    activeRecognition.continuous = true;
     activeRecognition.interimResults = true;
     activeRecognition.maxAlternatives = 1;
     activeRecognition.onstart = function() {
