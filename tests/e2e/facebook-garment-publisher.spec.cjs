@@ -393,7 +393,7 @@ test('dictation keeps grouped currency price intact before following observation
   await expect(page.locator('#publisherLength')).toHaveValue('102');
   await expect(page.locator('#publisherHip')).toHaveValue('45');
   await expect(page.locator('#publisherPrice')).toHaveValue('50000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('es muy hermoso y tiene un pequeño detalle en la espalda que dejó detallado en foto');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Es muy hermoso y tiene un pequeño detalle en la espalda que dejó detallado en foto');
   await expect(page.locator('#publisherObservations')).not.toContainText('000');
 });
 
@@ -554,7 +554,7 @@ test('dictation separates garment names from positive descriptions, details and 
   await interpret.click();
   await expect(page.locator('#publisherCategory')).toHaveValue('Camisas');
   await expect(garment).toHaveValue('Camisa blanca');
-  await expect(observations).toHaveValue('tiene una pequeña mancha en el puño derecho');
+  await expect(observations).toHaveValue('Tiene una pequeña mancha en el puño derecho');
   await expect(observations).not.toContainText('es muy hermoso');
 
   await transcript.fill('Pollera azul. Presenta desgaste leve en la cintura y le faltan dos botones.');
@@ -722,7 +722,7 @@ test('dictation recognizes single-letter size before measurements and extracts A
   await expect(page.locator('#publisherRise')).toHaveValue('38');
   await expect(page.locator('#publisherHeight')).toHaveValue('45');
   await expect(page.locator('#publisherPrice')).toHaveValue('35000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('hermoso vestido para una salida casual');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Hermoso vestido para una salida casual');
   await expect(page.locator('#publisherObservations')).not.toHaveValue(/talle|medidas|cadera|tiro|alto|35|38|45/i);
 
   await page.locator('#publisherTranscript').fill('Vestido azul talle M hombros 39 cm alto 90 cm');
@@ -758,7 +758,7 @@ test('dictation recovers talle when speech recognition transcribes calle before 
 test('publisher sections and measurement group collapse and expand; photo follows observations', async ({ page }) => {
   await openAuthenticatedApp(page);
   const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible');
-  await formDetails.locator('summary').click();
+  await formDetails.locator('summary.publisher-card-heading').click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
   await formDetails.locator('summary').click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeVisible();
