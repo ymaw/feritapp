@@ -16,6 +16,8 @@ test('Prendas is one visible area with Publicador, Stock and Archivadas tabs', (
   assert.match(html, /data-catalog-tab="publisher"/);
   assert.match(html, /data-catalog-tab="active"/);
   assert.match(html, /data-catalog-tab="archived"/);
+  assert.match(html, /id="viewPublisher" class="catalog-publisher-panel"[\s\S]*?<div class="catalog-toolbar view-hero sales-heading-card catalog-hero">/);
+  assert.match(html, /<div class="catalog-toolbar view-hero sales-heading-card catalog-hero">[\s\S]*?id="catalogListTitle"/);
   assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*>✦ Prendas/);
   assert.doesNotMatch(html, /data-view="publisher"/);
   assert.doesNotMatch(html, /<h2>Catálogo de prendas<\/h2>/);
