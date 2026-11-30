@@ -76,7 +76,11 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
   assert.match(view, /JSON\.parse\(String\(formData\.get\('measurements'\)/);
-  assert.match(view, /heading\.textContent = item\.article/);\n  assert.match(view, /catalog-item-summary/);\n  assert.match(view, /aria-expanded/);\n  assert.match(view, /catalog-item-details/);\n  assert.match(view, /catalog-status-badge/);
+  assert.match(view, /heading\\.textContent = item\\.article/);
+  assert.match(view, /catalog-item-summary/);
+  assert.match(view, /aria-expanded/);
+  assert.match(view, /catalog-item-details/);
+  assert.match(view, /catalog-status-badge/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
 
