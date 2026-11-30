@@ -90,72 +90,14 @@ export function initAudioVisualizer() {
     }
   }
 
-  async function connectMicrophone(token) {
-    if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-      levelLabel.textContent = 'Dictado activo · nivel de micrófono no disponible en este navegador.';
-      return;
-    }
-
-    let stream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (error) {
-      if (active && token === requestToken) {
-        levelLabel.textContent = 'Dictado activo · no se pudo medir el nivel del micrófono.';
-      }
-      return;
-    }
-
-    if (!active || token !== requestToken) {
-      stream.getTracks().forEach(track => track.stop());
-      return;
-    }
-
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextConstructor) {
-      stream.getTracks().forEach(track => track.stop());
-      levelLabel.textContent = 'Dictado activo · medición de volumen no compatible.';
-      return;
-    }
-
-    try {
-      const context = new AudioContextConstructor();
-      const meter = context.createAnalyser();
-      meter.fftSize = 256;
-      const input = context.createMediaStreamSource(stream);
-      input.connect(meter);
-
-      if (!active || token !== requestToken) {
-        input.disconnect();
-        stream.getTracks().forEach(track => track.stop());
-        if (context.state !== 'closed') context.close().catch(() => {});
-        return;
-      }
-
-      mediaStream = stream;
-      audioContext = context;
-      analyser = meter;
-      frequencyData = new Uint8Array(meter.frequencyBinCount);
-      timeData = new Uint8Array(meter.fftSize);
-      levelLabel.textContent = 'Micrófono activo · esperando que hables';
-      if (context.state === 'suspended') {
-        try { await context.resume(); } catch (error) { /* La medición seguirá si el navegador la permite. */ }
-      }
-    } catch (error) {
-      stream.getTracks().forEach(track => track.stop());
-      levelLabel.textContent = 'Dictado activo · no se pudo iniciar la medición de volumen.';
-    }
-  }
-
   function start() {
     stop();
     active = true;
     const token = requestToken;
     visualizer.classList.add('is-active', 'is-listening');
     visualizer.classList.remove('is-speaking');
-    levelLabel.textContent = 'Activando medición del micrófono…';
+    levelLabel.textContent = 'Reconocimiento activo · esperando voz';
     render();
-    connectMicrophone(token);
   }
 
   function stop() {
@@ -174,12 +116,12 @@ export function initAudioVisualizer() {
   }
 
   function onSpeechDetected() {
-    if (!active || analyser) return;
-    setSpeaking(true, 'Voz reconocida · medición de volumen no disponible');
+    if (!active) return;
+    setSpeaking(true, 'Voz detectada por el reconocedor · transcribiendo');
     if (speakingTimer) window.clearTimeout(speakingTimer);
     speakingTimer = window.setTimeout(() => {
       speakingTimer = null;
-      setSpeaking(false, 'Dictado activo · esperando voz (nivel no disponible)');
+      setSpeaking(false, 'Reconocimiento activo · esperando voz');
     }, 850);
   }
 
