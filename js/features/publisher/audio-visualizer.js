@@ -8,13 +8,7 @@ export function initAudioVisualizer() {
   let speakingTimer = null;
   let active = false;
   let speaking = false;
-  let requestToken = 0;
-  let mediaStream = null;
-  let audioContext = null;
-  let analyser = null;
-  let frequencyData = null;
-  let timeData = null;
-  let smoothedLevel = 0;
+  let phase = 0;
 
   function setSpeaking(value, label) {
     if (!active) return;
@@ -24,76 +18,27 @@ export function initAudioVisualizer() {
       visualizer.classList.toggle('is-speaking', speaking);
       visualizer.classList.toggle('is-listening', !speaking);
     }
+    visualizer.style.setProperty('--voice-level', speaking ? '0.65' : '0');
     if (label) levelLabel.textContent = label;
   }
 
   function render() {
     if (!active) return;
-
-    if (analyser && frequencyData && timeData) {
-      analyser.getByteFrequencyData(frequencyData);
-      analyser.getByteTimeDomainData(timeData);
-
-      let sumSquares = 0;
-      for (let index = 0; index < timeData.length; index += 1) {
-        const sample = (timeData[index] - 128) / 128;
-        sumSquares += sample * sample;
-      }
-      const rms = Math.sqrt(sumSquares / timeData.length);
-      smoothedLevel = smoothedLevel * 0.72 + rms * 0.28;
-      const voiceDetected = smoothedLevel >= 0.035;
-      setSpeaking(voiceDetected, voiceDetected
-        ? 'Sonido detectado · nivel de micrófono en tiempo real'
-        : 'Micrófono activo · esperando que hables');
-
-      const bucketSize = Math.max(1, Math.floor(frequencyData.length / Math.max(1, bars.length)));
-      bars.forEach((bar, index) => {
-        const start = index * bucketSize;
-        const end = Math.min(frequencyData.length, start + bucketSize);
-        let total = 0;
-        for (let bin = start; bin < end; bin += 1) total += frequencyData[bin];
-        const average = end > start ? total / (end - start) / 255 : 0;
-        const height = 4 + Math.min(1, average * 2.8) * 38;
-        bar.style.height = Math.round(height) + 'px';
-        bar.style.opacity = String(0.45 + Math.min(1, average * 2) * 0.55);
-      });
-    } else {
-      bars.forEach(bar => {
-        bar.style.height = '4px';
-        bar.style.opacity = '0.55';
-      });
-    }
-
+    phase += 0.16;
+    bars.forEach((bar, index) => {
+      const wave = (Math.sin(phase + index * 0.72) + 1) / 2;
+      const height = speaking ? 8 + wave * 28 : 4 + wave * 5;
+      bar.style.height = Math.round(height) + 'px';
+      bar.style.opacity = String(speaking ? 0.75 + wave * 0.25 : 0.5 + wave * 0.35);
+    });
     animationFrame = window.requestAnimationFrame(render);
-  }
-
-  function releaseAudioResources() {
-    const stream = mediaStream;
-    const context = audioContext;
-    const source = analyser;
-    mediaStream = null;
-    audioContext = null;
-    analyser = null;
-    frequencyData = null;
-    timeData = null;
-    smoothedLevel = 0;
-
-    if (source && source.disconnect) {
-      try { source.disconnect(); } catch (error) { /* Ya estaba desconectado. */ }
-    }
-    if (stream) stream.getTracks().forEach(track => track.stop());
-    if (context && context.state !== 'closed') {
-      try {
-        const closing = context.close();
-        if (closing && typeof closing.catch === 'function') closing.catch(() => {});
-      } catch (error) { /* El contexto puede haberse cerrado durante el cambio de página. */ }
-    }
   }
 
   function start() {
     stop();
     active = true;
-    const token = requestToken;
+    speaking = false;
+    phase = 0;
     visualizer.classList.add('is-active', 'is-listening');
     visualizer.classList.remove('is-speaking');
     levelLabel.textContent = 'Reconocimiento activo · esperando voz';
@@ -101,14 +46,12 @@ export function initAudioVisualizer() {
   }
 
   function stop() {
-    requestToken += 1;
     active = false;
     speaking = false;
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     if (speakingTimer) window.clearTimeout(speakingTimer);
     speakingTimer = null;
-    releaseAudioResources();
     visualizer.classList.remove('is-active', 'is-listening', 'is-speaking');
     visualizer.style.setProperty('--voice-level', '0');
     bars.forEach(bar => { bar.style.height = '4px'; bar.style.opacity = ''; });
