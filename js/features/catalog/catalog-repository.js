@@ -29,7 +29,7 @@ function unwrap(result, action) {
     const cause = result && result.error;
     const rawMessage = cause && cause.message ? cause.message : 'respuesta vacia del servidor';
     const missingCatalogTable = (cause && cause.code === 'PGRST205')
-      || /Could not find the table ['"]public\\.catalog_items['"] in the schema cache/i.test(rawMessage);
+      || /Could not find the table ['"]public\.catalog_items['"] in the schema cache/i.test(rawMessage);
     const message = missingCatalogTable
       ? 'La base de datos conectada todavía no tiene disponible la tabla de prendas. Falta aplicar la migración 20261128140540_catalogo_prenda.sql en el proyecto Supabase de FeritApp y, si la tabla ya existe, actualizar la caché del esquema de la API.'
       : action + ': ' + rawMessage;
