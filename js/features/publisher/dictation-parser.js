@@ -144,14 +144,35 @@ export function parseGarmentDictation(transcript) {
     ['height', '(?:el\\s+)?(?:alto|altura)'],
     ['shoulders', '(?:los\\s+)?hombros?']
   ];
+  const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
-    [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i')],
-    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')],
-    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')]
+    [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i'), 'label-before-number'],
+    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i'), 'number-before-label'],
+    [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+de\\s+' + label + measurementBoundary, 'i'), 'number-before-label']
   ]);
-  for (const [key, expression] of measurementExpressions) {
-    const match = numericText.match(expression);
-    if (match) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
+  const measurementMatches = measurementExpressions.flatMap(([key, expression, order]) => {
+    const match = expression.exec(numericText);
+    if (!match) return [];
+    if (order === 'number-before-label') {
+      const prefix = numericText.slice(0, match.index);
+      const precedingLabels = Array.from(prefix.matchAll(new RegExp(measurementLabelSource, 'gi')));
+      const previousLabel = precedingLabels[precedingLabels.length - 1];
+      if (previousLabel) {
+        const beforeLabel = prefix.slice(0, previousLabel.index);
+        const afterLabel = prefix.slice(previousLabel.index + previousLabel[0].length);
+        const spokenOrNumericValue = '(?:' + NUMBER_PHRASE_SOURCE + '|\\d+(?:[,.]\\d+)?)';
+        const valueBeforeLabel = new RegExp(spokenOrNumericValue + '(?:\\s*(?:cm|centimetros?))?\\s+de\\s*$', 'i').test(beforeLabel);
+        const valueAfterLabel = new RegExp(spokenOrNumericValue + '(?:\\s*(?:cm|centimetros?))?\\s*[,;.]?\\s*$', 'i').test(afterLabel);
+        // Solo bloquear si la etiqueta anterior todavía no tiene un valor propio.
+        // Así no se reutiliza "38" en "tiro 38 cm de alto", pero sí se acepta
+        // "80 cm de cadera y 100 cm de largo" o "cadera 35, 38 de tiro".
+        if (!valueBeforeLabel && !valueAfterLabel) return [];
+      }
+    }
+    return [{ key, match, index: match.index }];
+  }).sort((a, b) => a.index - b.index);
+  for (const { key, match } of measurementMatches) {
+    if (!result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
   }
 
   let remainder = text;
@@ -161,7 +182,8 @@ export function parseGarmentDictation(transcript) {
     PRICE_EXPRESSION,
     ...measurementNames.flatMap(([key, label]) => [
       new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?', 'iu'),
-      new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label, 'iu')
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label, 'iu'),
+      new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label, 'iu')
     ])
   ];
   for (const expression of removals) remainder = remainder.replace(expression, ' ');
