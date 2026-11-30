@@ -367,3 +367,10 @@ test('photo upload timeout requests durable cleanup just like a Storage error re
     'worker:catalog-photo-cleanup'
   ]);
 });
+
+test('catalog entry resumes durable photo cleanup on session start and periodically', () => {
+  const entry = fs.readFileSync(path.join(__dirname, '..', 'js/features/catalog/entry.js'), 'utf8');
+  assert.match(entry, /repository\.processPendingPhotoCleanup\(\)/);
+  assert.match(entry, /window\.setInterval\(processCleanup, 5 \* 60 \* 1000\)/);
+  assert.match(entry, /cleanupInFlight/);
+});
