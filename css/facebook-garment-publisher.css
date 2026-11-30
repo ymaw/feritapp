@@ -783,3 +783,56 @@
 #viewPublisher .publisher-audio-visualizer.is-speaking span {
   transition: height 90ms ease, opacity 90ms ease;
 }
+
+
+/* Ajustes de jerarquía de Prendas: icono propio y acción de Stock fuera de su encabezado. */
+#viewCatalog > .catalog-hero h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#viewCatalog > .catalog-hero .catalog-garment-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 9px;
+  background: rgba(var(--primary-rgb),.13);
+  color: var(--primary-soft);
+  font-size: 19px;
+  line-height: 1;
+}
+#viewCatalog .catalog-toolbar.catalog-hero .catalog-hero-divider {
+  flex-basis: 3px;
+  min-height: 27px;
+  max-height: 32px;
+  background: var(--primary-soft);
+}
+#viewCatalog .catalog-stock-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: -6px 0 12px;
+}
+#viewCatalog .catalog-stock-actions #catalogNewItemBtn {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 15px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+#viewCatalog #catalogNewItemBtn[hidden] {
+  display: none !important;
+}
+@media (max-width: 640px) {
+  #viewCatalog .catalog-stock-actions {
+    justify-content: stretch;
+    margin: -2px 0 12px;
+  }
+  #viewCatalog .catalog-stock-actions #catalogNewItemBtn {
+    width: 100%;
+  }
+}
