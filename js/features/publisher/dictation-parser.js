@@ -151,7 +151,7 @@ export function parseGarmentDictation(transcript) {
   ]);
   for (const [key, expression] of measurementExpressions) {
     const match = numericText.match(expression);
-    if (match) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
+    if (match && !result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
   }
 
   let remainder = text;
