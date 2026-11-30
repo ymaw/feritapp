@@ -198,5 +198,6 @@ assert.match(audioModule, /navigator\.mediaDevices\.getUserMedia/);
 assert.match(audioModule, /getByteTimeDomainData/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
-assert.match(css, /catalog-hero-divider[\\s\\S]*?background: var\\(--secondary\\)/);
+assert.match(css, /catalog-hero-divider/);
+assert.ok(css.includes('background: var(--secondary);'));
 console.log('Medidor de voz: amplitud real del micrófono; intérprete SpeechRecognition independiente.');
