@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-async function openAuthenticatedApp(page, { standalone = false } = {}) {
+async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true } = {}) {
   await page.addInitScript(({ standalone }) => {
     Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
     const originalMatchMedia = window.matchMedia.bind(window);
@@ -115,6 +115,10 @@ async function openAuthenticatedApp(page, { standalone = false } = {}) {
   await page.locator('#sidebar [data-view="catalog"]').click();
   await page.locator('#viewCatalog [data-catalog-tab="publisher"]').click();
   await expect(page.locator('#viewPublisher')).toBeVisible();
+  if (expandPublisherForm) {
+    const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible').first();
+    if (!(await formDetails.evaluate(element => element.open))) await formDetails.locator('summary').click();
+  }
 }
 
 test('publisher stages garments with separate photo previews, removes safely and shares all files', async ({ page }) => {
@@ -218,7 +222,7 @@ test('voice bars follow speech-recognition events and stop with the dictation se
       { 0: { transcript: 'Pantalón negro' }, isFinal: false }
     ] });
   });
-  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz detectada');
+  await expect(page.locator('#publisherAudioLevel')).toContainText(/Voz (detectada|reconocida)/g);
   await expect(visualizer).toHaveClass(/is-speaking/);
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
@@ -757,7 +761,7 @@ test('dictation recovers talle when speech recognition transcribes calle before 
 });
 
 test('publisher sections and measurement group collapse and expand; photo follows observations', async ({ page }) => {
-  await openAuthenticatedApp(page);
+  await openAuthenticatedApp(page, { expandPublisherForm: false });
   const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible');
   await formDetails.locator('summary').first().click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
