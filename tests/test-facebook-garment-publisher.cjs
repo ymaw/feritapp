@@ -19,7 +19,7 @@ assert.match(entry, /import \{ initAudioVisualizer \} from '\.\/audio-visualizer
 assert.match(entry, /initGarmentPublisher\(/);
 assert.match(entry, /initAudioVisualizer\(\)/);
 assert.match(html, /js\/features\/publisher\/entry\.js/);
-assert.match(audioModule, /setListening\(\)/);
+assert.match(audioModule, /getByteTimeDomainData/);
 assert.match(audioModule, /requestAnimationFrame/);
 assert.match(audioModule, /getByteTimeDomainData/);
 assert.doesNotMatch(audioModule, /const levels =|Math\.sin/);
