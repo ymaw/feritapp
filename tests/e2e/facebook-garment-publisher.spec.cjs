@@ -402,7 +402,7 @@ test('dictation keeps grouped currency price intact before following observation
   await expect(page.locator('#publisherLength')).toHaveValue('102');
   await expect(page.locator('#publisherHip')).toHaveValue('45');
   await expect(page.locator('#publisherPrice')).toHaveValue('50000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('es muy hermoso y tiene un pequeño detalle en la espalda que dejó detallado en foto');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Es muy hermoso y tiene un pequeño detalle en la espalda que dejó detallado en foto');
   await expect(page.locator('#publisherObservations')).not.toContainText('000');
 });
 
@@ -565,7 +565,7 @@ test('dictation separates garment names from positive descriptions, details and 
   await interpret.click();
   await expect(page.locator('#publisherCategory')).toHaveValue('Camisas');
   await expect(garment).toHaveValue('Camisa blanca');
-  await expect(observations).toHaveValue('tiene una pequeña mancha en el puño derecho');
+  await expect(observations).toHaveValue('Tiene una pequeña mancha en el puño derecho');
   await expect(observations).not.toContainText('es muy hermoso');
 
   await transcript.fill('Pollera azul. Presenta desgaste leve en la cintura y le faltan dos botones.');
@@ -774,6 +774,8 @@ test('publisher sections and measurement group collapse and expand; photo follow
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeVisible();
   await formDetails.locator(':scope > summary').click();
   await expect(formDetails.locator('.publisher-collapsible-content')).toBeHidden();
+  await formDetails.locator(':scope > summary').click();
+  await expect(formDetails.locator('.publisher-collapsible-content')).toBeVisible();
   await page.locator('#publisherCategory').selectOption({ label: 'Vestidos' });
   const measurements = page.locator('#publisherMeasurementsDisclosure');
   await expect(measurements).toBeVisible();
