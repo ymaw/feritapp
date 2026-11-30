@@ -333,7 +333,7 @@ export function initCatalogView() {
       itemsRoot.replaceChildren();
       const message = document.createElement('p');
       message.className = 'catalog-empty is-error';
-      message.textContent = error && error.message ? error.message : 'No se pudo cargar el Catálogo.';
+      message.textContent = error && error.message ? error.message : 'No se pudieron cargar las prendas.';
       itemsRoot.appendChild(message);
     }
   }
