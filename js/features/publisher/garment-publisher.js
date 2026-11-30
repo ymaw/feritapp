@@ -110,7 +110,10 @@ export function initGarmentPublisher({ showToast }) {
     const activeRecognition = new SpeechRecognition();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
-    activeRecognition.continuous = true;
+    // Chrome en Android suele cerrar o no vaciar correctamente sesiones continuas de Web Speech.
+    // En móviles usamos sesiones cortas y las reabrimos desde onend, conservando los fragmentos finales.
+    const isMobileSpeechBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    activeRecognition.continuous = !isMobileSpeechBrowser;
     activeRecognition.interimResults = true;
     activeRecognition.maxAlternatives = 1;
     activeRecognition.onstart = function() {
@@ -128,6 +131,10 @@ export function initGarmentPublisher({ showToast }) {
     activeRecognition.onspeechstart = function() {
       if (recognition !== activeRecognition) return;
       dictationStatus.textContent = 'Voz detectada. Transcribiendo en español (Argentina)…';
+    };
+    activeRecognition.onspeechend = function() {
+      if (recognition !== activeRecognition) return;
+      dictationStatus.textContent = 'Procesando lo que dijiste…';
     };
     activeRecognition.onresult = updateTranscript;
     activeRecognition.onerror = function(event) {
