@@ -765,7 +765,7 @@
   min-height: 38px;
   max-height: 48px;
   border-radius: 999px;
-  background: var(--primary);
+  background: var(--secondary);
 }
 @media (max-width: 640px) {
   #viewCatalog .catalog-hero .catalog-hero-divider {
@@ -807,7 +807,7 @@
   flex-basis: 3px;
   min-height: 27px;
   max-height: 32px;
-  background: var(--primary-soft);
+  background: var(--secondary);
 }
 #viewCatalog .catalog-stock-actions {
   display: flex;
