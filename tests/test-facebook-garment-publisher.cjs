@@ -7,6 +7,7 @@ const entry = fs.readFileSync('js/features/publisher/entry.js', 'utf8');
 const moduleSource = fs.readFileSync('js/features/publisher/garment-publisher.js', 'utf8');
 const parserSource = fs.readFileSync('js/features/publisher/dictation-parser.js', 'utf8');
 const audioModule = fs.readFileSync('js/features/publisher/audio-visualizer.js', 'utf8');
+const migration = fs.readFileSync('supabase/migrations/20261130170000_fix_catalog_items_insert_id.sql', 'utf8');
 const css = fs.readFileSync('css/facebook-garment-publisher.css', 'utf8');
 const baseCss = fs.readFileSync('css/style.css', 'utf8');
 
@@ -18,16 +19,18 @@ assert.match(entry, /import \{ initAudioVisualizer \} from '\.\/audio-visualizer
 assert.match(entry, /initGarmentPublisher\(/);
 assert.match(entry, /initAudioVisualizer\(\)/);
 assert.match(html, /js\/features\/publisher\/entry\.js/);
-assert.match(audioModule, /cancelAnimationFrame/);
-assert.match(audioModule, /requestAnimationFrame/);
+assert.match(audioModule, /setListening\(\)/);
+assert.doesNotMatch(audioModule, /requestAnimationFrame|cancelAnimationFrame|Math\.sin/);
 assert.match(audioModule, /publisher:dictation-speaking/);
 assert.doesNotMatch(audioModule, /getUserMedia|AudioContext|createAnalyser/);
-assert.match(audioModule, /const emphasis = speaking \? 1 : 0\.32/);
+assert.match(audioModule, /const levels = \[7, 13, 19/);
+assert.match(audioModule, /publisher:dictation-speaking/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.onresult = updateTranscript/);
 assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?startRecognitionSession\(\)/);
 assert.match(audioModule, /document\.visibilityState === 'hidden'/);
+assert.match(migration, /grant insert \([\s\S]*?id, category, article/);
 assert.match(moduleSource, /function abortDictationForLifecycle\(\)/);
 assert.match(moduleSource, /activeRecognition\.abort\(\)/);
 assert.match(html, /id="viewPublisher" class="catalog-publisher-panel"/);
@@ -181,4 +184,7 @@ assert.match(parserSource, /tale\|calle/);
 
 assert.match(moduleSource, /no-speech/);
 assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-hero"/);
+assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 2);
+assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
+assert.match(css, /catalog-hero-divider/);
 assert.match(html, /facebook-garment-publisher\.css\?v=12/);
