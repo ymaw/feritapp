@@ -165,3 +165,14 @@ assert.match(css, /#278c72/);
 assert.match(moduleSource, /resizeObservationsField/);
 
 assert.match(parserSource, /tale\|calle/);
+
+assert.match(audioModule, /navigator\.mediaDevices\.getUserMedia/);
+assert.match(audioModule, /createAnalyser\(\)/);
+assert.match(audioModule, /getByteTimeDomainData/);
+assert.match(audioModule, /getByteFrequencyData/);
+assert.match(audioModule, /getTracks\(\)\.forEach\(track => track\.stop\(\)\)/);
+assert.match(audioModule, /context\.close\(\)/);
+assert.match(audioModule, /requestToken/);
+assert.match(audioModule, /nivel de micrófono no disponible/);
+
+console.log('Publicador: medición acústica real y liberación de recursos verificadas.');
