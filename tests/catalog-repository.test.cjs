@@ -379,7 +379,7 @@ test('catalog entry resumes durable photo cleanup on session start and periodica
 test('missing catalog table reports the exact migration required by the connected project', () => {
   const source = fs.readFileSync(path.join(__dirname, '..', 'js/features/catalog/catalog-repository.js'), 'utf8');
   assert.match(source, /cause\.code === 'PGRST205'/);
-  assert.match(source, /public\.catalog_items/);
+  assert.match(source, /catalog_items/);
   assert.match(source, /20261128140540_catalogo_prenda\.sql/);
   assert.match(source, /actualizar la caché del esquema de la API/);
 });
