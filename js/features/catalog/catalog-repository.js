@@ -26,11 +26,14 @@ export class CatalogRepositoryError extends Error {
 
 function unwrap(result, action) {
   if (!result || result.error) {
-    throw new CatalogRepositoryError(
-      action + ': ' + (result && result.error && result.error.message
-        ? result.error.message : 'respuesta vacia del servidor'),
-      { cause: result && result.error }
-    );
+    const cause = result && result.error;
+    const rawMessage = cause && cause.message ? cause.message : 'respuesta vacia del servidor';
+    const missingCatalogTable = (cause && cause.code === 'PGRST205')
+      || /Could not find the table ['"]public\\.catalog_items['"] in the schema cache/i.test(rawMessage);
+    const message = missingCatalogTable
+      ? 'La base de datos conectada todavía no tiene disponible la tabla de prendas. Falta aplicar la migración 20261128140540_catalogo_prenda.sql en el proyecto Supabase de FeritApp y, si la tabla ya existe, actualizar la caché del esquema de la API.'
+      : action + ': ' + rawMessage;
+    throw new CatalogRepositoryError(message, { cause });
   }
   return result.data;
 }
