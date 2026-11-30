@@ -58,6 +58,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   const entry = read('js/features/catalog/entry.js');
   assert.match(entry, /initCatalogView\(\)/);
   assert.match(view, /publisherPanel\.style\.display = isPublisher \? 'block' : 'none'/);
+  assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
   assert.match(view, /stockPanel\.style\.display = isPublisher \? 'none' : 'block'/);
   assert.match(view, /repository\.listItems\(\{ lifecycleStatus: requestedTab \}\)/);
   assert.match(view, /repository\.archiveItem\(item\.id\)/);
@@ -82,8 +83,8 @@ test('asset cache versions are advanced for the unified view', () => {
   const entry = read('js/features/catalog/entry.js');
   assert.match(html, /script\.js\?v=12\.140/);
   assert.match(html, /publisher\/entry\.js\?v=4/);
-  assert.match(html, /catalog\/entry\.js\?v=7/);
-  assert.match(entry, /catalog-view\.js\?v=8/);
+  assert.match(html, /catalog\/entry\.js\?v=8/);
+  assert.match(entry, /catalog-view\.js\?v=9/);
 });
 
 test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
@@ -94,4 +95,24 @@ test('confirmed Sales updates and deletions notify the Stock refresh listener', 
   assert.match(script, /if\(!updRes\.data \|\| updRes\.data\.length!==1\)[\s\S]*?notifyCatalogSalesChanged\(\);/);
   assert.match(script, /if\(deletedIds\.size\)notifyCatalogSalesChanged\(\);/);
   assert.match(view, /window\.addEventListener\('feritapp:sales-changed', function\(\) \{\s*if \(repository\) loadItems\(\);\s*\}\);/);
+});
+
+
+test('publisher desktop rail and share actions are aligned and visually consistent', () => {
+  const html = read('index.html');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(html, /id="publisherSaveToCatalog"[^>]*class="save-btn"/);
+  assert.match(html, /id="publisherCopy"[^>]*class="save-btn"/);
+  assert.match(html, /id="publisherShare"[^>]*class="save-btn"/);
+  assert.match(css, /#viewCatalog #viewPublisher\s*\{[\s\S]*?width:\s*100%[\s\S]*?margin:\s*0/);
+  assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /#viewCatalog #viewPublisher \.publisher-share-actions > button/);
+});
+
+test('New garment action is separated from the Stock heading and hidden in Archivadas', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
+  assert.match(css, /#viewCatalog \.catalog-toolbar\s*\{[\s\S]*?flex-direction:\s*column/);
+  assert.match(css, /#viewCatalog #catalogNewItemBtn\[hidden\]/);
 });
