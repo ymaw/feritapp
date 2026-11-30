@@ -4,65 +4,62 @@ export function initAudioVisualizer() {
   if (!visualizer || !levelLabel) return;
 
   const bars = Array.from(visualizer.querySelectorAll('span'));
-  let animationFrame = 0;
   let speakingTimer = null;
   let active = false;
-  let speaking = false;
-  let phase = 0;
 
-  function render() {
+  function setListening() {
     if (!active) return;
-    phase += speaking ? 0.24 : 0.10;
-    bars.forEach((bar, index) => {
-      const wave = Math.abs(Math.sin(phase + index * 0.68));
-      const emphasis = speaking ? 1 : 0.32;
-      const height = 4 + wave * (speaking ? 34 : 8) * emphasis;
-      bar.style.height = Math.round(height) + 'px';
-      bar.style.opacity = speaking ? String(0.72 + wave * 0.28) : '0.55';
+    visualizer.classList.remove('is-speaking');
+    visualizer.classList.add('is-listening');
+    bars.forEach(bar => {
+      bar.style.height = '4px';
+      bar.style.opacity = '0.55';
     });
-    animationFrame = window.requestAnimationFrame(render);
-  }
-
-  function setSpeaking(value) {
-    if (!active) return;
-    speaking = Boolean(value);
-    visualizer.classList.toggle('is-speaking', speaking);
-    visualizer.classList.toggle('is-listening', !speaking);
-    levelLabel.textContent = speaking
-      ? 'Voz detectada · dictando'
-      : 'Micrófono activo · esperando que hables';
+    levelLabel.textContent = 'Micrófono activo · esperando que hables';
   }
 
   function start() {
     stop();
     active = true;
     visualizer.classList.add('is-active', 'is-listening');
-    visualizer.classList.remove('is-speaking');
-    levelLabel.textContent = 'Micrófono activo · esperando que hables';
-    render();
+    setListening();
   }
 
   function stop() {
     active = false;
-    speaking = false;
-    if (animationFrame) window.cancelAnimationFrame(animationFrame);
-    animationFrame = 0;
     if (speakingTimer) window.clearTimeout(speakingTimer);
     speakingTimer = null;
     visualizer.classList.remove('is-active', 'is-listening', 'is-speaking');
     visualizer.style.setProperty('--voice-level', '0');
-    bars.forEach(bar => { bar.style.height = '4px'; bar.style.opacity = ''; });
+    bars.forEach(bar => {
+      bar.style.height = '4px';
+      bar.style.opacity = '';
+    });
     levelLabel.textContent = 'Micrófono inactivo.';
   }
 
+  // SpeechRecognition no expone el volumen PCM del micrófono. En lugar de
+  // simular ondas permanentes, las barras reaccionan únicamente a sus eventos
+  // de voz reconocida, sin abrir otro stream ni intervenir en la transcripción.
   function onSpeechDetected() {
     if (!active) return;
-    setSpeaking(true);
     if (speakingTimer) window.clearTimeout(speakingTimer);
+
+    visualizer.classList.remove('is-listening');
+    visualizer.classList.add('is-speaking');
+    levelLabel.textContent = 'Voz detectada · dictando';
+
+    const levels = [7, 13, 19, 26, 32, 24, 16, 29, 34, 22, 14, 27, 18, 31, 23, 12];
+    bars.forEach((bar, index) => {
+      const height = levels[index % levels.length];
+      bar.style.height = height + 'px';
+      bar.style.opacity = String(0.7 + (height / 34) * 0.3);
+    });
+
     speakingTimer = window.setTimeout(() => {
       speakingTimer = null;
-      setSpeaking(false);
-    }, 850);
+      setListening();
+    }, 420);
   }
 
   window.addEventListener('publisher:dictation-start', start);
