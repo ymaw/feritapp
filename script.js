@@ -446,7 +446,6 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('viewDeliveries').style.display = (view === 'deliveries') ? 'block' : 'none';
     document.getElementById('viewRanking').style.display = (view === 'ranking') ? 'block' : 'none';
     document.getElementById('viewNotes').style.display = (view === 'notes') ? 'block' : 'none';
-    document.getElementById('viewPublisher').style.display = (view === 'publisher') ? 'block' : 'none';
     document.getElementById('viewCatalog').style.display = (view === 'catalog') ? 'block' : 'none';
     document.getElementById('viewSettings').style.display = (view === 'settings') ? 'block' : 'none';
 
