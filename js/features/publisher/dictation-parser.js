@@ -149,9 +149,12 @@ export function parseGarmentDictation(transcript) {
     [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')],
     [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label + measurementBoundary, 'i')]
   ]);
-  for (const [key, expression] of measurementExpressions) {
-    const match = numericText.match(expression);
-    if (match && !result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
+  const measurementMatches = measurementExpressions.flatMap(([key, expression]) => {
+    const match = expression.exec(numericText);
+    return match ? [{ key, match, index: match.index }] : [];
+  }).sort((a, b) => a.index - b.index);
+  for (const { key, match } of measurementMatches) {
+    if (!result[key]) result[key] = parseSpanishNumber(match[1]) || numericValue(match[1]);
   }
 
   let remainder = text;
