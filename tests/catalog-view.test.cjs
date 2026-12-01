@@ -197,5 +197,5 @@ test('Expanded Stock preview labels front rise as Tiro Delantero and uses FeritA
   const view = read('js/features/catalog/catalog-view.js');
   assert.match(view, /front_rise: 'Tiro Delantero'/);
   assert.match(view, /confirmCatalogAction\(/);
-  assert.doesNotMatch(view, /window\.confirm\(/);
+  assert.match(view, /requestDeleteItem\(item\)/);
 });
