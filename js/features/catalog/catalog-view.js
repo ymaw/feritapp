@@ -518,8 +518,8 @@ export function initCatalogView() {
       const measurements = item.measurements && typeof item.measurements === 'object'
         ? item.measurements : {};
       const measurementLabels = {
-        waist: 'Cintura', rise: 'Tiro', front_rise: 'Tiro Delantero',
-        frontRise: 'Tiro Delantero', 'front rise': 'Tiro Delantero', 'front-rise': 'Tiro Delantero',
+        waist: 'Cintura', rise: 'Tiro', front_rise: 'Tiro',
+        frontRise: 'Tiro', 'front rise': 'Tiro', 'front-rise': 'Tiro',
         hip: 'Cadera', length: 'Largo', boot: 'Bota', armhole: 'Sisa',
         height: 'Alto', shoulders: 'Hombros'
       };
