@@ -80,7 +80,7 @@ assert.match(html, /id="publisherAddGarment"/);
 assert.match(html, /id="publisherQueuedGarments"/);
 assert.match(moduleSource, /queuedGarments\.push/);
 assert.match(moduleSource, /PRENDA/);
-assert.match(moduleSource, /navigator\.canShare\(\{ files: shareData\.files \}\)/);
+assert.match(moduleSource, /navigator\.canShare\(\{ files: photos \}\)/);
 
 assert.doesNotMatch(html, /publisherMicTest(Start|Stop)/);
 assert.doesNotMatch(html, /Comprobación de dispositivo|Probar micrófono/);
@@ -190,7 +190,7 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=29/);
+assert.match(html, /facebook-garment-publisher\.css\?v=30/);
 
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
