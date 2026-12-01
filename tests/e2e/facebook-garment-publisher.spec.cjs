@@ -56,34 +56,6 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     };
     window.__sharePayload = null;
     window.__speechRecognitionInstances = [];
-    window.__qaMicAmplitude = 0;
-    window.__qaMicStreamRequests = 0;
-    window.__qaMicSamples = 0;
-    const mockTrack = { stopped: false, stop() { this.stopped = true; } };
-    Object.defineProperty(navigator, 'mediaDevices', {
-      configurable: true,
-      value: { getUserMedia: async () => { window.__qaMicStreamRequests += 1; return { getTracks: () => [mockTrack] }; } }
-    });
-    window.AudioContext = class {
-      constructor() { this.state = 'running'; }
-      createAnalyser() {
-        return {
-          fftSize: 512,
-          smoothingTimeConstant: 0.35,
-          getByteTimeDomainData(buffer) {
-            window.__qaMicSamples += 1;
-            const amplitude = Math.max(0, Math.min(1, window.__qaMicAmplitude));
-            for (let index = 0; index < buffer.length; index += 1) {
-              buffer[index] = 128 + (index % 2 ? 1 : -1) * Math.round(amplitude * 120);
-            }
-          }
-        };
-      }
-      createMediaStreamSource() { return { connect() {} }; }
-      close() { this.state = 'closed'; return Promise.resolve(); }
-      resume() { this.state = 'running'; return Promise.resolve(); }
-    };
-    window.__qaMicTrack = mockTrack;
     window.SpeechRecognition = class {
       constructor() { this.handlers = {}; window.__speechRecognitionInstances.push(this); }
       start() { this.started = true; queueMicrotask(() => this.onstart?.()); }
@@ -242,37 +214,23 @@ test('mobile preview stays inline below the editor without opening a modal', asy
   expect(order.preview).toBeGreaterThan(order.editor);
 });
 
-test('voice bars reflect real microphone amplitude independently of speech recognition', async ({ page }) => {
+test('voice indicator follows SpeechRecognition results without a second microphone', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
   await expect(visualizer).toHaveClass(/is-active/);
   await expect(visualizer).toHaveClass(/is-listening/);
-  await expect.poll(() => page.evaluate(() => window.__qaMicStreamRequests)).toBe(1);
-  await expect.poll(() => page.evaluate(() => window.__qaMicSamples)).toBeGreaterThan(0);
-
-  const heightsAtSilence = await page.locator('#publisherAudioVisualizer span').evaluateAll(nodes => nodes.map(node => parseFloat(node.style.height)));
-  await page.evaluate(() => { window.__qaMicAmplitude = 0.7; });
-  await expect.poll(() => visualizer.evaluate(node => node.classList.contains('is-speaking'))).toBe(true);
-  const heightsWhileSpeaking = await page.locator('#publisherAudioVisualizer span').evaluateAll(nodes => nodes.map(node => parseFloat(node.style.height)));
-  expect(heightsWhileSpeaking.some((height, index) => height > heightsAtSilence[index] + 2)).toBe(true);
-  await expect(page.locator('#publisherAudioLevel')).toContainText('Nivel de voz detectado');
-
-  // A SpeechRecognition result must not control the microphone level meter.
   await page.evaluate(() => {
-    window.__qaMicAmplitude = 0;
     const recognition = window.__speechRecognitionInstances[0];
     recognition.onresult({ resultIndex: 0, results: [
       { 0: { transcript: 'Vestido negro' }, isFinal: false }
     ] });
   });
-  await expect.poll(() => visualizer.evaluate(node => node.classList.contains('is-speaking'))).toBe(false);
-  await expect.poll(() => page.evaluate(() => window.__qaMicStreamRequests)).toBe(1);
-
+  await expect(visualizer).toHaveClass(/is-speaking/);
+  await expect(page.locator('#publisherAudioLevel')).toContainText('Voz reconocida');
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
   expect(await page.evaluate(() => window.__speechRecognitionInstances[0].stopped)).toBe(true);
-  await expect(page.locator('#publisherDictationStart')).toBeEnabled();
 });
 
 
@@ -547,21 +505,14 @@ test('editing the transcript during continuous dictation preserves edits and app
   await expect(page.locator('#publisherDictationStop')).toBeEnabled();
 });
 
-test('voice bars follow real microphone volume and stop without changing speech recognition', async ({ page }) => {
+test('voice indicator resets after dictation stops', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherDictationStart').click();
   const visualizer = page.locator('#publisherAudioVisualizer');
-  const bars = visualizer.locator('span');
-  await expect(visualizer).toHaveClass(/is-listening/);
-  await expect.poll(() => bars.first().evaluate(element => parseFloat(element.style.height))).toBeLessThan(6);
-  await page.evaluate(() => { window.__qaMicAmplitude = 0.55; });
+  await page.evaluate(() => window.dispatchEvent(new Event('publisher:dictation-speaking')));
   await expect(visualizer).toHaveClass(/is-speaking/);
-  await expect.poll(() => bars.first().evaluate(element => parseFloat(element.style.height))).toBeGreaterThan(10);
-  await page.evaluate(() => { window.__qaMicAmplitude = 0; });
-  await expect(visualizer).toHaveClass(/is-listening/, { timeout: 2500 });
   await page.locator('#publisherDictationStop').click();
   await expect(visualizer).not.toHaveClass(/is-active/);
-  expect(await page.evaluate(() => window.__qaMicTrack.stopped)).toBe(true);
   expect(await page.evaluate(() => window.__speechRecognitionInstances[0].stopped)).toBe(true);
 });
 
