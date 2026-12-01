@@ -361,6 +361,48 @@ export function initCatalogView() {
     form.querySelector('input')?.focus();
   }
 
+  function openCatalogImage(src, alt) {
+    if (!src) return;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'catalog-image-viewer';
+    backdrop.setAttribute('role', 'presentation');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'catalog-image-viewer-close';
+    close.setAttribute('aria-label', 'Cerrar imagen ampliada');
+    close.textContent = '×';
+    const dialog = document.createElement('section');
+    dialog.className = 'catalog-image-viewer-panel';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-label', 'Fotografía ampliada de la prenda');
+    const image = document.createElement('img');
+    image.src = src;
+    image.alt = alt || 'Fotografía ampliada de la prenda';
+    image.decoding = 'async';
+    dialog.appendChild(image);
+    backdrop.append(close, dialog);
+    document.body.appendChild(backdrop);
+    document.body.classList.add('catalog-image-viewer-open');
+    function finish() {
+      document.removeEventListener('keydown', onKeydown);
+      backdrop.remove();
+      document.body.classList.remove('catalog-image-viewer-open');
+    }
+    function onKeydown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finish();
+      }
+    }
+    close.addEventListener('click', finish);
+    backdrop.addEventListener('click', function(event) {
+      if (event.target === backdrop) finish();
+    });
+    document.addEventListener('keydown', onKeydown);
+    close.focus();
+  }
+
   function renderItems(items) {
     itemsRoot.replaceChildren();
     if (!items.length) {
@@ -380,11 +422,20 @@ export function initCatalogView() {
       media.className = 'catalog-item-media';
       const firstPhoto = item.photos && item.photos[0];
       if (firstPhoto && firstPhoto.signed_url) {
+        const imageButton = document.createElement('button');
+        imageButton.type = 'button';
+        imageButton.className = 'catalog-item-image-open';
+        imageButton.setAttribute('aria-label', 'Ampliar fotografía de ' + (item.article || 'prenda'));
         const image = document.createElement('img');
         image.src = firstPhoto.signed_url;
         image.alt = 'Fotografía de ' + (item.article || 'prenda');
         image.loading = 'lazy';
-        media.appendChild(image);
+        imageButton.appendChild(image);
+        imageButton.addEventListener('click', function(event) {
+          event.stopPropagation();
+          openCatalogImage(firstPhoto.signed_url, image.alt);
+        });
+        media.appendChild(imageButton);
       } else {
         const placeholder = document.createElement('span');
         placeholder.textContent = firstPhoto && firstPhoto.preview_error
