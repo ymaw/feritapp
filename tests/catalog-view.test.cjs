@@ -105,11 +105,11 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
 test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
-  assert.match(html, /script\.js\?v=12\.141/);
+  assert.match(html, /script\.js\?v=12\.142/);
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
   assert.match(entry, /catalog-view\.js\?v=13/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=23/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=25/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -164,7 +164,7 @@ test('Prendas primary actions stay compact and the sidebar label aligns with its
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: 8px/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\] \.sidebar-garment-icon[\s\S]*?margin: 0/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=24/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=25/);
 });
 
 
