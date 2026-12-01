@@ -21,8 +21,8 @@ export function initAudioVisualizer() {
     levelLabel.textContent = 'Micrófono activo · esperando voz reconocida';
   }
 
-  // SpeechRecognition es el único responsable de acceder al micrófono.
-  // No se abre un segundo getUserMedia ni se altera su sesión de captura.
+  // SpeechRecognition es el único responsable de la sesión de audio.
+  // El indicador no solicita acceso adicional ni altera esa sesión.
   function onRecognizedSpeech() {
     if (!active) return;
     if (speakingTimer) window.clearTimeout(speakingTimer);
