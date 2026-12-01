@@ -18,7 +18,7 @@ test('Prendas is one visible area with Publicador, Stock and Archivadas tabs', (
   assert.match(html, /data-catalog-tab="archived"/);
   assert.match(html, /id="viewPublisher" class="catalog-publisher-panel"[\s\S]*?<div class="catalog-toolbar view-hero sales-heading-card catalog-hero">/);
   assert.match(html, /<div class="catalog-toolbar view-hero sales-heading-card catalog-hero">[\s\S]*?id="catalogListTitle"/);
-  assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*><span class="sidebar-garment-icon">/);
+  assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*><span class="sidebar-garment-icon"[^>]*>[\\s\\S]*?<span class="sidebar-item-label">Prendas<\\/span><\\/button>/);
   assert.doesNotMatch(html, /data-view="publisher"/);
   assert.doesNotMatch(html, /<h2>Catálogo de prendas<\/h2>/);
   assert.match(script, /catalog:'Prendas'/);
@@ -157,14 +157,21 @@ test('New garment action is compact in the Stock header and hidden in Archivadas
 });
 
 
-test('Prendas primary actions stay compact and the sidebar label aligns with its icon', () => {
+test('Prendas create action is independent from Stock card and tabs, with sidebar icon aligned to labels', () => {
+  const html = read('index.html');
   const css = read('css/facebook-garment-publisher.css');
-  assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
-  assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
-  assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: 8px/);
-  assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\] \.sidebar-garment-icon[\s\S]*?margin: 0/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=25/);
+  const actionIndex = html.indexOf('id="catalogNewItemBtn"');
+  const tabsIndex = html.indexOf('class="catalog-tabs"');
+  const stockIndex = html.indexOf('class="catalog-stock-panel"');
+  assert.ok(actionIndex > html.indexOf('id="viewCatalog"'));
+  assert.ok(actionIndex < tabsIndex);
+  assert.ok(actionIndex < stockIndex);
+  assert.match(html, /<div class="catalog-create-action">[\\s\\S]*?id="catalogNewItemBtn"[^>]*>[\\s\\S]*?Nueva prenda/);
+  assert.equal((html.match(/id="catalogNewItemBtn"/g) || []).length, 1);
+  assert.match(css, /#viewCatalog > \.catalog-create-action[\\s\\S]*?justify-content: flex-end/);
+  assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\\s\\S]*?align-items: center[\\s\\S]*?gap: \.28em/);
+  assert.match(css, /\.sidebar-garment-icon[\\s\\S]*?flex: 0 0 1em[\\s\\S]*?width: 1em/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\\?v=28/);
 });
 
 
