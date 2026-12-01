@@ -266,7 +266,9 @@ export function initCatalogView() {
       summaryBadges.className = 'catalog-item-summary-badges';
       const priceBadge = document.createElement('span');
       priceBadge.className = 'catalog-status-badge catalog-price-badge';
-      priceBadge.textContent = '
+      priceBadge.textContent = '$' + Number(item.price || 0).toLocaleString('es-AR');
+      const publicationBadge = document.createElement('span');
+      publicationBadge.className = 'catalog-status-badge ' +
         (item.publication_status === 'published' ? 'is-published' : 'is-unpublished');
       publicationBadge.textContent = item.publication_status === 'published' ? 'Publicado' : 'Sin publicar';
       const clientBadge = document.createElement('span');
