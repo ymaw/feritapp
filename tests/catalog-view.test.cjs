@@ -67,7 +67,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /repository\.archiveItem\(item\.id\)/);
   assert.match(view, /repository\.restoreItem\(item\.id\)/);
   assert.match(view, /repository\.deleteItem\(item\.id\)/);
-  assert.match(view, /repository\\.assignItem\\(item\\.id, choice\\.value\\)/);
+  assert.match(view, /repository\.assignItem\(item\.id, choice\.value\)/);
   assert.match(view, /sale\.pagado \|\| sale\.entregado/);
   assert.match(view, /Reasignación no disponible/);
   assert.match(view, /if \(item\.sale\)/);
@@ -108,7 +108,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /script\.js\?v=12\.142/);
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
-  assert.match(entry, /catalog-view\\.js\\?v=14/);
+  assert.match(entry, /catalog-view\.js\?v=14/);
   assert.match(html, /facebook-garment-publisher\.css\?v=28/);
 });
 
