@@ -185,6 +185,9 @@ test('Stock summary orders title, thumbnail and badges and exposes quick edit/de
   const css = read('css/facebook-garment-publisher.css');
   assert.match(view, /content\.append\(heading, media, meta, price, publication\)/);
   assert.match(view, /quickActions\.append\([\s\S]*?Editar[\s\S]*?Eliminar/);
+  assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Editar prenda'/);
+  assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Eliminar definitivamente'/);
+  assert.match(view, /catalog-item-measurement--long-label/);
   assert.match(view, /requestDeleteItem\(item\)/);
   assert.match(css, /catalog-item-quick-actions/);
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 20px !important/);
@@ -248,4 +251,14 @@ test('Expanded Stock measurements use the card width on desktop while preserving
   const css = read('css/facebook-garment-publisher.css');
   assert.match(css, /@media \(min-width:\s*900px\)[\s\S]*?catalog-item-measurements-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(118px,\s*1fr\)\)/);
   assert.match(css, /#viewCatalog \.catalog-item-measurements-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+});
+
+
+test('Prendas keeps the three tabs on one compact row and highlights the active tab', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /@media \(max-width: 439px\)[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /catalog-section-toolbar \.catalog-tab\.active[\s\S]*?border: 1\.5px solid var\(--primary\)/);
+  assert.match(css, /#viewCatalog #viewPublisher > \.catalog-hero,[\s\S]*?display: none !important/);
+  assert.match(css, /catalog-stock-panel > \.catalog-toolbar\.catalog-hero/);
+  assert.match(css, /publisher-photo-hint[\s\S]*?font-size: 10px/);
 });
