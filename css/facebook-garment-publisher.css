@@ -802,7 +802,7 @@
   flex-basis: 3px;
   min-height: 27px;
   max-height: 32px;
-  background: var(--secondary);
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
 }
 #viewCatalog .catalog-stock-actions {
   display: flex;
