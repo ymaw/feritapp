@@ -50,7 +50,7 @@ export function initCatalogView() {
     return button;
   }
 
-  function confirmCatalogAction(titleText, messageText, confirmLabel) {
+  function confirmCatalogAction(titleText, messageText, confirmLabel, variant) {
     return new Promise(function(resolve) {
       const backdrop = document.createElement('div');
       backdrop.className = 'fa-dialog-backdrop catalog-confirm-backdrop';
@@ -60,7 +60,8 @@ export function initCatalogView() {
       dialog.setAttribute('aria-modal', 'true');
       const icon = document.createElement('div');
       icon.className = 'fa-dialog-icon';
-      icon.textContent = '!';
+      icon.textContent = variant === 'primary' ? '✓' : '!';
+      if (variant === 'primary') icon.classList.add('is-primary');
       const heading = document.createElement('h2');
       heading.textContent = titleText;
       const message = document.createElement('p');
@@ -73,7 +74,7 @@ export function initCatalogView() {
       cancel.textContent = 'Cancelar';
       const confirm = document.createElement('button');
       confirm.type = 'button';
-      confirm.className = 'fa-dialog-confirm';
+      confirm.className = 'fa-dialog-confirm' + (variant === 'primary' ? ' is-primary' : '');
       confirm.textContent = confirmLabel || 'Eliminar definitivamente';
       actions.append(cancel, confirm);
       dialog.append(icon, heading, message, actions);
@@ -540,7 +541,6 @@ export function initCatalogView() {
           measurement.className = 'catalog-item-measurement';
           const label = document.createElement('span');
           label.textContent = measurementLabels[key] || key.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, function(letter) { return letter.toUpperCase(); });
-          if (['front_rise', 'frontRise', 'front rise', 'front-rise'].includes(key)) measurement.classList.add('catalog-item-measurement--long-label');
           const amount = document.createElement('strong');
           amount.textContent = String(value) + ' cm';
           measurement.append(label, amount);
@@ -574,7 +574,13 @@ export function initCatalogView() {
           const prompt = nextStatus === 'published'
             ? '¿Confirmás que esta prenda ya fue publicada en Facebook? Compartir desde el Publicador no cambia este estado.'
             : '¿Querés corregir el estado y marcar esta prenda como sin publicar?';
-          if (!window.confirm(prompt)) return;
+          const confirmed = await confirmCatalogAction(
+            nextStatus === 'published' ? 'Confirmar publicación' : 'Cambiar estado de publicación',
+            prompt,
+            nextStatus === 'published' ? 'Confirmar publicación' : 'Marcar sin publicar',
+            'primary'
+          );
+          if (!confirmed) return;
           await runItemAction(
             function() { return repository.setPublicationStatus(item.id, nextStatus); },
             nextStatus === 'published' ? 'Publicación confirmada.' : 'Estado actualizado a Sin publicar.'
