@@ -1638,3 +1638,20 @@
   }
 }
 
+/* Diálogo de asignación de clientes integrado a la identidad FeritApp. */
+.catalog-assign-backdrop{position:fixed;inset:0;z-index:12010;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,8,24,.62);backdrop-filter:blur(5px);}
+.catalog-assign-dialog{width:min(100%,430px);max-height:calc(100dvh - 36px);overflow:auto;padding:23px;border:1px solid color-mix(in srgb,var(--primary) 18%,var(--border));border-radius:22px;background:var(--surface);color:var(--text);box-shadow:0 24px 70px rgba(0,0,0,.28);}
+.catalog-assign-icon{display:grid;place-items:center;width:43px;height:43px;margin-bottom:13px;border:1px solid color-mix(in srgb,var(--primary) 20%,var(--border));border-radius:14px;background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 16%,var(--surface)),var(--surface-2));color:var(--primary-soft);font-size:22px;}
+.catalog-assign-dialog h2{margin:0 0 8px;font:700 21px var(--display);color:var(--text);}
+.catalog-assign-help{margin:0 0 17px;color:var(--text-muted);font-size:12px;line-height:1.55;}
+.catalog-assign-dialog label{display:block;margin:0 0 7px;font-size:12px;font-weight:750;color:var(--text);}
+.catalog-assign-dialog input{display:block;width:100%;min-height:45px;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font:500 14px var(--body);outline:none;}
+.catalog-assign-dialog input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 16%,transparent);}
+.catalog-assign-feedback{min-height:16px;margin:6px 0 0;color:var(--danger);font-size:11px;}
+.catalog-assign-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-top:13px;}
+.catalog-assign-actions button{min-height:38px;padding:8px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2);color:var(--text-muted);font:650 12px var(--body);cursor:pointer;}
+.catalog-assign-actions .catalog-assign-save{border-color:transparent;background:var(--primary);color:#fff;box-shadow:0 5px 13px color-mix(in srgb,var(--primary) 22%,transparent);}
+.catalog-assign-actions .catalog-assign-remove{margin-right:auto;border-color:color-mix(in srgb,#c44b4b 28%,var(--border));background:transparent;color:#c44b4b;}
+.catalog-assign-actions button:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 30%,transparent);outline-offset:2px;}
+@media(max-width:520px){.catalog-assign-backdrop{align-items:flex-end;padding:10px;}.catalog-assign-dialog{padding:19px;border-radius:22px 22px 16px 16px;}.catalog-assign-actions{display:grid;grid-template-columns:1fr 1fr;}.catalog-assign-actions .catalog-assign-remove{grid-column:1/-1;margin:0;}.catalog-assign-actions .catalog-assign-save{grid-column:2;grid-row:1;}}
+
