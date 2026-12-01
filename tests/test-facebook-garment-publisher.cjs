@@ -19,11 +19,6 @@ assert.match(entry, /import \{ initAudioVisualizer \} from '\.\/audio-visualizer
 assert.match(entry, /initGarmentPublisher\(/);
 assert.match(entry, /initAudioVisualizer\(\)/);
 assert.match(html, /js\/features\/publisher\/entry\.js/);
-assert.match(audioModule, /navigator\.mediaDevices\.getUserMedia/);
-assert.match(audioModule, /AudioContextClass/);
-assert.match(audioModule, /getByteTimeDomainData/);
-assert.match(audioModule, /const rms = Math\.sqrt/);
-assert.match(audioModule, /requestAnimationFrame\(renderLevel\)/);
 assert.match(audioModule, /publisher:dictation-start/);
 
 assert.match(audioModule, /publisher:dictation-start/);
@@ -139,7 +134,6 @@ assert.match(css, /publisher-photo-action/);
 assert.match(moduleSource, /if \(dictationRequested\)[\s\S]*?finalTranscriptParts = transcriptField\.value\.trim\(\)/);
 assert.match(audioModule, /is-listening/);
 assert.match(audioModule, /is-speaking/);
-assert.match(audioModule, /getUserMedia/);
 assert.match(css, /publisher-audio-visualizer\.is-active\.is-listening/);
 assert.match(css, /publisher-audio-visualizer\.is-active\.is-speaking/);
 
@@ -151,7 +145,6 @@ assert.match(script, /stroke="currentColor" stroke-width="1\.8"/);
 assert.match(parserSource, /sort\(\(a, b\) => a\.index - b\.index\)/);
 assert.match(parserSource, /measurementNames\.flatMap/);
 assert.match(parserSource, /centimetros/);
-assert.match(audioModule, /getByteTimeDomainData/);
 assert.match(audioModule, /is-speaking/);
 assert.match(script, /function renderCategoryManager\(\)/);
 assert.match(script, /function persistNewCategory\(name\)/);
@@ -195,10 +188,10 @@ assert.match(html, /facebook-garment-publisher\.css\?v=17/);
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
 assert.match(html, /catalog-garment-icon/);
-assert.match(audioModule, /navigator\.mediaDevices\.getUserMedia/);
-assert.match(audioModule, /getByteTimeDomainData/);
 assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
 assert.match(css, /catalog-hero-divider/);
-assert.ok(css.includes('background: var(--secondary);'));
-console.log('Medidor de voz: amplitud real del micrófono; intérprete SpeechRecognition independiente.');
+assert.ok(css.includes('background: linear-gradient(180deg, var(--primary), var(--secondary));'));
+assert.match(audioModule, /publisher:dictation-speaking/);
+assert.doesNotMatch(audioModule, /getUserMedia|AudioContext|getByteTimeDomainData/);
+console.log('Indicador de voz sin captura de micrófono adicional; SpeechRecognition preservado.');
