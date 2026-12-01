@@ -97,7 +97,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /catalog-item-measurements-grid/);
   assert.match(view, /measurementEntries\.forEach/);
   assert.match(view, /measurementsPreview\) content\.appendChild/);
-  assert.match(css, /catalog-item-measurements-grid[\s\S]*?grid-template-columns: repeat\\(2, minmax\\(0, 1fr\\)\\)/);
+  assert.match(css, /catalog-item-measurements-grid[\\s\\S]*?grid-template-columns:\\s*repeat\\(2,\\s*minmax\\(0,\\s*1fr\\)\\)/);
   assert.match(view, /catalog-status-badge/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
