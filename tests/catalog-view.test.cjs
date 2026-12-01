@@ -148,7 +148,7 @@ test('New garment action is compact in the Stock header and hidden in Archivadas
   const html = read('index.html');
   const view = read('js/features/catalog/catalog-view.js');
   const css = read('css/facebook-garment-publisher.css');
-  assert.match(html, /catalog-toolbar view-hero sales-heading-card catalog-hero[\s\S]*?id="catalogNewItemBtn"[^>]*class="save-btn catalog-new-item-button"/);
+  assert.match(html, /catalog-toolbar view-hero sales-heading-card catalog-hero[\s\S]*?class="save-btn catalog-new-item-button" id="catalogNewItemBtn"/);
   assert.match(html, /id="catalogNewItemBtn"[^>]*>\s*<span aria-hidden="true">＋<\/span><span>Nueva<\/span>/);
   assert.doesNotMatch(html, /catalog-stock-actions/);
   assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
