@@ -93,6 +93,10 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.doesNotMatch(view, /Medidas \(JSON\)/);
   assert.match(view, /aria-expanded/);
   assert.match(view, /catalog-item-details/);
+  assert.match(view, /catalog-item-measurements-grid/);
+  assert.match(view, /measurementEntries\.forEach/);
+  assert.match(view, /measurementsPreview\) content\.appendChild/);
+  assert.match(css, /catalog-item-measurements-grid[\\s\\S]*?grid-template-columns: repeat\\(2, minmax\\(0, 1fr\\)\\)/);
   assert.match(view, /catalog-status-badge/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
