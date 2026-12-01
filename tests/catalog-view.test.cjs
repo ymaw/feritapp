@@ -187,7 +187,7 @@ test('Stock summary orders title, thumbnail and badges and exposes quick edit/de
   assert.match(view, /quickActions\.append\([\s\S]*?Editar[\s\S]*?Eliminar/);
   assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Editar prenda'/);
   assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Eliminar definitivamente'/);
-  assert.match(view, /catalog-item-measurement--long-label/);
+  assert.doesNotMatch(view, /catalog-item-measurement--long-label/);
   assert.match(view, /requestDeleteItem\(item\)/);
   assert.match(css, /catalog-item-quick-actions/);
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 20px !important/);
@@ -209,6 +209,7 @@ test('Expanded Stock preview uses compact Tiro label and branded publication con
   assert.match(view, /confirmCatalogAction\([\s\S]*?'primary'/);
   assert.doesNotMatch(view, /window\.confirm\(prompt\)/);
   assert.match(view, /confirmCatalogAction\(/);
+  const css = read('css/facebook-garment-publisher.css');
   assert.match(css, /fa-dialog-confirm\.is-primary[\s\S]*?background: var\(--primary\)/);
   assert.match(view, /requestDeleteItem\(item\)/);
 });
