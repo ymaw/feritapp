@@ -103,7 +103,8 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /script\.js\?v=12\.141/);
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
-  assert.match(entry, /catalog-view\.js\?v=12/);
+  assert.match(entry, /catalog-view\.js\?v=13/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=20/);
 });
 
 test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
