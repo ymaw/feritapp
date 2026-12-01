@@ -774,7 +774,7 @@
   }
 }
 
-/* Las alturas las controla el nivel RMS del micrófono en cada frame. */
+/* El indicador reacciona a eventos de voz reconocida, sin capturar el micrófono por separado. */
 #viewPublisher .publisher-audio-visualizer span {
   transition: height 90ms ease, opacity 90ms ease;
 }
