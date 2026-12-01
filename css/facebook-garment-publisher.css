@@ -1740,3 +1740,73 @@ body.catalog-image-viewer-open {
     max-height: 100%;
   }
 }
+
+
+/* Ajustes de Prendas solicitados: acción Nueva fuera de la tarjeta Stock. */
+#viewCatalog .catalog-section-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1120px, calc(100% - 60px));
+  margin: 0 auto 14px;
+}
+#viewCatalog .catalog-section-toolbar .catalog-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#viewCatalog .catalog-section-toolbar > #catalogNewItemBtn.catalog-new-item-button {
+  position: static !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+#viewCatalog .catalog-section-toolbar > #catalogNewItemBtn[hidden] {
+  display: none !important;
+}
+@media (max-width: 899px) {
+  #viewCatalog .catalog-section-toolbar {
+    width: calc(100% - 40px);
+  }
+}
+@media (max-width: 560px) {
+  #viewCatalog .catalog-section-toolbar {
+    align-items: center;
+    gap: 8px;
+  }
+  #viewCatalog .catalog-section-toolbar .catalog-tabs {
+    flex: 1 1 auto;
+    overflow-x: auto;
+  }
+  #viewCatalog .catalog-section-toolbar > #catalogNewItemBtn.catalog-new-item-button {
+    min-height: 32px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+}
+
+/* En desktop, las medidas ocupan el ancho disponible en varias columnas horizontales. */
+@media (min-width: 900px) {
+  #viewCatalog .catalog-item-measurements {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+  }
+  #viewCatalog .catalog-item-measurements-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)) !important;
+    align-items: stretch;
+    width: 100%;
+  }
+}
