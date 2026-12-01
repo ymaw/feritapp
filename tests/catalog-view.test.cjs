@@ -75,7 +75,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /feritapp:sales-loaded/);
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
-  assert.match(view, /JSON\.parse\(String\(formData\.get\('measurements'\)/);
+  assert.match(view, /formData\.get\('measurement:' \+ key\)/);
   assert.match(view, /heading\.textContent = item\.article/);
   assert.match(view, /catalog-item-summary/);
   assert.match(view, /catalog-item-thumbnail/);
@@ -153,7 +153,7 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=20/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=20/);
 });
 
 
