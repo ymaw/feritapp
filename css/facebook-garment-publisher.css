@@ -765,7 +765,7 @@
   min-height: 38px;
   max-height: 48px;
   border-radius: 999px;
-  background: var(--secondary);
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
 }
 @media (max-width: 640px) {
   #viewCatalog .catalog-hero .catalog-hero-divider {
