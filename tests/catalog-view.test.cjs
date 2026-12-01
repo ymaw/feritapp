@@ -58,6 +58,7 @@ test('Notes desktop hero and content share the same centered rail', () => {
 test('catalog view toggles its embedded publisher and Stock panels', () => {
   const view = read('js/features/catalog/catalog-view.js');
   const entry = read('js/features/catalog/entry.js');
+  const css = read('css/facebook-garment-publisher.css');
   assert.match(entry, /initCatalogView\(\)/);
   assert.match(view, /publisherPanel\.hidden = !isPublisher/);
   assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
