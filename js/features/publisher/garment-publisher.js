@@ -766,8 +766,26 @@ export function initGarmentPublisher({ showToast }) {
     const photos = queuedGarments.map(function(item) { return item.photo; }).filter(Boolean);
     if (selectedPhoto) photos.push(selectedPhoto);
 
-    // Facebook suele descartar el texto cuando recibe texto y archivos en el mismo
-    // Web Share. Copiamos el texto y enviamos las fotografías como archivos.
+    // Iniciamos Web Share sincrónicamente desde el click para conservar la
+    // activación del usuario; copiar al portapapeles antes podría hacerla expirar.
+    // Facebook suele descartar el texto si se envían texto y archivos juntos.
+    let sharePromise = null;
+    let sharingPhotos = false;
+    try {
+      if (photos.length && navigator.share && navigator.canShare &&
+          navigator.canShare({ files: photos })) {
+        sharingPhotos = true;
+        sharePromise = navigator.share({
+          title: 'Fotografías de prendas para Facebook',
+          files: photos
+        });
+      } else if (!photos.length && navigator.share) {
+        sharePromise = navigator.share({ title: 'Publicación de prendas', text: text });
+      }
+    } catch (error) {
+      sharePromise = Promise.reject(error);
+    }
+
     let textCopied = false;
     try {
       await navigator.clipboard.writeText(text);
@@ -778,26 +796,18 @@ export function initGarmentPublisher({ showToast }) {
       textCopied = Boolean(document.execCommand && document.execCommand('copy'));
     }
 
-    try {
-      if (photos.length && navigator.share && navigator.canShare &&
-          navigator.canShare({ files: photos })) {
-        await navigator.share({
-          title: 'Fotografías de prendas para Facebook',
-          files: photos
-        });
-        feedback.textContent = textCopied
-          ? 'Fotografía enviada para compartir y texto copiado. En Facebook, pegá el texto en la publicación.'
-          : 'Fotografía enviada para compartir. Copiá el texto y pegalo en Facebook.';
-        return;
+    if (sharePromise) {
+      try {
+        await sharePromise;
+        feedback.textContent = sharingPhotos
+          ? (textCopied
+            ? 'Fotografía enviada para compartir y texto copiado. En Facebook, pegá el texto en la publicación.'
+            : 'Fotografía enviada para compartir. Copiá el texto y pegalo en Facebook.')
+          : 'Se abrió el menú para compartir el texto.';
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
       }
-      if (!photos.length && navigator.share) {
-        await navigator.share({ title: 'Publicación de prendas', text: text });
-        feedback.textContent = 'Se abrió el menú para compartir el texto.';
-        return;
-      }
-    } catch (error) {
-      if (error && error.name === 'AbortError') return;
-      feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
       return;
     }
 
