@@ -1653,5 +1653,5 @@
 .catalog-assign-actions .catalog-assign-save{border-color:transparent;background:var(--primary);color:#fff;box-shadow:0 5px 13px color-mix(in srgb,var(--primary) 22%,transparent);}
 .catalog-assign-actions .catalog-assign-remove{margin-right:auto;border-color:color-mix(in srgb,#c44b4b 28%,var(--border));background:transparent;color:#c44b4b;}
 .catalog-assign-actions button:focus-visible{outline:3px solid color-mix(in srgb,var(--primary) 30%,transparent);outline-offset:2px;}
-@media(max-width:520px){.catalog-assign-backdrop{align-items:flex-end;padding:10px;}.catalog-assign-dialog{padding:19px;border-radius:22px 22px 16px 16px;}.catalog-assign-actions{display:grid;grid-template-columns:1fr 1fr;}.catalog-assign-actions .catalog-assign-remove{grid-column:1/-1;margin:0;}.catalog-assign-actions .catalog-assign-save{grid-column:2;grid-row:1;}}
+@media(max-width:520px){.catalog-assign-backdrop{align-items:flex-end;padding:10px;}.catalog-assign-dialog{padding:19px;border-radius:22px 22px 16px 16px;}.catalog-assign-actions{display:grid;grid-template-columns:1fr 1fr;}.catalog-assign-actions .catalog-assign-remove{grid-column:1/-1;grid-row:2;margin:0;}.catalog-assign-actions .catalog-assign-cancel{grid-column:1;grid-row:1;}.catalog-assign-actions .catalog-assign-save{grid-column:2;grid-row:1;}}
 
