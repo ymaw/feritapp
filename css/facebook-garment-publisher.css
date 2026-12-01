@@ -1274,3 +1274,43 @@
   display: block !important;
   visibility: visible !important;
 }
+
+
+/* Medidas del preview expandido: dos columnas también en pantallas angostas. */
+#viewCatalog .catalog-item-measurements {
+  min-width: 0;
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+#viewCatalog .catalog-item-measurements h4 {
+  margin: 0 0 9px;
+  color: var(--text);
+  font-size: 13px;
+}
+#viewCatalog .catalog-item-measurements-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#viewCatalog .catalog-item-measurement {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+#viewCatalog .catalog-item-measurement span {
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+#viewCatalog .catalog-item-measurement strong {
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
