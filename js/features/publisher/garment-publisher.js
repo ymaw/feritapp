@@ -90,15 +90,30 @@ export function initGarmentPublisher({ showToast }) {
     dictationStatus.textContent = 'Dictá la prenda y revisá los datos sugeridos.';
   }
 
-  function updateTranscript(event) {
+  function updateTranscript(event, sessionFinalResults) {
     let interimTranscript = '';
-    const firstChanged = typeof event.resultIndex === 'number' ? event.resultIndex : 0;
+    const firstChanged = Number.isInteger(event.resultIndex) && event.resultIndex >= 0
+      ? event.resultIndex
+      : 0;
     for (let index = firstChanged; index < event.results.length; index += 1) {
       const result = event.results[index];
       const phrase = result[0] && result[0].transcript ? result[0].transcript.trim() : '';
       if (phrase) window.dispatchEvent(new Event('publisher:dictation-speaking'));
-      if (result.isFinal && phrase) finalTranscriptParts.push(phrase);
-      else if (phrase) interimTranscript += (interimTranscript ? ' ' : '') + phrase;
+      if (result.isFinal && phrase) {
+        // Algunos motores vuelven a emitir resultados definitivos ya confirmados.
+        // Guardamos cada índice una sola vez por sesión y actualizamos su posición
+        // si el motor corrige el texto, en lugar de concatenarlo nuevamente.
+        const previous = sessionFinalResults.get(index);
+        if (!previous) {
+          sessionFinalResults.set(index, { phrase: phrase, partIndex: finalTranscriptParts.length });
+          finalTranscriptParts.push(phrase);
+        } else if (previous.phrase !== phrase) {
+          finalTranscriptParts[previous.partIndex] = phrase;
+          previous.phrase = phrase;
+        }
+      } else if (phrase) {
+        interimTranscript += (interimTranscript ? ' ' : '') + phrase;
+      }
     }
     const finalText = finalTranscriptParts.join(' ').trim();
     transcriptField.value = [finalText, interimTranscript].filter(Boolean).join(' ').slice(0, 1200);
@@ -108,6 +123,7 @@ export function initGarmentPublisher({ showToast }) {
   function startRecognitionSession() {
     if (!dictationRequested || !SpeechRecognition) return;
     const activeRecognition = new SpeechRecognition();
+    const sessionFinalResults = new Map();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
     activeRecognition.continuous = true;
@@ -123,7 +139,9 @@ export function initGarmentPublisher({ showToast }) {
         window.dispatchEvent(new Event('publisher:dictation-start'));
       }
     };
-    activeRecognition.onresult = updateTranscript;
+    activeRecognition.onresult = function(event) {
+      updateTranscript(event, sessionFinalResults);
+    };
     activeRecognition.onerror = function(event) {
       if (recognition !== activeRecognition) return;
       const messages = {
