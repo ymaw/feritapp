@@ -31,7 +31,7 @@ assert.match(migration, /grant insert \([\s\S]*?id, category, article/);
 assert.match(moduleSource, /function abortDictationForLifecycle\(\)/);
 assert.match(moduleSource, /activeRecognition\.abort\(\)/);
 assert.match(html, /id="viewPublisher" class="catalog-publisher-panel"/);
-assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*><span class="sidebar-garment-icon">/);
+assert.match(html, /data-view="catalog" data-nav-key="catalog"[^>]*><span class="sidebar-garment-icon"[^>]*><svg/);
 assert.doesNotMatch(html, /data-view="publisher"/);
 assert.match(script, /catalog:'Prendas'/);
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg[\s\S]*?view:'catalog'\}/);
