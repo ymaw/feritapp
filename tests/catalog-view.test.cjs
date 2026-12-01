@@ -81,6 +81,13 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /catalog-item-thumbnail/);
   assert.match(view, /catalog-item-summary-price/);
   assert.match(view, /catalog-item-disclosure/);
+  assert.match(view, /summary\.append\(summaryCopy, thumbnail, summaryBadges, disclosure\)/);
+  assert.match(view, /Actualizar prenda/);
+  assert.match(view, /Medidas \(cm\)/);
+  assert.match(view, /measurementLabels/);
+  assert.match(view, /repository\.uploadPhoto\(item\.id, photo/);
+  assert.match(view, /type = 'file'/);
+  assert.doesNotMatch(view, /Medidas \(JSON\)/);
   assert.match(view, /aria-expanded/);
   assert.match(view, /catalog-item-details/);
   assert.match(view, /catalog-status-badge/);
@@ -93,7 +100,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /script\.js\?v=12\.141/);
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
-  assert.match(entry, /catalog-view\.js\?v=11/);
+  assert.match(entry, /catalog-view\.js\?v=12/);
 });
 
 test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
