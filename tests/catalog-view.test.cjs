@@ -106,10 +106,10 @@ test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
   assert.match(html, /script\.js\?v=12\.142/);
-  assert.match(html, /publisher\/entry\.js\?v=11/);
+  assert.match(html, /publisher\/entry\.js\?v=12/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
   assert.match(entry, /catalog-view\.js\?v=14/);
-  assert.match(html, /facebook-garment-publisher\\.css\\?v=30/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=30/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -162,7 +162,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=30/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=30/);
 });
 
 
@@ -257,6 +257,7 @@ test('Expanded Stock measurements use the card width on desktop while preserving
 test('Prendas keeps the three tabs on one compact row and highlights the active tab', () => {
   const css = read('css/facebook-garment-publisher.css');
   assert.match(css, /@media \(max-width: 439px\)[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /catalog-section-toolbar \.catalog-tab[\s\S]*?min-height: 43px[\s\S]*?font-size: 12px/);
   assert.match(css, /catalog-section-toolbar \.catalog-tab\.active[\s\S]*?border: 1\.5px solid var\(--primary\)/);
   assert.match(css, /#viewCatalog #viewPublisher > \.catalog-hero,[\s\S]*?display: none !important/);
   assert.match(css, /catalog-stock-panel > \.catalog-toolbar\.catalog-hero/);
