@@ -208,3 +208,27 @@ test('Expanded Stock preview labels front rise as Tiro Delantero and uses FeritA
   assert.match(view, /confirmCatalogAction\(/);
   assert.match(view, /requestDeleteItem\(item\)/);
 });
+
+test('Client assignment uses a branded dialog and can safely return an unpaid item to Stock', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const repository = read('js/features/catalog/catalog-repository.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /requestClientAssignment\(item, Boolean\(sale\)\)/);
+  assert.match(view, /catalog-assign-dialog/);
+  assert.match(view, /Guardar cliente/);
+  assert.match(view, /Quitar cliente/);
+  assert.match(view, /repository\.unassignItem\(item\.id\)/);
+  assert.match(repository, /\.eq\('pagado', false\)[\s\S]*?\.eq\('entregado', false\)/);
+  assert.match(repository, /No se puede quitar el cliente: la venta no existe o está abonada\/entregada/);
+  assert.match(css, /\.catalog-assign-backdrop/);
+  assert.match(css, /\.catalog-assign-dialog/);
+});
+
+test('Grouped Sales editor can save after removing every article, returning linked garments to Stock', () => {
+  const script = read('script.js');
+  assert.match(script, /if\(rowEls\.length === 0 && !editingClientSalesIds\)/);
+  assert.match(script, /const removedIds = existingIds\.filter/);
+  assert.match(script, /scheduleUndoableDeletion\([\s\S]*?deleteSalesRowsAndVerify\(removedIds/);
+  assert.match(script, /if\(deletedIds\.size\)notifyCatalogSalesChanged\(\)/);
+});
+
