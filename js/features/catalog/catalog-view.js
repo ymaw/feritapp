@@ -540,6 +540,7 @@ export function initCatalogView() {
           measurement.className = 'catalog-item-measurement';
           const label = document.createElement('span');
           label.textContent = measurementLabels[key] || key.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, function(letter) { return letter.toUpperCase(); });
+          if (['front_rise', 'frontRise', 'front rise', 'front-rise'].includes(key)) measurement.classList.add('catalog-item-measurement--long-label');
           const amount = document.createElement('strong');
           amount.textContent = String(value) + ' cm';
           measurement.append(label, amount);
@@ -565,9 +566,6 @@ export function initCatalogView() {
       const actions = document.createElement('div');
       actions.className = 'catalog-item-actions';
 
-      actions.appendChild(createAction('Editar prenda', 'secondary-btn', function() {
-        openEditor(card, item);
-      }));
       actions.appendChild(createAction(
         item.publication_status === 'published' ? 'Marcar como sin publicar' : 'Confirmar publicación',
         'secondary-btn',
@@ -626,10 +624,6 @@ export function initCatalogView() {
           runItemAction(function() { return repository.restoreItem(item.id); }, 'Prenda restaurada al Stock.');
         }));
       }
-      actions.appendChild(createAction('Eliminar definitivamente', 'catalog-delete-btn', function() {
-        requestDeleteItem(item);
-      }));
-
       content.append(heading, media, meta, price, publication);
       if (measurementsPreview) content.appendChild(measurementsPreview);
       content.append(commercial, actions);
