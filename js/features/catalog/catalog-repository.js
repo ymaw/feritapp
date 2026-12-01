@@ -381,6 +381,24 @@ export function createCatalogRepository(client, options) {
     return sale;
   }
 
+  async function unassignItem(itemId) {
+    if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
+    const userId = await currentUserId();
+    const result = await client.from('sales')
+      .delete()
+      .eq('catalog_item_id', itemId)
+      .eq('user_id', userId)
+      .eq('pagado', false)
+      .eq('entregado', false)
+      .select('id,catalog_item_id')
+      .maybeSingle();
+    const sale = unwrap(result, 'No se pudo quitar el cliente de la prenda');
+    if (!sale) {
+      throw new CatalogRepositoryError('No se puede quitar el cliente: la venta no existe o está abonada/entregada.', { code: 'UNASSIGN_BLOCKED' });
+    }
+    return sale;
+  }
+
   async function deleteItem(itemId) {
     if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
     const request = await client.rpc('request_catalog_item_deletion', { p_item_id: itemId });
@@ -398,6 +416,7 @@ export function createCatalogRepository(client, options) {
     uploadPhoto,
     removePhoto,
     assignItem,
+    unassignItem,
     deleteItem,
     processPendingPhotoCleanup: runCleanupWorker
   });
