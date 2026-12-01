@@ -232,3 +232,22 @@ test('Grouped Sales editor can save after removing every article, returning link
   assert.match(script, /if\(deletedIds\.size\)notifyCatalogSalesChanged\(\)/);
 });
 
+
+
+test('Expanded Stock preview opens the garment photo in an in-app viewer and closes with X or Escape', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /catalog-item-image-open/);
+  assert.match(view, /openCatalogImage\(firstPhoto\.signed_url, image\.alt\)/);
+  assert.match(view, /catalog-image-viewer-close/);
+  assert.match(view, /Cerrar imagen ampliada/);
+  assert.match(view, /event\.key === 'Escape'/);
+  assert.match(css, /\.catalog-image-viewer\s*\{/);
+  assert.match(css, /\.catalog-image-viewer-close\s*\{[\s\S]*?position:\s*absolute[\s\S]*?right:/);
+});
+
+test('Expanded Stock measurements use the card width on desktop while preserving two columns on mobile', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /@media \(min-width:\s*900px\)[\s\S]*?catalog-item-measurements-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(118px,\s*1fr\)\)/);
+  assert.match(css, /#viewCatalog \.catalog-item-measurements-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+});
