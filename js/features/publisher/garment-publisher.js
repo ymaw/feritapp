@@ -763,18 +763,35 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
       return;
     }
-    const shareData = { title: 'Publicación de prendas', text: text };
     const photos = queuedGarments.map(function(item) { return item.photo; }).filter(Boolean);
     if (selectedPhoto) photos.push(selectedPhoto);
-    if (photos.length) shareData.files = photos;
+
+    // Facebook suele descartar el texto cuando recibe texto y archivos en el mismo
+    // Web Share. Copiamos el texto y enviamos las fotografías como archivos.
+    let textCopied = false;
     try {
-      if (photos.length && navigator.canShare && navigator.canShare({ files: shareData.files })) {
-        await navigator.share(shareData);
-        feedback.textContent = 'Se abrió el menú para compartir texto y fotografía.';
+      await navigator.clipboard.writeText(text);
+      textCopied = true;
+    } catch (error) {
+      postText.focus();
+      postText.select();
+      textCopied = Boolean(document.execCommand && document.execCommand('copy'));
+    }
+
+    try {
+      if (photos.length && navigator.share && navigator.canShare &&
+          navigator.canShare({ files: photos })) {
+        await navigator.share({
+          title: 'Fotografías de prendas para Facebook',
+          files: photos
+        });
+        feedback.textContent = textCopied
+          ? 'Fotografía enviada para compartir y texto copiado. En Facebook, pegá el texto en la publicación.'
+          : 'Fotografía enviada para compartir. Copiá el texto y pegalo en Facebook.';
         return;
       }
       if (!photos.length && navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({ title: 'Publicación de prendas', text: text });
         feedback.textContent = 'Se abrió el menú para compartir el texto.';
         return;
       }
@@ -783,13 +800,7 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
       return;
     }
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch (error) {
-      postText.focus();
-      postText.select();
-      if (document.execCommand) document.execCommand('copy');
-    }
+
     if (photos.length) {
       photos.forEach(function(photo, index) {
         const url = URL.createObjectURL(photo);
@@ -801,9 +812,10 @@ export function initGarmentPublisher({ showToast }) {
         link.remove();
         window.setTimeout(function() { URL.revokeObjectURL(url); }, 1500 + index * 250);
       });
-      feedback.textContent = 'Texto copiado y ' + photos.length + ' fotografía(s) descargada(s). Adjuntalas en Facebook.';
+      feedback.textContent = (textCopied ? 'Texto copiado y ' : '') +
+        photos.length + ' fotografía(s) descargada(s). Adjuntalas en Facebook.';
     } else {
-      feedback.textContent = 'Texto copiado. Pegalo en Facebook.';
+      feedback.textContent = textCopied ? 'Texto copiado. Pegalo en Facebook.' : 'No se pudo copiar el texto.';
     }
   });
 
