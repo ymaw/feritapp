@@ -174,3 +174,28 @@ test('Stock previews show publication/client badges and expand on click or keybo
   assert.match(css, /\.catalog-status-badge\.is-published/);
   assert.match(css, /\.catalog-status-badge\.is-unpublished/);
 });
+
+
+test('Stock summary orders title, thumbnail and badges and exposes quick edit/delete actions', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /content\.append\(heading, media, meta, price, publication\)/);
+  assert.match(view, /quickActions\.append\([\s\S]*?Editar[\s\S]*?Eliminar/);
+  assert.match(view, /requestDeleteItem\(item\)/);
+  assert.match(css, /catalog-item-quick-actions/);
+  assert.match(css, /grid-template-columns: 48px minmax\(0, 1fr\) 20px !important/);
+});
+
+test('Prendas header divider spans its full text block and navigation icon is compact', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /catalog-hero > \.catalog-hero-divider[\s\S]*?align-self: stretch !important[\s\S]*?max-height: none !important/);
+  assert.match(css, /sidebar-garment-icon svg[\s\S]*?18px !important/);
+  assert.match(css, /bottomNav \.nav-icon svg[\s\S]*?18px !important/);
+});
+
+test('Expanded Stock preview labels front rise as Tiro Delantero and uses FeritApp confirmation dialog', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(view, /front_rise: 'Tiro Delantero'/);
+  assert.match(view, /confirmCatalogAction\(/);
+  assert.doesNotMatch(view, /window\.confirm\(/);
+});
