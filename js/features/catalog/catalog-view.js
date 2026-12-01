@@ -105,6 +105,79 @@ export function initCatalogView() {
     });
   }
 
+  function requestClientAssignment(item, canRemove) {
+    return new Promise(function(resolve) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'catalog-assign-backdrop';
+      const dialog = document.createElement('section');
+      dialog.className = 'catalog-assign-dialog';
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-labelledby', 'catalogAssignTitle');
+      const icon = document.createElement('div');
+      icon.className = 'catalog-assign-icon';
+      icon.textContent = '♧';
+      const heading = document.createElement('h2');
+      heading.id = 'catalogAssignTitle';
+      heading.textContent = canRemove ? 'Cliente de la prenda' : 'Asignar cliente';
+      const help = document.createElement('p');
+      help.className = 'catalog-assign-help';
+      help.textContent = canRemove
+        ? 'Podés cambiar el cliente o quitar la asignación. La prenda volverá a Stock y dejará de figurar en la venta actual.'
+        : 'Ingresá el nombre del cliente para vincular esta prenda con Ventas y Entregas.';
+      const label = document.createElement('label');
+      label.textContent = 'Nombre del cliente';
+      label.htmlFor = 'catalogAssignClientInput';
+      const input = document.createElement('input');
+      input.id = 'catalogAssignClientInput';
+      input.type = 'text';
+      input.autocomplete = 'off';
+      input.maxLength = 120;
+      input.placeholder = 'Ej: María González';
+      input.value = item.sale ? item.sale.cliente || '' : '';
+      const feedback = document.createElement('p');
+      feedback.className = 'catalog-assign-feedback';
+      feedback.setAttribute('aria-live', 'polite');
+      const actions = document.createElement('div');
+      actions.className = 'catalog-assign-actions';
+      const cancel = createAction('Cancelar', 'catalog-assign-cancel', function() { finish(null); });
+      const save = createAction('Guardar cliente', 'catalog-assign-save', function() {
+        const value = input.value.trim();
+        if (!value) { feedback.textContent = 'Ingresá un nombre válido.'; input.focus(); return; }
+        finish({ action: 'assign', value });
+      });
+      actions.append(cancel, save);
+      if (canRemove) {
+        const remove = createAction('Quitar cliente', 'catalog-assign-remove', function() { finish({ action: 'remove' }); });
+        actions.insertBefore(remove, cancel);
+      }
+      dialog.append(icon, heading, help, label, input, feedback, actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      document.body.classList.add('fa-dialog-open');
+      function finish(value) {
+        document.removeEventListener('keydown', onKeydown);
+        backdrop.remove();
+        document.body.classList.remove('fa-dialog-open');
+        resolve(value);
+      }
+      function onKeydown(event) {
+        if (event.key === 'Escape') { event.preventDefault(); finish(null); }
+        else if (event.key === 'Enter' && document.activeElement === input) { event.preventDefault(); save.click(); }
+        else if (event.key === 'Tab') {
+          const controls = Array.from(dialog.querySelectorAll('button,input'));
+          const index = controls.indexOf(document.activeElement);
+          const next = event.shiftKey ? (index <= 0 ? controls.length - 1 : index - 1) : (index === controls.length - 1 ? 0 : index + 1);
+          event.preventDefault(); controls[next].focus();
+        }
+      }
+      backdrop.addEventListener('click', function(event) { if (event.target === backdrop) finish(null); });
+      document.addEventListener('keydown', onKeydown);
+      input.focus();
+      input.select();
+    });
+  }
+
   async function requestDeleteItem(item) {
     const confirmed = await confirmCatalogAction(
       'Eliminar prenda',
@@ -466,17 +539,23 @@ export function initCatalogView() {
           assignmentBlocked ? 'Reasignación no disponible' : (sale ? 'Cambiar cliente' : 'Asignar cliente'),
           'secondary-btn',
           async function() {
-            const clientName = window.prompt(
-              sale ? 'Ingresá el nuevo cliente para esta prenda:' : 'Ingresá el cliente al que querés asignar esta prenda:',
-              sale ? (sale.cliente || '') : ''
-            );
-            if (clientName === null) return;
-            if (!clientName.trim()) {
-              setFeedback('Ingresá un nombre de cliente válido.', true);
+            const choice = await requestClientAssignment(item, Boolean(sale));
+            if (!choice) return;
+            if (choice.action === 'remove') {
+              const confirmed = await confirmCatalogAction(
+                'Quitar cliente',
+                'La venta vinculada se eliminará de Ventas y la prenda volverá a Stock. Esta acción solo está disponible si todavía no está abonada ni entregada.',
+                'Quitar cliente'
+              );
+              if (!confirmed) return;
+              await runItemAction(async function() {
+                await repository.unassignItem(item.id);
+                window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
+              }, 'Cliente quitado. La prenda volvió a Stock.', false);
               return;
             }
             await runItemAction(async function() {
-              await repository.assignItem(item.id, clientName);
+              await repository.assignItem(item.id, choice.value);
               window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
             }, sale ? 'Prenda reasignada. La venta existente se conservó.' : 'Prenda asignada y venta creada.', false);
           }
