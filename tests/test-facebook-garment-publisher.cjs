@@ -136,6 +136,9 @@ assert.match(audioModule, /is-listening/);
 assert.match(audioModule, /is-speaking/);
 assert.match(css, /publisher-audio-visualizer\.is-active\.is-listening/);
 assert.match(css, /publisher-audio-visualizer\.is-active\.is-speaking/);
+assert.match(css, /@keyframes publisherVoiceIdle/);
+assert.match(css, /@keyframes publisherVoiceActive/);
+assert.match(css, /is-active\.is-listening span[\s\S]*?publisherVoiceIdle/);
 
 assert.match(css, /@media \(max-width: 899px\)[\s\S]*?grid-template-columns: minmax\(0, 1fr\)/);
 assert.match(css, /#viewPublisher \.publisher-layout[\s\S]*?box-sizing: border-box/);
