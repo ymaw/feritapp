@@ -78,9 +78,9 @@ export function initCatalogView() {
     }
     const form = document.createElement('form');
     form.className = 'catalog-editor';
-    form.noValidate = false;
     const heading = document.createElement('h4');
-    heading.textContent = 'Editar ficha';
+    heading.textContent = 'Actualizar prenda';
+
     const fields = document.createElement('div');
     fields.className = 'catalog-editor-grid';
     fields.append(
@@ -91,16 +91,55 @@ export function initCatalogView() {
       createEditorField('Talle', 'size', item.size),
       createEditorField('Observaciones', 'observations', item.observations, 'textarea')
     );
-    const measurementsField = createEditorField(
-      'Medidas (JSON)',
-      'measurements',
-      JSON.stringify(item.measurements || {}, null, 2),
-      'textarea'
-    );
-    measurementsField.querySelector('textarea').spellcheck = false;
+
+    const measurementLabels = {
+      waist: 'Cintura',
+      rise: 'Tiro',
+      hip: 'Cadera',
+      length: 'Largo',
+      boot: 'Bota',
+      armhole: 'Sisa',
+      height: 'Alto',
+      shoulders: 'Hombros'
+    };
+    const measurements = item.measurements && typeof item.measurements === 'object'
+      ? item.measurements : {};
+    const measurementsField = document.createElement('fieldset');
+    measurementsField.className = 'catalog-editor-measurements';
+    const measurementsLegend = document.createElement('legend');
+    measurementsLegend.textContent = 'Medidas (cm)';
+    const measurementsGrid = document.createElement('div');
+    measurementsGrid.className = 'catalog-editor-grid';
+    const measurementKeys = Array.from(new Set([
+      'waist', 'rise', 'hip', 'length', 'boot', 'armhole', 'height', 'shoulders',
+      ...Object.keys(measurements)
+    ]));
+    measurementKeys.forEach(function(key) {
+      const label = measurementLabels[key] || key.replace(/[_-]+/g, ' ').replace(/\b\w/g, function(letter) { return letter.toUpperCase(); });
+      const field = createEditorField(label, 'measurement:' + key, measurements[key] == null ? '' : measurements[key]);
+      const input = field.querySelector('input');
+      input.inputMode = 'decimal';
+      input.placeholder = '—';
+      measurementsGrid.appendChild(field);
+    });
+    measurementsField.append(measurementsLegend, measurementsGrid);
+
+    const photoField = document.createElement('label');
+    photoField.className = 'catalog-editor-field catalog-editor-photo-field';
+    const photoLabel = document.createElement('span');
+    photoLabel.textContent = 'Agregar fotografía';
+    const photoInput = document.createElement('input');
+    photoInput.type = 'file';
+    photoInput.name = 'photo';
+    photoInput.accept = 'image/*';
+    photoInput.setAttribute('aria-label', 'Seleccionar una fotografía de la prenda');
+    const photoHelp = document.createElement('small');
+    photoHelp.textContent = 'Podés tomar una foto o elegir una imagen. La fotografía actual se conserva.';
+    photoField.append(photoLabel, photoInput, photoHelp);
+
     const help = document.createElement('p');
     help.className = 'catalog-editor-help';
-    help.textContent = 'Las medidas se conservan como datos estructurados. Si las modificás, ingresá un objeto JSON válido.';
+    help.textContent = 'Las medidas se editan en campos individuales y se guardan junto con la prenda.';
     if (item.sale) {
       ['category', 'article', 'price'].forEach(function(name) {
         const control = fields.querySelector('[name="' + name + '"]');
@@ -108,31 +147,34 @@ export function initCatalogView() {
       });
       help.textContent += ' Categoría, artículo y precio se editan desde Ventas para mantener sincronizada la ficha vinculada.';
     }
+
     const actions = document.createElement('div');
     actions.className = 'catalog-item-actions';
     const save = createAction('Guardar cambios', 'save-btn', null);
     save.type = 'submit';
     const cancel = createAction('Cancelar', 'secondary-btn', function() { form.remove(); });
     actions.append(save, cancel);
-    form.append(heading, fields, measurementsField, help, actions);
+    form.append(heading, fields, measurementsField, photoField, help, actions);
+
     form.addEventListener('submit', async function(event) {
       event.preventDefault();
       const formData = new FormData(form);
-      let measurements;
-      try {
-        measurements = JSON.parse(String(formData.get('measurements') || '{}'));
-        if (!measurements || typeof measurements !== 'object' || Array.isArray(measurements)) {
-          throw new TypeError('Las medidas deben ser un objeto JSON.');
-        }
-      } catch (error) {
-        setFeedback('Revisá las medidas: deben contener un objeto JSON válido.', true);
-        return;
-      }
+      const nextMeasurements = {};
+      measurementKeys.forEach(function(key) {
+        const value = String(formData.get('measurement:' + key) || '').trim();
+        if (value) nextMeasurements[key] = value;
+      });
       const price = item.sale ? Number(item.price) : Number(formData.get('price'));
       if (!Number.isSafeInteger(price) || price < 0) {
         setFeedback('El precio debe ser un importe entero no negativo en pesos.', true);
         return;
       }
+      const photo = photoInput.files && photoInput.files[0];
+      if (photo && !photo.type.startsWith('image/')) {
+        setFeedback('Seleccioná un archivo de imagen válido.', true);
+        return;
+      }
+
       save.disabled = true;
       save.textContent = 'Guardando…';
       try {
@@ -143,13 +185,16 @@ export function initCatalogView() {
           brand: formData.get('brand'),
           size: formData.get('size'),
           observations: formData.get('observations'),
-          measurements
+          measurements: nextMeasurements
         });
-        setFeedback('Ficha actualizada. El estado de publicación y las fotografías se conservaron.');
+        if (photo) {
+          await repository.uploadPhoto(item.id, photo, Array.isArray(item.photos) ? item.photos.length : 0);
+        }
+        setFeedback(photo ? 'Prenda actualizada y fotografía agregada.' : 'Prenda actualizada. Las fotografías existentes se conservaron.');
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-updated', { detail: { itemId: item.id } }));
         form.remove();
       } catch (error) {
-        setFeedback(error && error.message ? error.message : 'No se pudo actualizar la ficha.', true);
+        setFeedback(error && error.message ? error.message : 'No se pudo actualizar la prenda.', true);
         save.disabled = false;
         save.textContent = 'Guardar cambios';
       }
@@ -196,6 +241,16 @@ export function initCatalogView() {
       summary.setAttribute('aria-expanded', 'false');
       summary.setAttribute('aria-label', 'Ver detalles de ' + (item.article || 'prenda'));
 
+      const summaryCopy = document.createElement('span');
+      summaryCopy.className = 'catalog-item-summary-copy';
+      const summaryTitle = document.createElement('strong');
+      summaryTitle.className = 'catalog-item-summary-title';
+      summaryTitle.textContent = item.article || 'Prenda';
+      const summaryPrice = document.createElement('span');
+      summaryPrice.className = 'catalog-item-summary-price';
+      summaryPrice.textContent = '$' + Number(item.price || 0).toLocaleString('es-AR');
+      summaryCopy.append(summaryTitle, summaryPrice);
+
       const thumbnail = document.createElement('span');
       thumbnail.className = 'catalog-item-thumbnail';
       if (firstPhoto && firstPhoto.signed_url) {
@@ -210,13 +265,23 @@ export function initCatalogView() {
         thumbnail.setAttribute('aria-hidden', 'true');
       }
 
-      const summaryCopy = document.createElement('span');
-      summaryCopy.className = 'catalog-item-summary-copy';
-      const summaryTitle = document.createElement('strong');
-      summaryTitle.textContent = item.article || 'Prenda';
-      const summaryPrice = document.createElement('span');
-      summaryPrice.className = 'catalog-item-summary-price';
-      summaryPrice.textContent = '
+      const summaryBadges = document.createElement('span');
+      summaryBadges.className = 'catalog-item-summary-badges';
+      const publicationBadge = document.createElement('span');
+      publicationBadge.className = 'catalog-status-badge ' +
+        (item.publication_status === 'published' ? 'is-published' : 'is-unpublished');
+      publicationBadge.textContent = item.publication_status === 'published' ? 'Publicado' : 'Sin publicar';
+      const clientBadge = document.createElement('span');
+      clientBadge.className = 'catalog-status-badge catalog-client-badge';
+      clientBadge.textContent = item.sale && item.sale.cliente ? item.sale.cliente : 'Sin cliente';
+      summaryBadges.append(publicationBadge, clientBadge);
+
+      const disclosure = document.createElement('span');
+      disclosure.className = 'catalog-item-disclosure';
+      disclosure.setAttribute('aria-hidden', 'true');
+      disclosure.textContent = '⌄';
+      summary.append(summaryCopy, thumbnail, summaryBadges, disclosure);
+
       const details = document.createElement('div');
       details.className = 'catalog-item-details';
       details.hidden = true;
@@ -226,6 +291,7 @@ export function initCatalogView() {
         details.hidden = !expanded;
         summary.setAttribute('aria-expanded', String(expanded));
       });
+
       const content = document.createElement('div');
       content.className = 'catalog-item-content';
       const heading = document.createElement('h3');
@@ -257,7 +323,7 @@ export function initCatalogView() {
       const actions = document.createElement('div');
       actions.className = 'catalog-item-actions';
 
-      actions.appendChild(createAction('Editar ficha', 'secondary-btn', function() {
+      actions.appendChild(createAction('Editar prenda', 'secondary-btn', function() {
         openEditor(card, item);
       }));
       actions.appendChild(createAction(
