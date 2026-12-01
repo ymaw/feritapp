@@ -50,6 +50,91 @@ export function initCatalogView() {
     return button;
   }
 
+  function confirmCatalogAction(titleText, messageText, confirmLabel) {
+    return new Promise(function(resolve) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'fa-dialog-backdrop catalog-confirm-backdrop';
+      const dialog = document.createElement('section');
+      dialog.className = 'fa-dialog';
+      dialog.setAttribute('role', 'alertdialog');
+      dialog.setAttribute('aria-modal', 'true');
+      const icon = document.createElement('div');
+      icon.className = 'fa-dialog-icon';
+      icon.textContent = '!';
+      const heading = document.createElement('h2');
+      heading.textContent = titleText;
+      const message = document.createElement('p');
+      message.textContent = messageText;
+      const actions = document.createElement('div');
+      actions.className = 'fa-dialog-actions';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'fa-dialog-cancel';
+      cancel.textContent = 'Cancelar';
+      const confirm = document.createElement('button');
+      confirm.type = 'button';
+      confirm.className = 'fa-dialog-confirm';
+      confirm.textContent = confirmLabel || 'Eliminar definitivamente';
+      actions.append(cancel, confirm);
+      dialog.append(icon, heading, message, actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      document.body.classList.add('fa-dialog-open');
+      function finish(value) {
+        document.removeEventListener('keydown', onKeydown);
+        backdrop.remove();
+        document.body.classList.remove('fa-dialog-open');
+        resolve(value);
+      }
+      function onKeydown(event) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          finish(false);
+        } else if (event.key === 'Tab') {
+          event.preventDefault();
+          (document.activeElement === cancel ? confirm : cancel).focus();
+        }
+      }
+      cancel.addEventListener('click', function() { finish(false); });
+      confirm.addEventListener('click', function() { finish(true); });
+      backdrop.addEventListener('click', function(event) {
+        if (event.target === backdrop) finish(false);
+      });
+      document.addEventListener('keydown', onKeydown);
+      cancel.focus();
+    });
+  }
+
+  async function requestDeleteItem(item) {
+    const confirmed = await confirmCatalogAction(
+      'Eliminar prenda',
+      '¿Eliminar definitivamente esta prenda? También se elimina su venta vinculada, incluso si está abonada o entregada; desaparece de Ventas, Entregas, Ranking y los totales del cliente. Se solicita borrar todas sus fotografías. No se puede deshacer.',
+      'Eliminar definitivamente'
+    );
+    if (!confirmed) return;
+    await runItemAction(async function() {
+      const result = await repository.deleteItem(item.id);
+      if (result && result.invoked === false) {
+        setFeedback('La prenda se eliminó de la base de datos, pero la limpieza de fotografías quedó pendiente: ' +
+          (result.error || 'el worker no está disponible') + '. No se informó la limpieza como completada.', true);
+      } else {
+        const worker = result && result.data ? result.data : {};
+        const completed = Number(worker.completed || 0);
+        const retryable = Number(worker.retryable || 0);
+        const claimed = Number(worker.claimed || 0);
+        if (retryable > 0) {
+          setFeedback('La ficha se eliminó. El worker completó ' + completed +
+            ' limpieza(s) y dejó ' + retryable + ' para reintento.', true);
+        } else if (claimed > 0) {
+          setFeedback('La ficha se eliminó. El worker completó ' + completed +
+            ' tarea(s) de limpieza en este lote; puede haber más tareas para las próximas ejecuciones.');
+        } else {
+          setFeedback('La ficha se eliminó y la solicitud quedó registrada. El worker no encontró tareas pendientes en este intento.');
+        }
+      }
+    }, '');
+  }
+
   function createEditorField(labelText, name, value, type) {
     const wrapper = document.createElement('label');
     wrapper.className = 'catalog-editor-field';
@@ -308,8 +393,10 @@ export function initCatalogView() {
       const measurements = item.measurements && typeof item.measurements === 'object'
         ? item.measurements : {};
       const measurementLabels = {
-        waist: 'Cintura', rise: 'Tiro', hip: 'Cadera', length: 'Largo',
-        boot: 'Bota', armhole: 'Sisa', height: 'Alto', shoulders: 'Hombros'
+        waist: 'Cintura', rise: 'Tiro', front_rise: 'Tiro Delantero',
+        frontRise: 'Tiro Delantero', 'front rise': 'Tiro Delantero', 'front-rise': 'Tiro Delantero',
+        hip: 'Cadera', length: 'Largo', boot: 'Bota', armhole: 'Sisa',
+        height: 'Alto', shoulders: 'Hombros'
       };
       const measurementEntries = Object.entries(measurements).filter(function(entry) {
         return entry[1] !== null && entry[1] !== undefined && String(entry[1]).trim() !== '';
@@ -409,39 +496,28 @@ export function initCatalogView() {
           runItemAction(function() { return repository.restoreItem(item.id); }, 'Prenda restaurada al Stock.');
         }));
       }
-      actions.appendChild(createAction('Eliminar definitivamente', 'catalog-delete-btn', async function() {
-        const confirmed = window.confirm(
-          '¿Eliminar definitivamente esta prenda? También se elimina su venta vinculada, incluso si está abonada o entregada; desaparece de Ventas, Entregas, Ranking y los totales del cliente. Se solicita borrar todas sus fotografías. No se puede deshacer.'
-        );
-        if (!confirmed) return;
-        await runItemAction(async function() {
-          const result = await repository.deleteItem(item.id);
-          if (result && result.invoked === false) {
-            setFeedback('La prenda se eliminó de la base de datos, pero la limpieza de fotografías quedó pendiente: ' +
-              (result.error || 'el worker no está disponible') + '. No se informó la limpieza como completada.', true);
-          } else {
-            const worker = result && result.data ? result.data : {};
-            const completed = Number(worker.completed || 0);
-            const retryable = Number(worker.retryable || 0);
-            const claimed = Number(worker.claimed || 0);
-            if (retryable > 0) {
-              setFeedback('La ficha se eliminó. El worker completó ' + completed +
-                ' limpieza(s) y dejó ' + retryable + ' para reintento.', true);
-            } else if (claimed > 0) {
-              setFeedback('La ficha se eliminó. El worker completó ' + completed +
-                ' tarea(s) de limpieza en este lote; puede haber más tareas para las próximas ejecuciones.');
-            } else {
-              setFeedback('La ficha se eliminó y la solicitud quedó registrada. El worker no encontró tareas pendientes en este intento.');
-            }
-          }
-        }, '');
+      actions.appendChild(createAction('Eliminar definitivamente', 'catalog-delete-btn', function() {
+        requestDeleteItem(item);
       }));
 
-      content.append(heading, meta, price, publication);
+      content.append(heading, media, meta, price, publication);
       if (measurementsPreview) content.appendChild(measurementsPreview);
       content.append(commercial, actions);
-      details.append(media, content);
-      card.append(summary, details);
+
+      const quickActions = document.createElement('div');
+      quickActions.className = 'catalog-item-quick-actions';
+      quickActions.append(
+        createAction('Editar', 'secondary-btn', function(event) {
+          event.stopPropagation();
+          openEditor(card, item);
+        }),
+        createAction('Eliminar', 'catalog-delete-btn', function(event) {
+          event.stopPropagation();
+          requestDeleteItem(item);
+        })
+      );
+      details.appendChild(content);
+      card.append(summary, quickActions, details);
       itemsRoot.appendChild(card);
     });
   }
