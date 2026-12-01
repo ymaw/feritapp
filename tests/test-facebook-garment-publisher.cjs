@@ -44,7 +44,9 @@ assert.match(moduleSource, /updateCategoryTemplate\(\);[\s\S]*?const fields = \[
 assert.match(moduleSource, /dictationRequestsMeasurements = false/);
 assert.match(html, /<option value="">Seleccioná una categoría<\/option>/);
 assert.match(parserSource, /useMeasurementTemplate/);
-assert.match(moduleSource, /navigator\.canShare/);
+assert.match(moduleSource, /navigator\.canShare\(\{ files: photos \}\)/);
+assert.match(moduleSource, /navigator\.share\(\{[\s\S]*?files: photos[\s\S]*?\}\)/);
+assert.match(moduleSource, /navigator\.clipboard\.writeText\(text\)[\s\S]*?navigator\.share\(\{[\s\S]*?files: photos/);
 assert.match(moduleSource, /navigator\.share/);
 assert.match(moduleSource, /navigator\.clipboard\.writeText/);
 assert.match(moduleSource, /URL\.createObjectURL/);
