@@ -246,3 +246,31 @@
     grid-template-columns: 38px minmax(0, 1fr);
   }
 }
+
+
+/* Prendas: el único acento vertical es el divisor explícito del encabezado. */
+#viewCatalog .catalog-hero::before,
+#viewCatalog .catalog-hero::after,
+#viewCatalog .catalog-hero > .sales-heading-copy::before,
+#viewCatalog .catalog-hero > .sales-heading-copy::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+#viewCatalog .catalog-hero > .sales-heading-copy {
+  border-left: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+  outline: 0 !important;
+}
+#viewCatalog .catalog-hero > .catalog-hero-divider {
+  display: block !important;
+  visibility: visible !important;
+  width: 3px !important;
+  min-width: 3px !important;
+  flex: 0 0 3px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
