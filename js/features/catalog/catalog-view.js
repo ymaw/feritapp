@@ -305,6 +305,37 @@ export function initCatalogView() {
       const publication = document.createElement('span');
       publication.className = 'catalog-publication-state';
       publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
+      const measurements = item.measurements && typeof item.measurements === 'object'
+        ? item.measurements : {};
+      const measurementLabels = {
+        waist: 'Cintura', rise: 'Tiro', hip: 'Cadera', length: 'Largo',
+        boot: 'Bota', armhole: 'Sisa', height: 'Alto', shoulders: 'Hombros'
+      };
+      const measurementEntries = Object.entries(measurements).filter(function(entry) {
+        return entry[1] !== null && entry[1] !== undefined && String(entry[1]).trim() !== '';
+      });
+      let measurementsPreview = null;
+      if (measurementEntries.length) {
+        measurementsPreview = document.createElement('section');
+        measurementsPreview.className = 'catalog-item-measurements';
+        const measurementsTitle = document.createElement('h4');
+        measurementsTitle.textContent = 'Medidas (cm)';
+        const measurementsGrid = document.createElement('div');
+        measurementsGrid.className = 'catalog-item-measurements-grid';
+        measurementEntries.forEach(function(entry) {
+          const key = entry[0];
+          const value = entry[1];
+          const measurement = document.createElement('div');
+          measurement.className = 'catalog-item-measurement';
+          const label = document.createElement('span');
+          label.textContent = measurementLabels[key] || key.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, function(letter) { return letter.toUpperCase(); });
+          const amount = document.createElement('strong');
+          amount.textContent = String(value) + ' cm';
+          measurement.append(label, amount);
+          measurementsGrid.appendChild(measurement);
+        });
+        measurementsPreview.append(measurementsTitle, measurementsGrid);
+      }
       const commercial = document.createElement('div');
       commercial.className = 'catalog-commercial-readonly';
       const sale = item.sale;
@@ -406,7 +437,9 @@ export function initCatalogView() {
         }, '');
       }));
 
-      content.append(heading, meta, price, publication, commercial, actions);
+      content.append(heading, meta, price, publication);
+      if (measurementsPreview) content.appendChild(measurementsPreview);
+      content.append(commercial, actions);
       details.append(media, content);
       card.append(summary, details);
       itemsRoot.appendChild(card);
