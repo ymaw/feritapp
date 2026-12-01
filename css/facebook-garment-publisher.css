@@ -1798,7 +1798,7 @@ body.catalog-image-viewer-open {
   #viewCatalog .catalog-section-toolbar .catalog-tabs {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    gap: 5px;
     flex-wrap: nowrap;
     overflow: visible;
     padding: 4px;
@@ -1807,9 +1807,10 @@ body.catalog-image-viewer-open {
     min-width: 0;
     width: 100%;
     flex: none;
-    min-height: 39px;
-    padding: 5px 2px;
-    font-size: 11px;
+    min-height: 43px;
+    padding: 6px 3px;
+    font-size: 12px;
+    font-weight: 650;
     white-space: nowrap;
   }
 }
