@@ -778,12 +778,13 @@ export function initGarmentPublisher({ showToast }) {
         sharePromise = navigator.share({
           title: 'Fotografías de prendas para Facebook',
           files: photos
-        });
+        }).then(() => ({ ok: true }), error => ({ ok: false, error }));
       } else if (!photos.length && navigator.share) {
-        sharePromise = navigator.share({ title: 'Publicación de prendas', text: text });
+        sharePromise = navigator.share({ title: 'Publicación de prendas', text: text })
+          .then(() => ({ ok: true }), error => ({ ok: false, error }));
       }
     } catch (error) {
-      sharePromise = Promise.reject(error);
+      sharePromise = Promise.resolve({ ok: false, error });
     }
 
     let textCopied = false;
@@ -797,15 +798,14 @@ export function initGarmentPublisher({ showToast }) {
     }
 
     if (sharePromise) {
-      try {
-        await sharePromise;
+      const shareResult = await sharePromise;
+      if (shareResult.ok) {
         feedback.textContent = sharingPhotos
           ? (textCopied
             ? 'Fotografía enviada para compartir y texto copiado. En Facebook, pegá el texto en la publicación.'
             : 'Fotografía enviada para compartir. Copiá el texto y pegalo en Facebook.')
           : 'Se abrió el menú para compartir el texto.';
-      } catch (error) {
-        if (error && error.name === 'AbortError') return;
+      } else if (!shareResult.error || shareResult.error.name !== 'AbortError') {
         feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
       }
       return;
