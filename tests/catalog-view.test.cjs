@@ -107,6 +107,16 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /facebook-garment-publisher\.css\?v=20/);
 });
 
+test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
+  const html = read('index.html');
+  const css = read('css/app-layout-centering.css');
+  assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
+  assert.match(css, /#viewCatalog \.catalog-hero \*::before,[\s\S]*?#viewCatalog \.catalog-hero \*::after/);
+  assert.match(css, /#viewCatalog \.catalog-hero \* \{[\s\S]*?border-inline-start: 0 !important/);
+  assert.match(css, /#viewCatalog \.catalog-hero > \.catalog-hero-divider \{[\s\S]*?width: 3px !important[\s\S]*?background: linear-gradient/);
+  assert.match(html, /app-layout-centering\.css\?v=24/);
+});
+
 test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
   const script = read('script.js');
   const view = read('js/features/catalog/catalog-view.js');
