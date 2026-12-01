@@ -1,5 +1,5 @@
 import { createCatalogRepository } from './catalog-repository.js?v=4';
-import { initCatalogView } from './catalog-view.js?v=12';
+import { initCatalogView } from './catalog-view.js?v=13';
 
 let activeClient = null;
 let cleanupTimer = null;
