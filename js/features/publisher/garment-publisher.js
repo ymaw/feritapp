@@ -763,33 +763,54 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
       return;
     }
-    const shareData = { title: 'Publicación de prendas', text: text };
     const photos = queuedGarments.map(function(item) { return item.photo; }).filter(Boolean);
     if (selectedPhoto) photos.push(selectedPhoto);
-    if (photos.length) shareData.files = photos;
+
+    // Iniciamos Web Share sincrónicamente desde el click para conservar la
+    // activación del usuario; copiar al portapapeles antes podría hacerla expirar.
+    // Facebook suele descartar el texto si se envían texto y archivos juntos.
+    let sharePromise = null;
+    let sharingPhotos = false;
     try {
-      if (photos.length && navigator.canShare && navigator.canShare({ files: shareData.files })) {
-        await navigator.share(shareData);
-        feedback.textContent = 'Se abrió el menú para compartir texto y fotografía.';
-        return;
-      }
-      if (!photos.length && navigator.share) {
-        await navigator.share(shareData);
-        feedback.textContent = 'Se abrió el menú para compartir el texto.';
-        return;
+      if (photos.length && navigator.share && navigator.canShare &&
+          navigator.canShare({ files: photos })) {
+        sharingPhotos = true;
+        sharePromise = navigator.share({
+          title: 'Fotografías de prendas para Facebook',
+          files: photos
+        }).then(() => ({ ok: true }), error => ({ ok: false, error }));
+      } else if (!photos.length && navigator.share) {
+        sharePromise = navigator.share({ title: 'Publicación de prendas', text: text })
+          .then(() => ({ ok: true }), error => ({ ok: false, error }));
       }
     } catch (error) {
-      if (error && error.name === 'AbortError') return;
-      feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
-      return;
+      sharePromise = Promise.resolve({ ok: false, error });
     }
+
+    let textCopied = false;
     try {
       await navigator.clipboard.writeText(text);
+      textCopied = true;
     } catch (error) {
       postText.focus();
       postText.select();
-      if (document.execCommand) document.execCommand('copy');
+      textCopied = Boolean(document.execCommand && document.execCommand('copy'));
     }
+
+    if (sharePromise) {
+      const shareResult = await sharePromise;
+      if (shareResult.ok) {
+        feedback.textContent = sharingPhotos
+          ? (textCopied
+            ? 'Fotografía enviada para compartir y texto copiado. En Facebook, pegá el texto en la publicación.'
+            : 'Fotografía enviada para compartir. Copiá el texto y pegalo en Facebook.')
+          : 'Se abrió el menú para compartir el texto.';
+      } else if (!shareResult.error || shareResult.error.name !== 'AbortError') {
+        feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
+      }
+      return;
+    }
+
     if (photos.length) {
       photos.forEach(function(photo, index) {
         const url = URL.createObjectURL(photo);
@@ -801,9 +822,10 @@ export function initGarmentPublisher({ showToast }) {
         link.remove();
         window.setTimeout(function() { URL.revokeObjectURL(url); }, 1500 + index * 250);
       });
-      feedback.textContent = 'Texto copiado y ' + photos.length + ' fotografía(s) descargada(s). Adjuntalas en Facebook.';
+      feedback.textContent = (textCopied ? 'Texto copiado y ' : '') +
+        photos.length + ' fotografía(s) descargada(s). Adjuntalas en Facebook.';
     } else {
-      feedback.textContent = 'Texto copiado. Pegalo en Facebook.';
+      feedback.textContent = textCopied ? 'Texto copiado. Pegalo en Facebook.' : 'No se pudo copiar el texto.';
     }
   });
 

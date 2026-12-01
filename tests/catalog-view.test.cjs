@@ -106,10 +106,10 @@ test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
   assert.match(html, /script\.js\?v=12\.142/);
-  assert.match(html, /publisher\/entry\.js\?v=11/);
+  assert.match(html, /publisher\/entry\.js\?v=12/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
   assert.match(entry, /catalog-view\.js\?v=14/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=29/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=30/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -162,7 +162,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=29/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=30/);
 });
 
 
@@ -187,7 +187,7 @@ test('Stock summary orders title, thumbnail and badges and exposes quick edit/de
   assert.match(view, /quickActions\.append\([\s\S]*?Editar[\s\S]*?Eliminar/);
   assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Editar prenda'/);
   assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Eliminar definitivamente'/);
-  assert.match(view, /catalog-item-measurement--long-label/);
+  assert.doesNotMatch(view, /catalog-item-measurement--long-label/);
   assert.match(view, /requestDeleteItem\(item\)/);
   assert.match(css, /catalog-item-quick-actions/);
   assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 20px !important/);
@@ -203,10 +203,14 @@ test('Prendas header divider spans its full text block and navigation icon is co
   assert.match(css, /bottomNav \.nav-icon svg[\s\S]*?18px !important/);
 });
 
-test('Expanded Stock preview labels front rise as Tiro Delantero and uses FeritApp confirmation dialog', () => {
+test('Expanded Stock preview uses compact Tiro label and branded publication confirmation', () => {
   const view = read('js/features/catalog/catalog-view.js');
-  assert.match(view, /front_rise: 'Tiro Delantero'/);
+  assert.match(view, /front_rise: 'Tiro'/);
+  assert.match(view, /confirmCatalogAction\([\s\S]*?'primary'/);
+  assert.doesNotMatch(view, /window\.confirm\(prompt\)/);
   assert.match(view, /confirmCatalogAction\(/);
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /fa-dialog-confirm\.is-primary[\s\S]*?background: var\(--primary\)/);
   assert.match(view, /requestDeleteItem\(item\)/);
 });
 

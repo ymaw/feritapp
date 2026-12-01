@@ -1833,22 +1833,6 @@ body.catalog-image-viewer-open {
   outline-offset: 2px;
 }
 
-/* Tiro Delantero ocupa una fila completa para conservar su etiqueta en una línea. */
-#viewCatalog .catalog-item-measurement--long-label {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-#viewCatalog .catalog-item-measurement--long-label span {
-  white-space: nowrap;
-  overflow-wrap: normal;
-}
-#viewCatalog .catalog-item-measurement--long-label strong {
-  white-space: nowrap;
-}
-
 /* Edición y eliminación quedan en los accesos rápidos externos al detalle. */
 #viewCatalog .catalog-item-details .catalog-item-actions .catalog-item-edit-action,
 #viewCatalog .catalog-item-details .catalog-item-actions .catalog-item-delete-action {
@@ -1872,4 +1856,15 @@ body.catalog-image-viewer-open {
   margin-top: 7px;
   font-size: 11px;
   line-height: 1.4;
+}
+
+/* Confirmación de publicación con el color principal de FeritApp. */
+.catalog-confirm-backdrop .fa-dialog-icon.is-primary {
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary);
+}
+.catalog-confirm-backdrop .fa-dialog-confirm.is-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
 }
