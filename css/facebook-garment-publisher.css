@@ -1195,3 +1195,62 @@
     height: 20px;
   }
 }
+
+
+/* La denominación de la prenda se lee antes que su miniatura. */
+#viewCatalog .catalog-item-summary {
+  grid-template-columns: minmax(0, 1fr) 58px 22px;
+}
+#viewCatalog .catalog-item-summary-copy {
+  grid-column: 1;
+  grid-row: 1;
+}
+#viewCatalog .catalog-item-thumbnail {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+#viewCatalog .catalog-item-summary-badges {
+  grid-column: 1;
+  grid-row: 2;
+}
+#viewCatalog .catalog-item-disclosure {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+#viewCatalog .catalog-editor-measurements {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+#viewCatalog .catalog-editor-measurements legend {
+  padding: 0 6px;
+  color: var(--text);
+  font-weight: 700;
+}
+#viewCatalog .catalog-editor-measurements .catalog-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#viewCatalog .catalog-editor-photo-field input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+#viewCatalog .catalog-editor-photo-field small {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 380px) {
+  #viewCatalog .catalog-item-summary {
+    grid-template-columns: minmax(0, 1fr) 46px 20px;
+  }
+  #viewCatalog .catalog-editor-measurements .catalog-editor-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
