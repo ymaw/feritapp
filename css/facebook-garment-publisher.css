@@ -1256,3 +1256,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* Prendas: un único divisor explícito, sin pseudo-elementos ni bordes duplicados. */
+#viewCatalog .catalog-hero::before,
+#viewCatalog .catalog-hero::after,
+#viewCatalog .catalog-hero > .sales-heading-copy::before,
+#viewCatalog .catalog-hero > .sales-heading-copy::after {
+  content: none !important;
+  display: none !important;
+}
+#viewCatalog .catalog-hero > .sales-heading-copy {
+  border-left: 0 !important;
+  box-shadow: none !important;
+}
+#viewCatalog .catalog-hero > .catalog-hero-divider {
+  display: block !important;
+  visibility: visible !important;
+}
