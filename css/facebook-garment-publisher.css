@@ -1089,11 +1089,13 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-#viewCatalog .catalog-item-summary-copy .catalog-item-summary-price {
+#viewCatalog .catalog-item-summary-badges .catalog-price-badge {
   color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   font-family: var(--font-mono, var(--mono, monospace));
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 11px;
+  font-weight: 800;
 }
 #viewCatalog .catalog-item-summary-badges {
   grid-column: 2;
