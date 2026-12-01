@@ -1314,3 +1314,153 @@
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+
+
+/* Ajustes de presentación de Prendas: divisor completo e iconos alineados. */
+#viewCatalog .catalog-hero {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+}
+#viewCatalog .catalog-hero > .catalog-hero-divider {
+  align-self: stretch !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  height: auto !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+#viewCatalog .catalog-hero > .sales-heading-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+#viewCatalog #viewPublisher > .catalog-hero {
+  flex-direction: row !important;
+  align-items: stretch !important;
+}
+#viewCatalog #viewPublisher > .catalog-hero > .catalog-hero-divider {
+  align-self: stretch !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  height: auto !important;
+}
+#sidebar .sidebar-garment-icon,
+#sidebar .sidebar-garment-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+#sidebar .sidebar-garment-icon {
+  margin-right: 7px;
+}
+#moreDynamicItems .menu-item-icon svg,
+#bottomNav .nav-icon svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* Stock: nombre primero, miniatura después y etiquetas al final. */
+#viewCatalog .catalog-item-summary {
+  grid-template-columns: 48px minmax(0, 1fr) 20px !important;
+  grid-template-rows: auto auto !important;
+  align-items: center;
+}
+#viewCatalog .catalog-item-summary-copy {
+  grid-column: 1 / -1 !important;
+  grid-row: 1 !important;
+  min-width: 0;
+}
+#viewCatalog .catalog-item-summary-copy strong {
+  display: block !important;
+  overflow: hidden;
+  white-space: nowrap !important;
+  text-overflow: ellipsis;
+}
+#viewCatalog .catalog-item-thumbnail {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  width: 48px !important;
+  height: 58px !important;
+}
+#viewCatalog .catalog-item-summary-badges {
+  grid-column: 2 / 4 !important;
+  grid-row: 2 !important;
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+#viewCatalog .catalog-item-disclosure {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  align-self: center;
+  justify-self: end;
+}
+#viewCatalog .catalog-item-quick-actions {
+  display: flex;
+  gap: 7px;
+  padding: 0 10px 10px;
+}
+#viewCatalog .catalog-item-quick-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+#viewCatalog .catalog-item-details {
+  display: block !important;
+}
+#viewCatalog .catalog-item-details .catalog-item-content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#viewCatalog .catalog-item-details .catalog-item-content > h3 {
+  order: 0;
+  margin-top: 0;
+}
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-item-media {
+  order: 1;
+  width: 100%;
+  min-height: 130px;
+  max-height: 220px;
+  margin: 0 0 8px;
+}
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-item-media img {
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+}
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-item-meta { order: 2; }
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-item-price { order: 3; }
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-publication-state { order: 4; }
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-item-measurements { order: 5; }
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-commercial-readonly { order: 6; }
+#viewCatalog .catalog-item-details .catalog-item-content > .catalog-item-actions { order: 7; }
+@media (max-width: 380px) {
+  #viewCatalog .catalog-item-summary {
+    grid-template-columns: 44px minmax(0, 1fr) 18px !important;
+  }
+  #viewCatalog .catalog-item-thumbnail {
+    width: 44px !important;
+    height: 54px !important;
+  }
+  #viewCatalog .catalog-item-quick-actions {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* El diálogo de eliminación usa los componentes de confirmación de FeritApp. */
+.catalog-confirm-backdrop .fa-dialog {
+  max-width: 520px;
+}
+.catalog-confirm-backdrop .fa-dialog p {
+  white-space: normal;
+  overflow: visible;
+}
