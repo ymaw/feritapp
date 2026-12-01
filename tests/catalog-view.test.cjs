@@ -97,7 +97,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /catalog-item-measurements-grid/);
   assert.match(view, /measurementEntries\.forEach/);
   assert.match(view, /measurementsPreview\) content\.appendChild/);
-  assert.match(css, /catalog-item-measurements-grid[\\s\\S]*?grid-template-columns:\\s*repeat\\(2,\\s*minmax\\(0,\\s*1fr\\)\\)/);
+  assert.match(css, /#viewCatalog \.catalog-item-measurements-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(view, /catalog-status-badge/);
   assert.doesNotMatch(view, /\.innerHTML\s*=/);
 });
@@ -109,7 +109,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
   assert.match(entry, /catalog-view\.js\?v=13/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=20/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=21/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -158,7 +158,7 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=20/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=21/);
 });
 
 
