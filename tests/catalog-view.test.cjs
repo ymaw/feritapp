@@ -144,21 +144,27 @@ test('publisher desktop rail and share actions are aligned and visually consiste
   assert.match(css, /#viewCatalog #viewPublisher \.publisher-share-actions > button/);
 });
 
-test('New garment action is separated from the Stock heading and hidden in Archivadas', () => {
+test('New garment action is compact in the Stock header and hidden in Archivadas', () => {
+  const html = read('index.html');
   const view = read('js/features/catalog/catalog-view.js');
   const css = read('css/facebook-garment-publisher.css');
+  assert.match(html, /catalog-toolbar view-hero sales-heading-card catalog-hero[\s\S]*?id="catalogNewItemBtn"[^>]*class="save-btn catalog-new-item-button"/);
+  assert.match(html, /id="catalogNewItemBtn"[^>]*>\s*<span aria-hidden="true">＋<\/span><span>Nueva<\/span>/);
+  assert.doesNotMatch(html, /catalog-stock-actions/);
   assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
-  assert.match(css, /#viewCatalog \.catalog-toolbar\s*\{[\s\S]*?flex-direction:\s*column/);
   assert.match(css, /#viewCatalog #catalogNewItemBtn\[hidden\]/);
+  assert.match(css, /@media \(max-width: 640px\)[\s\S]*?#catalogNewItemBtn\.catalog-new-item-button[\s\S]*?position: absolute[\s\S]*?min-height: 32px/);
 });
 
 
-test('Prendas primary actions stay compact on desktop without changing mobile full-width behavior', () => {
+test('Prendas primary actions stay compact and the sidebar label aligns with its icon', () => {
   const css = read('css/facebook-garment-publisher.css');
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=23/);
+  assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: 8px/);
+  assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\] \.sidebar-garment-icon[\s\S]*?margin: 0/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=24/);
 });
 
 
