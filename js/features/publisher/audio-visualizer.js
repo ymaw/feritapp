@@ -35,7 +35,7 @@ export function initAudioVisualizer() {
       visualizer.classList.remove('is-speaking');
       visualizer.classList.add('is-listening');
       levelLabel.textContent = 'Micrófono activo · esperando voz reconocida';
-    }, 520);
+    }, 700);
   }
 
   window.addEventListener('publisher:dictation-start', start);
