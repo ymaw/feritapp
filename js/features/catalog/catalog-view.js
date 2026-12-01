@@ -194,8 +194,223 @@ export function initCatalogView() {
       summary.type = 'button';
       summary.className = 'catalog-item-summary';
       summary.setAttribute('aria-expanded', 'false');
+      summary.setAttribute('aria-label', 'Ver detalles de ' + (item.article || 'prenda'));
+
+      const thumbnail = document.createElement('span');
+      thumbnail.className = 'catalog-item-thumbnail';
+      if (firstPhoto && firstPhoto.signed_url) {
+        const thumbnailImage = document.createElement('img');
+        thumbnailImage.src = firstPhoto.signed_url;
+        thumbnailImage.alt = '';
+        thumbnailImage.loading = 'lazy';
+        thumbnailImage.decoding = 'async';
+        thumbnail.appendChild(thumbnailImage);
+      } else {
+        thumbnail.textContent = '👕';
+        thumbnail.setAttribute('aria-hidden', 'true');
+      }
+
+      const summaryCopy = document.createElement('span');
+      summaryCopy.className = 'catalog-item-summary-copy';
       const summaryTitle = document.createElement('strong');
       summaryTitle.textContent = item.article || 'Prenda';
+      const summaryPrice = document.createElement('span');
+      summaryPrice.className = 'catalog-item-summary-price';
+      summaryPrice.textContent = '
+      const details = document.createElement('div');
+      details.className = 'catalog-item-details';
+      details.hidden = true;
+      summary.addEventListener('click', function() {
+        const expanded = !card.classList.contains('is-expanded');
+        card.classList.toggle('is-expanded', expanded);
+        details.hidden = !expanded;
+        summary.setAttribute('aria-expanded', String(expanded));
+      });
+      const content = document.createElement('div');
+      content.className = 'catalog-item-content';
+      const heading = document.createElement('h3');
+      heading.textContent = item.article || 'Prenda';
+      const meta = document.createElement('p');
+      meta.className = 'catalog-item-meta';
+      meta.textContent = [item.category, item.brand, item.size ? 'Talle ' + item.size : ''].filter(Boolean).join(' · ');
+      const price = document.createElement('strong');
+      price.className = 'catalog-item-price';
+      price.textContent = '$' + Number(item.price || 0).toLocaleString('es-AR');
+      const publication = document.createElement('span');
+      publication.className = 'catalog-publication-state';
+      publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
+      const commercial = document.createElement('div');
+      commercial.className = 'catalog-commercial-readonly';
+      const sale = item.sale;
+      const commercialLines = sale
+        ? [
+            'Cliente: ' + (sale.cliente || 'Sin cliente'),
+            'Pago: ' + (sale.pagado ? 'Abonado' : 'Pendiente'),
+            'Entrega: ' + (sale.entregado ? 'Entregado' : 'Pendiente')
+          ]
+        : ['Sin cliente asignado', 'Sin venta vinculada'];
+      commercialLines.forEach(function(line) {
+        const detail = document.createElement('span');
+        detail.textContent = line;
+        commercial.appendChild(detail);
+      });
+      const actions = document.createElement('div');
+      actions.className = 'catalog-item-actions';
+
+      actions.appendChild(createAction('Editar ficha', 'secondary-btn', function() {
+        openEditor(card, item);
+      }));
+      actions.appendChild(createAction(
+        item.publication_status === 'published' ? 'Marcar como sin publicar' : 'Confirmar publicación',
+        'secondary-btn',
+        async function() {
+          const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
+          const prompt = nextStatus === 'published'
+            ? '¿Confirmás que esta prenda ya fue publicada en Facebook? Compartir desde el Publicador no cambia este estado.'
+            : '¿Querés corregir el estado y marcar esta prenda como sin publicar?';
+          if (!window.confirm(prompt)) return;
+          await runItemAction(
+            function() { return repository.setPublicationStatus(item.id, nextStatus); },
+            nextStatus === 'published' ? 'Publicación confirmada.' : 'Estado actualizado a Sin publicar.'
+          );
+        }
+      ));
+
+      if (activeTab === 'active') {
+        const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
+        const assignmentAction = createAction(
+          assignmentBlocked ? 'Reasignación no disponible' : (sale ? 'Cambiar cliente' : 'Asignar cliente'),
+          'secondary-btn',
+          async function() {
+            const clientName = window.prompt(
+              sale ? 'Ingresá el nuevo cliente para esta prenda:' : 'Ingresá el cliente al que querés asignar esta prenda:',
+              sale ? (sale.cliente || '') : ''
+            );
+            if (clientName === null) return;
+            if (!clientName.trim()) {
+              setFeedback('Ingresá un nombre de cliente válido.', true);
+              return;
+            }
+            await runItemAction(async function() {
+              await repository.assignItem(item.id, clientName);
+              window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
+            }, sale ? 'Prenda reasignada. La venta existente se conservó.' : 'Prenda asignada y venta creada.', false);
+          }
+        );
+        if (assignmentBlocked) {
+          assignmentAction.disabled = true;
+          assignmentAction.title = sale.pagado
+            ? 'No se puede reasignar una prenda abonada.'
+            : 'No se puede reasignar una prenda entregada.';
+        }
+        actions.appendChild(assignmentAction);
+        actions.appendChild(createAction('Archivar', 'secondary-btn', function() {
+          runItemAction(function() { return repository.archiveItem(item.id); }, 'Prenda archivada.');
+        }));
+      } else {
+        actions.appendChild(createAction('Restaurar al Stock', 'secondary-btn', function() {
+          runItemAction(function() { return repository.restoreItem(item.id); }, 'Prenda restaurada al Stock.');
+        }));
+      }
+      actions.appendChild(createAction('Eliminar definitivamente', 'catalog-delete-btn', async function() {
+        const confirmed = window.confirm(
+          '¿Eliminar definitivamente esta prenda? También se elimina su venta vinculada, incluso si está abonada o entregada; desaparece de Ventas, Entregas, Ranking y los totales del cliente. Se solicita borrar todas sus fotografías. No se puede deshacer.'
+        );
+        if (!confirmed) return;
+        await runItemAction(async function() {
+          const result = await repository.deleteItem(item.id);
+          if (result && result.invoked === false) {
+            setFeedback('La prenda se eliminó de la base de datos, pero la limpieza de fotografías quedó pendiente: ' +
+              (result.error || 'el worker no está disponible') + '. No se informó la limpieza como completada.', true);
+          } else {
+            const worker = result && result.data ? result.data : {};
+            const completed = Number(worker.completed || 0);
+            const retryable = Number(worker.retryable || 0);
+            const claimed = Number(worker.claimed || 0);
+            if (retryable > 0) {
+              setFeedback('La ficha se eliminó. El worker completó ' + completed +
+                ' limpieza(s) y dejó ' + retryable + ' para reintento.', true);
+            } else if (claimed > 0) {
+              setFeedback('La ficha se eliminó. El worker completó ' + completed +
+                ' tarea(s) de limpieza en este lote; puede haber más tareas para las próximas ejecuciones.');
+            } else {
+              setFeedback('La ficha se eliminó y la solicitud quedó registrada. El worker no encontró tareas pendientes en este intento.');
+            }
+          }
+        }, '');
+      }));
+
+      content.append(heading, meta, price, publication, commercial, actions);
+      details.append(media, content);
+      card.append(summary, details);
+      itemsRoot.appendChild(card);
+    });
+  }
+
+  async function runItemAction(action, successMessage, reloadAfterAction) {
+    try {
+      await action();
+      if (successMessage) setFeedback(successMessage);
+      if (reloadAfterAction !== false) await loadItems();
+    } catch (error) {
+      setFeedback(error && error.message ? error.message : 'No se pudo completar la operación.', true);
+    }
+  }
+
+  async function loadItems() {
+    if (!repository) return;
+    const requestVersion = ++loadVersion;
+    const requestedTab = activeTab;
+    itemsRoot.textContent = 'Cargando prendas…';
+    try {
+      const items = await repository.listItems({ lifecycleStatus: requestedTab });
+      if (requestVersion !== loadVersion || requestedTab !== activeTab) return;
+      renderItems(items);
+    } catch (error) {
+      if (requestVersion !== loadVersion || requestedTab !== activeTab) return;
+      itemsRoot.replaceChildren();
+      const message = document.createElement('p');
+      message.className = 'catalog-empty is-error';
+      message.textContent = error && error.message ? error.message : 'No se pudieron cargar las prendas.';
+      itemsRoot.appendChild(message);
+    }
+  }
+
+  root.addEventListener('click', function(event) {
+    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+    const button = target && target.closest('[data-catalog-tab]');
+    if (!button || !root.contains(button)) return;
+    event.preventDefault(); event.stopPropagation();
+    setTab(button.getAttribute('data-catalog-tab'));
+  }, true);
+  if (newItemButton) {
+    newItemButton.addEventListener('click', function() {
+      setTab('publisher');
+      const panel = document.getElementById('viewPublisher');
+      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  window.addEventListener('feritapp:catalog-ready', function(event) {
+    repository = event && event.detail && event.detail.repository;
+    if (repository) loadItems();
+  });
+  window.addEventListener('feritapp:catalog-view-enter', loadItems);
+  window.addEventListener('feritapp:catalog-item-saved', function() {
+    if (activeTab === 'active') loadItems();
+  });
+  window.addEventListener('feritapp:catalog-item-updated', loadItems);
+  window.addEventListener('feritapp:sales-loaded', function() {
+    if (repository) loadItems();
+  });
+  window.addEventListener('feritapp:sales-changed', function() {
+    if (repository) loadItems();
+  });
+  setTab('publisher');
+}
+ + Number(item.price || 0).toLocaleString('es-AR');
+      summaryCopy.append(summaryTitle, summaryPrice);
+
       const summaryBadges = document.createElement('span');
       summaryBadges.className = 'catalog-item-summary-badges';
       const publicationBadge = document.createElement('span');
@@ -206,7 +421,12 @@ export function initCatalogView() {
       clientBadge.className = 'catalog-status-badge catalog-client-badge';
       clientBadge.textContent = item.sale && item.sale.cliente ? item.sale.cliente : 'Sin cliente';
       summaryBadges.append(publicationBadge, clientBadge);
-      summary.append(summaryTitle, summaryBadges);
+
+      const disclosure = document.createElement('span');
+      disclosure.className = 'catalog-item-disclosure';
+      disclosure.setAttribute('aria-hidden', 'true');
+      disclosure.textContent = '⌄';
+      summary.append(thumbnail, summaryCopy, summaryBadges, disclosure);
       const details = document.createElement('div');
       details.className = 'catalog-item-details';
       details.hidden = true;
