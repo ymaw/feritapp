@@ -1464,3 +1464,115 @@
   white-space: normal;
   overflow: visible;
 }
+
+
+/* Ecualizador de voz: amplitud visual mayor sin acceso adicional al micrófono. */
+@keyframes publisherVoiceIdle {
+  0%, 100% { height: 3px; opacity: .42; }
+  35% { height: 9px; opacity: .78; }
+  70% { height: 5px; opacity: .62; }
+}
+@keyframes publisherVoiceActive {
+  0% { height: 5px; }
+  18% { height: 28px; }
+  38% { height: 12px; }
+  62% { height: 34px; }
+  82% { height: 17px; }
+  100% { height: 7px; }
+}
+#viewPublisher .publisher-audio-visualizer span {
+  min-height: 3px;
+  transform: none !important;
+  transform-origin: center;
+  will-change: height;
+}
+#viewPublisher .publisher-audio-visualizer.is-active.is-listening span {
+  animation: publisherVoiceIdle .82s ease-in-out infinite;
+}
+#viewPublisher .publisher-audio-visualizer.is-active.is-listening span:nth-child(4n + 1) { animation-delay: -.61s; }
+#viewPublisher .publisher-audio-visualizer.is-active.is-listening span:nth-child(4n + 2) { animation-delay: -.41s; }
+#viewPublisher .publisher-audio-visualizer.is-active.is-listening span:nth-child(4n + 3) { animation-delay: -.2s; }
+#viewPublisher .publisher-audio-visualizer.is-active.is-speaking span {
+  animation: publisherVoiceActive .38s ease-in-out infinite;
+}
+#viewPublisher .publisher-audio-visualizer.is-active.is-speaking span:nth-child(5n + 1) { animation-delay: -.29s; }
+#viewPublisher .publisher-audio-visualizer.is-active.is-speaking span:nth-child(5n + 2) { animation-delay: -.21s; }
+#viewPublisher .publisher-audio-visualizer.is-active.is-speaking span:nth-child(5n + 3) { animation-delay: -.13s; }
+#viewPublisher .publisher-audio-visualizer.is-active.is-speaking span:nth-child(5n + 4) { animation-delay: -.05s; }
+@media (prefers-reduced-motion: reduce) {
+  #viewPublisher .publisher-audio-visualizer.is-active.is-listening span { animation: none; height: 5px; }
+  #viewPublisher .publisher-audio-visualizer.is-active.is-speaking span { animation: none; height: 18px; }
+}
+
+/* Stock: foto protagonista y etiquetas en una fila inferior. */
+#viewCatalog .catalog-item-summary {
+  grid-template-columns: minmax(0, 1fr) 20px !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 8px !important;
+}
+#viewCatalog .catalog-item-summary-copy {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
+#viewCatalog .catalog-item-thumbnail {
+  grid-column: 1 / 3 !important;
+  grid-row: 2 !important;
+  width: 100% !important;
+  height: 116px !important;
+  min-height: 116px !important;
+  border-radius: 10px !important;
+}
+#viewCatalog .catalog-item-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain !important;
+}
+#viewCatalog .catalog-item-summary-badges {
+  grid-column: 1 / 3 !important;
+  grid-row: 3 !important;
+  justify-content: flex-start;
+  align-self: start;
+}
+#viewCatalog .catalog-item-disclosure {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+}
+#viewCatalog .catalog-item-quick-actions {
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 9px;
+}
+#viewCatalog .catalog-item-quick-actions button {
+  flex: 0 0 auto !important;
+  min-height: 29px !important;
+  padding: 4px 9px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  font-weight: 650;
+  line-height: 1.2;
+  box-shadow: none !important;
+}
+#viewCatalog .catalog-item-quick-actions .secondary-btn {
+  border: 1px solid var(--border) !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-delete-btn {
+  border: 1px solid color-mix(in srgb, #dc5b5b 34%, var(--border)) !important;
+  background: transparent !important;
+  color: #c44b4b !important;
+}
+#viewCatalog .catalog-item-quick-actions button:hover {
+  filter: brightness(.96);
+}
+@media (max-width: 380px) {
+  #viewCatalog .catalog-item-thumbnail {
+    height: 104px !important;
+    min-height: 104px !important;
+  }
+  #viewCatalog .catalog-item-quick-actions button {
+    min-height: 28px !important;
+    padding: 4px 7px !important;
+  }
+}
