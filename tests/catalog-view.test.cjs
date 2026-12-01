@@ -143,7 +143,7 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=19/);
+  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=20/);
 });
 
 
@@ -183,7 +183,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /script\.js\?v=12\.141/);
   assert.match(html, /publisher\/entry\.js\?v=11/);
   assert.match(html, /catalog\/entry\.js\?v=8/);
-  assert.match(entry, /catalog-view\.js\?v=12/);
+  assert.match(entry, /catalog-view\\.js\\?v=13/);
 });
 
 test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
@@ -222,7 +222,7 @@ test('Prendas primary actions stay compact on desktop without changing mobile fu
   assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
   assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
   assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=19/);
+  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=20/);
 });
 
 
