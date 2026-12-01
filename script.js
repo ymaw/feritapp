@@ -4128,7 +4128,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(formState.retira === 'otro' && !tercero){ showToast('Falta el nombre de quien retira'); return; }
 
     let rowEls = document.querySelectorAll('#itemRowsContainer .item-row');
-    if(rowEls.length === 0){ showToast('Agregá al menos un artículo'); return; }
+    if(rowEls.length === 0 && !editingClientSalesIds){ showToast('Agregá al menos un artículo'); return; }
 
     let items = [];
     for(let i = 0; i < rowEls.length; i++){
