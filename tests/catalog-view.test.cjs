@@ -183,7 +183,10 @@ test('Stock summary orders title, thumbnail and badges and exposes quick edit/de
   assert.match(view, /quickActions\.append\([\s\S]*?Editar[\s\S]*?Eliminar/);
   assert.match(view, /requestDeleteItem\(item\)/);
   assert.match(css, /catalog-item-quick-actions/);
-  assert.match(css, /grid-template-columns: 48px minmax\(0, 1fr\) 20px !important/);
+  assert.match(css, /grid-template-columns: minmax\(0, 1fr\) 20px !important/);
+  assert.match(css, /catalog-item-thumbnail[\s\S]*?height: 116px !important/);
+  assert.match(css, /catalog-item-summary-badges[\s\S]*?grid-row: 3 !important/);
+  assert.match(css, /catalog-item-quick-actions button[\s\S]*?min-height: 29px !important/);
 });
 
 test('Prendas header divider spans its full text block and navigation icon is compact', () => {
