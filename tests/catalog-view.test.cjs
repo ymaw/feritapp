@@ -80,6 +80,86 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /catalog-item-summary/);
   assert.match(view, /catalog-item-thumbnail/);
   assert.match(view, /catalog-price-badge/);
+  assert.match(view, /priceBadge\.textContent = '\
+  assert.match(view, /summaryBadges\.append\(priceBadge, publicationBadge, clientBadge\)/);
+  assert.doesNotMatch(view, /catalog-item-summary-price/);
+  assert.match(view, /catalog-item-disclosure/);
+  assert.match(view, /summary\.append\(summaryCopy, thumbnail, summaryBadges, disclosure\)/);
+  assert.match(view, /Actualizar prenda/);
+  assert.match(view, /Medidas \(cm\)/);
+  assert.match(view, /measurementLabels/);
+  assert.match(view, /repository\.uploadPhoto\(item\.id, photo/);
+  assert.match(view, /type = 'file'/);
+  assert.doesNotMatch(view, /Medidas \(JSON\)/);
+  assert.match(view, /aria-expanded/);
+  assert.match(view, /catalog-item-details/);
+  assert.match(view, /catalog-status-badge/);
+  assert.doesNotMatch(view, /\.innerHTML\s*=/);
+});
+
+test('asset cache versions are advanced for the unified view', () => {
+  const html = read('index.html');
+  const entry = read('js/features/catalog/entry.js');
+  assert.match(html, /script\.js\?v=12\.141/);
+  assert.match(html, /publisher\/entry\.js\?v=11/);
+  assert.match(html, /catalog\/entry\.js\?v=8/);
+  assert.match(entry, /catalog-view\.js\?v=12/);
+});
+
+test('confirmed Sales updates and deletions notify the Stock refresh listener', () => {
+  const script = read('script.js');
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(script, /function notifyCatalogSalesChanged\(\)\s*\{\s*window\.dispatchEvent\(new CustomEvent\('feritapp:sales-changed'\)\);\s*\}/);
+  assert.match(script, /if\(!upd\.data \|\| upd\.data\.length!==1\)[\s\S]*?notifyCatalogSalesChanged\(\);/);
+  assert.match(script, /if\(!updRes\.data \|\| updRes\.data\.length!==1\)[\s\S]*?notifyCatalogSalesChanged\(\);/);
+  assert.match(script, /if\(deletedIds\.size\)notifyCatalogSalesChanged\(\);/);
+  assert.match(view, /window\.addEventListener\('feritapp:sales-changed', function\(\) \{\s*if \(repository\) loadItems\(\);\s*\}\);/);
+});
+
+
+test('publisher desktop rail and share actions are aligned and visually consistent', () => {
+  const html = read('index.html');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(html, /class="save-btn" id="publisherSaveToCatalog"/);
+  assert.match(html, /class="save-btn" id="publisherCopy"/);
+  assert.match(html, /class="save-btn" id="publisherShare"/);
+  assert.match(css, /#viewCatalog #viewPublisher\s*\{[\s\S]*?width:\s*100%[\s\S]*?margin:\s*0/);
+  assert.match(css, /grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+  assert.match(css, /#viewCatalog #viewPublisher \.publisher-share-actions > button/);
+});
+
+test('New garment action is separated from the Stock heading and hidden in Archivadas', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /newItemButton\.hidden = tab !== 'active'/);
+  assert.match(css, /#viewCatalog \.catalog-toolbar\s*\{[\s\S]*?flex-direction:\s*column/);
+  assert.match(css, /#viewCatalog #catalogNewItemBtn\[hidden\]/);
+});
+
+
+test('Prendas primary actions stay compact on desktop without changing mobile full-width behavior', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /@media \(min-width: 900px\)[\s\S]*?#catalogNewItemBtn[\s\S]*?width: auto[\s\S]*?padding: 9px 15px/);
+  assert.match(css, /#publisherUseTranscript[\s\S]*?width: auto[\s\S]*?max-width: 280px[\s\S]*?white-space: nowrap/);
+  assert.match(css, /publisher-transcript-footer > span[\s\S]*?flex: 1 1 auto/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=19/);
+});
+
+
+test('Stock previews show publication/client badges and expand on click or keyboard', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /summary\.addEventListener\('click'/);
+  assert.match(view, /summary\.setAttribute\('aria-expanded', String\(expanded\)\)/);
+  assert.match(view, /Publicado/);
+  assert.match(view, /Sin publicar/);
+  assert.match(view, /catalog-client-badge/);
+  assert.match(css, /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(css, /\.catalog-status-badge\.is-published/);
+  assert.match(css, /\.catalog-status-badge\.is-unpublished/);
+});
+/);
+  assert.match(view, /const publicationBadge = document\.createElement\('span'\)/);
   assert.match(view, /summaryBadges\.append\(priceBadge, publicationBadge, clientBadge\)/);
   assert.doesNotMatch(view, /catalog-item-summary-price/);
   assert.match(view, /catalog-item-disclosure/);
