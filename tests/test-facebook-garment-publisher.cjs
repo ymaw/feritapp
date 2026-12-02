@@ -104,7 +104,7 @@ assert.match(moduleSource, /previewReturnFocus/);
 assert.match(moduleSource, /function interpretTranscript\(\)/);
 assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Transcripción lista/);
 assert.match(html, /id="publisherCategory" class="publisher-category-select"/);
-assert.match(html, /id="publisherPhoto" class="publisher-photo-input" type="file"/);
+assert.match(html, /id="publisherPhoto" class="publisher-photo-input" type="file"[^>]*multiple/);
 assert.doesNotMatch(html, /id="publisherPhoto"[^>]*required/);
 assert.match(moduleSource, /if \(pendingCatalogPhoto\) \{[\s\S]*?repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
 assert.match(moduleSource, /await repository\.createItem\(pendingCatalogPayload\)/);
@@ -126,6 +126,11 @@ assert.match(html, /id="publisherCamera"[^>]*capture="environment"/);
 assert.match(html, /id="publisherChoosePhoto"/);
 assert.match(html, /id="publisherTakePhoto"/);
 assert.match(moduleSource, /function handleSelectedPhoto\(file, sourceInput\)/);
+assert.match(moduleSource, /selectedPhotos\.push\(file\)/);
+assert.match(moduleSource, /photos\.push\.apply\(photos, selectedPhotos\)/);
+assert.match(moduleSource, /publisher-photo-gallery/);
+assert.match(moduleSource, /Fotografía siguiente/);
+assert.match(css, /publisher-gallery-controls/);
 assert.match(moduleSource, /cameraInput\.click\(\)/);
 assert.match(moduleSource, /photoInput\.click\(\)/);
 assert.match(css, /publisher-photo-actions/);
@@ -188,7 +193,7 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=29/);
+assert.match(html, /facebook-garment-publisher\\.css\\?v=30/);
 
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
