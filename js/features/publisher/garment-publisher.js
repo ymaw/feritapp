@@ -704,7 +704,7 @@ export function initGarmentPublisher({ showToast }) {
             observations: data.observations,
             measurements: measurements
           };
-          pendingCatalogPhoto = selectedPhoto;
+          pendingCatalogPhoto = selectedPhotos.length === 1 ? selectedPhoto : null;
         }
         if (!pendingCatalogCreated) {
           await repository.createItem(pendingCatalogPayload);
