@@ -733,7 +733,7 @@ export function initGarmentPublisher({ showToast }) {
   });
 
   function clearCurrentPhotoPreview() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
     previewUrl = null;
     selectedPhotos = [];
     previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
@@ -747,14 +747,12 @@ export function initGarmentPublisher({ showToast }) {
     if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
       sourceInput.value = '';
-      clearCurrentPhotoPreview();
-      feedback.textContent = 'Formato no compatible. Elegí una imagen JPG, PNG o WebP.';
+      feedback.textContent = 'Se omitió una imagen con formato no compatible. Elegí JPG, PNG o WebP.';
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
       sourceInput.value = '';
-      clearCurrentPhotoPreview();
-      feedback.textContent = 'La imagen supera el límite de 12 MB.';
+      feedback.textContent = 'Se omitió una imagen que supera el límite de 12 MB.';
       return;
     }
     selectedPhotos.push(file);
