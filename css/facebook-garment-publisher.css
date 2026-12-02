@@ -1883,3 +1883,5 @@ body.catalog-image-viewer-open {
 .publisher-gallery-controls button{display:grid;place-items:center;width:38px;height:36px;padding:0;font-size:24px;line-height:1;}
 .publisher-gallery-controls span{min-width:52px;color:var(--muted);font-size:12px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
 .publisher-gallery-label{margin:0;color:var(--muted);font-size:11px;font-weight:700;}
+
+.publisher-gallery-controls .publisher-gallery-remove{width:auto;min-width:58px;padding:0 10px;font-size:11px;}
