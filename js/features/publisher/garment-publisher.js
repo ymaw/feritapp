@@ -495,11 +495,11 @@ export function initGarmentPublisher({ showToast }) {
   const closePreview = document.getElementById('publisherClosePreview');
   function renderPreviewPhotos() {
     photoPreview.replaceChildren();
-    const groups = queuedGarments.filter(function(item) { return item.previewUrls && item.previewUrls.length; }).map(function(item) ({
+    const groups = queuedGarments.filter(function(item) { return item.previewUrls && item.previewUrls.length; }).map(function(item) { return {
       urls: item.previewUrls, index: item.activePhotoIndex || 0,
       alt: 'Fotografía de ' + (item.data.garmentName || item.data.category || 'prenda'),
       setIndex: function(value) { item.activePhotoIndex = value; }
-    }));
+    }; });
     if (selectedPhotos.length) groups.push({
       urls: previewUrls, index: currentPhotoIndex, alt: 'Fotografía de la prenda actual',
       setIndex: function(value) { currentPhotoIndex = value; }
@@ -797,18 +797,22 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
       return;
     }
-    const shareData = { title: 'Publicación de prendas', text: text };
     const photos = queuedGarments.reduce(function(all, item) { return all.concat(item.photos || []); }, []);
     photos.push.apply(photos, selectedPhotos);
-    if (photos.length) shareData.files = photos;
     try {
-      if (photos.length && navigator.canShare && navigator.canShare({ files: shareData.files })) {
-        await navigator.share(shareData);
-        feedback.textContent = ''Se abrió el menú para compartir texto y ' + photos.length + ' fotografía(s).'';
+      if (photos.length && navigator.canShare && navigator.canShare({ files: photos })) {
+        // Facebook puede descartar adjuntos si recibe texto y archivos juntos.
+        const sharePromise = navigator.share({ title: 'Publicación de prendas', files: photos });
+        try { await navigator.clipboard.writeText(text); } catch (error) {
+          postText.focus(); postText.select();
+          if (document.execCommand) document.execCommand('copy');
+        }
+        await sharePromise;
+        feedback.textContent = 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s). El texto quedó copiado para pegarlo en Facebook.';
         return;
       }
       if (!photos.length && navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({ title: 'Publicación de prendas', text: text });
         feedback.textContent = 'Se abrió el menú para compartir el texto.';
         return;
       }
