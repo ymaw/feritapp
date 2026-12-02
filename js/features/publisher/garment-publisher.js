@@ -498,11 +498,25 @@ export function initGarmentPublisher({ showToast }) {
     const groups = queuedGarments.filter(function(item) { return item.previewUrls && item.previewUrls.length; }).map(function(item) { return {
       urls: item.previewUrls, index: item.activePhotoIndex || 0,
       alt: 'Fotografía de ' + (item.data.garmentName || item.data.category || 'prenda'),
-      setIndex: function(value) { item.activePhotoIndex = value; }
+      setIndex: function(value) { item.activePhotoIndex = value; },
+      removeAt: function(value) {
+        item.photos.splice(value, 1);
+        const removedUrl = item.previewUrls.splice(value, 1)[0];
+        if (removedUrl) URL.revokeObjectURL(removedUrl);
+        item.activePhotoIndex = Math.min(item.activePhotoIndex || 0, Math.max(0, item.previewUrls.length - 1));
+      }
     }; });
     if (selectedPhotos.length) groups.push({
       urls: previewUrls, index: currentPhotoIndex, alt: 'Fotografía de la prenda actual',
-      setIndex: function(value) { currentPhotoIndex = value; }
+      setIndex: function(value) { currentPhotoIndex = value; },
+      removeAt: function(value) {
+        selectedPhotos.splice(value, 1);
+        const removedUrl = previewUrls.splice(value, 1)[0];
+        if (removedUrl) URL.revokeObjectURL(removedUrl);
+        currentPhotoIndex = Math.min(currentPhotoIndex, Math.max(0, previewUrls.length - 1));
+        selectedPhoto = selectedPhotos[0] || null;
+        previewUrl = previewUrls[0] || null;
+      }
     });
     photoPreview.classList.toggle('is-gallery', groups.some(function(group) { return group.urls.length > 1; }));
     if (!groups.length) {
@@ -543,7 +557,12 @@ export function initGarmentPublisher({ showToast }) {
         next.type = 'button'; next.className = 'secondary-btn'; next.textContent = '›';
         next.setAttribute('aria-label', 'Fotografía siguiente');
         next.addEventListener('click', function() { group.setIndex((group.index + 1) % group.urls.length); renderPreviewPhotos(); });
-        controls.append(previous, counter, next); gallery.appendChild(controls);
+        controls.append(previous, counter, next);
+        const removePhoto = document.createElement('button');
+        removePhoto.type = 'button'; removePhoto.className = 'secondary-btn publisher-gallery-remove'; removePhoto.textContent = 'Quitar';
+        removePhoto.setAttribute('aria-label', 'Quitar esta fotografía');
+        removePhoto.addEventListener('click', function() { group.removeAt(group.index); renderPreviewPhotos(); refreshLivePreview(); });
+        controls.appendChild(removePhoto); gallery.appendChild(controls);
       }
       if (groups.length > 1) {
         const label = document.createElement('p'); label.className = 'publisher-gallery-label';
@@ -748,7 +767,6 @@ export function initGarmentPublisher({ showToast }) {
     previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
     previewUrl = null;
     selectedPhotos = [];
-    previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
     previewUrls = [];
     selectedPhoto = null;
     currentPhotoIndex = 0;
