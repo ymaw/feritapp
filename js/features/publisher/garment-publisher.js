@@ -544,20 +544,22 @@ export function initGarmentPublisher({ showToast }) {
         renderPreviewPhotos();
       }, { passive: true });
       gallery.appendChild(image);
-      if (group.urls.length > 1) {
+      if (group.urls.length) {
         const controls = document.createElement('div');
         controls.className = 'publisher-gallery-controls';
-        const previous = document.createElement('button');
-        previous.type = 'button'; previous.className = 'secondary-btn'; previous.textContent = '‹';
-        previous.setAttribute('aria-label', 'Fotografía anterior');
-        previous.addEventListener('click', function() { group.setIndex((group.index - 1 + group.urls.length) % group.urls.length); renderPreviewPhotos(); });
-        const counter = document.createElement('span');
-        counter.textContent = (group.index + 1) + ' / ' + group.urls.length;
-        const next = document.createElement('button');
-        next.type = 'button'; next.className = 'secondary-btn'; next.textContent = '›';
-        next.setAttribute('aria-label', 'Fotografía siguiente');
-        next.addEventListener('click', function() { group.setIndex((group.index + 1) % group.urls.length); renderPreviewPhotos(); });
-        controls.append(previous, counter, next);
+        if (group.urls.length > 1) {
+          const previous = document.createElement('button');
+          previous.type = 'button'; previous.className = 'secondary-btn'; previous.textContent = '‹';
+          previous.setAttribute('aria-label', 'Fotografía anterior');
+          previous.addEventListener('click', function() { group.setIndex((group.index - 1 + group.urls.length) % group.urls.length); renderPreviewPhotos(); });
+          const counter = document.createElement('span');
+          counter.textContent = (group.index + 1) + ' / ' + group.urls.length;
+          const next = document.createElement('button');
+          next.type = 'button'; next.className = 'secondary-btn'; next.textContent = '›';
+          next.setAttribute('aria-label', 'Fotografía siguiente');
+          next.addEventListener('click', function() { group.setIndex((group.index + 1) % group.urls.length); renderPreviewPhotos(); });
+          controls.append(previous, counter, next);
+        }
         const removePhoto = document.createElement('button');
         removePhoto.type = 'button'; removePhoto.className = 'secondary-btn publisher-gallery-remove'; removePhoto.textContent = 'Quitar';
         removePhoto.setAttribute('aria-label', 'Quitar esta fotografía');
