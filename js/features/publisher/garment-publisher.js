@@ -517,6 +517,18 @@ export function initGarmentPublisher({ showToast }) {
       const image = document.createElement('img');
       image.src = group.urls[group.index] || group.urls[0];
       image.alt = group.alt + ' ' + (group.index + 1);
+      let touchStartX = null;
+      image.addEventListener('touchstart', function(event) {
+        touchStartX = event.changedTouches && event.changedTouches[0] ? event.changedTouches[0].clientX : null;
+      }, { passive: true });
+      image.addEventListener('touchend', function(event) {
+        if (touchStartX === null || !event.changedTouches || !event.changedTouches[0]) return;
+        const distance = event.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(distance) < 40 || group.urls.length < 2) return;
+        group.setIndex((group.index + (distance < 0 ? 1 : -1) + group.urls.length) % group.urls.length);
+        renderPreviewPhotos();
+      }, { passive: true });
       gallery.appendChild(image);
       if (group.urls.length > 1) {
         const controls = document.createElement('div');
