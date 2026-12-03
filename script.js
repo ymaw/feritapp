@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function(){
       location.reload();
     }catch(error){
       console.error('Error al cerrar la sesión:', error);
-      window.alert('No se pudo cerrar la sesión. Revisá tu conexión e intentá nuevamente.');
+      await window.FeritDialogs.alert('No se pudo cerrar la sesión. Revisá tu conexión e intentá nuevamente.');
     }
   }
 
