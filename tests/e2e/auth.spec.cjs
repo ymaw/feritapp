@@ -148,6 +148,8 @@ async function openAppWithPersistedSession(page) {
   await page.goto('/');
   await expect.poll(() => page.evaluate(() => window.__authMockClientCreated)).toBe(true);
   await expect.poll(() => page.evaluate(() => window.__authMockGetSessionCalls)).toBe(1);
+  await expect(page.locator('#appRoot')).toBeVisible();
+  await expect(page.locator('#authGate')).toBeHidden();
 }
 
 test('login rejects invalid email without contacting authentication service', async ({ page }) => {
@@ -319,8 +321,10 @@ test('a signOut response error does not reload or claim that logout succeeded', 
   await page.addInitScript(() => { window.__authMockReject = 'signout'; });
   await openAppWithPersistedSession(page);
 
+  await expect(page.locator('#appRoot')).toBeVisible();
   await page.locator('#headerMoreBtn').click();
   await expect(page.locator('#menuDropdown')).toBeVisible();
+  await expect(page.locator('#logoutBtn')).toBeVisible();
   await page.locator('#logoutBtn').click();
 
   const alertDialog = page.getByRole('alertdialog');
@@ -335,8 +339,14 @@ test('global signOut response errors are handled without reloading the active se
   await page.addInitScript(() => { window.__authMockReject = 'signout'; });
   await openAppWithPersistedSession(page);
 
+  await expect(page.locator('#appRoot')).toBeVisible();
   await page.locator('#headerMoreBtn').click();
   await expect(page.locator('#menuDropdown')).toBeVisible();
+  await page.locator('#menuSettingsBtn').click();
+  await expect(page.locator('#settingsMenu')).toBeVisible();
+  await page.locator('#settingsMenu [data-settings="profile"]').click();
+  await expect(page.locator('#settingsPanelProfile')).toBeVisible();
+  await expect(page.locator('#logoutAllBtn')).toBeVisible();
   await page.locator('#logoutAllBtn').click();
 
   const confirmDialog = page.getByRole('dialog');
