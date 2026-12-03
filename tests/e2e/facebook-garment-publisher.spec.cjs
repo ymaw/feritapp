@@ -604,14 +604,17 @@ test('categories can be created, renamed and removed without deleting historical
     id: 'historic-jeans-sale', articulo: 'Jean clásico', categoria: 'Jeans', precio: 25000
   }));
 
-  page.once('dialog', dialog => dialog.accept('Denim'));
   await page.getByRole('button', { name: 'Editar categoría Jeans' }).click();
+  const renameDialog = page.getByRole('dialog');
+  await renameDialog.locator('.fa-dialog-input').fill('Denim');
+  await renameDialog.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.locator('#categoryManager')).toContainText('Denim');
   await expect(page.locator('#categoryManager')).not.toContainText('Jeans');
   expect(await page.evaluate(() => window.__qaRows.sales.find(item => item.id === 'historic-jeans-sale')?.categoria)).toBe('Denim');
 
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Eliminar categoría Denim' }).click();
+  const deleteDialog = page.getByRole('dialog');
+  await deleteDialog.getByRole('button', { name: 'Confirmar' }).click();
   await expect(page.locator('#categoryManager')).not.toContainText('Denim');
   await expect(page.locator('#categoryManager')).toContainText('Pantalones');
   expect(await page.evaluate(() => window.__qaRows.sales.find(item => item.id === 'historic-jeans-sale')?.categoria)).toBe('Denim');
