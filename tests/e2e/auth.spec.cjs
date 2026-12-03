@@ -319,16 +319,12 @@ test('a signOut response error does not reload or claim that logout succeeded', 
   await page.addInitScript(() => { window.__authMockReject = 'signout'; });
   await openAppWithPersistedSession(page);
 
-  const dialogs = [];
-  page.on('dialog', async dialog => {
-    dialogs.push(dialog.message());
-    await dialog.accept();
-  });
-  await page.evaluate(() => document.getElementById('logoutBtn').click());
+  await page.locator('#logoutBtn').click();
 
+  const alertDialog = page.getByRole('alertdialog');
+  await expect(alertDialog).toContainText('No se pudo cerrar la sesión');
+  await alertDialog.getByRole('button', { name: 'Entendido' }).click();
   await expect(page.locator('#appRoot')).toBeVisible();
-  await expect.poll(() => dialogs.length).toBe(1);
-  expect(dialogs[0]).toContain('No se pudo cerrar la sesión');
   const calls = await page.evaluate(() => window.__authMockCalls.filter(call => call.method === 'signOut'));
   expect(calls).toHaveLength(1);
 });
@@ -337,17 +333,15 @@ test('global signOut response errors are handled without reloading the active se
   await page.addInitScript(() => { window.__authMockReject = 'signout'; });
   await openAppWithPersistedSession(page);
 
-  const dialogs = [];
-  page.on('dialog', async dialog => {
-    dialogs.push(dialog.message());
-    await dialog.accept();
-  });
-  await page.evaluate(() => document.getElementById('logoutAllBtn').click());
+  await page.locator('#logoutAllBtn').click();
 
+  const confirmDialog = page.getByRole('dialog');
+  await expect(confirmDialog).toContainText('Cerrar la sesión en TODOS los dispositivos');
+  await confirmDialog.getByRole('button', { name: 'Confirmar' }).click();
+  const alertDialog = page.getByRole('alertdialog');
+  await expect(alertDialog).toContainText('No se pudo cerrar la sesión');
+  await alertDialog.getByRole('button', { name: 'Entendido' }).click();
   await expect(page.locator('#appRoot')).toBeVisible();
-  await expect.poll(() => dialogs.length).toBe(2);
-  expect(dialogs[0]).toContain('Cerrar la sesión en TODOS los dispositivos');
-  expect(dialogs[1]).toContain('No se pudo cerrar la sesión');
   const calls = await page.evaluate(() => window.__authMockCalls.filter(call => call.method === 'signOut'));
   expect(calls[0].options).toEqual({ scope: 'global' });
 });
