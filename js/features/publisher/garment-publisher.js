@@ -46,6 +46,105 @@ export function initGarmentPublisher({ showToast }) {
   const feedback = document.getElementById('publisherFeedback');
   if (!category || !photoInput || !cameraInput || !photoPreview || !postText) return;
 
+  // Selector visual propio: evita el menú nativo del navegador/dispositivo.
+  const categoryPicker = document.createElement('div');
+  categoryPicker.className = 'publisher-category-picker';
+  categoryPicker.setAttribute('data-publisher-category-picker', '');
+  category.parentNode.insertBefore(categoryPicker, category);
+  categoryPicker.appendChild(category);
+  category.classList.add('publisher-category-native');
+
+  const categoryTrigger = document.createElement('button');
+  categoryTrigger.type = 'button';
+  categoryTrigger.className = 'publisher-category-trigger';
+  categoryTrigger.setAttribute('aria-haspopup', 'listbox');
+  categoryTrigger.setAttribute('aria-expanded', 'false');
+  const categoryValue = document.createElement('span');
+  categoryValue.className = 'publisher-category-value';
+  const categoryChevron = document.createElement('span');
+  categoryChevron.className = 'publisher-category-chevron';
+  categoryChevron.setAttribute('aria-hidden', 'true');
+  categoryChevron.textContent = '⌄';
+  categoryTrigger.append(categoryValue, categoryChevron);
+
+  const categoryMenu = document.createElement('div');
+  categoryMenu.className = 'publisher-category-menu';
+  categoryMenu.setAttribute('role', 'listbox');
+  categoryMenu.hidden = true;
+  const categorySearch = document.createElement('input');
+  categorySearch.type = 'search';
+  categorySearch.className = 'publisher-category-search';
+  categorySearch.placeholder = 'Buscar categoría…';
+  categorySearch.setAttribute('aria-label', 'Buscar categoría');
+  const categoryOptions = document.createElement('div');
+  categoryOptions.className = 'publisher-category-options';
+  categoryMenu.append(categorySearch, categoryOptions);
+  categoryPicker.append(categoryTrigger, categoryMenu);
+
+  function syncPublisherCategory() {
+    const selected = category.options[category.selectedIndex];
+    categoryValue.textContent = selected ? selected.textContent.trim() : 'Seleccioná una categoría';
+    categoryTrigger.classList.toggle('has-value', Boolean(category.value));
+    categoryOptions.querySelectorAll('[role="option"]').forEach(function(option) {
+      const active = option.dataset.value === category.value;
+      option.setAttribute('aria-selected', String(active));
+      option.classList.toggle('is-selected', active);
+    });
+  }
+
+  function closePublisherCategory() {
+    categoryMenu.hidden = true;
+    categoryTrigger.setAttribute('aria-expanded', 'false');
+    categoryPicker.classList.remove('is-open');
+  }
+
+  function renderPublisherCategories(filter) {
+    const query = String(filter || '').trim().toLocaleLowerCase('es');
+    categoryOptions.replaceChildren();
+    Array.from(category.options).forEach(function(option) {
+      const label = option.textContent.trim();
+      if (query && !label.toLocaleLowerCase('es').includes(query)) return;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'publisher-category-option';
+      item.setAttribute('role', 'option');
+      item.dataset.value = option.value;
+      item.textContent = label;
+      item.addEventListener('click', function() {
+        category.value = option.value;
+        category.dispatchEvent(new Event('input', { bubbles: true }));
+        category.dispatchEvent(new Event('change', { bubbles: true }));
+        syncPublisherCategory();
+        closePublisherCategory();
+        categoryTrigger.focus();
+      });
+      categoryOptions.appendChild(item);
+    });
+  }
+
+  categoryTrigger.addEventListener('click', function() {
+    const opening = categoryMenu.hidden;
+    if (!opening) { closePublisherCategory(); return; }
+    renderPublisherCategories('');
+    categorySearch.value = '';
+    categoryMenu.hidden = false;
+    categoryTrigger.setAttribute('aria-expanded', 'true');
+    categoryPicker.classList.add('is-open');
+    categorySearch.focus();
+  });
+  categorySearch.addEventListener('input', function() { renderPublisherCategories(categorySearch.value); });
+  categorySearch.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') { event.preventDefault(); closePublisherCategory(); categoryTrigger.focus(); }
+  });
+  category.addEventListener('change', syncPublisherCategory);
+  document.addEventListener('click', function(event) {
+    if (!categoryPicker.contains(event.target)) closePublisherCategory();
+  });
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !categoryMenu.hidden) closePublisherCategory();
+  });
+  syncPublisherCategory();
+
   document.getElementById('publisherChoosePhoto').addEventListener('click', function() { photoInput.click(); });
   document.getElementById('publisherTakePhoto').addEventListener('click', function() { cameraInput.click(); });
 
