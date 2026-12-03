@@ -319,6 +319,8 @@ test('a signOut response error does not reload or claim that logout succeeded', 
   await page.addInitScript(() => { window.__authMockReject = 'signout'; });
   await openAppWithPersistedSession(page);
 
+  await page.locator('#headerMoreBtn').click();
+  await expect(page.locator('#menuDropdown')).toBeVisible();
   await page.locator('#logoutBtn').click();
 
   const alertDialog = page.getByRole('alertdialog');
@@ -333,6 +335,8 @@ test('global signOut response errors are handled without reloading the active se
   await page.addInitScript(() => { window.__authMockReject = 'signout'; });
   await openAppWithPersistedSession(page);
 
+  await page.locator('#headerMoreBtn').click();
+  await expect(page.locator('#menuDropdown')).toBeVisible();
   await page.locator('#logoutAllBtn').click();
 
   const confirmDialog = page.getByRole('dialog');
