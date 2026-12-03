@@ -58,6 +58,7 @@ export function initGarmentPublisher({ showToast }) {
 
   const categoryTrigger = document.createElement('button');
   categoryTrigger.type = 'button';
+  categoryTrigger.id = 'publisherCategoryTrigger';
   categoryTrigger.className = 'publisher-category-trigger';
   categoryTrigger.setAttribute('aria-haspopup', 'listbox');
   categoryTrigger.setAttribute('aria-label', 'Categoría: Seleccioná una categoría');
@@ -85,6 +86,8 @@ export function initGarmentPublisher({ showToast }) {
   categoryOptions.className = 'publisher-category-options';
   categoryMenu.append(categorySearch, categoryOptions);
   categoryPicker.append(categoryTrigger, categoryMenu);
+  const categoryLabel = document.querySelector('label[for="publisherCategory"]');
+  if (categoryLabel) categoryLabel.htmlFor = categoryTrigger.id;
 
   function syncPublisherCategory() {
     const selected = category.options[category.selectedIndex];
