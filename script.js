@@ -259,7 +259,7 @@ document.addEventListener('DOMContentLoaded', function(){
     signOutAndReload();
   });
 
-  document.getElementById('logoutAllBtn').addEventListener('click', function(){
+  document.getElementById('logoutAllBtn').addEventListener('click', async function(){
     if(!await window.FeritDialogs.confirm('¿Cerrar la sesión en TODOS los dispositivos donde esté iniciada (celular, compu, etc.)? Vas a tener que volver a ingresar con tu correo y contraseña en todos ellos.')) return;
     signOutAndReload({ scope: 'global' });
   });
