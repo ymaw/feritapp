@@ -262,3 +262,29 @@ test('Prendas keeps the three tabs on one compact row and highlights the active 
   assert.match(css, /catalog-stock-panel > \.catalog-toolbar\.catalog-hero/);
   assert.match(css, /publisher-photo-hint[\s\S]*?font-size: 10px/);
 });
+
+
+test('Publicador category dropdown uses the branded searchable picker', () => {
+  const publisher = read('js/features/publisher/garment-publisher.js');
+  const css = read('css/category-picker.css');
+  const html = read('index.html');
+  assert.match(publisher, /publisher-category-picker/);
+  assert.match(publisher, /publisher-category-menu/);
+  assert.match(publisher, /category\.dispatchEvent\(new Event\('change'/);
+  assert.match(css, /\.publisher-category-menu\s*\{/);
+  assert.match(html, /category-picker\.css\?v=12\.128/);
+});
+
+test('native alert, confirm and prompt popups are replaced by FeritApp dialogs', () => {
+  const script = read('script.js');
+  const catalog = read('js/features/catalog/catalog-view.js');
+  const dialogs = read('js/ui/app-dialogs.js');
+  const html = read('index.html');
+  assert.doesNotMatch(script, /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/);
+  assert.doesNotMatch(catalog, /window\.confirm\s*\(/);
+  assert.match(script, /window\.FeritDialogs\.confirm/);
+  assert.match(script, /window\.FeritDialogs\.prompt/);
+  assert.match(dialogs, /fa-dialog-backdrop/);
+  assert.match(html, /app-dialogs\.js\?v=1/);
+  assert.ok(html.indexOf('app-dialogs.js') < html.indexOf('script.js'));
+});
