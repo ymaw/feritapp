@@ -53,6 +53,8 @@ export function initGarmentPublisher({ showToast }) {
   category.parentNode.insertBefore(categoryPicker, category);
   categoryPicker.appendChild(category);
   category.classList.add('publisher-category-native');
+  category.tabIndex = -1;
+  category.setAttribute('aria-hidden', 'true');
 
   const categoryTrigger = document.createElement('button');
   categoryTrigger.type = 'button';
@@ -69,6 +71,8 @@ export function initGarmentPublisher({ showToast }) {
 
   const categoryMenu = document.createElement('div');
   categoryMenu.className = 'publisher-category-menu';
+  categoryMenu.id = 'publisherCategoryMenu';
+  categoryTrigger.setAttribute('aria-controls', categoryMenu.id);
   categoryMenu.setAttribute('role', 'listbox');
   categoryMenu.hidden = true;
   const categorySearch = document.createElement('input');
@@ -151,8 +155,16 @@ export function initGarmentPublisher({ showToast }) {
     if (!categoryPicker.contains(event.target) && !categoryMenu.contains(event.target)) closePublisherCategory();
   });
   document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape' && !categoryMenu.hidden) closePublisherCategory();
+    if (event.key === 'Escape' && !categoryMenu.hidden) {
+      event.preventDefault();
+      closePublisherCategory();
+      categoryTrigger.focus();
+    }
   });
+  window.addEventListener('resize', closePublisherCategory);
+  window.addEventListener('scroll', function() {
+    if (!categoryMenu.hidden) closePublisherCategory();
+  }, true);
   syncPublisherCategory();
 
   document.getElementById('publisherChoosePhoto').addEventListener('click', function() { photoInput.click(); });
