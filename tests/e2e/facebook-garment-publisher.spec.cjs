@@ -139,6 +139,8 @@ test('publisher stages garments with separate photo previews, removes safely and
   await page.locator('#publisherWaist').fill('42');
   await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
   await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
+  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
+  await page.getByRole('button', { name: 'Fotografía anterior' }).click();
   await expect(page.locator('.publisher-gallery-controls span')).toHaveText('1 / 2');
   await page.getByRole('button', { name: 'Fotografía siguiente' }).click();
   await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
@@ -267,7 +269,7 @@ test('publisher does not generate an empty post when no garment is entered', asy
   await expect(page.locator('#publisherPostText')).toHaveValue('');
 });
 
-test('invalid replacement photo clears the visible preview and selected attachment', async ({ page }) => {
+test('invalid additional photo is skipped without removing valid selected attachments', async ({ page }) => {
   await openAuthenticatedApp(page);
   const validImage = {
     name: 'valid.png',
@@ -277,13 +279,12 @@ test('invalid replacement photo clears the visible preview and selected attachme
   await page.locator('#publisherPhoto').setInputFiles(validImage);
   await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
   await page.locator('#publisherPhoto').setInputFiles({ name: 'invalid.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') });
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(0);
-  await expect(page.locator('#publisherPhotoPreview')).toContainText('La fotografía seleccionada aparecerá acá');
-  await expect(page.locator('#publisherFeedback')).toContainText('Formato no compatible');
+  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(1);
+  await expect(page.locator('#publisherFeedback')).toContainText('Se omitió una imagen con formato no compatible');
   await page.locator('#publisherGarmentName').fill('Prenda sin foto');
   await page.locator('#publisherGenerate').click();
   await page.locator('#publisherShare').click();
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(1);
 });
 
 test('dictation fills the initial category placeholder but preserves a manually selected category', async ({ page }) => {
