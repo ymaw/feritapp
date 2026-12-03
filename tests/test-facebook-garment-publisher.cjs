@@ -78,7 +78,7 @@ assert.match(html, /id="publisherAddGarment"/);
 assert.match(html, /id="publisherQueuedGarments"/);
 assert.match(moduleSource, /queuedGarments\.push/);
 assert.match(moduleSource, /PRENDA/);
-assert.match(moduleSource, /navigator\.canShare\(\{ files: shareData\.files \}\)/);
+assert.match(moduleSource, /navigator\.canShare\(\{ files: photos \}\)/);
 
 assert.doesNotMatch(html, /publisherMicTest(Start|Stop)/);
 assert.doesNotMatch(html, /Comprobación de dispositivo|Probar micrófono/);
