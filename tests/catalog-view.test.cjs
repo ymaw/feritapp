@@ -280,7 +280,7 @@ test('native alert, confirm and prompt popups are replaced by FeritApp dialogs',
   const catalog = read('js/features/catalog/catalog-view.js');
   const dialogs = read('js/ui/app-dialogs.js');
   const html = read('index.html');
-  assert.doesNotMatch(script, /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/);
+  assert.doesNotMatch(script, /(?:window\.(?:alert|confirm|prompt)|(?<![\w.])(?:alert|confirm|prompt))\s*\(/);
   assert.doesNotMatch(catalog, /window\.confirm\s*\(/);
   assert.match(script, /window\.FeritDialogs\.confirm/);
   assert.match(script, /window\.FeritDialogs\.prompt/);
