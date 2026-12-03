@@ -25,3 +25,12 @@ body.fa-dialog-open{overflow:hidden;}
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* Diálogos generales de FeritApp: avisos, confirmaciones y edición de texto. */
+.fa-app-dialog .fa-dialog-icon { background: color-mix(in srgb, var(--primary) 13%, var(--surface)); color: var(--primary); }
+.fa-app-dialog[role="alertdialog"] .fa-dialog-icon { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+.fa-app-dialog .fa-dialog-actions { flex-wrap: wrap; }
+.fa-app-dialog .fa-dialog-confirm { border-color: var(--primary); background: var(--primary); color: var(--on-primary, #fff); }
+.fa-app-dialog .fa-dialog-cancel { background: var(--surface-2, var(--surface)); }
+.fa-app-dialog .fa-dialog-input { display:block; width:100%; min-height:44px; margin-top:18px; padding:10px 12px; border:1px solid var(--border); border-radius:11px; background:var(--body, var(--surface)); color:var(--text); font:inherit; }
+.fa-app-dialog .fa-dialog-input:focus-visible { outline:3px solid color-mix(in srgb, var(--primary) 28%, transparent); border-color:var(--primary); }
