@@ -74,8 +74,7 @@ export function initGarmentPublisher({ showToast }) {
   const categoryMenu = document.createElement('div');
   categoryMenu.className = 'publisher-category-menu';
   categoryMenu.id = 'publisherCategoryMenu';
-  categoryTrigger.setAttribute('aria-controls', categoryMenu.id);
-  categoryMenu.setAttribute('role', 'listbox');
+  categoryTrigger.setAttribute('aria-controls', 'publisherCategoryOptions');
   categoryMenu.hidden = true;
   const categorySearch = document.createElement('input');
   categorySearch.type = 'search';
@@ -84,6 +83,9 @@ export function initGarmentPublisher({ showToast }) {
   categorySearch.setAttribute('aria-label', 'Buscar categoría');
   const categoryOptions = document.createElement('div');
   categoryOptions.className = 'publisher-category-options';
+  categoryOptions.id = 'publisherCategoryOptions';
+  categoryOptions.setAttribute('role', 'listbox');
+  categoryOptions.setAttribute('aria-label', 'Categorías disponibles');
   categoryMenu.append(categorySearch, categoryOptions);
   categoryPicker.append(categoryTrigger, categoryMenu);
   const categoryLabel = document.querySelector('label[for="publisherCategory"]');
