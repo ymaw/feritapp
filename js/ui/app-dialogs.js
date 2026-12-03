@@ -70,7 +70,7 @@
       accept.addEventListener('click', function() { finish(field ? field.value : true); });
       backdrop.addEventListener('click', function(event) { if (event.target === backdrop && config.kind !== 'alert') finish(config.kind === 'prompt' ? null : false); });
       document.addEventListener('keydown', onKeydown);
-      (field || accept).focus();
+      (field || (config.kind === 'confirm' ? cancel : accept)).focus();
       if (field) field.select();
     });
   }
