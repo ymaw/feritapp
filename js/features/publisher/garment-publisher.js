@@ -96,6 +96,10 @@ export function initGarmentPublisher({ showToast }) {
     categoryMenu.hidden = true;
     categoryTrigger.setAttribute('aria-expanded', 'false');
     categoryPicker.classList.remove('is-open');
+    if (categoryMenu.parentNode !== categoryPicker) categoryPicker.appendChild(categoryMenu);
+    categoryMenu.style.removeProperty('top');
+    categoryMenu.style.removeProperty('left');
+    categoryMenu.style.removeProperty('width');
   }
 
   function renderPublisherCategories(filter) {
@@ -127,6 +131,12 @@ export function initGarmentPublisher({ showToast }) {
     if (!opening) { closePublisherCategory(); return; }
     renderPublisherCategories('');
     categorySearch.value = '';
+    const triggerRect = categoryTrigger.getBoundingClientRect();
+    document.body.appendChild(categoryMenu);
+    categoryMenu.style.position = 'fixed';
+    categoryMenu.style.top = Math.min(triggerRect.bottom + 6, window.innerHeight - 180) + 'px';
+    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
+    categoryMenu.style.width = triggerRect.width + 'px';
     categoryMenu.hidden = false;
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
@@ -138,7 +148,7 @@ export function initGarmentPublisher({ showToast }) {
   });
   category.addEventListener('change', syncPublisherCategory);
   document.addEventListener('click', function(event) {
-    if (!categoryPicker.contains(event.target)) closePublisherCategory();
+    if (!categoryPicker.contains(event.target) && !categoryMenu.contains(event.target)) closePublisherCategory();
   });
   document.addEventListener('keydown', function(event) {
     if (event.key === 'Escape' && !categoryMenu.hidden) closePublisherCategory();
