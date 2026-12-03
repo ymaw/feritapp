@@ -574,7 +574,7 @@ export function initCatalogView() {
           const prompt = nextStatus === 'published'
             ? '¿Confirmás que esta prenda ya fue publicada en Facebook? Compartir desde el Publicador no cambia este estado.'
             : '¿Querés corregir el estado y marcar esta prenda como sin publicar?';
-          if (!window.confirm(prompt)) return;
+          if (!await confirmCatalogAction('Confirmar publicación', prompt, nextStatus === 'published' ? 'Confirmar publicación' : 'Marcar sin publicar')) return;
           await runItemAction(
             function() { return repository.setPublicationStatus(item.id, nextStatus); },
             nextStatus === 'published' ? 'Publicación confirmada.' : 'Estado actualizado a Sin publicar.'

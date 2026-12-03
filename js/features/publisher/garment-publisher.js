@@ -46,10 +46,140 @@ export function initGarmentPublisher({ showToast }) {
   const feedback = document.getElementById('publisherFeedback');
   if (!category || !photoInput || !cameraInput || !photoPreview || !postText) return;
 
+  // Selector visual propio: evita el menú nativo del navegador/dispositivo.
+  const categoryPicker = document.createElement('div');
+  categoryPicker.className = 'publisher-category-picker';
+  categoryPicker.setAttribute('data-publisher-category-picker', '');
+  category.parentNode.insertBefore(categoryPicker, category);
+  categoryPicker.appendChild(category);
+  category.classList.add('publisher-category-native');
+  category.tabIndex = -1;
+  category.setAttribute('aria-hidden', 'true');
+
+  const categoryTrigger = document.createElement('button');
+  categoryTrigger.type = 'button';
+  categoryTrigger.id = 'publisherCategoryTrigger';
+  categoryTrigger.className = 'publisher-category-trigger';
+  categoryTrigger.setAttribute('aria-haspopup', 'listbox');
+  categoryTrigger.setAttribute('aria-label', 'Categoría: Seleccioná una categoría');
+  categoryTrigger.setAttribute('aria-expanded', 'false');
+  const categoryValue = document.createElement('span');
+  categoryValue.className = 'publisher-category-value';
+  const categoryChevron = document.createElement('span');
+  categoryChevron.className = 'publisher-category-chevron';
+  categoryChevron.setAttribute('aria-hidden', 'true');
+  categoryChevron.textContent = '⌄';
+  categoryTrigger.append(categoryValue, categoryChevron);
+
+  const categoryMenu = document.createElement('div');
+  categoryMenu.className = 'publisher-category-menu';
+  categoryMenu.id = 'publisherCategoryMenu';
+  categoryTrigger.setAttribute('aria-controls', 'publisherCategoryOptions');
+  categoryMenu.hidden = true;
+  const categorySearch = document.createElement('input');
+  categorySearch.type = 'search';
+  categorySearch.className = 'publisher-category-search';
+  categorySearch.placeholder = 'Buscar categoría…';
+  categorySearch.setAttribute('aria-label', 'Buscar categoría');
+  const categoryOptions = document.createElement('div');
+  categoryOptions.className = 'publisher-category-options';
+  categoryOptions.id = 'publisherCategoryOptions';
+  categoryOptions.setAttribute('role', 'listbox');
+  categoryOptions.setAttribute('aria-label', 'Categorías disponibles');
+  categoryMenu.append(categorySearch, categoryOptions);
+  categoryPicker.append(categoryTrigger, categoryMenu);
+  const categoryLabel = document.querySelector('label[for="publisherCategory"]');
+  if (categoryLabel) categoryLabel.htmlFor = categoryTrigger.id;
+
+  function syncPublisherCategory() {
+    const selected = category.options[category.selectedIndex];
+    categoryValue.textContent = selected ? selected.textContent.trim() : 'Seleccioná una categoría';
+    categoryTrigger.setAttribute('aria-label', 'Categoría: ' + categoryValue.textContent);
+    categoryTrigger.classList.toggle('has-value', Boolean(category.value));
+    categoryOptions.querySelectorAll('[role="option"]').forEach(function(option) {
+      const active = option.dataset.value === category.value;
+      option.setAttribute('aria-selected', String(active));
+      option.classList.toggle('is-selected', active);
+    });
+  }
+
+  function closePublisherCategory() {
+    categoryMenu.hidden = true;
+    categoryTrigger.setAttribute('aria-expanded', 'false');
+    categoryPicker.classList.remove('is-open');
+    if (categoryMenu.parentNode !== categoryPicker) categoryPicker.appendChild(categoryMenu);
+    categoryMenu.style.removeProperty('top');
+    categoryMenu.style.removeProperty('left');
+    categoryMenu.style.removeProperty('width');
+  }
+
+  function renderPublisherCategories(filter) {
+    const query = String(filter || '').trim().toLocaleLowerCase('es');
+    categoryOptions.replaceChildren();
+    Array.from(category.options).forEach(function(option) {
+      const label = option.textContent.trim();
+      if (query && !label.toLocaleLowerCase('es').includes(query)) return;
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'publisher-category-option';
+      item.setAttribute('role', 'option');
+      item.dataset.value = option.value;
+      item.textContent = label;
+      item.addEventListener('click', function() {
+        category.value = option.value;
+        category.dispatchEvent(new Event('input', { bubbles: true }));
+        category.dispatchEvent(new Event('change', { bubbles: true }));
+        syncPublisherCategory();
+        closePublisherCategory();
+        categoryTrigger.focus();
+      });
+      categoryOptions.appendChild(item);
+    });
+  }
+
+  categoryTrigger.addEventListener('click', function() {
+    const opening = categoryMenu.hidden;
+    if (!opening) { closePublisherCategory(); return; }
+    renderPublisherCategories('');
+    categorySearch.value = '';
+    const triggerRect = categoryTrigger.getBoundingClientRect();
+    document.body.appendChild(categoryMenu);
+    categoryMenu.style.position = 'fixed';
+    categoryMenu.style.top = Math.min(triggerRect.bottom + 6, window.innerHeight - 180) + 'px';
+    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
+    categoryMenu.style.width = triggerRect.width + 'px';
+    categoryMenu.hidden = false;
+    categoryTrigger.setAttribute('aria-expanded', 'true');
+    categoryPicker.classList.add('is-open');
+    categorySearch.focus();
+  });
+  categorySearch.addEventListener('input', function() { renderPublisherCategories(categorySearch.value); });
+  categorySearch.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') { event.preventDefault(); closePublisherCategory(); categoryTrigger.focus(); }
+  });
+  category.addEventListener('change', syncPublisherCategory);
+  document.addEventListener('click', function(event) {
+    if (!categoryPicker.contains(event.target) && !categoryMenu.contains(event.target)) closePublisherCategory();
+  });
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && !categoryMenu.hidden) {
+      event.preventDefault();
+      closePublisherCategory();
+      categoryTrigger.focus();
+    }
+  });
+  window.addEventListener('resize', closePublisherCategory);
+  window.addEventListener('scroll', function() {
+    if (!categoryMenu.hidden) closePublisherCategory();
+  }, true);
+  syncPublisherCategory();
+
   document.getElementById('publisherChoosePhoto').addEventListener('click', function() { photoInput.click(); });
   document.getElementById('publisherTakePhoto').addEventListener('click', function() { cameraInput.click(); });
 
+  let selectedPhotos = [];
   let selectedPhoto = null;
+  let previewUrls = [];
   let previewUrl = null;
   const queuedGarments = [];
   const queuedList = document.getElementById('publisherQueuedGarments');
@@ -362,17 +492,17 @@ export function initGarmentPublisher({ showToast }) {
     queuedGarments.forEach(function(item, index) {
       const row = document.createElement('div');
       row.className = 'publisher-queued-item';
-      if (item.previewUrl) {
+      if (item.previewUrls && item.previewUrls.length) {
         const thumbnail = document.createElement('img');
         thumbnail.className = 'publisher-queued-photo';
-        thumbnail.src = item.previewUrl;
+        thumbnail.src = item.previewUrls[0];
         thumbnail.alt = 'Foto de ' + (item.data.garmentName || item.data.category || 'prenda');
         row.appendChild(thumbnail);
       }
       const description = document.createElement('span');
       description.className = 'publisher-queued-description';
       description.textContent = (index + 1) + '. ' + (item.data.garmentName || item.data.category || 'Prenda') +
-        (item.data.brand ? ' · ' + item.data.brand : '') + (item.photo ? ' · Foto adjunta' : ' · Sin foto');
+        (item.data.brand ? ' · ' + item.data.brand : '') + (item.photos && item.photos.length ? ' · ' + item.photos.length + ' foto(s)' : ' · Sin fotos');
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'secondary-btn';
@@ -380,7 +510,7 @@ export function initGarmentPublisher({ showToast }) {
       remove.setAttribute('aria-label', 'Quitar ' + (item.data.garmentName || 'prenda ' + (index + 1)));
       remove.addEventListener('click', function() {
         const removed = queuedGarments.splice(index, 1)[0];
-        if (removed && removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+        (removed && removed.previewUrls || []).forEach(function(url) { URL.revokeObjectURL(url); });
         renderQueuedGarments();
         renderPreviewPhotos();
         refreshLivePreview();
@@ -393,7 +523,7 @@ export function initGarmentPublisher({ showToast }) {
 
   function hasCurrentGarment(data) {
     return Boolean(data.garmentName || data.category || data.brand || data.size || data.observations ||
-      data.price || data.measurements.some(function(item) { return item.value; }) || selectedPhoto);
+      data.price || data.measurements.some(function(item) { return item.value; }) || selectedPhotos.length > 0);
   }
 
   function resetCurrentGarment() {
@@ -427,7 +557,10 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'Completá al menos un dato o seleccioná una fotografía antes de agregar la prenda.';
       return;
     }
-    queuedGarments.push({ data: data, photo: selectedPhoto, previewUrl: previewUrl });
+    queuedGarments.push({ data: data, photos: selectedPhotos.slice(), previewUrls: previewUrls.slice(), activePhotoIndex: 0 });
+    selectedPhotos = [];
+    previewUrls = [];
+    selectedPhoto = null;
     previewUrl = null;
     renderQueuedGarments();
     resetCurrentGarment();
@@ -489,34 +622,92 @@ export function initGarmentPublisher({ showToast }) {
   const openPreview = document.getElementById('publisherOpenPreview');
   const closePreview = document.getElementById('publisherClosePreview');
   function renderPreviewPhotos() {
-    const photos = queuedGarments
-      .filter(function(item) { return item.previewUrl; })
-      .map(function(item) {
-        return { url: item.previewUrl, alt: 'Fotografía de ' + (item.data.garmentName || item.data.category || 'prenda') };
-      });
-    if (selectedPhoto && previewUrl) {
-      photos.push({ url: previewUrl, alt: 'Vista previa de la fotografía de la prenda actual' });
-    }
     photoPreview.replaceChildren();
-    photoPreview.classList.toggle('is-gallery', photos.length > 1);
-    if (!photos.length) {
+    const groups = queuedGarments.filter(function(item) { return item.previewUrls && item.previewUrls.length; }).map(function(item) { return {
+      urls: item.previewUrls, index: item.activePhotoIndex || 0,
+      alt: 'Fotografía de ' + (item.data.garmentName || item.data.category || 'prenda'),
+      setIndex: function(value) { item.activePhotoIndex = value; },
+      removeAt: function(value) {
+        item.photos.splice(value, 1);
+        const removedUrl = item.previewUrls.splice(value, 1)[0];
+        if (removedUrl) URL.revokeObjectURL(removedUrl);
+        item.activePhotoIndex = Math.min(item.activePhotoIndex || 0, Math.max(0, item.previewUrls.length - 1));
+      }
+    }; });
+    if (selectedPhotos.length) groups.push({
+      urls: previewUrls, index: currentPhotoIndex, alt: 'Fotografía de la prenda actual',
+      setIndex: function(value) { currentPhotoIndex = value; },
+      removeAt: function(value) {
+        selectedPhotos.splice(value, 1);
+        const removedUrl = previewUrls.splice(value, 1)[0];
+        if (removedUrl) URL.revokeObjectURL(removedUrl);
+        currentPhotoIndex = Math.min(currentPhotoIndex, Math.max(0, previewUrls.length - 1));
+        selectedPhoto = selectedPhotos[0] || null;
+        previewUrl = previewUrls[0] || null;
+      }
+    });
+    photoPreview.classList.toggle('is-gallery', groups.some(function(group) { return group.urls.length > 1; }));
+    if (!groups.length) {
       const placeholder = document.createElement('span');
-      placeholder.textContent = 'La fotografía seleccionada aparecerá acá';
+      placeholder.textContent = 'Las fotografías seleccionadas aparecerán acá';
       photoPreview.appendChild(placeholder);
       return;
     }
-    photos.forEach(function(item) {
+    groups.forEach(function(group, groupIndex) {
+      const gallery = document.createElement('div');
+      gallery.className = 'publisher-photo-gallery';
       const image = document.createElement('img');
-      image.src = item.url;
-      image.alt = item.alt;
-      photoPreview.appendChild(image);
+      image.src = group.urls[group.index] || group.urls[0];
+      image.alt = group.alt + ' ' + (group.index + 1);
+      let touchStartX = null;
+      image.addEventListener('touchstart', function(event) {
+        touchStartX = event.changedTouches && event.changedTouches[0] ? event.changedTouches[0].clientX : null;
+      }, { passive: true });
+      image.addEventListener('touchend', function(event) {
+        if (touchStartX === null || !event.changedTouches || !event.changedTouches[0]) return;
+        const distance = event.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(distance) < 40 || group.urls.length < 2) return;
+        group.setIndex((group.index + (distance < 0 ? 1 : -1) + group.urls.length) % group.urls.length);
+        renderPreviewPhotos();
+      }, { passive: true });
+      gallery.appendChild(image);
+      if (group.urls.length) {
+        const controls = document.createElement('div');
+        controls.className = 'publisher-gallery-controls';
+        if (group.urls.length > 1) {
+          const previous = document.createElement('button');
+          previous.type = 'button'; previous.className = 'secondary-btn'; previous.textContent = '‹';
+          previous.setAttribute('aria-label', 'Fotografía anterior');
+          previous.addEventListener('click', function() { group.setIndex((group.index - 1 + group.urls.length) % group.urls.length); renderPreviewPhotos(); });
+          const counter = document.createElement('span');
+          counter.textContent = (group.index + 1) + ' / ' + group.urls.length;
+          const next = document.createElement('button');
+          next.type = 'button'; next.className = 'secondary-btn'; next.textContent = '›';
+          next.setAttribute('aria-label', 'Fotografía siguiente');
+          next.addEventListener('click', function() { group.setIndex((group.index + 1) % group.urls.length); renderPreviewPhotos(); });
+          controls.append(previous, counter, next);
+        }
+        const removePhoto = document.createElement('button');
+        removePhoto.type = 'button'; removePhoto.className = 'secondary-btn publisher-gallery-remove'; removePhoto.textContent = 'Quitar';
+        removePhoto.setAttribute('aria-label', 'Quitar esta fotografía');
+        removePhoto.addEventListener('click', function() { group.removeAt(group.index); renderPreviewPhotos(); refreshLivePreview(); });
+        controls.appendChild(removePhoto); gallery.appendChild(controls);
+      }
+      if (groups.length > 1) {
+        const label = document.createElement('p'); label.className = 'publisher-gallery-label';
+        label.textContent = 'Prenda ' + (groupIndex + 1); gallery.appendChild(label);
+      }
+      photoPreview.appendChild(gallery);
     });
   }
+
+  let currentPhotoIndex = 0;
 
   function refreshLivePreview() {
     const items = queuedGarments.slice();
     const current = collectData();
-    if (hasCurrentGarment(current)) items.push({ data: current, photo: selectedPhoto });
+    if (hasCurrentGarment(current)) items.push({ data: current, photos: selectedPhotos.slice() });
     if (items.length && !postText.dataset.userEdited) {
       postText.value = items.map(function(item,index) {
         return (items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '') + buildGarmentPost(item.data);
@@ -641,7 +832,7 @@ export function initGarmentPublisher({ showToast }) {
             observations: data.observations,
             measurements: measurements
           };
-          pendingCatalogPhoto = selectedPhoto;
+          pendingCatalogPhoto = selectedPhotos.length === 1 ? selectedPhoto : null;
         }
         if (!pendingCatalogCreated) {
           await repository.createItem(pendingCatalogPayload);
@@ -703,9 +894,12 @@ export function initGarmentPublisher({ showToast }) {
   });
 
   function clearCurrentPhotoPreview() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
     previewUrl = null;
+    selectedPhotos = [];
+    previewUrls = [];
     selectedPhoto = null;
+    currentPhotoIndex = 0;
     renderPreviewPhotos();
   }
 
@@ -713,28 +907,28 @@ export function initGarmentPublisher({ showToast }) {
     if (!file) return;
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
       sourceInput.value = '';
-      clearCurrentPhotoPreview();
-      feedback.textContent = 'Formato no compatible. Elegí una imagen JPG, PNG o WebP.';
+      feedback.textContent = 'Se omitió una imagen con formato no compatible. Elegí JPG, PNG o WebP.';
       return;
     }
     if (file.size > 12 * 1024 * 1024) {
       sourceInput.value = '';
-      clearCurrentPhotoPreview();
-      feedback.textContent = 'La imagen supera el límite de 12 MB.';
+      feedback.textContent = 'Se omitió una imagen que supera el límite de 12 MB.';
       return;
     }
-    selectedPhoto = file;
+    selectedPhotos.push(file);
+    previewUrls.push(URL.createObjectURL(file));
+    selectedPhoto = selectedPhotos[0] || null;
+    previewUrl = previewUrls[0] || null;
+    currentPhotoIndex = previewUrls.length - 1;
     photoInput.value = '';
     cameraInput.value = '';
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = URL.createObjectURL(file);
     renderPreviewPhotos();
     refreshLivePreview();
-    feedback.textContent = 'Fotografía lista para adjuntar.';
+    feedback.textContent = selectedPhotos.length + ' fotografía(s) lista(s) para adjuntar a esta prenda.';
   }
 
   photoInput.addEventListener('change', function() {
-    handleSelectedPhoto(photoInput.files && photoInput.files[0], photoInput);
+    Array.from(photoInput.files || []).forEach(function(file) { handleSelectedPhoto(file, photoInput); });
   });
   cameraInput.addEventListener('change', function() {
     handleSelectedPhoto(cameraInput.files && cameraInput.files[0], cameraInput);
@@ -763,18 +957,22 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
       return;
     }
-    const shareData = { title: 'Publicación de prendas', text: text };
-    const photos = queuedGarments.map(function(item) { return item.photo; }).filter(Boolean);
-    if (selectedPhoto) photos.push(selectedPhoto);
-    if (photos.length) shareData.files = photos;
+    const photos = queuedGarments.reduce(function(all, item) { return all.concat(item.photos || []); }, []);
+    photos.push.apply(photos, selectedPhotos);
     try {
-      if (photos.length && navigator.canShare && navigator.canShare({ files: shareData.files })) {
-        await navigator.share(shareData);
-        feedback.textContent = 'Se abrió el menú para compartir texto y fotografía.';
+      if (photos.length && navigator.canShare && navigator.canShare({ files: photos })) {
+        // Facebook puede descartar adjuntos si recibe texto y archivos juntos.
+        const sharePromise = navigator.share({ title: 'Publicación de prendas', files: photos });
+        try { await navigator.clipboard.writeText(text); } catch (error) {
+          postText.focus(); postText.select();
+          if (document.execCommand) document.execCommand('copy');
+        }
+        await sharePromise;
+        feedback.textContent = 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s). El texto quedó copiado para pegarlo en Facebook.';
         return;
       }
       if (!photos.length && navigator.share) {
-        await navigator.share(shareData);
+        await navigator.share({ title: 'Publicación de prendas', text: text });
         feedback.textContent = 'Se abrió el menú para compartir el texto.';
         return;
       }
@@ -808,9 +1006,9 @@ export function initGarmentPublisher({ showToast }) {
   });
 
   window.addEventListener('beforeunload', function() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
     queuedGarments.forEach(function(item) {
-      if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      (item.previewUrls || []).forEach(function(url) { URL.revokeObjectURL(url); });
     });
   });
 }

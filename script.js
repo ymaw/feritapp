@@ -235,20 +235,20 @@ document.addEventListener('DOMContentLoaded', function(){
 
   async function signOutAndReload(options){
     if(!sb){
-      window.alert('No se pudo cerrar la sesión. Recargá la página e intentá nuevamente.');
+      await window.FeritDialogs.alert('No se pudo cerrar la sesión. Recargá la página e intentá nuevamente.');
       return;
     }
     try{
       const result = await sb.auth.signOut(options);
       if(result && result.error){
         console.error('Supabase no pudo cerrar la sesión:', result.error);
-        window.alert('No se pudo cerrar la sesión. Revisá tu conexión e intentá nuevamente.');
+        await window.FeritDialogs.alert('No se pudo cerrar la sesión. Revisá tu conexión e intentá nuevamente.');
         return;
       }
       location.reload();
     }catch(error){
       console.error('Error al cerrar la sesión:', error);
-      window.alert('No se pudo cerrar la sesión. Revisá tu conexión e intentá nuevamente.');
+      await window.FeritDialogs.alert('No se pudo cerrar la sesión. Revisá tu conexión e intentá nuevamente.');
     }
   }
 
@@ -259,8 +259,8 @@ document.addEventListener('DOMContentLoaded', function(){
     signOutAndReload();
   });
 
-  document.getElementById('logoutAllBtn').addEventListener('click', function(){
-    if(!confirm('¿Cerrar la sesión en TODOS los dispositivos donde esté iniciada (celular, compu, etc.)? Vas a tener que volver a ingresar con tu correo y contraseña en todos ellos.')) return;
+  document.getElementById('logoutAllBtn').addEventListener('click', async function(){
+    if(!await window.FeritDialogs.confirm('¿Cerrar la sesión en TODOS los dispositivos donde esté iniciada (celular, compu, etc.)? Vas a tener que volver a ingresar con tu correo y contraseña en todos ellos.')) return;
     signOutAndReload({ scope: 'global' });
   });
 
@@ -1252,7 +1252,7 @@ document.addEventListener('DOMContentLoaded', function(){
     root.querySelectorAll('[data-note-delete]').forEach(function(btn){
       btn.addEventListener('click',async function(){
         const id = btn.getAttribute('data-note-delete');
-        if(!window.confirm('¿Querés eliminar esta nota? Esta acción no se puede deshacer.')) return;
+        if(!await window.FeritDialogs.confirm('¿Querés eliminar esta nota? Esta acción no se puede deshacer.')) return;
         btn.disabled = true;
         try{
           const result = await sb.from('notes').delete().eq('id',id);
@@ -1836,7 +1836,7 @@ document.addEventListener('DOMContentLoaded', function(){
       edit.type='button';edit.className='category-manager-edit';edit.textContent='Editar';
       edit.setAttribute('aria-label','Editar categoría '+name);
       edit.addEventListener('click',async function(){
-        const nextName=window.prompt('Nuevo nombre para la categoría:',name);
+        const nextName=await window.FeritDialogs.prompt('Nuevo nombre para la categoría:',name);
         if(nextName===null) return;
         const normalized=nextName.trim();
         if(!normalized){showToast('El nombre no puede quedar vacío.');return;}
@@ -1880,7 +1880,7 @@ document.addEventListener('DOMContentLoaded', function(){
       remove.disabled=categories.length<=1;
       remove.addEventListener('click',async function(){
         if(categories.length<=1){showToast('Debe quedar al menos una categoría.');return;}
-        if(!window.confirm('¿Eliminar la categoría «'+name+'» de las opciones disponibles? Las ventas históricas conservarán su categoría.')) return;
+        if(!await window.FeritDialogs.confirm('¿Eliminar la categoría «'+name+'» de las opciones disponibles? Las ventas históricas conservarán su categoría.')) return;
         remove.disabled=true;
         try{
           const deleted=await sb.from('categories').delete().eq('name',name);
@@ -3606,9 +3606,9 @@ document.addEventListener('DOMContentLoaded', function(){
       });
     });
     wrap.querySelectorAll('[data-edit-client]').forEach(function(btn){
-      btn.addEventListener('click', function(){
+      btn.addEventListener('click', async function(){
         let oldName = btn.getAttribute('data-edit-client');
-        let newName = prompt('Editar nombre del cliente:', oldName);
+        let newName = await window.FeritDialogs.prompt('Editar nombre del cliente:', oldName);
         if(newName === null) return;
         newName = newName.trim();
         if(!newName || newName === oldName) return;
@@ -3616,9 +3616,9 @@ document.addEventListener('DOMContentLoaded', function(){
       });
     });
     wrap.querySelectorAll('[data-del-client]').forEach(function(btn){
-      btn.addEventListener('click', function(){
+      btn.addEventListener('click', async function(){
         let name = btn.getAttribute('data-del-client');
-        if(confirm('¿Eliminar a "' + name + '" de tu lista de clientes?\n\nEsto NO borra sus ventas ya registradas, solo lo saca del autocompletado y de esta lista.')){
+        if(await window.FeritDialogs.confirm('¿Eliminar a "' + name + '" de tu lista de clientes?\n\nEsto NO borra sus ventas ya registradas, solo lo saca del autocompletado y de esta lista.')){
           deleteClientEntry(name);
         }
       });
@@ -4303,7 +4303,7 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   document.getElementById('resetBtn').addEventListener('click', async function(){
-    if(!confirm('¿Quitar todo el historial de ventas? Vas a tener 10 segundos para deshacerlo.')) return;
+    if(!await window.FeritDialogs.confirm('¿Quitar todo el historial de ventas? Vas a tener 10 segundos para deshacerlo.')) return;
     const previousSales=sales.slice();
     if(!previousSales.length){showToast('No hay ventas para eliminar.');return;}
     const historyIds=previousSales.map(function(item){return String(item.id);});
