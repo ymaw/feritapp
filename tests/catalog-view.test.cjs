@@ -106,9 +106,9 @@ test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
   assert.match(html, /script\.js\?v=12\.143/);
-  assert.match(html, /publisher\/entry\.js\?v=11/);
-  assert.match(html, /catalog\/entry\.js\?v=8/);
-  assert.match(entry, /catalog-view\.js\?v=14/);
+  assert.match(html, /publisher\/entry\.js\?v=12/);
+  assert.match(html, /catalog\/entry\.js\?v=9/);
+  assert.match(entry, /catalog-view\.js\?v=15/);
   assert.match(html, /facebook-garment-publisher\.css\?v=30/);
 });
 
