@@ -148,7 +148,6 @@ async function openNavigationSettings(page) {
 }
 
 test('Notes supports create, optional client/reminder, search, edit and delete in isolated storage', async ({ page }) => {
-  page.on('dialog', dialog => dialog.accept());
   await openIsolatedApp(page);
   await openNotes(page);
   await page.locator('#headerHomeBtn').click();
@@ -208,6 +207,9 @@ test('Notes supports create, optional client/reminder, search, edit and delete i
   await page.locator('#notesSearch').fill('');
   await expect(linkedNote).toBeVisible();
   await linkedNote.locator('[data-note-delete]').click();
+  const deleteDialog = page.getByRole('dialog');
+  await expect(deleteDialog).toContainText('¿Querés eliminar esta nota?');
+  await deleteDialog.getByRole('button', { name: 'Confirmar' }).click();
   await expect(page.locator('.note-card').filter({ hasText: 'Llamar al cliente por el pedido' })).toHaveCount(0);
 });
 
@@ -252,7 +254,6 @@ test('navigation preferences persist and reset only applies after saving', async
 });
 
 test('Notes create and edit flow remains usable on mobile without horizontal overflow', async ({ page }) => {
-  page.on('dialog', dialog => dialog.accept());
   await page.setViewportSize({ width: 390, height: 844 });
   await openIsolatedApp(page);
   await expect(page.locator('#bottomNav [data-nav-key="notes"]')).toBeVisible();
