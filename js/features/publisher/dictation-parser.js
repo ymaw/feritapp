@@ -144,6 +144,7 @@ export function parseGarmentDictation(transcript) {
     ['sisa', '(?:la\\s+)?sisa'],
     ['height', '(?:el\\s+)?(?:alto|altura)'],
     ['shoulders', '(?:los\\s+)?hombros?'],
+    ['sole', '(?:la\\s+)?suela']
   ];
   const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
