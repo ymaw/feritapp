@@ -185,7 +185,14 @@ assert.match(css, /publisher-measurements \.publisher-fields-grid[\s\S]*?repeat\
 assert.match(parserSource, /medidas\?/);
 
 assert.match(parserSource, /capitalizeFirstWord/);
-assert.match(html, /id="publisherMeasurementsDisclosure"/);\nassert.match(html, /id="publisherSole"/);\nassert.match(html, /<option>Zapatos<\\/option>/);\nassert.match(parserSource, /vestid\(\?:o\|os\|ito\|itos\|ita\|itas\)/);\nassert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);\nassert.match(parserSource, /suela/);\nassert.match(moduleSource, /label: 'Tiro'/);\nassert.match(css, /max-height:220px/);
+assert.match(html, /id="publisherMeasurementsDisclosure"/);
+assert.match(html, /id="publisherSole"/);
+assert.match(html, /<option>Zapatos<\\/option>/);
+assert.match(parserSource, /vestid\(\?:o\|os\|ito\|itos\|ita\|itas\)/);
+assert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);
+assert.match(parserSource, /suela/);
+assert.match(moduleSource, /label: 'Tiro'/);
+assert.match(css, /max-height:220px/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Datos de la prenda/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Vista Previa/);
 assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
