@@ -445,7 +445,7 @@ export function initGarmentPublisher({ showToast }) {
 
     const fields = [
       ['garmentName', 'publisherGarmentName'], ['brand', 'publisherBrand'],
-      ['size', 'publisherSize'], ['price', 'publisherPrice'],
+      ['size', 'publisherSize'], ['price', 'publisherPrice'], ['sole', 'publisherSole'],
       ['waist', 'publisherWaist'], ['rise', 'publisherRise'], ['hip', 'publisherHip'], ['length', 'publisherLength'], ['boot', 'publisherBoot'], ['sisa', 'publisherSisa'], ['height', 'publisherHeight'], ['shoulders', 'publisherShoulders']
     ];
     fields.forEach(function(pair) {
