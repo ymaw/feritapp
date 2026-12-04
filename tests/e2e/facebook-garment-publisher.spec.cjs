@@ -796,3 +796,27 @@ test('publisher sections and measurement group collapse and expand; photo follow
   const positions = await page.evaluate(() => ['publisherObservations','publisherPhoto'].map(id => Array.from(document.querySelectorAll('#viewPublisher input,#viewPublisher textarea')).findIndex(el => el.id === id)));
   expect(positions[1]).toBeGreaterThan(positions[0]);
 });
+
+
+test('publisher category picker stays open during mobile viewport and scroll changes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openAuthenticatedApp(page);
+  const trigger = page.locator('#publisherCategoryTrigger');
+  const menu = page.locator('#publisherCategoryMenu');
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Buscar categoría' })).toBeFocused();
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('scroll'));
+    if (window.visualViewport) {
+      window.visualViewport.dispatchEvent(new Event('resize'));
+      window.visualViewport.dispatchEvent(new Event('scroll'));
+    }
+  });
+  await expect(menu).toBeVisible();
+  await page.getByRole('option', { name: 'Vestidos' }).click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
+  await expect(menu).toBeHidden();
+});
