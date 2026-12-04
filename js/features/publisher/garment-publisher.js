@@ -603,7 +603,9 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   function collectData() {
-    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizeCategory(category.value));
+    const normalizedCategory = normalizeCategory(category.value);
+    const isShoe = normalizedCategory === 'zapatos' || normalizedCategory === 'zapatillas';
+    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizedCategory);
     return {
       category: category.value,
       garmentName: readValue('publisherGarmentName'),
@@ -611,7 +613,9 @@ export function initGarmentPublisher({ showToast }) {
       size: readValue('publisherSize'),
       observations: readValue('publisherObservations'),
       price: formatPrice(readValue('publisherPrice')),
-      measurements: isMeasurement ? [
+      measurements: isMeasurement ? (isShoe ? [
+        { label: 'Suela', value: readValue('publisherSole') }
+      ] : [
         { label: 'Cintura', value: readValue('publisherWaist') },
         { label: 'Tiro', value: readValue('publisherRise') },
         { label: 'Cadera', value: readValue('publisherHip') },
@@ -619,8 +623,8 @@ export function initGarmentPublisher({ showToast }) {
         { label: 'Bota', value: readValue('publisherBoot') },
         { label: 'Sisa', value: readValue('publisherSisa') },
         { label: 'Alto', value: readValue('publisherHeight') },
-        { label: 'Hombros', value: readValue('publisherShoulders') },\n        { label: 'Suela', value: readValue('publisherSole') }
-      ] : []
+        { label: 'Hombros', value: readValue('publisherShoulders') }
+      ]) : []
     };
   }
 
