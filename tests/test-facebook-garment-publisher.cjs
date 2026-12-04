@@ -187,7 +187,7 @@ assert.match(parserSource, /medidas\?/);
 assert.match(parserSource, /capitalizeFirstWord/);
 assert.match(html, /id="publisherMeasurementsDisclosure"/);
 assert.match(html, /id="publisherSole"/);
-assert.match(html, /<option>Zapatos<\\/option>/);
+assert.match(html, /<option>Zapatos<\/option>/);
 assert.match(parserSource, /vestid\(\?:o\|os\|ito\|itos\|ita\|itas\)/);
 assert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);
 assert.match(parserSource, /suela/);
