@@ -304,7 +304,7 @@ test('dictation fills the initial category placeholder but preserves a manually 
 
 test('dictation preserves an explicitly selected Otros category', async ({ page }) => {
   await openAuthenticatedApp(page);
-  await page.locator('#publisherCategory').selectOption({ index: 10 });
+  await page.locator('#publisherCategory').selectOption({ label: 'Otros' });
   await expect(page.locator('#publisherCategory')).toHaveValue('Otros');
   await page.locator('#publisherTranscript').fill('Es un capri de gabardina.');
   await page.locator('#publisherUseTranscript').click();
