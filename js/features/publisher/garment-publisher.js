@@ -645,6 +645,7 @@ export function initGarmentPublisher({ showToast }) {
         currentPhotoIndex = Math.min(currentPhotoIndex, Math.max(0, previewUrls.length - 1));
         selectedPhoto = selectedPhotos[0] || null;
         previewUrl = previewUrls[0] || null;
+        updatePhotoStatus();
       }
     });
     photoPreview.classList.toggle('is-gallery', groups.some(function(group) { return group.urls.length > 1; }));
@@ -902,6 +903,7 @@ export function initGarmentPublisher({ showToast }) {
     selectedPhoto = null;
     currentPhotoIndex = 0;
     renderPreviewPhotos();
+    updatePhotoStatus();
   }
 
   function updatePhotoStatus(message) {
