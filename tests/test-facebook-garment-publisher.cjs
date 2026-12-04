@@ -37,7 +37,7 @@ assert.match(script, /catalog:'Prendas'/);
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg[\s\S]*?view:'catalog'\}/);
 assert.doesNotMatch(script, /publisher:\{label:'Publicador'/);
 assert.match(script, /viewCatalog/);
-assert.match(moduleSource, /MEASUREMENT_CATEGORIES = new Set\(\['pantalones', 'capris', 'polleras', 'vestidos'\]\)/);
+assert.match(moduleSource, /MEASUREMENT_CATEGORIES = new Set\(\['pantalones', 'capris', 'polleras', 'vestidos', 'zapatos', 'zapatillas'\]\)/);
 assert.match(moduleSource, /dictationRequestsMeasurements \|\| MEASUREMENT_CATEGORIES/);
 assert.match(moduleSource, /categoryCanBeReplaced/);
 assert.match(moduleSource, /categorySearch\.focus\(\{ preventScroll: true \}\)/);
@@ -185,7 +185,7 @@ assert.match(css, /publisher-measurements \.publisher-fields-grid[\s\S]*?repeat\
 assert.match(parserSource, /medidas\?/);
 
 assert.match(parserSource, /capitalizeFirstWord/);
-assert.match(html, /id="publisherMeasurementsDisclosure"/);
+assert.match(html, /id="publisherMeasurementsDisclosure"/);\nassert.match(html, /id="publisherSole"/);\nassert.match(html, /<option>Zapatos<\\/option>/);\nassert.match(parserSource, /vestid\(\?:o\|os\|ito\|itos\|ita\|itas\)/);\nassert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);\nassert.match(parserSource, /suela/);\nassert.match(moduleSource, /label: 'Tiro'/);\nassert.match(css, /max-height:220px/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Datos de la prenda/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Vista Previa/);
 assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
