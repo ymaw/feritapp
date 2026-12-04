@@ -1885,3 +1885,8 @@ body.catalog-image-viewer-open {
 .publisher-gallery-label{margin:0;color:var(--muted);font-size:11px;font-weight:700;}
 
 .publisher-gallery-controls .publisher-gallery-remove{width:auto;min-width:58px;padding:0 10px;font-size:11px;}
+
+
+/* Confirmación visible de fotografías cargadas en Publicador. */
+#viewPublisher .publisher-photo-status{margin:8px 2px 0;color:var(--muted);font-size:11px;line-height:1.45;}
+#viewPublisher .publisher-photo-status.has-photos{color:var(--success,var(--primary));font-weight:700;}

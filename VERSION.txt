@@ -1,3 +1,0 @@
-FeritApp V12.123
-Base: V12.122
-Se reemplazó el emoji del control mostrar/ocultar contraseña por iconos SVG lineales integrados, conservando los estados y etiquetas accesibles.

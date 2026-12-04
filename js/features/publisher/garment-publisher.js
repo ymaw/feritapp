@@ -44,6 +44,7 @@ export function initGarmentPublisher({ showToast }) {
   const photoPreview = document.getElementById('publisherPhotoPreview');
   const postText = document.getElementById('publisherPostText');
   const feedback = document.getElementById('publisherFeedback');
+  const photoStatus = document.getElementById('publisherPhotoStatus');
   if (!category || !photoInput || !cameraInput || !photoPreview || !postText) return;
 
   // Selector visual propio: evita el menú nativo del navegador/dispositivo.
@@ -903,17 +904,25 @@ export function initGarmentPublisher({ showToast }) {
     renderPreviewPhotos();
   }
 
+  function updatePhotoStatus(message) {
+    if (!photoStatus) return;
+    photoStatus.textContent = message || (selectedPhotos.length
+      ? selectedPhotos.length + ' foto(s) cargada(s) correctamente para esta prenda.'
+      : 'Todavía no cargaste fotos para esta prenda.');
+    photoStatus.classList.toggle('has-photos', selectedPhotos.length > 0);
+  }
+
   function handleSelectedPhoto(file, sourceInput) {
-    if (!file) return;
+    if (!file) return false;
     if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
       sourceInput.value = '';
       feedback.textContent = 'Se omitió una imagen con formato no compatible. Elegí JPG, PNG o WebP.';
-      return;
+      return false;
     }
     if (file.size > 12 * 1024 * 1024) {
       sourceInput.value = '';
       feedback.textContent = 'Se omitió una imagen que supera el límite de 12 MB.';
-      return;
+      return false;
     }
     selectedPhotos.push(file);
     previewUrls.push(URL.createObjectURL(file));
@@ -924,11 +933,18 @@ export function initGarmentPublisher({ showToast }) {
     cameraInput.value = '';
     renderPreviewPhotos();
     refreshLivePreview();
+    updatePhotoStatus();
     feedback.textContent = selectedPhotos.length + ' fotografía(s) lista(s) para adjuntar a esta prenda.';
+    return true;
   }
 
   photoInput.addEventListener('change', function() {
-    Array.from(photoInput.files || []).forEach(function(file) { handleSelectedPhoto(file, photoInput); });
+    const files = Array.from(photoInput.files || []);
+    let added = 0;
+    files.forEach(function(file) { if (handleSelectedPhoto(file, photoInput)) added += 1; });
+    if (files.length && added < files.length) {
+      updatePhotoStatus(added + ' de ' + files.length + ' foto(s) cargada(s) correctamente. Se omitieron ' + (files.length - added) + ' archivo(s) no compatible(s) o demasiado grandes.');
+    }
   });
   cameraInput.addEventListener('change', function() {
     handleSelectedPhoto(cameraInput.files && cameraInput.files[0], cameraInput);
@@ -960,16 +976,27 @@ export function initGarmentPublisher({ showToast }) {
     const photos = queuedGarments.reduce(function(all, item) { return all.concat(item.photos || []); }, []);
     photos.push.apply(photos, selectedPhotos);
     try {
-      if (photos.length && navigator.canShare && navigator.canShare({ files: photos })) {
-        // Facebook puede descartar adjuntos si recibe texto y archivos juntos.
-        const sharePromise = navigator.share({ title: 'Publicación de prendas', files: photos });
-        try { await navigator.clipboard.writeText(text); } catch (error) {
-          postText.focus(); postText.select();
-          if (document.execCommand) document.execCommand('copy');
+      if (photos.length && navigator.share) {
+        const combinedShare = { title: 'Publicación de prendas', text: text, files: photos };
+        const supportsCombinedShare = navigator.canShare && navigator.canShare(combinedShare);
+        const shareData = supportsCombinedShare
+          ? combinedShare
+          : (navigator.canShare && navigator.canShare({ files: photos })
+            ? { title: 'Publicación de prendas', files: photos }
+            : null);
+        if (shareData) {
+          if (!supportsCombinedShare) {
+            try { await navigator.clipboard.writeText(text); } catch (error) {
+              postText.focus(); postText.select();
+              if (document.execCommand) document.execCommand('copy');
+            }
+          }
+          await navigator.share(shareData);
+          feedback.textContent = supportsCombinedShare
+            ? 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s) junto con el texto de la publicación.'
+            : 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s). El texto quedó copiado para pegarlo en Facebook.';
+          return;
         }
-        await sharePromise;
-        feedback.textContent = 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s). El texto quedó copiado para pegarlo en Facebook.';
-        return;
       }
       if (!photos.length && navigator.share) {
         await navigator.share({ title: 'Publicación de prendas', text: text });
