@@ -2,12 +2,13 @@ const CATEGORY_RULES = [
   ['Capris', /\bcapri(?:s)?\b/i],
   ['Pantalones', /\bpantal[oó]n(?:es)?\b/i],
   ['Polleras', /\bpollera(?:s)?\b/i],
-  ['Vestidos', /\bvestido(?:s)?\b/i],
+  ['Vestidos', /\bvestid(?:o|os|ito|itos|ita|itas)\b/i],
   ['Camisas', /\bcamisa(?:s)?\b/i],
-  ['Remeras', /\bremera(?:s)?\b/i],
+  ['Remeras', /\bremer(?:a|as|ita|itas)\b/i],
   ['Musculosas', /\bmusculosa(?:s)?\b/i],
   ['Accesorios', /\b(?:accesorio|collar|pulsera|cartera)\b/i],
-  ['Zapatillas', /\bzapatilla(?:s)?\b/i]
+  ['Zapatos', /\bzapat(?:o|os|ito|itos)\b/i],
+  ['Zapatillas', /\bzapatill(?:a|as|ita|itas)\b/i]
 ];
 
 const NUMBER_WORDS = {
@@ -142,7 +143,7 @@ export function parseGarmentDictation(transcript) {
     ['boot', '(?:la\\s+)?bota'],
     ['sisa', '(?:la\\s+)?sisa'],
     ['height', '(?:el\\s+)?(?:alto|altura)'],
-    ['shoulders', '(?:los\\s+)?hombros?'],\n    ['sole', '(?:la\\s+)?suela']
+    ['shoulders', '(?:los\\s+)?hombros?'],
   ];
   const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
