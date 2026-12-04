@@ -837,7 +837,7 @@ export function initGarmentPublisher({ showToast }) {
       data.measurements.forEach(function(measurement) {
         if (!measurement.value) return;
         const keys = {
-          'Cintura':'waist', 'Tiro delantero':'front_rise', 'Cadera':'hip',
+          'Cintura':'waist', 'Tiro':'front_rise', 'Cadera':'hip',
           'Largo':'length', 'Bota':'boot', 'Sisa':'armhole',
           'Alto':'height', 'Hombros':'shoulders', 'Suela':'sole'
         };
