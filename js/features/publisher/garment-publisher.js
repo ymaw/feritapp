@@ -587,7 +587,12 @@ export function initGarmentPublisher({ showToast }) {
   });
 
   function updateCategoryTemplate() {
-    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizeCategory(category.value));
+    const normalizedCategory = normalizeCategory(category.value);
+    const isShoe = normalizedCategory === 'zapatos' || normalizedCategory === 'zapatillas';
+    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizedCategory);
+    const shoeField = document.querySelector('#publisherMeasurements .publisher-shoe-measurement');
+    if (shoeField) shoeField.hidden = !isShoe;
+    document.querySelectorAll('#publisherMeasurements .field:not(.publisher-shoe-measurement)').forEach(function(field) { field.hidden = isShoe; });
     const disclosure = document.getElementById('publisherMeasurementsDisclosure');
     const wasHidden = disclosure ? disclosure.hidden : false;
     if (disclosure) {
