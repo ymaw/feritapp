@@ -139,6 +139,7 @@ test('publisher stages garments with separate photo previews, removes safely and
   await page.locator('#publisherWaist').fill('42');
   await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
   await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
+  await expect(page.locator('#publisherPhotoStatus')).toHaveText('2 foto(s) cargada(s) correctamente para esta prenda.');
   await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
   await page.getByRole('button', { name: 'Fotografía anterior' }).click();
   await expect(page.locator('.publisher-gallery-controls span')).toHaveText('1 / 2');
@@ -163,7 +164,8 @@ test('publisher stages garments with separate photo previews, removes safely and
   await expect(page.locator('#publisherPostText')).toHaveValue(/Capri negro[\s\S]*Remera modal/);
   await page.locator('#publisherShare').click();
   await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(3);
-  await expect(page.locator('#publisherFeedback')).toContainText('Se abrió el menú para compartir 3 fotografía(s)');
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Capri negro');
+  await expect(page.locator('#publisherFeedback')).toContainText('junto con el texto de la publicación');
 
   await page.locator('#publisherQueuedGarments .publisher-queued-item').first().getByRole('button', { name: /Quitar Capri negro/ }).click();
   await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(1);
@@ -176,7 +178,8 @@ test('publisher stages garments with separate photo previews, removes safely and
 
   await page.locator('#publisherShare').click();
   await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(1);
-  await expect(page.locator('#publisherFeedback')).toContainText('Se abrió el menú para compartir 1 fotografía(s)');
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Remera modal');
+  await expect(page.locator('#publisherFeedback')).toContainText('junto con el texto de la publicación');
 });
 
 
