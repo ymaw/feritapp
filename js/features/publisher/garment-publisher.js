@@ -138,21 +138,33 @@ export function initGarmentPublisher({ showToast }) {
     });
   }
 
+  function positionPublisherCategoryMenu() {
+    if (categoryMenu.hidden) return;
+    const triggerRect = categoryTrigger.getBoundingClientRect();
+    const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const menuHeight = Math.min(categoryMenu.scrollHeight || 320, Math.max(180, viewportHeight - 24));
+    const top = triggerRect.bottom + 6 + menuHeight <= viewportHeight - 8
+      ? triggerRect.bottom + 6
+      : Math.max(8, triggerRect.top - menuHeight - 6);
+    categoryMenu.style.top = top + 'px';
+    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
+    categoryMenu.style.width = Math.min(triggerRect.width, window.innerWidth - 16) + 'px';
+    categoryMenu.style.maxHeight = Math.max(160, viewportHeight - top - 8) + 'px';
+  }
+
   categoryTrigger.addEventListener('click', function() {
     const opening = categoryMenu.hidden;
     if (!opening) { closePublisherCategory(); return; }
     renderPublisherCategories('');
     categorySearch.value = '';
-    const triggerRect = categoryTrigger.getBoundingClientRect();
     document.body.appendChild(categoryMenu);
     categoryMenu.style.position = 'fixed';
-    categoryMenu.style.top = Math.min(triggerRect.bottom + 6, window.innerHeight - 180) + 'px';
-    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
-    categoryMenu.style.width = triggerRect.width + 'px';
     categoryMenu.hidden = false;
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
-    categorySearch.focus();
+    positionPublisherCategoryMenu();
+    // Evita que el foco provoque scroll automático y cierre el menú en móviles.
+    try { categorySearch.focus({ preventScroll: true }); } catch (error) { categorySearch.focus(); }
   });
   categorySearch.addEventListener('input', function() { renderPublisherCategories(categorySearch.value); });
   categorySearch.addEventListener('keydown', function(event) {
@@ -169,10 +181,14 @@ export function initGarmentPublisher({ showToast }) {
       categoryTrigger.focus();
     }
   });
-  window.addEventListener('resize', closePublisherCategory);
-  window.addEventListener('scroll', function() {
-    if (!categoryMenu.hidden) closePublisherCategory();
-  }, true);
+  // El teclado virtual y el desplazamiento de la página no deben cerrar el selector.
+  // Reposicionarlo mantiene el menú anclado al campo mientras se interactúa.
+  window.addEventListener('resize', positionPublisherCategoryMenu);
+  window.addEventListener('scroll', positionPublisherCategoryMenu, true);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', positionPublisherCategoryMenu);
+    window.visualViewport.addEventListener('scroll', positionPublisherCategoryMenu);
+  }
   syncPublisherCategory();
 
   document.getElementById('publisherChoosePhoto').addEventListener('click', function() { photoInput.click(); });
