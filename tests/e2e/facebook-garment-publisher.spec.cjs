@@ -827,8 +827,10 @@ test('publisher sections and measurement group collapse and expand; photo follow
 
 
 test('publisher category picker stays open during mobile viewport and scroll changes', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Navegar primero en desktop: la vista de Publicador queda abierta y luego se prueba en móvil.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await openAuthenticatedApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
   const trigger = page.locator('#publisherCategoryTrigger');
   const menu = page.locator('#publisherCategoryMenu');
   await trigger.click();
