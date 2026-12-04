@@ -849,5 +849,5 @@ test('publisher recognizes garment diminutives and shoe measurements', async ({ 
   await expect(page.locator('#publisherSole')).toHaveValue('25');
   await expect(page.locator('#publisherMeasurementsDisclosure')).toBeVisible();
   await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
-  await expect(page.locator('#publisherPostText')).toContainText('Suela: 25 cm');
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Suela: 25 cm/);
 })
