@@ -1,32 +1,4 @@
-con
-
-test('publisher recognizes garment diminutives and shoe measurements', async ({ page }) => {
-  await openAuthenticatedApp(page);
-  const transcript = page.locator('#publisherTranscript');
-  const interpret = page.locator('#publisherUseTranscript');
-
-  await transcript.fill('Remerita talle S');
-  await interpret.click();
-  await expect(page.locator('#publisherCategory')).toHaveValue('Remeras');
-
-  await transcript.fill('Vestidito talle M');
-  await interpret.click();
-  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
-
-  await transcript.fill('Pantalón talle M tiro delantero 17 cm');
-  await interpret.click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Tiro: 17 cm/);
-  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
-
-  await transcript.fill('Zapatito talle 38 suela 25 cm');
-  await interpret.click();
-  await expect(page.locator('#publisherCategory')).toHaveValue('Zapatos');
-  await expect(page.locator('#publisherSize')).toHaveValue('38');
-  await expect(page.locator('#publisherSole')).toHaveValue('25');
-  await expect(page.locator('#publisherMeasurementsDisclosure')).toBeVisible();
-  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
-  await expect(page.locator('#publisherPostText')).toContainText('Suela: 25 cm');
-});st { test, expect } = require('@playwright/test');
+const { test, expect } = require('@playwright/test');
 
 async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true, expandPublisherPreview = true } = {}) {
   await page.addInitScript(({ standalone }) => {
@@ -850,3 +822,32 @@ test('publisher category picker stays open during mobile viewport and scroll cha
   await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
   await expect(menu).toBeHidden();
 });
+
+
+test('publisher recognizes garment diminutives and shoe measurements', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  const transcript = page.locator('#publisherTranscript');
+  const interpret = page.locator('#publisherUseTranscript');
+
+  await transcript.fill('Remerita talle S');
+  await interpret.click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Remeras');
+
+  await transcript.fill('Vestidito talle M');
+  await interpret.click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
+
+  await transcript.fill('Pantalón talle M tiro delantero 17 cm');
+  await interpret.click();
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Tiro: 17 cm/);
+  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
+
+  await transcript.fill('Zapatito talle 38 suela 25 cm');
+  await interpret.click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Zapatos');
+  await expect(page.locator('#publisherSize')).toHaveValue('38');
+  await expect(page.locator('#publisherSole')).toHaveValue('25');
+  await expect(page.locator('#publisherMeasurementsDisclosure')).toBeVisible();
+  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
+  await expect(page.locator('#publisherPostText')).toContainText('Suela: 25 cm');
+})
