@@ -641,19 +641,85 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
+  function setNavigationSlotValue(index,key){
+    const trigger = document.getElementById('navigationSlot'+index+'Trigger');
+    const value = document.getElementById('navigationSlot'+index+'Value');
+    const options = document.getElementById('navigationSlot'+index+'Options');
+    if(!trigger || !value || !options) return;
+    const option = NAVIGATION_OPTIONS[key] || NAVIGATION_OPTIONS[DEFAULT_NAVIGATION_SLOTS[index-1]];
+    trigger.dataset.value = key;
+    value.textContent = option.label;
+    options.querySelectorAll('[role="option"]').forEach(function(item){
+      const active = item.dataset.value === key;
+      item.setAttribute('aria-selected',active ? 'true' : 'false');
+      item.classList.toggle('is-selected',active);
+    });
+  }
+
+  function closeNavigationSelectors(exceptIndex){
+    document.querySelectorAll('.navigation-select-wrap.is-open').forEach(function(wrap){
+      if(exceptIndex && wrap.getAttribute('data-navigation-select') === String(exceptIndex)) return;
+      wrap.classList.remove('is-open');
+      const trigger = wrap.querySelector('.navigation-slot-trigger');
+      const options = wrap.querySelector('.navigation-slot-options');
+      if(trigger) trigger.setAttribute('aria-expanded','false');
+      if(options) options.hidden = true;
+    });
+  }
+
   function fillNavigationSelectors(){
     for(let i=1;i<=4;i++){
-      const select = document.getElementById('navigationSlot'+i);
-      if(!select) continue;
-      select.innerHTML = Object.keys(NAVIGATION_OPTIONS).map(function(key){
-        return '<option value="' + key + '">' + escapeHtml(NAVIGATION_OPTIONS[key].label) + '</option>';
+      const trigger = document.getElementById('navigationSlot'+i+'Trigger');
+      const options = document.getElementById('navigationSlot'+i+'Options');
+      if(!trigger || !options) continue;
+      options.innerHTML = Object.keys(NAVIGATION_OPTIONS).map(function(key){
+        return '<button class="navigation-slot-option" type="button" role="option" aria-selected="false" data-value="' + key + '">'
+          + '<span>' + escapeHtml(NAVIGATION_OPTIONS[key].label) + '</span><span class="navigation-slot-option-check" aria-hidden="true">✓</span></button>';
       }).join('');
-      select.value = navigationSlots[i-1];
+      options.querySelectorAll('[role="option"]').forEach(function(option){
+        option.addEventListener('click',function(){
+          setNavigationSlotValue(i,option.dataset.value);
+          closeNavigationSelectors();
+          trigger.focus();
+        });
+      });
+      trigger.onclick = function(){
+        const opening = trigger.getAttribute('aria-expanded') !== 'true';
+        closeNavigationSelectors(i);
+        trigger.setAttribute('aria-expanded',opening ? 'true' : 'false');
+        options.hidden = !opening;
+        trigger.closest('.navigation-select-wrap').classList.toggle('is-open',opening);
+      };
+      trigger.onkeydown = function(event){
+        if(event.key === 'Escape'){ closeNavigationSelectors(); trigger.focus(); }
+        if(event.key === 'ArrowDown' && trigger.getAttribute('aria-expanded') !== 'true'){
+          event.preventDefault(); trigger.click();
+          const first = options.querySelector('[role="option"]'); if(first) first.focus();
+        }
+      };
+      options.onkeydown = function(event){
+        const items = Array.from(options.querySelectorAll('[role="option"]'));
+        const current = items.indexOf(document.activeElement);
+        if(event.key === 'Escape'){ event.preventDefault(); closeNavigationSelectors(); trigger.focus(); }
+        if(event.key === 'ArrowDown' || event.key === 'ArrowUp'){
+          event.preventDefault();
+          const delta = event.key === 'ArrowDown' ? 1 : -1;
+          items[(current + delta + items.length) % items.length]?.focus();
+        }
+        if(event.key === 'Home' || event.key === 'End'){
+          event.preventDefault(); items[event.key === 'Home' ? 0 : items.length-1]?.focus();
+        }
+      };
+      setNavigationSlotValue(i,navigationSlots[i-1]);
     }
   }
 
+  document.addEventListener('click',function(event){
+    if(!event.target.closest('.navigation-select-wrap')) closeNavigationSelectors();
+  });
+
   async function saveNavigationSlots(){
-    const selected = [1,2,3,4].map(function(i){return document.getElementById('navigationSlot'+i).value;});
+    const selected = [1,2,3,4].map(function(i){return document.getElementById('navigationSlot'+i+'Trigger').dataset.value;});
     if(new Set(selected).size !== 4){ showToast('Elegí cuatro accesos diferentes.'); return; }
     const button = document.getElementById('saveNavigationBtn');
     button.disabled = true;
@@ -666,7 +732,12 @@ document.addEventListener('DOMContentLoaded', function(){
       showSettingsMenu();
     }catch(error){
       console.error('No se pudieron guardar los accesos:',error);
-      showToast('No se pudo guardar. Aplicá la migración de preferencias de navegación.');
+      const message = String(error && error.message || '').toLowerCase();
+      const missingNavigationColumn = !!(error && (error.code === '42703' || error.code === 'PGRST204'))
+        || (message.includes('navigation_slots') && (message.includes('column') || message.includes('schema cache')));
+      showToast(missingNavigationColumn
+        ? 'Falta aplicar la migración de preferencias de navegación en Supabase.'
+        : 'No se pudo guardar la personalización. Revisá tu conexión e intentá nuevamente.');
     }finally{ button.disabled = false; }
   }
 
@@ -675,8 +746,7 @@ document.addEventListener('DOMContentLoaded', function(){
     // Restablecer modifica solo el borrador visible; la navegación activa
     // cambia únicamente cuando el usuario confirma con Guardar.
     DEFAULT_NAVIGATION_SLOTS.forEach(function(key,index){
-      const select = document.getElementById('navigationSlot' + (index + 1));
-      if(select) select.value = key;
+      setNavigationSlotValue(index + 1,key);
     });
   });
 
