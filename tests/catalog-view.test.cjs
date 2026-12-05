@@ -109,7 +109,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /publisher\/entry\.js\?v=14/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
   assert.match(entry, /catalog-view\.js\?v=15/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=31/);
+  assert.match(html, /facebook-garment-publisher\\.css\\?v=32/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -162,7 +162,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=31/);
+  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=32/);
 });
 
 
@@ -292,3 +292,25 @@ test('native alert, confirm and prompt popups are replaced by FeritApp dialogs',
   assert.match(html, /app-dialogs\.js\?v=1/);
   assert.ok(html.indexOf('app-dialogs.js') < html.indexOf('script.js'));
 });
+
+
+test('expanded Stock cards use compact mobile layout and wider desktop layout without losing content', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(css, /\.catalog-item-card\s*\{\s*container-type:\s*inline-size/);
+  assert.match(css, /grid-template-areas:[\s\S]*?"heading heading"[\s\S]*?"media meta"[\s\S]*?"measurements measurements"/);
+  assert.match(css, /@container catalog-item \(min-width:\s*460px\)/);
+  assert.match(css, /grid-template-areas:[\s\S]*?"media heading price"/);
+  assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)!important/);
+  assert.match(css, /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(112px,\s*1fr\)\)!important/);
+  assert.match(css, /catalog-item-measurement--long-label/);
+  assert.match(css, /catalog-commercial-readonly/);
+  assert.match(css, /catalog-item-actions/);
+  assert.match(css, /var\(--surface\)/);
+  assert.match(css, /var\(--surface-2\)/);
+  assert.match(css, /var\(--border\)/);
+  assert.match(view, /content\.append\(heading, media, meta, price, publication\)/);
+  assert.match(view, /measurementsPreview\) content\.appendChild/);
+  assert.match(view, /content\.append\(commercial, actions\)/);
+});
+
