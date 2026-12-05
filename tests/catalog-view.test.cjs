@@ -292,3 +292,25 @@ test('native alert, confirm and prompt popups are replaced by FeritApp dialogs',
   assert.match(html, /app-dialogs\.js\?v=1/);
   assert.ok(html.indexOf('app-dialogs.js') < html.indexOf('script.js'));
 });
+
+
+test('expanded Stock cards use compact mobile layout and wider desktop layout without losing content', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(css, /\.catalog-item-card\s*\{\s*container-type:\s*inline-size/);
+  assert.match(css, /grid-template-areas:[\s\S]*?"heading heading"[\s\S]*?"media meta"[\s\S]*?"measurements measurements"/);
+  assert.match(css, /@container catalog-item \(min-width:\s*460px\)/);
+  assert.match(css, /grid-template-areas:[\s\S]*?"media heading price"/);
+  assert.match(css, /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)!important/);
+  assert.match(css, /grid-template-columns:\s*repeat\(auto-fit,\s*minmax\(112px,\s*1fr\)\)!important/);
+  assert.match(css, /catalog-item-measurement--long-label/);
+  assert.match(css, /catalog-commercial-readonly/);
+  assert.match(css, /catalog-item-actions/);
+  assert.match(css, /var\(--surface\)/);
+  assert.match(css, /var\(--surface-2\)/);
+  assert.match(css, /var\(--border\)/);
+  assert.match(view, /content\.append\(heading, media, meta, price, publication\)/);
+  assert.match(view, /measurementsPreview\) content\.appendChild/);
+  assert.match(view, /content\.append\(commercial, actions\)/);
+});
+
