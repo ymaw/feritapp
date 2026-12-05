@@ -4,7 +4,7 @@ const CATEGORY_RULES = [
   ['Polleras', /\bpollera(?:s)?\b/i],
   ['Vestidos', /\bvestid(?:o|os|ito|itos|ita|itas|it[oa]s?)\b/i],
   ['Camisas', /\bcamisa(?:s)?\b/i],
-  ['Remeras', /\bremer(?:a|as|ita|itas)\b/i],
+  ['Remeras', /\bremer(?:a|as|ita|itas|ito|itos)\b/i],
   ['Musculosas', /\bmusculosa(?:s)?\b/i],
   ['Accesorios', /\b(?:accesorio|collar|pulsera|cartera)\b/i],
   ['Zapatos', /\bzapat(?:o|os|ito|itos)\b/i],
