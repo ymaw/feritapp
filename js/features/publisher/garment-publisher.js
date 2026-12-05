@@ -437,7 +437,7 @@ export function initGarmentPublisher({ showToast }) {
       };
       const normalizeCategoryKey = function(value) {
         return String(value || '').trim().toLocaleLowerCase('es')
-          .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[\\s_-]+/g, '');
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s_-]+/g, '');
       };
       const parsedCategoryKey = normalizeCategoryKey(parsed.category);
       const canonicalCategoryKey = categoryAliases[parsedCategoryKey] || parsedCategoryKey;
