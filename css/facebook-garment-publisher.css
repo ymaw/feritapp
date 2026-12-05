@@ -1994,3 +1994,41 @@ body.catalog-image-viewer-open {
 @media (prefers-reduced-motion:reduce) {
   #viewCatalog .catalog-item-card .catalog-item-details { animation:none; }
 }
+
+
+/* Acciones de Stock: controles compactos, nunca botones de pantalla completa. */
+#viewCatalog .catalog-item-details .catalog-item-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  flex-direction: row !important;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+}
+#viewCatalog .catalog-item-details .catalog-item-actions button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100%;
+  min-height: 38px !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 7px 5px !important;
+  border-radius: 9px;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  text-align: center;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  #viewCatalog .catalog-item-details .catalog-item-actions { gap: 5px; }
+  #viewCatalog .catalog-item-details .catalog-item-actions button {
+    min-height: 36px !important;
+    padding: 6px 3px !important;
+    font-size: 10px !important;
+  }
+}
