@@ -48,7 +48,7 @@ assert.match(moduleSource, /window\.addEventListener\('resize', positionPublishe
 assert.doesNotMatch(moduleSource, /window\.addEventListener\('scroll', positionPublisherCategoryMenu/);
 assert.match(moduleSource, /categoryMenu\.style\.height = menuHeight \+ 'px'/);
 assert.match(moduleSource, /El scroll del contenido de fondo no debe/);
-assert.match(parserSource, /remer\\(\\?:a\\|as\\|ita\\|itas\\|ito\\|itos\\)/);
+assert.match(parserSource, /remer\(\?:a\|as\|ita\|itas\|ito\|itos\)/);
 assert.match(moduleSource, /updateCategoryTemplate\(\);[\s\S]*?const fields = \[/);
 assert.match(moduleSource, /dictationRequestsMeasurements = false/);
 assert.match(html, /<option value="">Seleccioná una categoría<\/option>/);
