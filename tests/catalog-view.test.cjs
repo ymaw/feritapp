@@ -203,9 +203,13 @@ test('Prendas header divider spans its full text block and navigation icon is co
   assert.match(css, /bottomNav \.nav-icon svg[\s\S]*?18px !important/);
 });
 
-test('Expanded Stock preview labels front rise as Tiro Delantero and uses FeritApp confirmation dialog', () => {
+test('Stock and catalog editor display every front-rise key as Tiro', () => {
   const view = read('js/features/catalog/catalog-view.js');
-  assert.match(view, /front_rise: 'Tiro Delantero'/);
+  assert.match(view, /front_rise: 'Tiro'/);
+  assert.match(view, /frontRise: 'Tiro'/);
+  assert.match(view, /'front rise': 'Tiro'/);
+  assert.match(view, /'front-rise': 'Tiro'/);
+  assert.doesNotMatch(view, /Tiro Delantero/);
   assert.match(view, /confirmCatalogAction\(/);
   assert.match(view, /requestDeleteItem\(item\)/);
 });
