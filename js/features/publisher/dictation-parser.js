@@ -2,7 +2,7 @@ const CATEGORY_RULES = [
   ['Capris', /\bcapri(?:s)?\b/i],
   ['Pantalones', /\bpantal[oó]n(?:es)?\b/i],
   ['Polleras', /\bpollera(?:s)?\b/i],
-  ['Vestidos', /\bvestid(?:o|os|ito|itos|ita|itas)\b/i],
+  ['Vestidos', /\bvestid(?:o|os|ito|itos|ita|itas|it[oa]s?)\b/i],
   ['Camisas', /\bcamisa(?:s)?\b/i],
   ['Remeras', /\bremer(?:a|as|ita|itas)\b/i],
   ['Musculosas', /\bmusculosa(?:s)?\b/i],
