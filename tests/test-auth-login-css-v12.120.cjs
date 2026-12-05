@@ -34,14 +34,14 @@ for (const required of [
   'Ferit<b>App</b>',
   'Vendé. Organizá. Crecé.',
   'id="gateEmail"', 'id="gatePin"', 'id="gatePinConfirm"',
-  'id="loginBtn"', 'id="signupBtn"', 'id="forgotPinBtn"',
+  'id="loginBtn"', 'id="signupBtn"', 'id="forgotPinBtn"', 'id="rememberSession"',
   'id="gateSent"', 'id="backToEmailBtn"',
   'id="gateNewPin"', 'id="newPinSubmit"',
   'id="onboardingGate"'
 ]) assert.ok(html.includes(required), `Missing existing auth markup: ${required}`);
 
 // The presentation layer must not replace or rename the JS hooks.
-for (const selector of ['#authGate', '#onboardingGate', '.gate-card', '.brand-lockup', '.gate-btn-primary', '.gate-btn-secondary']) {
+for (const selector of ['#authGate', '#onboardingGate', '.gate-card', '.brand-lockup', '.gate-btn-primary', '.gate-btn-secondary', '.remember-session-label']) {
   assert.ok(css.includes(selector), `Missing login styling: ${selector}`);
 }
 assert.match(css, /@media\s*\(max-width:\s*520px\)/);
