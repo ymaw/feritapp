@@ -431,12 +431,24 @@ export function initGarmentPublisher({ showToast }) {
       const previousCategory = interpretedFieldValues.get('publisherCategory');
       const currentCategory = categoryElement.value.trim();
       const categoryCanBeReplaced = !currentCategory || (previousCategory !== undefined && currentCategory === previousCategory);
-      const categoryExists = parsed.category && Array.from(categoryElement.options).some(function(option) {
-        return option.value === parsed.category || option.textContent.trim() === parsed.category;
+      const categoryAliases = {
+        remera: 'remeras', remerita: 'remeras', remeritas: 'remeras',
+        remerito: 'remeras', remeritos: 'remeras'
+      };
+      const normalizeCategoryKey = function(value) {
+        return String(value || '').trim().toLocaleLowerCase('es')
+          .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[\\s_-]+/g, '');
+      };
+      const parsedCategoryKey = normalizeCategoryKey(parsed.category);
+      const canonicalCategoryKey = categoryAliases[parsedCategoryKey] || parsedCategoryKey;
+      const categoryOption = Array.from(categoryElement.options).find(function(option) {
+        const optionKey = normalizeCategoryKey(option.value || option.textContent);
+        return optionKey === canonicalCategoryKey;
       });
+      const categoryExists = Boolean(parsed.category && categoryOption);
       if (categoryCanBeReplaced) {
         if (categoryExists) {
-          categoryElement.value = parsed.category;
+          categoryElement.value = categoryOption.value;
           interpretedFieldValues.set('publisherCategory', parsed.category);
           categoryElement.classList.add('is-interpreted');
           applied.push('category');
