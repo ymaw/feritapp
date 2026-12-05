@@ -53,6 +53,11 @@ test('auth form supports keyboard traversal and exposes a visible input focus st
   await expect(page.locator('[data-target="gatePin"]')).toBeFocused();
   await expect(page.locator('[data-target="gatePin"]')).toHaveAttribute('aria-label', 'Mostrar contraseña');
 
+  // La preferencia de sesión persistente forma parte del recorrido
+  // accesible por teclado y aparece antes de las acciones de autenticación.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#rememberSession')).toBeFocused();
+
   await page.keyboard.press('Tab');
   await expect(page.locator('#loginBtn')).toBeFocused();
   await page.keyboard.press('Tab');
