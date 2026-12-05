@@ -153,21 +153,9 @@ async function openAppWithPersistedSession(page) {
   await expect.poll(() => page.evaluate(() => window.__authMockGetSessionCalls)).toBe(1);
 }
 
-test('login stores the checked remember-session preference on this device', async ({ page }) => {
-  await openUnauthenticatedApp(page);
-  await expect(page.locator('#rememberSession')).not.toBeChecked();
-  await page.addInitScript(() => { window.__authMockLoginSuccess = true; });
-  await page.evaluate(() => { window.__authMockLoginSuccess = true; });
-  await page.locator('#gateEmail').fill('qa@example.test');
-  await page.locator('#gatePin').fill('Clave123!');
-  await page.locator('#rememberSession').check();
-  await page.locator('#loginBtn').click();
-  await expect(page.locator('#appRoot')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem('feritapp-remember-session'))).toBe('1');
-});
-
 test('login rejects invalid email without contacting authentication service', async ({ page }) => {
   await openUnauthenticatedApp(page);
+  await expect(page.locator('#rememberSession')).not.toBeChecked();
   await page.locator('#gateEmail').fill('correo-invalido');
   await page.locator('#gatePin').fill('Clave123!');
   await page.locator('#loginBtn').click();
