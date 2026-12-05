@@ -7,3 +7,22 @@
 /* El logotipo del encabezado funciona como acceso global a Inicio. */
 header .header-home-link{cursor:pointer;}
 header .header-home-link:focus-visible{outline:3px solid var(--primary-soft);outline-offset:5px;border-radius:10px;}
+
+
+/* Selector de navegación propio: opciones integradas a la identidad visual de FeritApp. */
+.navigation-slot-field{position:relative;z-index:1;}
+.navigation-select-wrap{position:relative;}
+.navigation-slot-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);font:600 14px/1.35 var(--body);text-align:left;cursor:pointer;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;}
+.navigation-slot-trigger:hover,.navigation-select-wrap.is-open .navigation-slot-trigger{border-color:var(--primary);background:var(--surface-2);}
+.navigation-slot-trigger:focus-visible,.navigation-slot-option:focus-visible{outline:3px solid rgba(var(--primary-rgb),.28);outline-offset:2px;}
+.navigation-slot-trigger svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease;color:var(--primary-soft);}
+.navigation-select-wrap.is-open .navigation-slot-trigger svg{transform:rotate(180deg);}
+.navigation-slot-options{position:absolute;top:calc(100% + 7px);right:0;left:0;z-index:1200;display:grid;gap:3px;max-height:min(280px,45vh);padding:6px;overflow-y:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:0 14px 34px rgba(15,23,42,.18);overscroll-behavior:contain;}
+.navigation-slot-options[hidden]{display:none;}
+.navigation-slot-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:9px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text);font:500 13px/1.35 var(--body);text-align:left;cursor:pointer;}
+.navigation-slot-option:hover{background:var(--surface-2);}
+.navigation-slot-option.is-selected{border-color:rgba(var(--primary-rgb),.22);background:rgba(var(--primary-rgb),.09);color:var(--primary-soft);font-weight:750;}
+.navigation-slot-option-check{visibility:hidden;color:var(--primary);font-weight:850;}
+.navigation-slot-option.is-selected .navigation-slot-option-check{visibility:visible;}
+[data-theme="dark"] .navigation-slot-options{box-shadow:0 16px 38px rgba(0,0,0,.42);}
+@media(max-width:520px){.navigation-slot-trigger{min-height:46px;font-size:13px;}.navigation-slot-options{max-height:min(250px,42vh);}}
