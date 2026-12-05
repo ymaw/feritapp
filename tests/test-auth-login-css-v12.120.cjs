@@ -44,6 +44,8 @@ for (const required of [
 for (const selector of ['#authGate', '#onboardingGate', '.gate-card', '.brand-lockup', '.gate-btn-primary', '.gate-btn-secondary', '.remember-session-label']) {
   assert.ok(css.includes(selector), `Missing login styling: ${selector}`);
 }
+assert.match(html, /data-target="gatePin"[^>]*><svg viewBox="0 0 24 24"/, 'Login password toggle must start with the shared SVG eye icon');
+assert.doesNotMatch(html, /data-target="gatePin"[^>]*>👁</, 'Login password toggle must not use the platform-dependent emoji eye');
 assert.match(css, /@media\s*\(max-width:\s*520px\)/);
 assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
 assert.match(style, /--primary-rgb:/);
