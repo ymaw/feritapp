@@ -20,7 +20,7 @@ assert.match(html, /Elegí cuatro accesos para tener siempre a mano/);
 assert.match(navCss, /max-height:calc\(100vh - 24px\)/);
 assert.match(navCss, /overflow-y:auto/);
 for (let i=1;i<=4;i++) assert.match(html,new RegExp('id="navigationSlot'+i+'"'));
-assert.match(html,/id="saveNavigationBtn"/);
+assert.match(html,/id="saveNavigationBtn"/);\nassert.match(html,/class="navigation-slot-trigger"/);\nassert.match(navCss,/\\.navigation-slot-options/);\nassert.match(script,/missingNavigationColumn/);
 assert.match(script,/const DEFAULT_NAVIGATION_SLOTS = \['dashboard','sales','deliveries','notes'\]/);
 assert.match(script,/async function saveNavigationSlots\(\)/);
 assert.match(script,/navigation_slots:selected/);
