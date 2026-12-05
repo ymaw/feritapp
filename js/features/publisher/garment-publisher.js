@@ -112,6 +112,8 @@ export function initGarmentPublisher({ showToast }) {
     categoryMenu.style.removeProperty('top');
     categoryMenu.style.removeProperty('left');
     categoryMenu.style.removeProperty('width');
+    categoryMenu.style.removeProperty('height');
+    categoryMenu.style.removeProperty('max-height');
   }
 
   function renderPublisherCategories(filter) {
@@ -142,14 +144,20 @@ export function initGarmentPublisher({ showToast }) {
     if (categoryMenu.hidden) return;
     const triggerRect = categoryTrigger.getBoundingClientRect();
     const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    const menuHeight = Math.min(categoryMenu.scrollHeight || 320, Math.max(180, viewportHeight - 24));
-    const top = triggerRect.bottom + 6 + menuHeight <= viewportHeight - 8
-      ? triggerRect.bottom + 6
+    const desiredHeight = Math.min(320, Math.max(180, categoryMenu.scrollHeight || 320));
+    const availableBelow = Math.max(0, viewportHeight - triggerRect.bottom - 14);
+    const availableAbove = Math.max(0, triggerRect.top - 14);
+    const placeBelow = availableBelow >= Math.min(desiredHeight, 220) || availableBelow >= availableAbove;
+    const available = placeBelow ? availableBelow : availableAbove;
+    const menuHeight = Math.min(desiredHeight, Math.max(160, available));
+    const top = placeBelow
+      ? Math.max(8, Math.min(triggerRect.bottom + 6, viewportHeight - menuHeight - 8))
       : Math.max(8, triggerRect.top - menuHeight - 6);
     categoryMenu.style.top = top + 'px';
     categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
     categoryMenu.style.width = Math.min(triggerRect.width, window.innerWidth - 16) + 'px';
-    categoryMenu.style.maxHeight = Math.max(160, viewportHeight - top - 8) + 'px';
+    categoryMenu.style.height = menuHeight + 'px';
+    categoryMenu.style.maxHeight = menuHeight + 'px';
   }
 
   categoryTrigger.addEventListener('click', function() {
@@ -183,11 +191,11 @@ export function initGarmentPublisher({ showToast }) {
   });
   // El teclado virtual y el desplazamiento de la página no deben cerrar el selector.
   // Reposicionarlo mantiene el menú anclado al campo mientras se interactúa.
+  // La posición se fija al abrir. El scroll del contenido de fondo no debe
+  // recalcular la altura ni mover el menú: debe permanecer estable en viewport.
   window.addEventListener('resize', positionPublisherCategoryMenu);
-  window.addEventListener('scroll', positionPublisherCategoryMenu, true);
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', positionPublisherCategoryMenu);
-    window.visualViewport.addEventListener('scroll', positionPublisherCategoryMenu);
   }
   syncPublisherCategory();
 
