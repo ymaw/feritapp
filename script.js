@@ -735,9 +735,13 @@ document.addEventListener('DOMContentLoaded', function(){
       const message = String(error && error.message || '').toLowerCase();
       const missingNavigationColumn = !!(error && (error.code === '42703' || error.code === 'PGRST204'))
         || (message.includes('navigation_slots') && (message.includes('column') || message.includes('schema cache')));
+      const outdatedNavigationConstraint = !!(error && error.code === '23514')
+        && (message.includes('navigation_slots') || message.includes('user_settings_navigation_slots_valid'));
       showToast(missingNavigationColumn
         ? 'Falta aplicar la migración de preferencias de navegación en Supabase.'
-        : 'No se pudo guardar la personalización. Revisá tu conexión e intentá nuevamente.');
+        : outdatedNavigationConstraint
+          ? 'La base todavía no admite alguno de los accesos seleccionados. Aplicá la actualización de navegación.'
+          : 'No se pudo guardar la personalización. Revisá tu conexión e intentá nuevamente.');
     }finally{ button.disabled = false; }
   }
 
