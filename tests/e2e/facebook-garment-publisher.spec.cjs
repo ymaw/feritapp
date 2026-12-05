@@ -112,7 +112,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     ].join('\\n'));
   }
   await expect(page.locator('#appRoot')).toBeVisible();
-  await page.locator('#sidebar [data-view="catalog"]').click();
+  await page.locator('[data-view="catalog"]:visible').first().click();
   await page.locator('#viewCatalog [data-catalog-tab="publisher"]').click();
   await expect(page.locator('#viewPublisher')).toBeVisible();
   if (expandPublisherForm) {
@@ -304,7 +304,7 @@ test('dictation fills the initial category placeholder but preserves a manually 
 
 test('dictation preserves an explicitly selected Otros category', async ({ page }) => {
   await openAuthenticatedApp(page);
-  await page.locator('#publisherCategory').selectOption({ index: 10 });
+  await page.locator('#publisherCategory').selectOption({ label: 'Otros' });
   await expect(page.locator('#publisherCategory')).toHaveValue('Otros');
   await page.locator('#publisherTranscript').fill('Es un capri de gabardina.');
   await page.locator('#publisherUseTranscript').click();
@@ -796,3 +796,58 @@ test('publisher sections and measurement group collapse and expand; photo follow
   const positions = await page.evaluate(() => ['publisherObservations','publisherPhoto'].map(id => Array.from(document.querySelectorAll('#viewPublisher input,#viewPublisher textarea')).findIndex(el => el.id === id)));
   expect(positions[1]).toBeGreaterThan(positions[0]);
 });
+
+
+test('publisher category picker stays open during mobile viewport and scroll changes', async ({ page }) => {
+  // Navegar primero en desktop: la vista de Publicador queda abierta y luego se prueba en móvil.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openAuthenticatedApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const trigger = page.locator('#publisherCategoryTrigger');
+  const menu = page.locator('#publisherCategoryMenu');
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Buscar categoría' })).toBeFocused();
+
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('scroll'));
+    if (window.visualViewport) {
+      window.visualViewport.dispatchEvent(new Event('resize'));
+      window.visualViewport.dispatchEvent(new Event('scroll'));
+    }
+  });
+  await expect(menu).toBeVisible();
+  await page.getByRole('option', { name: 'Vestidos' }).click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
+  await expect(menu).toBeHidden();
+});
+
+
+test('publisher recognizes garment diminutives and shoe measurements', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  const transcript = page.locator('#publisherTranscript');
+  const interpret = page.locator('#publisherUseTranscript');
+
+  await transcript.fill('Remerita talle S');
+  await interpret.click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Remeras');
+
+  await transcript.fill('Vestidito talle M');
+  await interpret.click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
+
+  await transcript.fill('Pantalón talle M tiro delantero 17 cm');
+  await interpret.click();
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Tiro: 17 cm/);
+  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
+
+  await transcript.fill('Zapatito talle 38 suela 25 cm');
+  await interpret.click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Zapatos');
+  await expect(page.locator('#publisherSize')).toHaveValue('38');
+  await expect(page.locator('#publisherSole')).toHaveValue('25');
+  await expect(page.locator('#publisherMeasurementsDisclosure')).toBeVisible();
+  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Suela: 25 cm/);
+})

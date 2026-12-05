@@ -1890,3 +1890,10 @@ body.catalog-image-viewer-open {
 /* Confirmación visible de fotografías cargadas en Publicador. */
 #viewPublisher .publisher-photo-status{margin:8px 2px 0;color:var(--muted);font-size:11px;line-height:1.45;}
 #viewPublisher .publisher-photo-status.has-photos{color:var(--success,var(--primary));font-weight:700;}
+
+
+/* Vista previa compacta: fotografía contenida y texto editable sin ocupar toda la pantalla. */
+#viewPublisher .publisher-preview-card .publisher-photo-preview{min-height:120px;max-height:205px;padding:10px;margin-bottom:10px;}
+#viewPublisher .publisher-preview-card .publisher-photo-preview img{max-height:180px;}
+#viewPublisher .publisher-preview-card .publisher-post-text{box-sizing:border-box;min-height:132px;max-height:220px;resize:vertical;overflow:auto;line-height:1.45;padding:10px 12px;font-size:13px;}
+@media(max-width:899px){.publisher-preview-modal .publisher-post-text{min-height:132px!important;max-height:190px;}}

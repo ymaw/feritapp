@@ -2,12 +2,13 @@ const CATEGORY_RULES = [
   ['Capris', /\bcapri(?:s)?\b/i],
   ['Pantalones', /\bpantal[oó]n(?:es)?\b/i],
   ['Polleras', /\bpollera(?:s)?\b/i],
-  ['Vestidos', /\bvestido(?:s)?\b/i],
+  ['Vestidos', /\bvestid(?:o|os|ito|itos|ita|itas)\b/i],
   ['Camisas', /\bcamisa(?:s)?\b/i],
-  ['Remeras', /\bremera(?:s)?\b/i],
+  ['Remeras', /\bremer(?:a|as|ita|itas)\b/i],
   ['Musculosas', /\bmusculosa(?:s)?\b/i],
   ['Accesorios', /\b(?:accesorio|collar|pulsera|cartera)\b/i],
-  ['Zapatillas', /\bzapatilla(?:s)?\b/i]
+  ['Zapatos', /\bzapat(?:o|os|ito|itos)\b/i],
+  ['Zapatillas', /\bzapatill(?:a|as|ita|itas)\b/i]
 ];
 
 const NUMBER_WORDS = {
@@ -104,12 +105,12 @@ export function parseGarmentDictation(transcript) {
   const text = normalizeNoisyTalle(String(transcript || '')).replace(/\s+/g, ' ').trim();
   const result = {
     category: '', garmentName: '', brand: '', size: '', price: '',
-    waist: '', rise: '', hip: '', length: '', observations: '', useMeasurementTemplate: false
+    waist: '', rise: '', hip: '', length: '', sole: '', observations: '', useMeasurementTemplate: false
   };
   if (!text) return result;
 
   const categoryRule = CATEGORY_RULES.map((rule) => ({ rule, index: text.search(rule[1]) })).filter((match) => match.index >= 0).sort((a, b) => a.index - b.index)[0]?.rule || null;
-  result.useMeasurementTemplate = /\bmedidas?\b/i.test(text) || Boolean(categoryRule && ['Capris', 'Pantalones', 'Polleras', 'Vestidos'].includes(categoryRule[0]));
+  result.useMeasurementTemplate = /\bmedidas?\b/i.test(text) || Boolean(categoryRule && ['Capris', 'Pantalones', 'Polleras', 'Vestidos', 'Zapatos', 'Zapatillas'].includes(categoryRule[0]));
   if (categoryRule) {
     result.category = categoryRule[0];
     const match = text.match(categoryRule[1]);
@@ -121,7 +122,7 @@ export function parseGarmentDictation(transcript) {
 
   const brandExpression = /\bmarca\s+([\p{L}0-9][\p{L}0-9 .'-]{0,39}?)(?=\s*(?:[,;.:]|\b(?:talle|taye|tali|tale|medida|medidas)\b|\bprecio\b|\bcintura\b|\btiro\b|\bcadera\b|\blargo\b|\bsisa\b)|$)/iu;
   result.brand = capitalizeFirstWord(normalizeSpokenNumbersInText(firstCapture(text, brandExpression)));
-  const sizeExpression = new RegExp('\\b(?:talle|taye|tali|tale|taile)\\s+(' + NUMBER_PHRASE_SOURCE + '|[\\p{L}0-9-]{1,12})(?=\\s*(?:[,;.]|\\b(?:precio|cintura|tiro|cadera|largo|sisa|hombros?|alto|altura|bota|medidas?|marca)\\b|$))', 'iu');
+  const sizeExpression = new RegExp('\\b(?:talle|taye|tali|tale|taile)\\s+(' + NUMBER_PHRASE_SOURCE + '|[\\p{L}0-9-]{1,12})(?=\\s*(?:[,;.]|\\b(?:precio|cintura|tiro|cadera|largo|sisa|hombros?|alto|altura|bota|suela|medidas?|marca)\\b|$))', 'iu');
   const rawSize = firstCapture(text, sizeExpression);
   const parsedSize = parseSpanishNumber(rawSize);
   result.size = parsedSize || (rawSize.length === 1 && /\p{L}/u.test(rawSize) ? rawSize.toLocaleUpperCase('es') : rawSize);
@@ -133,7 +134,7 @@ export function parseGarmentDictation(transcript) {
     result.price = digits ? digits[1].replace(/\.0+$/, '') : parseSpanishNumber(priceText);
   }
 
-  const measurementBoundary = '(?=\\s*(?:cm|centimetros?\\b|[,;.]|\\by\\b|\\b(?:sisa|cintura|tiro|cadera|largo|alto|altura|hombros?|bota|precio|medidas?|talle)\\b|$|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|\\d))';
+  const measurementBoundary = '(?=\\s*(?:cm|centimetros?\\b|[,;.]|\\by\\b|\\b(?:sisa|cintura|tiro|cadera|largo|alto|altura|hombros?|bota|suela|precio|medidas?|talle)\\b|$|[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]|\\d))';
   const measurementNames = [
     ['waist', '(?:la\\s+)?cintura'],
     ['rise', 'tiro(?:\\s+delantero)?'],
@@ -142,7 +143,8 @@ export function parseGarmentDictation(transcript) {
     ['boot', '(?:la\\s+)?bota'],
     ['sisa', '(?:la\\s+)?sisa'],
     ['height', '(?:el\\s+)?(?:alto|altura)'],
-    ['shoulders', '(?:los\\s+)?hombros?']
+    ['shoulders', '(?:los\\s+)?hombros?'],
+    ['sole', '(?:la\\s+)?suela']
   ];
   const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [

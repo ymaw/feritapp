@@ -1,6 +1,6 @@
 import { parseGarmentDictation } from './dictation-parser.js';
 
-const MEASUREMENT_CATEGORIES = new Set(['pantalones', 'capris', 'polleras', 'vestidos']);
+const MEASUREMENT_CATEGORIES = new Set(['pantalones', 'capris', 'polleras', 'vestidos', 'zapatos', 'zapatillas']);
 
 function normalizeCategory(value) {
   return String(value || '').trim().toLocaleLowerCase('es');
@@ -138,21 +138,33 @@ export function initGarmentPublisher({ showToast }) {
     });
   }
 
+  function positionPublisherCategoryMenu() {
+    if (categoryMenu.hidden) return;
+    const triggerRect = categoryTrigger.getBoundingClientRect();
+    const viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const menuHeight = Math.min(categoryMenu.scrollHeight || 320, Math.max(180, viewportHeight - 24));
+    const top = triggerRect.bottom + 6 + menuHeight <= viewportHeight - 8
+      ? triggerRect.bottom + 6
+      : Math.max(8, triggerRect.top - menuHeight - 6);
+    categoryMenu.style.top = top + 'px';
+    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
+    categoryMenu.style.width = Math.min(triggerRect.width, window.innerWidth - 16) + 'px';
+    categoryMenu.style.maxHeight = Math.max(160, viewportHeight - top - 8) + 'px';
+  }
+
   categoryTrigger.addEventListener('click', function() {
     const opening = categoryMenu.hidden;
     if (!opening) { closePublisherCategory(); return; }
     renderPublisherCategories('');
     categorySearch.value = '';
-    const triggerRect = categoryTrigger.getBoundingClientRect();
     document.body.appendChild(categoryMenu);
     categoryMenu.style.position = 'fixed';
-    categoryMenu.style.top = Math.min(triggerRect.bottom + 6, window.innerHeight - 180) + 'px';
-    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
-    categoryMenu.style.width = triggerRect.width + 'px';
     categoryMenu.hidden = false;
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
-    categorySearch.focus();
+    positionPublisherCategoryMenu();
+    // Evita que el foco provoque scroll automático y cierre el menú en móviles.
+    try { categorySearch.focus({ preventScroll: true }); } catch (error) { categorySearch.focus(); }
   });
   categorySearch.addEventListener('input', function() { renderPublisherCategories(categorySearch.value); });
   categorySearch.addEventListener('keydown', function(event) {
@@ -169,10 +181,14 @@ export function initGarmentPublisher({ showToast }) {
       categoryTrigger.focus();
     }
   });
-  window.addEventListener('resize', closePublisherCategory);
-  window.addEventListener('scroll', function() {
-    if (!categoryMenu.hidden) closePublisherCategory();
-  }, true);
+  // El teclado virtual y el desplazamiento de la página no deben cerrar el selector.
+  // Reposicionarlo mantiene el menú anclado al campo mientras se interactúa.
+  window.addEventListener('resize', positionPublisherCategoryMenu);
+  window.addEventListener('scroll', positionPublisherCategoryMenu, true);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', positionPublisherCategoryMenu);
+    window.visualViewport.addEventListener('scroll', positionPublisherCategoryMenu);
+  }
   syncPublisherCategory();
 
   document.getElementById('publisherChoosePhoto').addEventListener('click', function() { photoInput.click(); });
@@ -429,7 +445,7 @@ export function initGarmentPublisher({ showToast }) {
 
     const fields = [
       ['garmentName', 'publisherGarmentName'], ['brand', 'publisherBrand'],
-      ['size', 'publisherSize'], ['price', 'publisherPrice'],
+      ['size', 'publisherSize'], ['price', 'publisherPrice'], ['sole', 'publisherSole'],
       ['waist', 'publisherWaist'], ['rise', 'publisherRise'], ['hip', 'publisherHip'], ['length', 'publisherLength'], ['boot', 'publisherBoot'], ['sisa', 'publisherSisa'], ['height', 'publisherHeight'], ['shoulders', 'publisherShoulders']
     ];
     fields.forEach(function(pair) {
@@ -532,7 +548,7 @@ export function initGarmentPublisher({ showToast }) {
     interpretedFieldValues.clear();
     interpretedObservations = null;
     ['publisherCategory','publisherGarmentName','publisherBrand','publisherSize','publisherPrice',
-      'publisherObservations','publisherWaist','publisherRise','publisherHip','publisherLength','publisherBoot','publisherSisa','publisherHeight','publisherShoulders',
+      'publisherObservations','publisherWaist','publisherRise','publisherHip','publisherLength','publisherBoot','publisherSisa','publisherHeight','publisherShoulders','publisherSole',
       'publisherTranscript'].forEach(function(id) {
       const element = document.getElementById(id);
       if (element) {
@@ -571,7 +587,12 @@ export function initGarmentPublisher({ showToast }) {
   });
 
   function updateCategoryTemplate() {
-    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizeCategory(category.value));
+    const normalizedCategory = normalizeCategory(category.value);
+    const isShoe = normalizedCategory === 'zapatos' || normalizedCategory === 'zapatillas';
+    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizedCategory);
+    const shoeField = document.querySelector('#publisherMeasurements .publisher-shoe-measurement');
+    if (shoeField) shoeField.hidden = !isShoe;
+    document.querySelectorAll('#publisherMeasurements .field:not(.publisher-shoe-measurement)').forEach(function(field) { field.hidden = isShoe; });
     const disclosure = document.getElementById('publisherMeasurementsDisclosure');
     const wasHidden = disclosure ? disclosure.hidden : false;
     if (disclosure) {
@@ -582,7 +603,9 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   function collectData() {
-    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizeCategory(category.value));
+    const normalizedCategory = normalizeCategory(category.value);
+    const isShoe = normalizedCategory === 'zapatos' || normalizedCategory === 'zapatillas';
+    const isMeasurement = dictationRequestsMeasurements || MEASUREMENT_CATEGORIES.has(normalizedCategory);
     return {
       category: category.value,
       garmentName: readValue('publisherGarmentName'),
@@ -590,16 +613,18 @@ export function initGarmentPublisher({ showToast }) {
       size: readValue('publisherSize'),
       observations: readValue('publisherObservations'),
       price: formatPrice(readValue('publisherPrice')),
-      measurements: isMeasurement ? [
+      measurements: isMeasurement ? (isShoe ? [
+        { label: 'Suela', value: readValue('publisherSole') }
+      ] : [
         { label: 'Cintura', value: readValue('publisherWaist') },
-        { label: 'Tiro delantero', value: readValue('publisherRise') },
+        { label: 'Tiro', value: readValue('publisherRise') },
         { label: 'Cadera', value: readValue('publisherHip') },
         { label: 'Largo', value: readValue('publisherLength') },
         { label: 'Bota', value: readValue('publisherBoot') },
         { label: 'Sisa', value: readValue('publisherSisa') },
         { label: 'Alto', value: readValue('publisherHeight') },
         { label: 'Hombros', value: readValue('publisherShoulders') }
-      ] : []
+      ]) : []
     };
   }
 
@@ -716,7 +741,7 @@ export function initGarmentPublisher({ showToast }) {
       }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
     } else if (!items.length && !postText.dataset.userEdited) postText.value = '';
   }
-  ['publisherCategory','publisherGarmentName','publisherBrand','publisherSize','publisherPrice','publisherObservations','publisherWaist','publisherRise','publisherHip','publisherLength','publisherBoot','publisherSisa','publisherHeight','publisherShoulders'].forEach(function(id) {
+  ['publisherCategory','publisherGarmentName','publisherBrand','publisherSize','publisherPrice','publisherObservations','publisherWaist','publisherRise','publisherHip','publisherLength','publisherBoot','publisherSisa','publisherHeight','publisherShoulders','publisherSole'].forEach(function(id) {
     const field = document.getElementById(id);
     if (field) {
       const syncInterpretedOutline = function() {
@@ -812,9 +837,9 @@ export function initGarmentPublisher({ showToast }) {
       data.measurements.forEach(function(measurement) {
         if (!measurement.value) return;
         const keys = {
-          'Cintura':'waist', 'Tiro delantero':'front_rise', 'Cadera':'hip',
+          'Cintura':'waist', 'Tiro':'front_rise', 'Cadera':'hip',
           'Largo':'length', 'Bota':'boot', 'Sisa':'armhole',
-          'Alto':'height', 'Hombros':'shoulders'
+          'Alto':'height', 'Hombros':'shoulders', 'Suela':'sole'
         };
         measurements[keys[measurement.label] || measurement.label] = measurement.value;
       });

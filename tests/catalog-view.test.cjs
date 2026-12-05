@@ -109,7 +109,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /publisher\/entry\.js\?v=14/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
   assert.match(entry, /catalog-view\.js\?v=15/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=30/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=31/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -162,7 +162,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=30/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=31/);
 });
 
 

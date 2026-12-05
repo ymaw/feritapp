@@ -37,9 +37,12 @@ assert.match(script, /catalog:'Prendas'/);
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg[\s\S]*?view:'catalog'\}/);
 assert.doesNotMatch(script, /publisher:\{label:'Publicador'/);
 assert.match(script, /viewCatalog/);
-assert.match(moduleSource, /MEASUREMENT_CATEGORIES = new Set\(\['pantalones', 'capris', 'polleras', 'vestidos'\]\)/);
+assert.match(moduleSource, /MEASUREMENT_CATEGORIES = new Set\(\['pantalones', 'capris', 'polleras', 'vestidos', 'zapatos', 'zapatillas'\]\)/);
 assert.match(moduleSource, /dictationRequestsMeasurements \|\| MEASUREMENT_CATEGORIES/);
 assert.match(moduleSource, /categoryCanBeReplaced/);
+assert.match(moduleSource, /categorySearch\.focus\(\{ preventScroll: true \}\)/);
+assert.match(moduleSource, /window\.addEventListener\('resize', positionPublisherCategoryMenu\)/);
+assert.match(moduleSource, /window\.addEventListener\('scroll', positionPublisherCategoryMenu, true\)/);
 assert.match(moduleSource, /updateCategoryTemplate\(\);[\s\S]*?const fields = \[/);
 assert.match(moduleSource, /dictationRequestsMeasurements = false/);
 assert.match(html, /<option value="">Seleccioná una categoría<\/option>/);
@@ -183,6 +186,13 @@ assert.match(parserSource, /medidas\?/);
 
 assert.match(parserSource, /capitalizeFirstWord/);
 assert.match(html, /id="publisherMeasurementsDisclosure"/);
+assert.match(html, /id="publisherSole"/);
+assert.match(html, /<option>Zapatos<\/option>/);
+assert.match(parserSource, /vestid\(\?:o\|os\|ito\|itos\|ita\|itas\)/);
+assert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);
+assert.match(parserSource, /suela/);
+assert.match(moduleSource, /label: 'Tiro'/);
+assert.match(css, /max-height:220px/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Datos de la prenda/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Vista Previa/);
 assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
@@ -197,7 +207,7 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=30/);
+assert.match(html, /facebook-garment-publisher\.css\?v=31/);
 
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
