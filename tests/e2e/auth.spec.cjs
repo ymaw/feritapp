@@ -375,6 +375,23 @@ test('an unauthenticated visitor cannot access the application shell', async ({ 
   await expect(page.locator('#viewDashboard')).toBeHidden();
 });
 
+test('remembering the session disables the 30-minute idle sign-out on this device', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    localStorage.setItem('feritapp-remember-session', '1');
+    localStorage.setItem('feritapp-last-activity:qa-session-user', String(Date.now() - (45 * 60 * 1000)));
+  });
+  await openAppWithPersistedSession(page);
+
+  await expect(page.locator('#appRoot')).toBeVisible();
+  await expect(page.locator('#rememberSession')).toBeChecked();
+  await page.clock.fastForward(45 * 60 * 1000);
+  await expect(page.locator('#appRoot')).toBeVisible();
+  await expect(page.locator('#authGate')).toBeHidden();
+  const signOutCalls = await page.evaluate(() => window.__authMockCalls.filter(call => call.method === 'signOut'));
+  expect(signOutCalls).toHaveLength(0);
+});
+
 test('30 minutes without activity signs out and returns to the login gate', async ({ page }) => {
   await page.clock.install();
   await openAppWithPersistedSession(page);
