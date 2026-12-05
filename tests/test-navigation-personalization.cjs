@@ -8,6 +8,7 @@ const navCss = fs.readFileSync(path.join(root, 'css/navigation-personalization.c
 const notesCss = fs.readFileSync(path.join(root, 'css/notes.css'), 'utf8');
 const migration = fs.readFileSync(path.join(root, 'supabase/migrations/20261114011000_add_navigation_preferences.sql'), 'utf8');
 const optionalHomeMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261115010000_allow_optional_home_navigation.sql'), 'utf8');
+const catalogNavigationMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261205120000_allow_catalog_navigation_slot.sql'), 'utf8');
 const noteLabelsMigration = fs.readFileSync(path.join(root, 'supabase/migrations/20261115011000_add_note_labels.sql'), 'utf8');
 const nav = html.match(/<nav aria-label="Navegación principal" class="bottom-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0] || '';
 assert.equal((nav.match(/class="nav-item(?: active)?"/g) || []).length, 4, 'Mobile navigation must expose exactly four configurable slots');
@@ -58,4 +59,10 @@ assert.ok(!resetHandler.includes('navigationSlots ='), 'Reset must not change ac
 const noteDeleteHandler = script.match(/root\.querySelectorAll\('\[data-note-delete\]'\)[\s\S]*?btn\.addEventListener\('click',async function\(\)\{([\s\S]*?)\n      \}\);/)?.[1] || '';
 assert.ok(noteDeleteHandler.includes('try{') && noteDeleteHandler.includes('catch(error)') && noteDeleteHandler.includes('finally{'), 'Note deletion must recover from rejected requests and always release the button');
 assert.ok(noteDeleteHandler.includes('if(btn.isConnected) btn.disabled = false'), 'Failed note deletion must leave its action available for retry');
-console.log('OK navigation and Notes labels: optional Home, four customizable slots, focused More menu, reusable labels and filters.');
+assert.match(html,/class="navigation-slot-trigger"/);
+assert.match(css,/\\.navigation-slot-options/);
+assert.match(script,/function setNavigationSlotValue\\(index,key\\)/);
+assert.match(script,/missingNavigationColumn/);
+assert.match(script,/outdatedNavigationConstraint/);
+assert.match(script,/role="option"/);
+console.log('OK navigation and Notes labels: custom themed selectors, catalog slot migration, optional Home, four unique slots and reusable labels.');
