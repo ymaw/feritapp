@@ -288,7 +288,6 @@ document.addEventListener('DOMContentLoaded', function(){
   let lastActivityAt = Date.now();
   let lastActivityPersistedAt = 0;
   let idleStorageKey = null;
-  let rememberSessionEnabled = readRememberSessionPreference();
 
   function scheduleIdleTimeout(){
     if(!entered || rememberSessionEnabled){
