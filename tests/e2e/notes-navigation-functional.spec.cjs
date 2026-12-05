@@ -219,8 +219,10 @@ test('navigation preferences persist and reset only applies after saving', async
   await openIsolatedApp(page);
   await openNavigationSettings(page);
 
-  await page.locator('#navigationSlot1').selectOption('sales');
-  await page.locator('#navigationSlot2').selectOption('ranking');
+  await page.locator('#navigationSlot1Trigger').click();
+  await page.locator('#navigationSlot1Options [data-value="sales"]').click();
+  await page.locator('#navigationSlot2Trigger').click();
+  await page.locator('#navigationSlot2Options [data-value="ranking"]').click();
   await page.locator('#saveNavigationBtn').click();
   await expect(page.locator('#bottomNav [data-nav-slot="1"]')).toHaveAttribute('data-nav-key', 'sales');
   await expect(page.locator('#bottomNav [data-nav-slot="2"]')).toHaveAttribute('data-nav-key', 'ranking');
@@ -247,7 +249,7 @@ test('navigation preferences persist and reset only applies after saving', async
 
   await openNavigationSettings(page);
   await page.locator('#resetNavigationBtn').click();
-  await expect(page.locator('#navigationSlot2')).toHaveValue('sales');
+  await expect(page.locator('#navigationSlot2Trigger')).toHaveAttribute('data-value', 'sales');
   await expect(page.locator('#bottomNav [data-nav-slot="2"]')).toHaveAttribute('data-nav-key', 'ranking');
   await page.locator('#saveNavigationBtn').click();
   await expect(page.locator('#bottomNav [data-nav-slot="2"]')).toHaveAttribute('data-nav-key', 'sales');
