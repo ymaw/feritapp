@@ -26,3 +26,5 @@ header .header-home-link:focus-visible{outline:3px solid var(--primary-soft);out
 .navigation-slot-option.is-selected .navigation-slot-option-check{visibility:visible;}
 [data-theme="dark"] .navigation-slot-options{box-shadow:0 16px 38px rgba(0,0,0,.42);}
 @media(max-width:520px){.navigation-slot-trigger{min-height:46px;font-size:13px;}.navigation-slot-options{max-height:min(250px,42vh);}}
+
+.navigation-slot-field:has(.navigation-select-wrap.is-open){z-index:10;}
