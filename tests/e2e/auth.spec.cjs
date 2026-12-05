@@ -12,6 +12,9 @@ async function openUnauthenticatedApp(page) {
           signInWithPassword: async credentials => {
             window.__authMockCalls.push({ method: 'signInWithPassword', email: credentials.email });
             if(window.__authMockReject === 'login') throw new Error('network unavailable');
+            if(window.__authMockLoginSuccess){
+              return { error: null, data: { user: { id: 'remember-user', email: credentials.email } } };
+            }
             return { error: { message: 'mock invalid credentials' } };
           },
           signUp: async credentials => {
@@ -152,6 +155,7 @@ async function openAppWithPersistedSession(page) {
 
 test('login rejects invalid email without contacting authentication service', async ({ page }) => {
   await openUnauthenticatedApp(page);
+  await expect(page.locator('#rememberSession')).not.toBeChecked();
   await page.locator('#gateEmail').fill('correo-invalido');
   await page.locator('#gatePin').fill('Clave123!');
   await page.locator('#loginBtn').click();
@@ -373,6 +377,23 @@ test('an unauthenticated visitor cannot access the application shell', async ({ 
   await expect(page.locator('#authGate')).toBeVisible();
   await expect(page.locator('#appRoot')).toBeHidden();
   await expect(page.locator('#viewDashboard')).toBeHidden();
+});
+
+test('remembering the session disables the 30-minute idle sign-out on this device', async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    localStorage.setItem('feritapp-remember-session', '1');
+    localStorage.setItem('feritapp-last-activity:qa-session-user', String(Date.now() - (45 * 60 * 1000)));
+  });
+  await openAppWithPersistedSession(page);
+
+  await expect(page.locator('#appRoot')).toBeVisible();
+  await expect(page.locator('#rememberSession')).toBeChecked();
+  await page.clock.fastForward(45 * 60 * 1000);
+  await expect(page.locator('#appRoot')).toBeVisible();
+  await expect(page.locator('#authGate')).toBeHidden();
+  const signOutCalls = await page.evaluate(() => window.__authMockCalls.filter(call => call.method === 'signOut'));
+  expect(signOutCalls).toHaveLength(0);
 });
 
 test('30 minutes without activity signs out and returns to the login gate', async ({ page }) => {

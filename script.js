@@ -75,6 +75,22 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const loginBtn = document.getElementById('loginBtn');
   const signupBtn = document.getElementById('signupBtn');
+  const rememberSessionCheckbox = document.getElementById('rememberSession');
+  const REMEMBER_SESSION_KEY = 'feritapp-remember-session';
+  function readRememberSessionPreference(){
+    try{ return localStorage.getItem(REMEMBER_SESSION_KEY) === '1'; }catch(error){ return false; }
+  }
+  function saveRememberSessionPreference(enabled){
+    try{ localStorage.setItem(REMEMBER_SESSION_KEY, enabled ? '1' : '0'); }catch(error){
+      console.warn('No se pudo guardar la preferencia de sesión en este dispositivo:', error);
+    }
+  }
+  let rememberSessionForLogin = readRememberSessionPreference();
+  let rememberSessionEnabled = rememberSessionForLogin;
+  rememberSessionCheckbox.checked = rememberSessionForLogin;
+  rememberSessionCheckbox.addEventListener('change', function(){
+    rememberSessionForLogin = rememberSessionCheckbox.checked;
+  });
 
   loginBtn.addEventListener('click', async function(){
     let email = document.getElementById('gateEmail').value.trim().toLowerCase();
@@ -84,6 +100,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!pin){ showGateError('Ingresá tu contraseña.'); return; }
     if(!SUPABASE_READY){ showGateError('Todavía no se configuró Supabase (faltan la URL y la clave del proyecto en script.js).'); return; }
 
+    rememberSessionForLogin = rememberSessionCheckbox.checked;
     loginBtn.disabled = true; signupBtn.disabled = true;
 
     let loginRes;
@@ -273,14 +290,18 @@ document.addEventListener('DOMContentLoaded', function(){
   let idleStorageKey = null;
 
   function scheduleIdleTimeout(){
-    if(!entered) return;
+    if(!entered || rememberSessionEnabled){
+      if(idleTimer) clearTimeout(idleTimer);
+      idleTimer = null;
+      return;
+    }
     if(idleTimer) clearTimeout(idleTimer);
     const remaining = Math.max(0, IDLE_TIMEOUT_MS - (Date.now() - lastActivityAt));
     idleTimer = setTimeout(handleIdleTimeout, remaining);
   }
 
   function resetIdleTimer(){
-    if(!entered) return;
+    if(!entered || rememberSessionEnabled) return;
     const now = Date.now();
     lastActivityAt = now;
     // Persistir con un pequeño intervalo evita escrituras excesivas durante
@@ -297,7 +318,7 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   async function handleIdleTimeout(){
-    if(!entered) return;
+    if(!entered || rememberSessionEnabled) return;
     try{
       if(sb){
         const result = await sb.auth.signOut();
@@ -317,7 +338,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // La actividad de otra pestaña del mismo usuario también mantiene vigente
   // la sesión local, sin extenderla por encima de los 30 minutos reales.
   window.addEventListener('storage', function(event){
-    if(!entered || !idleStorageKey || event.key !== idleStorageKey || !event.newValue) return;
+    if(!entered || rememberSessionEnabled || !idleStorageKey || event.key !== idleStorageKey || !event.newValue) return;
     const sharedActivityAt = Number(event.newValue);
     if(!Number.isFinite(sharedActivityAt) || sharedActivityAt <= lastActivityAt) return;
     lastActivityAt = sharedActivityAt;
@@ -332,7 +353,7 @@ document.addEventListener('DOMContentLoaded', function(){
   // el temporizador puede pausarse. Al volver a primer plano, chequeamos
   // el tiempo real transcurrido en vez de confiar ciegamente en el timer.
   document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState !== 'visible' || !entered) return;
+    if(document.visibilityState !== 'visible' || !entered || rememberSessionEnabled) return;
     if(Date.now() - lastActivityAt >= IDLE_TIMEOUT_MS){
       handleIdleTimeout();
     }else{
@@ -663,6 +684,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function enterApp(user, freshAuthentication){
     if(entered) return;
+    rememberSessionEnabled = freshAuthentication ? rememberSessionForLogin : readRememberSessionPreference();
+    if(freshAuthentication) saveRememberSessionPreference(rememberSessionEnabled);
     idleStorageKey = IDLE_ACTIVITY_KEY_PREFIX + (user.id || user.email || 'current');
     let storedActivityAt = 0;
     try{
@@ -671,7 +694,7 @@ document.addEventListener('DOMContentLoaded', function(){
       console.warn('No se pudo leer la actividad de sesión:', error);
     }
 
-    if(!freshAuthentication && storedActivityAt > 0 && Date.now() - storedActivityAt >= IDLE_TIMEOUT_MS){
+    if(!rememberSessionEnabled && !freshAuthentication && storedActivityAt > 0 && Date.now() - storedActivityAt >= IDLE_TIMEOUT_MS){
       showGateError('Tu sesión expiró por inactividad. Iniciá sesión nuevamente.');
       if(sb){
         sb.auth.signOut().then(function(result){

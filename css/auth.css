@@ -292,3 +292,48 @@
     padding-left: 24px !important;
   }
 }
+
+
+/* Preferencia local para conservar la sesión en este dispositivo. */
+#authGate .remember-session-row{
+  margin:4px 0 2px;
+}
+#authGate .remember-session-label{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  margin:0;
+  padding:12px 13px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface-2);
+  cursor:pointer;
+}
+#authGate .remember-session-label input{
+  flex:0 0 auto;
+  width:18px;
+  height:18px;
+  min-height:18px;
+  margin:2px 0 0;
+  accent-color:var(--primary);
+}
+#authGate .remember-session-label span{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+#authGate .remember-session-label strong{
+  color:var(--text);
+  font-size:calc(13px * var(--font-scale,1));
+  font-weight:650;
+}
+#authGate .remember-session-label small{
+  color:var(--text-muted);
+  font-size:calc(11px * var(--font-scale,1));
+  font-weight:400;
+  line-height:1.45;
+}
+#authGate .remember-session-label:focus-within{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(var(--primary-rgb),.10);
+}
