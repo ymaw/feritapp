@@ -314,3 +314,13 @@ test('expanded Stock cards use compact mobile layout and wider desktop layout wi
   assert.match(view, /content\.append\(commercial, actions\)/);
 });
 
+
+
+test('Stock action buttons stay compact in three columns on mobile and desktop', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  const index = read('index.html');
+  assert.match(css, /\.catalog-item-actions\s*\{[\s\S]*?display:\s*grid\s*!important[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)\s*!important/);
+  assert.match(css, /\.catalog-item-actions button\s*\{[\s\S]*?min-height:\s*38px\s*!important[\s\S]*?height:\s*auto\s*!important[\s\S]*?padding:\s*7px 5px\s*!important/);
+  assert.match(css, /@media\s*\(max-width:\s*380px\)[\s\S]*?min-height:\s*36px\s*!important/);
+  assert.match(index, /facebook-garment-publisher\.css\?v=33/);
+});
