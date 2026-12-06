@@ -144,10 +144,20 @@ function initFeri() {
 
   function positionTourCard() {
     const card = tour.querySelector('.feri-tour-card');
-    if (!card || !highlighted || window.innerWidth > 600) return;
+    if (!card || !highlighted) return;
+    if (window.innerWidth > 600) {
+      card.classList.remove('feri-tour-card-top');
+      card.style.top = '';
+      card.style.bottom = '';
+      return;
+    }
     const rect = highlighted.getBoundingClientRect();
-    const preferTop = rect.top + rect.height / 2 > window.innerHeight * 0.56;
-    card.classList.toggle('feri-tour-card-top', preferTop);
+    // Keep the highlighted control unobstructed: targets in the upper half
+    // get the compact explanation above; lower targets get it below.
+    const placeAbove = rect.top < window.innerHeight * 0.5;
+    card.classList.toggle('feri-tour-card-top', placeAbove);
+    card.style.top = placeAbove ? '8px' : '';
+    card.style.bottom = placeAbove ? 'auto' : 'calc(88px + env(safe-area-inset-bottom))';
   }
 
   function endTour() {
