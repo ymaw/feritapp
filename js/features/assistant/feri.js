@@ -1,23 +1,34 @@
-const tourSteps = [
-  { view:'dashboard', title:'Tu punto de partida: Inicio', text:'Este resumen te ayuda a empezar el día: revisá la actividad y detectá qué necesita atención.', target:'#currentTicket' },
-  { view:'dashboard', title:'Lo que requiere tu atención', text:'Acá aparecen accesos a pendientes importantes. Usalos para ir directamente a lo que necesita seguimiento.', target:'#dashboardTasks' },
-  { view:'dashboard', title:'Resumen semanal', text:'Abrí esta tarjeta para consultar el resumen de ventas de la semana anterior.', target:'#weeklySummaryToggle' },
-  { view:'dashboard', title:'Historial y análisis', text:'Estas tarjetas se despliegan cuando necesitás consultar semanas anteriores, categorías y comparar períodos.', target:'.dashboard-history-section' },
-  { view:'sales', title:'Tus ventas', text:'Las tarjetas superiores resumen clientes, ventas de la semana y dinero por cobrar.', target:'.management-stat-grid' },
-  { view:'sales', title:'Buscá una operación', text:'Escribí el nombre de un cliente o artículo para encontrarlo rápidamente.', target:'#managementSearch' },
-  { view:'sales', title:'Filtrá por estado de pago', text:'Usá Todos, Pendiente de Pago o Abonado para acotar el listado.', target:'#managementFilters' },
-  { view:'sales', title:'Consultá el detalle', text:'El listado muestra las ventas y sus artículos. Para crear o editar una operación, usá las acciones de la propia sección.', target:'#currentWeekTable' },
-  { view:'deliveries', title:'Seguimiento de entregas', text:'Esta lista reúne los artículos que requieren seguimiento de entrega. Revisá cada tarjeta para consultar su información y estado.', target:'#deliveriesList' },
-  { view:'notes', title:'Creá una nota', text:'Usá Nueva nota para guardar información que quieras recordar. Podés asociarla opcionalmente a un cliente.', target:'#newNoteBtn' },
-  { view:'notes', title:'Encontrá una nota', text:'Buscá por texto y usá los filtros de tipo e importancia para ordenar lo que guardaste.', target:'#notesSearch' },
-  { view:'notes', title:'Tus notas guardadas', text:'En esta lista consultás las notas y podés volver a abrirlas para revisar o editar sus detalles.', target:'#notesList' },
-  { view:'catalog', title:'Creá una prenda', text:'Nueva prenda permite incorporar un artículo al inventario y completar sus datos.', target:'#catalogNewItemBtn' },
-  { view:'catalog', title:'Organizá tu inventario', text:'Cambiá entre Publicador, Stock y Archivadas según la tarea que quieras realizar.', target:'.catalog-tabs' },
-  { view:'catalog', title:'Consultá tus prendas', text:'En Stock encontrás las prendas guardadas. Abrí cada una para consultar sus datos y acciones disponibles.', target:'#catalogItems' },
-  { view:'settings', title:'Personalizá FeritApp', text:'Desde Personalización elegís los accesos que aparecen en tu navegación.', target:'[data-settings="personalization"]' },
-  { view:'settings', title:'Cuenta y experiencia', text:'Mi Perfil, Apariencia y Notificaciones agrupan tus preferencias personales y avisos.', target:'.settings-menu-list' },
-  { view:'settings', title:'Ventas, comprobantes y datos', text:'Configurá tu semana, el mensaje de los comprobantes y la copia de seguridad. La Zona crítica contiene acciones permanentes: revisalas con cuidado.', target:'.settings-group-label:last-of-type' }
-];
+const tourGuides = {
+  dashboard:{title:'Conocé Inicio',steps:[
+    {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',mode:'card'},
+    {title:'Lo que requiere atención',text:'Acá aparecen avisos y accesos a tareas pendientes para ir directamente a lo que necesita seguimiento.',target:'#dashboardTasks',mode:'card'},
+    {title:'Más información',text:'Las tarjetas desplegables permiten consultar el historial y comparar períodos.',target:'.dashboard-history-section',mode:'card'}
+  ]},
+  sales:{title:'Aprendé a usar Ventas',steps:[
+    {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',mode:'group'},
+    {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',mode:'card'},
+    {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',mode:'group'}
+  ]},
+  deliveries:{title:'Aprendé a usar Entregas',steps:[
+    {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',mode:'group'},
+    {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',mode:'group'}
+  ]},
+  notes:{title:'Aprendé a usar Notas',steps:[
+    {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',mode:'card'},
+    {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',mode:'card'},
+    {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',mode:'group'}
+  ]},
+  catalog:{title:'Aprendé a usar Prendas',steps:[
+    {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',mode:'card'},
+    {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',mode:'group'},
+    {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',mode:'group'}
+  ]},
+  settings:{title:'Aprendé a usar Configuración',steps:[
+    {title:'Personalizá tus accesos',text:'Desde Personalización elegís qué accesos aparecen en la navegación.',target:'[data-settings="personalization"]',mode:'card'},
+    {title:'Ajustá tu experiencia',text:'Mi Perfil, Apariencia y Notificaciones agrupan preferencias personales y avisos.',target:'.settings-menu-list',mode:'group'},
+    {title:'Configurá tu negocio',text:'Revisá semana, comprobantes y copias de seguridad. Las acciones de Zona crítica son permanentes.',target:'.settings-group-label:last-of-type',mode:'card'}
+  ]}
+}
 
 const helpTopics = [
   { keys:['venta','vender','registrar','cargar'], answer:'En Ventas podés consultar tus operaciones, buscar por cliente o artículo y filtrar por estado de pago. Para registrar una nueva venta, usá el botón + fijo en la navegación; completá comprador, artículos, precio y estado del pago, y después guardá.', view:'sales', action:'Ir a Ventas' },
@@ -81,7 +92,7 @@ function initFeri() {
       <div class="feri-tour-top"><span class="feri-tour-kicker">APRENDÉ A USAR FERITAPP</span><button type="button" class="feri-tour-close" aria-label="Cerrar recorrido">×</button></div>
       <div class="feri-tour-progress" id="feriTourProgress"></div>
       <h2 id="feriTourTitle"></h2><p id="feriTourText"></p>
-      <div class="feri-tour-actions"><button type="button" class="feri-tour-skip">Salir</button><div><button type="button" class="feri-tour-back" disabled>Atrás</button><button type="button" class="feri-tour-next">Siguiente</button></div></div>
+      <div class="feri-tour-actions"><button type="button" class="feri-tour-skip">Salir</button><div><button type="button" class="feri-tour-back" disabled aria-label="Paso anterior" title="Paso anterior">←</button><button type="button" class="feri-tour-next" aria-label="Paso siguiente" title="Paso siguiente">→</button></div></div>
     </section>`;
 
   root.append(launcher, panel, tour);
@@ -89,6 +100,7 @@ function initFeri() {
   const messages = panel.querySelector('#feriMessages');
   const input = panel.querySelector('#feriInput');
   let tourIndex = 0;
+  let activeTour = tourGuides.dashboard;
   let tourActive = false;
   let highlighted = null;
 
@@ -112,7 +124,8 @@ function initFeri() {
     messages.scrollTop = messages.scrollHeight;
   }
 
-  function startTour() {
+  function startTour(view = "dashboard") {
+    activeTour = tourGuides[view] || tourGuides.dashboard;
     panel.hidden = true;
     tourIndex = 0;
     tourActive = true;
@@ -121,22 +134,29 @@ function initFeri() {
   }
 
   function renderTourStep() {
-    const step = tourSteps[tourIndex];
+    const step = activeTour.steps[tourIndex];
     if (!step) return endTour();
     navigate(step.view);
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     const reveal = () => {
       const section = document.querySelector(step.target);
-      highlighted = section && section.getClientRects().length ? section : document.querySelector('#view' + step.view.charAt(0).toUpperCase() + step.view.slice(1));
+      highlighted = section && section.getClientRects().length ? section : null;
+      if (highlighted && step.mode === 'card') {
+        const card = highlighted.closest('.dashboard-card,.summary-card,.stat-card,.management-stat-card,.note-card,.catalog-item-card,.delivery-card,article');
+        if (card && card.getClientRects().length) highlighted = card;
+      }
       if (highlighted) {
         highlighted.classList.add('feri-tour-highlight');
         highlighted.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      } else {
+        tour.querySelector('#feriTourText').textContent = step.text + ' (No se encontró este elemento en esta vista; podés continuar.)';
       }
       tour.querySelector('#feriTourTitle').textContent = step.title;
       tour.querySelector('#feriTourText').textContent = step.text;
-      tour.querySelector('#feriTourProgress').textContent = `Paso ${tourIndex + 1} de ${tourSteps.length}`;
+      tour.querySelector('#feriTourProgress').textContent = `${activeTour.title} · ${tourIndex + 1}/${activeTour.steps.length}`;
       tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
-      tour.querySelector('.feri-tour-next').textContent = tourIndex === tourSteps.length - 1 ? 'Finalizar' : 'Siguiente';
+      tour.querySelector('.feri-tour-next').textContent = tourIndex === activeTour.steps.length - 1 ? '✓' : '→';
+      tour.querySelector('.feri-tour-next').setAttribute('aria-label', tourIndex === activeTour.steps.length - 1 ? 'Finalizar recorrido' : 'Paso siguiente');
       positionTourCard();
     };
     window.setTimeout(reveal, 90);
@@ -201,7 +221,7 @@ function initFeri() {
     if (tourIndex > 0) { tourIndex -= 1; renderTourStep(); }
   });
   tour.querySelector('.feri-tour-next').addEventListener('click', () => {
-    if (tourIndex >= tourSteps.length - 1) endTour();
+    if (tourIndex >= activeTour.steps.length - 1) endTour();
     else { tourIndex += 1; renderTourStep(); }
   });
   tour.querySelectorAll('.feri-tour-close, .feri-tour-skip, .feri-tour-backdrop').forEach(el => el.addEventListener('click', endTour));
