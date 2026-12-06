@@ -20,3 +20,21 @@
   .feri-tour-back,.feri-tour-next{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){.feri-tour-highlight{transition:none}}
+
+
+/* Chat de Feri: contraste explícito y área de conversación desplazable. */
+.feri-panel{height:min(590px,calc(100dvh - 180px));min-height:300px}
+.feri-messages{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.feri-message{box-sizing:border-box;flex:0 0 auto;width:fit-content;max-width:min(92%,34rem);font-size:14px;line-height:1.6;overflow-wrap:anywhere;word-break:normal}
+.feri-message-assistant{background:var(--surface-2,#f3f0ff);color:var(--text,#1e1b2e);border:1px solid var(--border,#e2e8f0)}
+.feri-message-user{background:var(--primary,#7c3aed);color:#fff;border:1px solid var(--primary,#7c3aed)}
+.feri-inline-action{color:inherit}
+.feri-composer{flex:0 0 auto;background:var(--surface,#fff)}
+.feri-composer input{color:var(--text,#1e1b2e);background:var(--surface-2,#f3f0ff)}
+.feri-composer input::placeholder{color:var(--text-muted,#64748b);opacity:1}
+.feri-composer button{flex:0 0 auto}
+@media(max-width:600px){
+  .feri-panel{height:min(68dvh,560px);min-height:300px;max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))}
+  .feri-messages{padding:14px}
+  .feri-message{max-width:94%;font-size:14px}
+}
