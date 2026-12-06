@@ -31,7 +31,7 @@ const helpTopics = [
 ];
 
 function normalize(value) {
-  return String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();
+  return String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
 
 function initFeri() {
