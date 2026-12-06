@@ -193,8 +193,19 @@ function initFeri() {
     addMessage(raw, 'user');
     const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
     if (topic?.tour) {
-      addMessage(topic.answer);
-      startTour();
+      addMessage('Elegí una sección para hacer un recorrido breve:');
+      const choices = document.createElement('div');
+      choices.className = 'feri-tour-choices';
+      const labels = {dashboard:'Inicio',sales:'Ventas',deliveries:'Entregas',notes:'Notas',catalog:'Prendas',settings:'Configuración'};
+      Object.entries(tourGuides).forEach(([view]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = labels[view];
+        button.addEventListener('click', () => startTour(view));
+        choices.append(button);
+      });
+      messages.append(choices);
+      messages.scrollTop = messages.scrollHeight;
       return;
     }
     if (topic) {
