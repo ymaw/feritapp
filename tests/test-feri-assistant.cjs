@@ -22,11 +22,11 @@ assert.match(js, /mode:'group'/);
 assert.match(js, /Elegí una sección para hacer un recorrido breve/);
 assert.match(js, /positionTourCard/);
 assert.match(js, /rect.top < window.innerHeight \\* 0.5/);
-assert.match(js, /managementFilters/);
-assert.match(js, /notesSearch/);
-assert.match(js, /catalog-tabs/);
+assert.match(js, /target:'#managementSearch'/);
+assert.match(js, /target:'#notesSearch'/);
+assert.match(js, /target:'.catalog-tabs'/);
 for (const view of ['dashboard', 'sales', 'deliveries', 'notes', 'catalog', 'settings']) {
-  assert.match(js, new RegExp(`view\\s*:\\s*'${view}'`), `Feri debe incluir el recorrido de ${view}`);
+  assert.match(js, new RegExp(`${view}:\\s*\\{view:'${view}'`), `Feri debe incluir el recorrido de ${view}`);
 }
 for (const topic of ['venta', 'entrega', 'nota', 'prenda', 'configuracion']) {
   assert.ok(js.includes(`'${topic}'`), `Feri debe reconocer consultas sobre ${topic}`);
