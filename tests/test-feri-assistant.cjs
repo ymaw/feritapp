@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.ok(html.includes('css/feri-assistant.css?v=6'));
+assert.ok(html.includes('css/feri-assistant.css?v=7'));
 assert.ok(html.includes('js/features/assistant/feri.js?v=1'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /APRENDÉ A USAR FERITAPP/);
@@ -35,7 +35,7 @@ assert.match(css, /feri-tour-highlight/);
 assert.ok(css.includes('max-height:calc(100dvh'));
 assert.ok(css.includes('height:min(46dvh,390px)'));
 assert.ok(css.includes('max-height:min(34dvh,260px)'));
-assert.ok(css.includes('max-height:148px'));
+assert.ok(css.includes('max-height:min(190px,32dvh)'));\nassert.ok(css.includes('min-height:164px'));\nassert.ok(css.includes('flex:0 0 auto'));\nassert.ok(css.includes('white-space:nowrap'));
 assert.ok(css.includes('.feri-message-assistant{background:var(--surface-2'));
 assert.ok(css.includes('color:var(--text,#1e1b2e)'));
 assert.ok(css.includes('.feri-messages{min-height:0;flex:1 1 auto;overflow-y:auto'));
