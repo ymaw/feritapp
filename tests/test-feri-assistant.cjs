@@ -7,10 +7,13 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.match(html, /css\/feri-assistant\.css\?v=1/);
-assert.match(html, /js\/features\/assistant\/feri\.js\?v=1/);
+assert.match(html, /css\\/feri-assistant\\.css\\?v=2/);
+assert.match(html, /js\\/features\\/assistant\\/feri\\.js\\?v=1/);
 assert.match(js, /Hola, soy Feri/);
-assert.match(js, /RECORRIDO GUIADO/);\nassert.match(js, /feri-tour-back/);\nassert.match(js, /Atrás/);\nassert.match(js, /tourIndex > 0/);
+assert.match(js, /RECORRIDO GUIADO/);
+assert.match(js, /feri-tour-back/);
+assert.match(js, /Atrás/);
+assert.match(js, /tourIndex > 0/);
 for (const view of ['dashboard', 'sales', 'deliveries', 'notes', 'catalog', 'settings']) {
   assert.ok(js.includes(`view: '${view}'`), `Feri debe incluir el recorrido de ${view}`);
 }
@@ -20,6 +23,9 @@ for (const topic of ['venta', 'entrega', 'nota', 'prenda', 'configuracion']) {
 assert.match(js, /feritapp:navigate/);
 assert.match(js, /maxlength="300"/);
 assert.match(css, /prefers-reduced-motion/);
-assert.match(css, /max-width:600px/);\nassert.match(css, /--primary-rgb/);\nassert.match(css, /feri-tour-highlight/);\nassert.match(css, /max-height:calc\\(100dvh/);
-assert.doesNotMatch(js, /supabase\.from\s*\(/, 'La primera etapa no debe consultar datos del negocio');
+assert.match(css, /max-width:600px/);
+assert.match(css, /--primary-rgb/);
+assert.match(css, /feri-tour-highlight/);
+assert.match(css, /max-height:calc\\(100dvh/);
+assert.doesNotMatch(js, /supabase\\.from\\s*\\(/, 'La primera etapa no debe consultar datos del negocio');
 console.log('Feri assistant foundation: OK');
