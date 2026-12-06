@@ -107,3 +107,32 @@
   outline-offset:4px;
   box-shadow:0 0 0 8px rgba(124,58,237,.2),0 0 24px rgba(124,58,237,.25);
 }
+
+
+/* Mobile tour placement: the explanation stays opposite the highlighted target. */
+@media(max-width:600px){
+  .feri-tour-card{
+    right:10px;
+    left:10px;
+    width:auto;
+    max-height:148px;
+    padding:9px 12px;
+    border-radius:13px;
+    overflow:hidden;
+    box-shadow:0 8px 28px rgba(0,0,0,.38);
+  }
+  .feri-tour-card.feri-tour-card-top{
+    top:8px;
+    bottom:auto;
+  }
+  .feri-tour-top{min-height:20px}
+  .feri-tour-kicker{font-size:8px;letter-spacing:.1em}
+  .feri-tour-close{font-size:19px}
+  .feri-tour-progress{margin-top:3px;font-size:9px}
+  .feri-tour-card h2{margin:3px 0;font-size:13px;line-height:1.2}
+  .feri-tour-card p{margin:0 0 5px;font-size:11px;line-height:1.25}
+  .feri-tour-actions{gap:4px;padding-top:5px}
+  .feri-tour-actions>div{flex:1;gap:5px}
+  .feri-tour-skip{padding:5px 7px;font-size:11px}
+  .feri-tour-back,.feri-tour-next{min-height:32px;padding:5px 8px;font-size:11px}
+}
