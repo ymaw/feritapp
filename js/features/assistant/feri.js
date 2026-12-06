@@ -1,7 +1,7 @@
 const tourSteps = [
   { view: 'dashboard', title: 'Tu punto de partida: Inicio', text: 'Acá encontrás el resumen de tu semana, las tareas que requieren atención y los accesos principales.', target: '#viewDashboard' },
   { view: 'sales', title: 'Registrá y consultá Ventas', text: 'Cargá ventas, consultá artículos y revisá el estado de pago de cada operación.', target: '#viewSales' },
-  { view: 'deliveries', title: 'Organizá las Entregas', text: 'SeguÍ qué artículos están por entregar y cuáles ya fueron retirados.', target: '#viewDeliveries' },
+  { view: 'deliveries', title: 'Organizá las Entregas', text: 'Seguí qué artículos están por entregar y cuáles ya fueron retirados.', target: '#viewDeliveries' },
   { view: 'notes', title: 'No pierdas nada de vista', text: 'Usá Notas para guardar recordatorios, pendientes e información importante.', target: '#viewNotes' },
   { view: 'catalog', title: 'Tu catálogo de Prendas', text: 'Consultá y administrá las prendas vinculadas a tu actividad.', target: '#viewCatalog' },
   { view: 'settings', title: 'Adaptá FeritApp a tu forma de trabajar', text: 'Desde Configuración podés ajustar tu perfil, apariencia, notificaciones y accesos.', target: '#viewSettings' }
