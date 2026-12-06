@@ -7,8 +7,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.match(html, /css\\/feri-assistant\\.css\\?v=2/);
-assert.match(html, /js\\/features\\/assistant\\/feri\\.js\\?v=1/);
+assert.ok(html.includes('css/feri-assistant.css?v=2'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=1'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /RECORRIDO GUIADO/);
 assert.match(js, /feri-tour-back/);
