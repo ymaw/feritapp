@@ -26,6 +26,6 @@ assert.match(css, /prefers-reduced-motion/);
 assert.match(css, /max-width:600px/);
 assert.match(css, /--primary-rgb/);
 assert.match(css, /feri-tour-highlight/);
-assert.match(css, /max-height:calc\\(100dvh/);
-assert.doesNotMatch(js, /supabase\\.from\\s*\\(/, 'La primera etapa no debe consultar datos del negocio');
+assert.ok(css.includes('max-height:calc(100dvh'));
+assert.ok(!js.includes('supabase.from('), 'La primera etapa no debe consultar datos del negocio');
 console.log('Feri assistant foundation: OK');
