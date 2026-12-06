@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.ok(html.includes('css/feri-assistant.css?v=2'));
+assert.ok(html.includes('css/feri-assistant.css?v=3'));
 assert.ok(html.includes('js/features/assistant/feri.js?v=1'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /RECORRIDO GUIADO/);
@@ -27,5 +27,8 @@ assert.match(css, /max-width:600px/);
 assert.match(css, /--primary-rgb/);
 assert.match(css, /feri-tour-highlight/);
 assert.ok(css.includes('max-height:calc(100dvh'));
+assert.ok(css.includes('.feri-message-assistant{background:var(--surface-2'));
+assert.ok(css.includes('color:var(--text,#1e1b2e)'));
+assert.ok(css.includes('.feri-messages{min-height:0;flex:1 1 auto;overflow-y:auto'));
 assert.ok(!js.includes('supabase.from('), 'La primera etapa no debe consultar datos del negocio');
 console.log('Feri assistant foundation: OK');
