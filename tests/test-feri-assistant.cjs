@@ -13,9 +13,14 @@ assert.match(js, /Hola, soy Feri/);
 assert.match(js, /APRENDÉ A USAR FERITAPP/);
 assert.match(js, /feri-tour-back/);
 assert.match(js, /Atrás/);
-assert.match(js, /tourIndex > 0/);\nassert.ok((js.match(/target:/g) || []).length >= 15, 'El recorrido debe explicar controles internos de las secciones');\nassert.match(js, /positionTourCard/);\nassert.match(js, /managementFilters/);\nassert.match(js, /notesSearch/);\nassert.match(js, /catalog-tabs/);
+assert.match(js, /tourIndex > 0/);
+assert.ok((js.match(/target:/g) || []).length >= 15, 'El recorrido debe explicar controles internos de las secciones');
+assert.match(js, /positionTourCard/);
+assert.match(js, /managementFilters/);
+assert.match(js, /notesSearch/);
+assert.match(js, /catalog-tabs/);
 for (const view of ['dashboard', 'sales', 'deliveries', 'notes', 'catalog', 'settings']) {
-  assert.match(js, new RegExp(`view\\\\s*:\\\\s*'${view}'`), `Feri debe incluir el recorrido de ${view}`);
+  assert.match(js, new RegExp(`view\\s*:\\s*'${view}'`), `Feri debe incluir el recorrido de ${view}`);
 }
 for (const topic of ['venta', 'entrega', 'nota', 'prenda', 'configuracion']) {
   assert.ok(js.includes(`'${topic}'`), `Feri debe reconocer consultas sobre ${topic}`);
@@ -26,7 +31,9 @@ assert.match(css, /prefers-reduced-motion/);
 assert.match(css, /max-width:600px/);
 assert.match(css, /--primary-rgb/);
 assert.match(css, /feri-tour-highlight/);
-assert.ok(css.includes('max-height:calc(100dvh'));\nassert.ok(css.includes('height:min(46dvh,390px)'));\nassert.ok(css.includes('max-height:min(34dvh,260px)'));
+assert.ok(css.includes('max-height:calc(100dvh'));
+assert.ok(css.includes('height:min(46dvh,390px)'));
+assert.ok(css.includes('max-height:min(34dvh,260px)'));
 assert.ok(css.includes('.feri-message-assistant{background:var(--surface-2'));
 assert.ok(css.includes('color:var(--text,#1e1b2e)'));
 assert.ok(css.includes('.feri-messages{min-height:0;flex:1 1 auto;overflow-y:auto'));
