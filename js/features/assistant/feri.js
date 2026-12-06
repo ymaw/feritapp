@@ -1,29 +1,29 @@
 const tourGuides = {
-  dashboard:{title:'Conocé Inicio',steps:[
+  dashboard:{view:'dashboard',title:'Conocé Inicio',steps:[
     {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',mode:'card'},
     {title:'Lo que requiere atención',text:'Acá aparecen avisos y accesos a tareas pendientes para ir directamente a lo que necesita seguimiento.',target:'#dashboardTasks',mode:'card'},
     {title:'Más información',text:'Las tarjetas desplegables permiten consultar el historial y comparar períodos.',target:'.dashboard-history-section',mode:'card'}
   ]},
-  sales:{title:'Aprendé a usar Ventas',steps:[
+  sales:{view:'sales',title:'Aprendé a usar Ventas',steps:[
     {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',mode:'group'},
     {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',mode:'card'},
     {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',mode:'group'}
   ]},
-  deliveries:{title:'Aprendé a usar Entregas',steps:[
+  deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',steps:[
     {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',mode:'group'},
     {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',mode:'group'}
   ]},
-  notes:{title:'Aprendé a usar Notas',steps:[
+  notes:{view:'notes',title:'Aprendé a usar Notas',steps:[
     {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',mode:'card'},
     {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',mode:'card'},
     {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',mode:'group'}
   ]},
-  catalog:{title:'Aprendé a usar Prendas',steps:[
+  catalog:{view:'catalog',title:'Aprendé a usar Prendas',steps:[
     {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',mode:'card'},
     {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',mode:'group'},
     {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',mode:'group'}
   ]},
-  settings:{title:'Aprendé a usar Configuración',steps:[
+  settings:{view:'settings',title:'Aprendé a usar Configuración',steps:[
     {title:'Personalizá tus accesos',text:'Desde Personalización elegís qué accesos aparecen en la navegación.',target:'[data-settings="personalization"]',mode:'card'},
     {title:'Ajustá tu experiencia',text:'Mi Perfil, Apariencia y Notificaciones agrupan preferencias personales y avisos.',target:'.settings-menu-list',mode:'group'},
     {title:'Configurá tu negocio',text:'Revisá semana, comprobantes y copias de seguridad. Las acciones de Zona crítica son permanentes.',target:'.settings-group-label:last-of-type',mode:'card'}
@@ -136,7 +136,7 @@ function initFeri() {
   function renderTourStep() {
     const step = activeTour.steps[tourIndex];
     if (!step) return endTour();
-    navigate(step.view);
+    navigate(activeTour.view);
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     const reveal = () => {
       const section = document.querySelector(step.target);
