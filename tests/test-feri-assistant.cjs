@@ -15,7 +15,7 @@ assert.match(js, /feri-tour-back/);
 assert.match(js, /Atrás/);
 assert.match(js, /tourIndex > 0/);\nassert.ok((js.match(/target:/g) || []).length >= 15, 'El recorrido debe explicar controles internos de las secciones');\nassert.match(js, /positionTourCard/);\nassert.match(js, /managementFilters/);\nassert.match(js, /notesSearch/);\nassert.match(js, /catalog-tabs/);
 for (const view of ['dashboard', 'sales', 'deliveries', 'notes', 'catalog', 'settings']) {
-  assert.ok(js.includes(`view: '${view}'`), `Feri debe incluir el recorrido de ${view}`);
+  assert.match(js, new RegExp(`view\\\\s*:\\\\s*'${view}'`), `Feri debe incluir el recorrido de ${view}`);
 }
 for (const topic of ['venta', 'entrega', 'nota', 'prenda', 'configuracion']) {
   assert.ok(js.includes(`'${topic}'`), `Feri debe reconocer consultas sobre ${topic}`);
