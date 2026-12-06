@@ -1,0 +1,247 @@
+const tourGuides = {
+  dashboard:{view:'dashboard',title:'Conocé Inicio',steps:[
+    {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',mode:'card'},
+    {title:'Lo que requiere atención',text:'Acá aparecen avisos y accesos a tareas pendientes para ir directamente a lo que necesita seguimiento.',target:'#dashboardTasks',mode:'card'},
+    {title:'Más información',text:'Las tarjetas desplegables permiten consultar el historial y comparar períodos.',target:'.dashboard-history-section',mode:'card'}
+  ]},
+  sales:{view:'sales',title:'Aprendé a usar Ventas',steps:[
+    {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',mode:'group'},
+    {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',mode:'card'},
+    {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',mode:'group'}
+  ]},
+  deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',steps:[
+    {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',mode:'group'},
+    {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',mode:'group'}
+  ]},
+  notes:{view:'notes',title:'Aprendé a usar Notas',steps:[
+    {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',mode:'card'},
+    {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',mode:'card'},
+    {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',mode:'group'}
+  ]},
+  catalog:{view:'catalog',title:'Aprendé a usar Prendas',steps:[
+    {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',mode:'card'},
+    {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',mode:'group'},
+    {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',mode:'group'}
+  ]},
+  settings:{view:'settings',title:'Aprendé a usar Configuración',steps:[
+    {title:'Personalizá tus accesos',text:'Desde Personalización elegís qué accesos aparecen en la navegación.',target:'[data-settings="personalization"]',mode:'card'},
+    {title:'Ajustá tu experiencia',text:'Mi Perfil, Apariencia y Notificaciones agrupan preferencias personales y avisos.',target:'.settings-menu-list',mode:'group'},
+    {title:'Configurá tu negocio',text:'Revisá semana, comprobantes y copias de seguridad. Las acciones de Zona crítica son permanentes.',target:'.settings-group-label:last-of-type',mode:'card'}
+  ]}
+}
+
+const helpTopics = [
+  { keys:['venta','vender','registrar','cargar'], answer:'En Ventas podés consultar tus operaciones, buscar por cliente o artículo y filtrar por estado de pago. Para registrar una nueva venta, usá el botón + fijo en la navegación; completá comprador, artículos, precio y estado del pago, y después guardá.', view:'sales', action:'Ir a Ventas' },
+  { keys:['entrega','retirar','retiro'], answer:'En Entregas revisás los artículos pendientes y su estado. Abrí cada elemento para consultar sus datos y usar las acciones disponibles para actualizar el seguimiento.', view:'deliveries', action:'Ir a Entregas' },
+  { keys:['nota','recordatorio','pendiente'], answer:'En Notas tocá Nueva nota. Escribí el contenido y, si querés, vinculala con un cliente, elegí un tipo y una importancia. También podés activar un recordatorio con fecha y hora. Guardá la nota para que aparezca en tu lista.', view:'notes', action:'Ir a Notas' },
+  { keys:['prenda','catalogo','catálogo','publicar','stock'], answer:'En Prendas podés trabajar con el Publicador, consultar el Stock y revisar las prendas Archivadas. Nueva prenda incorpora un artículo al inventario. En el Publicador preparás datos, medidas, fotos y una vista previa antes de compartir.', view:'catalog', action:'Ir a Prendas' },
+  { keys:['configuracion','configuración','personalizar','apariencia','tema','notificacion','notificación'], answer:'Configuración está organizada por temas: Personalización define tus accesos; Mi Perfil administra los datos de la tienda y la cuenta; Apariencia cambia tema y tamaño de letra; Notificaciones ajusta avisos; también podés configurar la semana, comprobantes y copias de seguridad.', view:'settings', action:'Ir a Configuración' },
+  { keys:['cliente','clientes'], answer:'En Ventas podés buscar clientes desde el campo de búsqueda. Para consultar su actividad, también podés abrir la sección Clientes desde el menú Más.', view:'sales', action:'Ir a Ventas' },
+  { keys:['inicio','resumen','semana'], answer:'Inicio reúne la actividad actual, las tareas que requieren atención y tarjetas desplegables con el resumen, historial y comparación de ventas.', view:'dashboard', action:'Ir a Inicio' },
+  { keys:['recorrido','tour','conocer','por donde','por dónde'], answer:'Te acompaño por las secciones y sus controles principales. En cada paso te indico qué hace el elemento resaltado.', tour:true }
+];
+
+function normalize(value) {
+  return String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function initFeri() {
+  const root = document.getElementById('appRoot');
+  if (!root || document.getElementById('feriLauncher')) return;
+
+  const launcher = document.createElement('button');
+  launcher.id = 'feriLauncher';
+  launcher.className = 'feri-launcher';
+  launcher.type = 'button';
+  launcher.setAttribute('aria-label', 'Abrir Feri, tu asistente');
+  launcher.innerHTML = '<span class="feri-launcher-mark" aria-hidden="true">f</span><span>Feri</span>';
+
+  const panel = document.createElement('section');
+  panel.id = 'feriPanel';
+  panel.className = 'feri-panel';
+  panel.hidden = true;
+  panel.setAttribute('aria-label', 'Asistente Feri');
+  panel.innerHTML = `
+    <header class="feri-panel-header">
+      <div class="feri-avatar" aria-hidden="true">f</div>
+      <div class="feri-heading"><strong>Hola, soy Feri</strong><small>Tu asistente de FeritApp</small></div>
+      <button class="feri-close" type="button" aria-label="Cerrar Feri">×</button>
+    </header>
+    <div class="feri-messages" id="feriMessages" aria-live="polite">
+      <article class="feri-message feri-message-assistant">¡Hola! Puedo explicarte cómo usar FeritApp y acompañarte paso a paso. ¿Qué necesitás hacer?</article>
+    </div>
+    <div class="feri-suggestions" id="feriSuggestions">
+      <button type="button" data-prompt="Quiero conocer FeritApp">Conocer FeritApp</button>
+      <button type="button" data-prompt="¿Cómo registro una venta?">Registrar una venta</button>
+      <button type="button" data-prompt="¿Cómo creo una nota?">Crear una nota</button>
+    </div>
+    <form class="feri-composer" id="feriForm">
+      <label class="feri-sr-only" for="feriInput">Escribile a Feri</label>
+      <input id="feriInput" type="text" maxlength="300" placeholder="Preguntale a Feri…" autocomplete="off">
+      <button type="submit" aria-label="Enviar mensaje">Enviar</button>
+    </form>
+    <p class="feri-disclaimer">Ayuda guiada. Las consultas sobre datos reales del negocio todavía no están habilitadas.</p>`;
+
+  const tour = document.createElement('div');
+  tour.id = 'feriTour';
+  tour.className = 'feri-tour';
+  tour.hidden = true;
+  tour.innerHTML = `
+    <div class="feri-tour-backdrop"></div>
+    <section class="feri-tour-card" role="dialog" aria-modal="false" aria-labelledby="feriTourTitle">
+      <div class="feri-tour-top"><span class="feri-tour-kicker">APRENDÉ A USAR FERITAPP</span><button type="button" class="feri-tour-close" aria-label="Cerrar recorrido">×</button></div>
+      <div class="feri-tour-progress" id="feriTourProgress"></div>
+      <h2 id="feriTourTitle"></h2><p id="feriTourText"></p>
+      <div class="feri-tour-actions"><button type="button" class="feri-tour-skip">Salir</button><div><button type="button" class="feri-tour-back" disabled aria-label="Paso anterior" title="Paso anterior">←</button><button type="button" class="feri-tour-next" aria-label="Paso siguiente" title="Paso siguiente">→</button></div></div>
+    </section>`;
+
+  root.append(launcher, panel, tour);
+
+  const messages = panel.querySelector('#feriMessages');
+  const input = panel.querySelector('#feriInput');
+  let tourIndex = 0;
+  let activeTour = tourGuides.dashboard;
+  let tourActive = false;
+  let highlighted = null;
+
+  function navigate(view) {
+    window.dispatchEvent(new CustomEvent('feritapp:navigate', { detail: { view } }));
+  }
+
+  function addMessage(text, kind = 'assistant', action = null) {
+    const article = document.createElement('article');
+    article.className = 'feri-message feri-message-' + kind;
+    article.textContent = text;
+    if (action) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'feri-inline-action';
+      button.textContent = action.label;
+      button.addEventListener('click', () => { navigate(action.view); panel.hidden = true; launcher.focus(); });
+      article.append(button);
+    }
+    messages.append(article);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function startTour(view = "dashboard") {
+    activeTour = tourGuides[view] || tourGuides.dashboard;
+    panel.hidden = true;
+    tourIndex = 0;
+    tourActive = true;
+    tour.hidden = false;
+    renderTourStep();
+  }
+
+  function renderTourStep() {
+    const step = activeTour.steps[tourIndex];
+    if (!step) return endTour();
+    navigate(activeTour.view);
+    if (highlighted) highlighted.classList.remove('feri-tour-highlight');
+    const reveal = () => {
+      const section = document.querySelector(step.target);
+      highlighted = section && section.getClientRects().length ? section : null;
+      if (highlighted && step.mode === 'card') {
+        const card = highlighted.closest('.card,.dashboard-card,.summary-card,.stat-card,.management-stat-card,.note-card,.catalog-item-card,.delivery-card,article');
+        if (card && card.getClientRects().length) highlighted = card;
+      }
+      if (highlighted) {
+        highlighted.classList.add('feri-tour-highlight');
+        highlighted.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      }
+      tour.querySelector('#feriTourTitle').textContent = step.title;
+      tour.querySelector('#feriTourText').textContent = highlighted ? step.text : step.text + ' (No se encontró este elemento en esta vista; podés continuar.)';
+      tour.querySelector('#feriTourProgress').textContent = `${activeTour.title} · ${tourIndex + 1}/${activeTour.steps.length}`;
+      tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
+      tour.querySelector('.feri-tour-next').textContent = tourIndex === activeTour.steps.length - 1 ? '✓' : '→';
+      tour.querySelector('.feri-tour-next').setAttribute('aria-label', tourIndex === activeTour.steps.length - 1 ? 'Finalizar recorrido' : 'Paso siguiente');
+      positionTourCard();
+    };
+    window.setTimeout(reveal, 90);
+  }
+
+  function positionTourCard() {
+    const card = tour.querySelector('.feri-tour-card');
+    if (!card || !highlighted) return;
+    if (window.innerWidth > 600) {
+      card.classList.remove('feri-tour-card-top');
+      card.style.top = '';
+      card.style.bottom = '';
+      return;
+    }
+    const rect = highlighted.getBoundingClientRect();
+    // Keep the highlighted control unobstructed: targets in the upper half
+    // get the compact explanation above; lower targets get it below.
+    const placeAbove = rect.top < window.innerHeight * 0.5;
+    card.classList.toggle('feri-tour-card-top', placeAbove);
+    card.style.top = placeAbove ? '8px' : '';
+    card.style.bottom = placeAbove ? 'auto' : 'calc(88px + env(safe-area-inset-bottom))';
+  }
+
+  function endTour() {
+    tour.hidden = true;
+    tourActive = false;
+    if (highlighted) highlighted.classList.remove('feri-tour-highlight');
+    highlighted = null;
+    launcher.focus();
+  }
+
+  function respond(raw) {
+    const question = normalize(raw);
+    addMessage(raw, 'user');
+    const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
+    if (topic?.tour) {
+      addMessage('Elegí una sección para hacer un recorrido breve:');
+      const choices = document.createElement('div');
+      choices.className = 'feri-tour-choices';
+      const labels = {dashboard:'Inicio',sales:'Ventas',deliveries:'Entregas',notes:'Notas',catalog:'Prendas',settings:'Configuración'};
+      Object.entries(tourGuides).forEach(([view]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = labels[view];
+        button.addEventListener('click', () => startTour(view));
+        choices.append(button);
+      });
+      messages.append(choices);
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+    if (topic) {
+      addMessage(topic.answer, 'assistant', { label: topic.action, view: topic.view });
+      return;
+    }
+    addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
+  }
+
+  launcher.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) input.focus();
+  });
+  panel.querySelector('.feri-close').addEventListener('click', () => { panel.hidden = true; launcher.focus(); });
+  panel.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => respond(button.dataset.prompt)));
+  panel.querySelector('#feriForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const value = input.value.trim();
+    if (!value) return;
+    input.value = '';
+    respond(value);
+  });
+  tour.querySelector('.feri-tour-back').addEventListener('click', () => {
+    if (tourIndex > 0) { tourIndex -= 1; renderTourStep(); }
+  });
+  tour.querySelector('.feri-tour-next').addEventListener('click', () => {
+    if (tourIndex >= activeTour.steps.length - 1) endTour();
+    else { tourIndex += 1; renderTourStep(); }
+  });
+  tour.querySelectorAll('.feri-tour-close, .feri-tour-skip, .feri-tour-backdrop').forEach(el => el.addEventListener('click', endTour));
+  window.addEventListener('resize', positionTourCard);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      if (tourActive) endTour();
+      else if (!panel.hidden) { panel.hidden = true; launcher.focus(); }
+    }
+  });
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initFeri, { once: true });
+else initFeri();

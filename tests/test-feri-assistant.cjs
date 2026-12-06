@@ -1,0 +1,53 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
+
+assert.ok(html.includes('css/feri-assistant.css?v=8'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=1'));
+assert.match(js, /Hola, soy Feri/);
+assert.match(js, /APRENDÉ A USAR FERITAPP/);
+assert.match(js, /feri-tour-back/);
+assert.match(js, /aria-label=\"Paso anterior\"/);
+assert.match(js, /aria-label=\"Paso siguiente\"/);
+assert.match(js, /tourGuides/);
+assert.match(js, /tourIndex > 0/);
+assert.ok((js.match(/target:/g) || []).length >= 15, 'Los recorridos por sección deben incluir controles internos');
+assert.match(js, /mode:'card'/);
+assert.match(js, /mode:'group'/);
+assert.match(js, /Elegí una sección para hacer un recorrido breve/);
+assert.match(js, /positionTourCard/);
+assert.match(js, /rect.top < window.innerHeight \\* 0.5/);
+assert.match(js, /target:'#managementSearch'/);
+assert.match(js, /target:'#notesSearch'/);
+assert.match(js, /target:'.catalog-tabs'/);
+for (const view of ['dashboard', 'sales', 'deliveries', 'notes', 'catalog', 'settings']) {
+  assert.match(js, new RegExp(`${view}:\\s*\\{view:'${view}'`), `Feri debe incluir el recorrido de ${view}`);
+}
+for (const topic of ['venta', 'entrega', 'nota', 'prenda', 'configuracion']) {
+  assert.ok(js.includes(`'${topic}'`), `Feri debe reconocer consultas sobre ${topic}`);
+}
+assert.match(js, /feritapp:navigate/);
+assert.match(js, /maxlength="300"/);
+assert.match(css, /prefers-reduced-motion/);
+assert.match(css, /max-width:600px/);
+assert.match(css, /--primary-rgb/);
+assert.match(css, /feri-tour-highlight/);
+assert.ok(css.includes('max-height:calc(100dvh'));
+assert.ok(css.includes('height:min(46dvh,390px)'));
+assert.ok(css.includes('max-height:min(34dvh,260px)'));
+assert.ok(css.includes('max-height:min(190px,32dvh)'));
+assert.ok(css.includes('min-height:164px'));
+assert.ok(css.includes('flex:0 0 auto'));
+assert.ok(css.includes('white-space:nowrap'));
+assert.ok(css.includes('width:42px'));
+assert.ok(css.includes('feri-tour-choices'));
+assert.ok(css.includes('.feri-message-assistant{background:var(--surface-2'));
+assert.ok(css.includes('color:var(--text,#1e1b2e)'));
+assert.ok(css.includes('.feri-messages{min-height:0;flex:1 1 auto;overflow-y:auto'));
+assert.ok(!js.includes('supabase.from('), 'La primera etapa no debe consultar datos del negocio');
+console.log('Feri assistant foundation: OK');
