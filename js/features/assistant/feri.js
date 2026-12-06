@@ -142,17 +142,15 @@ function initFeri() {
       const section = document.querySelector(step.target);
       highlighted = section && section.getClientRects().length ? section : null;
       if (highlighted && step.mode === 'card') {
-        const card = highlighted.closest('.dashboard-card,.summary-card,.stat-card,.management-stat-card,.note-card,.catalog-item-card,.delivery-card,article');
+        const card = highlighted.closest('.card,.dashboard-card,.summary-card,.stat-card,.management-stat-card,.note-card,.catalog-item-card,.delivery-card,article');
         if (card && card.getClientRects().length) highlighted = card;
       }
       if (highlighted) {
         highlighted.classList.add('feri-tour-highlight');
         highlighted.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-      } else {
-        tour.querySelector('#feriTourText').textContent = step.text + ' (No se encontró este elemento en esta vista; podés continuar.)';
       }
       tour.querySelector('#feriTourTitle').textContent = step.title;
-      tour.querySelector('#feriTourText').textContent = step.text;
+      tour.querySelector('#feriTourText').textContent = highlighted ? step.text : step.text + ' (No se encontró este elemento en esta vista; podés continuar.)';
       tour.querySelector('#feriTourProgress').textContent = `${activeTour.title} · ${tourIndex + 1}/${activeTour.steps.length}`;
       tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
       tour.querySelector('.feri-tour-next').textContent = tourIndex === activeTour.steps.length - 1 ? '✓' : '→';
