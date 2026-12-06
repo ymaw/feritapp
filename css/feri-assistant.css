@@ -38,3 +38,72 @@
   .feri-messages{padding:14px}
   .feri-message{max-width:94%;font-size:14px}
 }
+
+
+/* Feri mobile: ventana compacta, por encima de la navegación y sin ocupar media pantalla extra. */
+@media(max-width:600px){
+  .feri-launcher{
+    right:12px;
+    bottom:calc(76px + env(safe-area-inset-bottom));
+    min-height:44px;
+    padding:6px 12px 6px 7px;
+  }
+  .feri-launcher-mark{width:30px;height:30px}
+  .feri-panel{
+    top:auto;
+    right:10px;
+    bottom:calc(76px + env(safe-area-inset-bottom));
+    left:10px;
+    width:auto;
+    height:min(46dvh,390px);
+    min-height:250px;
+    max-height:calc(100dvh - 112px - env(safe-area-inset-bottom));
+    border-radius:16px;
+  }
+  .feri-panel-header{padding:9px 12px;gap:8px}
+  .feri-avatar{width:28px;height:28px;font-size:16px}
+  .feri-messages{gap:7px;padding:10px}
+  .feri-message{max-width:94%;padding:9px 11px;font-size:13px;line-height:1.45}
+  .feri-suggestions{gap:5px;padding:0 10px 8px}
+  .feri-suggestions button{padding:6px 8px;font-size:10px}
+  .feri-composer{gap:6px;padding:8px}
+  .feri-composer input{min-height:40px;padding:8px 10px;font-size:14px}
+  .feri-composer button{min-height:40px;padding:8px 11px}
+  .feri-disclaimer{padding:0 10px 7px;font-size:10px}
+  .feri-tour-card{
+    top:auto;
+    right:10px;
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    left:10px;
+    width:auto;
+    max-height:min(34dvh,260px);
+    padding:11px 13px;
+    border-radius:14px;
+    overflow-y:auto;
+  }
+  .feri-tour-card.feri-tour-card-top{
+    top:calc(10px + env(safe-area-inset-top));
+    bottom:auto;
+  }
+  .feri-tour-top{gap:8px}
+  .feri-tour-kicker{font-size:9px}
+  .feri-tour-close{font-size:21px;line-height:1}
+  .feri-tour-progress{margin-top:5px;font-size:10px}
+  .feri-tour-card h2{margin:4px 0;font-size:15px;line-height:1.25}
+  .feri-tour-card p{margin:0 0 7px;font-size:12px;line-height:1.35}
+  .feri-tour-actions{gap:6px;padding-top:7px}
+  .feri-tour-actions>div{flex:1;gap:6px}
+  .feri-tour-skip{padding:7px 8px;font-size:12px}
+  .feri-tour-back,.feri-tour-next{min-height:36px;padding:7px 9px;font-size:12px}
+}
+@media(max-height:650px) and (max-width:600px){
+  .feri-panel{height:min(43dvh,320px);min-height:220px}
+  .feri-tour-card{max-height:38dvh;padding:9px 11px}
+  .feri-tour-card p{font-size:11px;line-height:1.3}
+}
+/* El objetivo resaltado conserva prioridad visual, pero no bloquea la interacción. */
+.feri-tour-highlight{
+  outline:3px solid var(--primary,#7c3aed)!important;
+  outline-offset:4px;
+  box-shadow:0 0 0 8px rgba(124,58,237,.2),0 0 24px rgba(124,58,237,.25);
+}
