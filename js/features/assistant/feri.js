@@ -68,7 +68,7 @@ function initFeri() {
       <div class="feri-tour-top"><span class="feri-tour-kicker">RECORRIDO GUIADO</span><button type="button" class="feri-tour-close" aria-label="Cerrar recorrido">×</button></div>
       <div class="feri-tour-progress" id="feriTourProgress"></div>
       <h2 id="feriTourTitle"></h2><p id="feriTourText"></p>
-      <div class="feri-tour-actions"><button type="button" class="feri-tour-skip">Salir</button><div><button type="button" class="feri-tour-next">Siguiente</button></div></div>
+      <div class="feri-tour-actions"><button type="button" class="feri-tour-skip">Salir</button><div><button type="button" class="feri-tour-back" disabled>Atrás</button><button type="button" class="feri-tour-next">Siguiente</button></div></div>
     </section>`;
 
   root.append(launcher, panel, tour);
@@ -120,6 +120,7 @@ function initFeri() {
     tour.querySelector('#feriTourTitle').textContent = step.title;
     tour.querySelector('#feriTourText').textContent = step.text;
     tour.querySelector('#feriTourProgress').textContent = `Paso ${tourIndex + 1} de ${tourSteps.length}`;
+    tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
     tour.querySelector('.feri-tour-next').textContent = tourIndex === tourSteps.length - 1 ? 'Finalizar' : 'Siguiente';
   }
 
@@ -159,6 +160,9 @@ function initFeri() {
     if (!value) return;
     input.value = '';
     respond(value);
+  });
+  tour.querySelector('.feri-tour-back').addEventListener('click', () => {
+    if (tourIndex > 0) { tourIndex -= 1; renderTourStep(); }
   });
   tour.querySelector('.feri-tour-next').addEventListener('click', () => {
     if (tourIndex >= tourSteps.length - 1) endTour();
