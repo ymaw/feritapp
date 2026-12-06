@@ -1,24 +1,37 @@
 const tourSteps = [
-  { view: 'dashboard', title: 'Tu punto de partida: Inicio', text: 'Acá encontrás el resumen de tu semana, las tareas que requieren atención y los accesos principales.', target: '#viewDashboard' },
-  { view: 'sales', title: 'Registrá y consultá Ventas', text: 'Cargá ventas, consultá artículos y revisá el estado de pago de cada operación.', target: '#viewSales' },
-  { view: 'deliveries', title: 'Organizá las Entregas', text: 'Seguí qué artículos están por entregar y cuáles ya fueron retirados.', target: '#viewDeliveries' },
-  { view: 'notes', title: 'No pierdas nada de vista', text: 'Usá Notas para guardar recordatorios, pendientes e información importante.', target: '#viewNotes' },
-  { view: 'catalog', title: 'Tu catálogo de Prendas', text: 'Consultá y administrá las prendas vinculadas a tu actividad.', target: '#viewCatalog' },
-  { view: 'settings', title: 'Adaptá FeritApp a tu forma de trabajar', text: 'Desde Configuración podés ajustar tu perfil, apariencia, notificaciones y accesos.', target: '#viewSettings' }
+  { view:'dashboard', title:'Tu punto de partida: Inicio', text:'Este resumen te ayuda a empezar el día: revisá la actividad y detectá qué necesita atención.', target:'#currentTicket' },
+  { view:'dashboard', title:'Lo que requiere tu atención', text:'Acá aparecen accesos a pendientes importantes. Usalos para ir directamente a lo que necesita seguimiento.', target:'#dashboardTasks' },
+  { view:'dashboard', title:'Resumen semanal', text:'Abrí esta tarjeta para consultar el resumen de ventas de la semana anterior.', target:'#weeklySummaryToggle' },
+  { view:'dashboard', title:'Historial y análisis', text:'Estas tarjetas se despliegan cuando necesitás consultar semanas anteriores, categorías y comparar períodos.', target:'.dashboard-history-section' },
+  { view:'sales', title:'Tus ventas', text:'Las tarjetas superiores resumen clientes, ventas de la semana y dinero por cobrar.', target:'.management-stat-grid' },
+  { view:'sales', title:'Buscá una operación', text:'Escribí el nombre de un cliente o artículo para encontrarlo rápidamente.', target:'#managementSearch' },
+  { view:'sales', title:'Filtrá por estado de pago', text:'Usá Todos, Pendiente de Pago o Abonado para acotar el listado.', target:'#managementFilters' },
+  { view:'sales', title:'Consultá el detalle', text:'El listado muestra las ventas y sus artículos. Para crear o editar una operación, usá las acciones de la propia sección.', target:'#currentWeekTable' },
+  { view:'deliveries', title:'Seguimiento de entregas', text:'Esta lista reúne los artículos que requieren seguimiento de entrega. Revisá cada tarjeta para consultar su información y estado.', target:'#deliveriesList' },
+  { view:'notes', title:'Creá una nota', text:'Usá Nueva nota para guardar información que quieras recordar. Podés asociarla opcionalmente a un cliente.', target:'#newNoteBtn' },
+  { view:'notes', title:'Encontrá una nota', text:'Buscá por texto y usá los filtros de tipo e importancia para ordenar lo que guardaste.', target:'#notesSearch' },
+  { view:'notes', title:'Tus notas guardadas', text:'En esta lista consultás las notas y podés volver a abrirlas para revisar o editar sus detalles.', target:'#notesList' },
+  { view:'catalog', title:'Creá una prenda', text:'Nueva prenda permite incorporar un artículo al inventario y completar sus datos.', target:'#catalogNewItemBtn' },
+  { view:'catalog', title:'Organizá tu inventario', text:'Cambiá entre Publicador, Stock y Archivadas según la tarea que quieras realizar.', target:'.catalog-tabs' },
+  { view:'catalog', title:'Consultá tus prendas', text:'En Stock encontrás las prendas guardadas. Abrí cada una para consultar sus datos y acciones disponibles.', target:'#catalogItems' },
+  { view:'settings', title:'Personalizá FeritApp', text:'Desde Personalización elegís los accesos que aparecen en tu navegación.', target:'[data-settings="personalization"]' },
+  { view:'settings', title:'Cuenta y experiencia', text:'Mi Perfil, Apariencia y Notificaciones agrupan tus preferencias personales y avisos.', target:'.settings-menu-list' },
+  { view:'settings', title:'Ventas, comprobantes y datos', text:'Configurá tu semana, el mensaje de los comprobantes y la copia de seguridad. La Zona crítica contiene acciones permanentes: revisalas con cuidado.', target:'.settings-group-label:last-of-type' }
 ];
 
 const helpTopics = [
-  { keys: ['venta', 'vender', 'registrar', 'cargar'], answer: 'Para registrar una operación, entrá en Ventas y tocá el botón +. Completá el cliente, los artículos y el estado del pago; después guardá la venta.', view: 'sales', action: 'Ir a Ventas' },
-  { keys: ['entrega', 'retirar', 'retiro'], answer: 'En Entregas podés revisar los artículos pendientes de retiro y marcar cuándo se entregaron.', view: 'deliveries', action: 'Ir a Entregas' },
-  { keys: ['nota', 'recordatorio', 'pendiente'], answer: 'En Notas podés crear recordatorios y organizar información importante. También podés asignar etiquetas y fechas cuando corresponda.', view: 'notes', action: 'Ir a Notas' },
-  { keys: ['prenda', 'catalogo', 'catálogo', 'publicar'], answer: 'En Prendas encontrás el catálogo y las herramientas relacionadas con la publicación y administración de artículos.', view: 'catalog', action: 'Ir a Prendas' },
-  { keys: ['configuracion', 'configuración', 'personalizar', 'apariencia', 'tema'], answer: 'En Configuración podés personalizar los accesos, tu perfil, la apariencia y otras preferencias de FeritApp.', view: 'settings', action: 'Ir a Configuración' },
-  { keys: ['cliente', 'clientes'], answer: 'Podés consultar la información de clientes desde Ventas y abrir el detalle de cada uno para revisar su actividad.', view: 'sales', action: 'Ir a Ventas' },
-  { keys: ['inicio', 'resumen', 'semana'], answer: 'Inicio reúne el resumen semanal y las acciones que requieren tu atención.', view: 'dashboard', action: 'Ir a Inicio' }
+  { keys:['venta','vender','registrar','cargar'], answer:'En Ventas podés consultar tus operaciones, buscar por cliente o artículo y filtrar por estado de pago. Para registrar una nueva venta, usá el botón + fijo en la navegación; completá comprador, artículos, precio y estado del pago, y después guardá.', view:'sales', action:'Ir a Ventas' },
+  { keys:['entrega','retirar','retiro'], answer:'En Entregas revisás los artículos pendientes y su estado. Abrí cada elemento para consultar sus datos y usar las acciones disponibles para actualizar el seguimiento.', view:'deliveries', action:'Ir a Entregas' },
+  { keys:['nota','recordatorio','pendiente'], answer:'En Notas tocá Nueva nota. Escribí el contenido y, si querés, vinculala con un cliente, elegí un tipo y una importancia. También podés activar un recordatorio con fecha y hora. Guardá la nota para que aparezca en tu lista.', view:'notes', action:'Ir a Notas' },
+  { keys:['prenda','catalogo','catálogo','publicar','stock'], answer:'En Prendas podés trabajar con el Publicador, consultar el Stock y revisar las prendas Archivadas. Nueva prenda incorpora un artículo al inventario. En el Publicador preparás datos, medidas, fotos y una vista previa antes de compartir.', view:'catalog', action:'Ir a Prendas' },
+  { keys:['configuracion','configuración','personalizar','apariencia','tema','notificacion','notificación'], answer:'Configuración está organizada por temas: Personalización define tus accesos; Mi Perfil administra los datos de la tienda y la cuenta; Apariencia cambia tema y tamaño de letra; Notificaciones ajusta avisos; también podés configurar la semana, comprobantes y copias de seguridad.', view:'settings', action:'Ir a Configuración' },
+  { keys:['cliente','clientes'], answer:'En Ventas podés buscar clientes desde el campo de búsqueda. Para consultar su actividad, también podés abrir la sección Clientes desde el menú Más.', view:'sales', action:'Ir a Ventas' },
+  { keys:['inicio','resumen','semana'], answer:'Inicio reúne la actividad actual, las tareas que requieren atención y tarjetas desplegables con el resumen, historial y comparación de ventas.', view:'dashboard', action:'Ir a Inicio' },
+  { keys:['recorrido','tour','conocer','por donde','por dónde'], answer:'Te acompaño por las secciones y sus controles principales. En cada paso te indico qué hace el elemento resaltado.', tour:true }
 ];
 
 function normalize(value) {
-  return String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  return String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').trim();
 }
 
 function initFeri() {
@@ -44,19 +57,19 @@ function initFeri() {
       <button class="feri-close" type="button" aria-label="Cerrar Feri">×</button>
     </header>
     <div class="feri-messages" id="feriMessages" aria-live="polite">
-      <article class="feri-message feri-message-assistant">¡Hola! Puedo ayudarte a conocer FeritApp y encontrar lo que necesitás. ¿Por dónde empezamos?</article>
+      <article class="feri-message feri-message-assistant">¡Hola! Puedo explicarte cómo usar FeritApp y acompañarte paso a paso. ¿Qué necesitás hacer?</article>
     </div>
     <div class="feri-suggestions" id="feriSuggestions">
       <button type="button" data-prompt="Quiero conocer FeritApp">Conocer FeritApp</button>
       <button type="button" data-prompt="¿Cómo registro una venta?">Registrar una venta</button>
-      <button type="button" data-prompt="¿Dónde veo las entregas?">Ver entregas</button>
+      <button type="button" data-prompt="¿Cómo creo una nota?">Crear una nota</button>
     </div>
     <form class="feri-composer" id="feriForm">
       <label class="feri-sr-only" for="feriInput">Escribile a Feri</label>
       <input id="feriInput" type="text" maxlength="300" placeholder="Preguntale a Feri…" autocomplete="off">
       <button type="submit" aria-label="Enviar mensaje">Enviar</button>
     </form>
-    <p class="feri-disclaimer">Ayuda inicial de FeritApp. Las consultas sobre datos del negocio todavía no están habilitadas.</p>`;
+    <p class="feri-disclaimer">Ayuda guiada. Las consultas sobre datos reales del negocio todavía no están habilitadas.</p>`;
 
   const tour = document.createElement('div');
   tour.id = 'feriTour';
@@ -64,8 +77,8 @@ function initFeri() {
   tour.hidden = true;
   tour.innerHTML = `
     <div class="feri-tour-backdrop"></div>
-    <section class="feri-tour-card" role="dialog" aria-modal="true" aria-labelledby="feriTourTitle">
-      <div class="feri-tour-top"><span class="feri-tour-kicker">RECORRIDO GUIADO</span><button type="button" class="feri-tour-close" aria-label="Cerrar recorrido">×</button></div>
+    <section class="feri-tour-card" role="dialog" aria-modal="false" aria-labelledby="feriTourTitle">
+      <div class="feri-tour-top"><span class="feri-tour-kicker">APRENDÉ A USAR FERITAPP</span><button type="button" class="feri-tour-close" aria-label="Cerrar recorrido">×</button></div>
       <div class="feri-tour-progress" id="feriTourProgress"></div>
       <h2 id="feriTourTitle"></h2><p id="feriTourText"></p>
       <div class="feri-tour-actions"><button type="button" class="feri-tour-skip">Salir</button><div><button type="button" class="feri-tour-back" disabled>Atrás</button><button type="button" class="feri-tour-next">Siguiente</button></div></div>
@@ -112,16 +125,29 @@ function initFeri() {
     if (!step) return endTour();
     navigate(step.view);
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
-    highlighted = document.querySelector(step.target);
-    if (highlighted) {
-      highlighted.classList.add('feri-tour-highlight');
-      highlighted.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    tour.querySelector('#feriTourTitle').textContent = step.title;
-    tour.querySelector('#feriTourText').textContent = step.text;
-    tour.querySelector('#feriTourProgress').textContent = `Paso ${tourIndex + 1} de ${tourSteps.length}`;
-    tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
-    tour.querySelector('.feri-tour-next').textContent = tourIndex === tourSteps.length - 1 ? 'Finalizar' : 'Siguiente';
+    const reveal = () => {
+      const section = document.querySelector(step.target);
+      highlighted = section && section.getClientRects().length ? section : document.querySelector('#view' + step.view.charAt(0).toUpperCase() + step.view.slice(1));
+      if (highlighted) {
+        highlighted.classList.add('feri-tour-highlight');
+        highlighted.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      }
+      tour.querySelector('#feriTourTitle').textContent = step.title;
+      tour.querySelector('#feriTourText').textContent = step.text;
+      tour.querySelector('#feriTourProgress').textContent = `Paso ${tourIndex + 1} de ${tourSteps.length}`;
+      tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
+      tour.querySelector('.feri-tour-next').textContent = tourIndex === tourSteps.length - 1 ? 'Finalizar' : 'Siguiente';
+      positionTourCard();
+    };
+    window.setTimeout(reveal, 90);
+  }
+
+  function positionTourCard() {
+    const card = tour.querySelector('.feri-tour-card');
+    if (!card || !highlighted || window.innerWidth > 600) return;
+    const rect = highlighted.getBoundingClientRect();
+    const preferTop = rect.top + rect.height / 2 > window.innerHeight * 0.56;
+    card.classList.toggle('feri-tour-card-top', preferTop);
   }
 
   function endTour() {
@@ -135,17 +161,17 @@ function initFeri() {
   function respond(raw) {
     const question = normalize(raw);
     addMessage(raw, 'user');
-    if (question.includes('recorrido') || question.includes('tour') || question.includes('conocer') || question.includes('por donde') || question.includes('por dónde')) {
-      addMessage('¡Vamos! Te acompaño por las secciones principales y te cuento para qué sirve cada una.');
+    const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
+    if (topic?.tour) {
+      addMessage(topic.answer);
       startTour();
       return;
     }
-    const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
     if (topic) {
       addMessage(topic.answer, 'assistant', { label: topic.action, view: topic.view });
       return;
     }
-    addMessage('Todavía estoy aprendiendo. Por ahora puedo guiarte por Inicio, Ventas, Entregas, Notas, Prendas y Configuración. También puedo iniciar un recorrido completo. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
+    addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
   }
 
   launcher.addEventListener('click', () => {
@@ -169,6 +195,7 @@ function initFeri() {
     else { tourIndex += 1; renderTourStep(); }
   });
   tour.querySelectorAll('.feri-tour-close, .feri-tour-skip, .feri-tour-backdrop').forEach(el => el.addEventListener('click', endTour));
+  window.addEventListener('resize', positionTourCard);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
       if (tourActive) endTour();
