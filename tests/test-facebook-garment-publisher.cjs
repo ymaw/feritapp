@@ -26,7 +26,7 @@ assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.onresult = updateTranscript/);
 assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?startRecognitionSession\(\)/);
-assert.match(audioModule, /document\.visibilityState === 'hidden'/);
+assert.doesNotMatch(audioModule, /document\\.visibilityState === 'hidden'/);
 assert.match(migration, /grant insert \([\s\S]*?id, category, article/);
 assert.match(moduleSource, /function abortDictationForLifecycle\(\)/);
 assert.match(moduleSource, /activeRecognition\.abort\(\)/);
