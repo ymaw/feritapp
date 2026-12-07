@@ -324,3 +324,12 @@ test('Stock action buttons stay compact in three columns on mobile and desktop',
   assert.match(css, /@media\s*\(max-width:\s*380px\)[\s\S]*?min-height:\s*36px\s*!important/);
   assert.match(index, /facebook-garment-publisher\.css\?v=33/);
 });
+
+
+test('Stock editor accepts multiple photos and uploads each one without replacing existing photos', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(view, /photoInput\.multiple = true/);
+  assert.match(view, /Array\.from\(photoInput\.files \|\| \[\]\)/);
+  assert.match(view, /for \(let index = 0; index < photos\.length; index \+= 1\)/);
+  assert.match(view, /item\.photos\.length : 0\) \+ index/);
+});
