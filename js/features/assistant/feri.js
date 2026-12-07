@@ -31,6 +31,14 @@ const tourGuides = {
 }
 
 const workflowGuides = {
+  catalogCreate:{view:'catalog',title:'Cómo preparar una prenda',steps:[
+    {title:'Abrí el Publicador',text:'Desde Nueva prenda entrás al espacio donde cargás los datos y preparás la publicación. Feri lo abrirá para mostrarte el formulario.',target:'#catalogNewItemBtn',mode:'card',nextAction:'openPublisher'},
+    {title:'Elegí la categoría',text:'Seleccioná la categoría para que FeritApp muestre los campos y medidas que corresponden a esa prenda.',target:'.publisher-category-picker',mode:'card'},
+    {title:'Completá los datos',text:'Indicá el artículo, marca, talle y precio. Los datos se usan para armar la ficha y el texto de publicación.',target:'#publisherGarmentName',mode:'card'},
+    {title:'Agregá medidas',text:'Abrí Medidas de la prenda y completá únicamente las que correspondan. Podés dejar vacías las que no tengas.',target:'#publisherMeasurementsDisclosure',mode:'card'},
+    {title:'Sumá fotografías',text:'Podés elegir varias imágenes o tomar fotos. Revisá la galería y el orden antes de compartir.',target:'#publisherPhoto',mode:'card'},
+    {title:'Revisá la publicación',text:'La vista previa y el texto para Facebook te permiten corregir el contenido. Compartir publica o abre las opciones del dispositivo; no lo presiones durante este tutorial.',target:'#publisherPostText',mode:'card'}
+  ]},
   salesCreate:{view:'sales',title:'Cómo registrar una venta',steps:[
     {title:'Abrí Nueva venta',text:'Usá el botón + de la navegación para abrir el formulario. Feri lo abrirá para mostrarte sus partes.',target:'#openSheet',mode:'card',nextAction:'openSaleSheet'},
     {title:'Identificá al comprador',text:'Escribí el nombre del cliente. Si ya existe, FeritApp puede ayudarte a reconocerlo mientras escribís.',target:'#fCliente',mode:'card'},
@@ -233,6 +241,10 @@ function initFeri() {
         const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
         action.textContent = 'Aprender a crear una nota';
         action.addEventListener('click', () => startTour('notesCreate')); messages.append(action);
+      } else if (topic.view === 'catalog') {
+        const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
+        action.textContent = 'Aprender a preparar una prenda';
+        action.addEventListener('click', () => startTour('catalogCreate')); messages.append(action);
       }
       messages.scrollTop = messages.scrollHeight;
       return;
@@ -265,6 +277,10 @@ function initFeri() {
     if (currentStep?.nextAction === 'openNoteEditor') {
       const editor = document.getElementById('notesEditor');
       if (editor?.hidden) document.getElementById('newNoteBtn')?.click();
+    }
+    if (currentStep?.nextAction === 'openPublisher') {
+      const publisher = document.getElementById('viewPublisher');
+      if (publisher?.style.display === 'none' || publisher?.hidden) document.getElementById('catalogNewItemBtn')?.click();
     }
     if (tourIndex >= activeTour.steps.length - 1) endTour();
     else { tourIndex += 1; renderTourStep(); }
