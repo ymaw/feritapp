@@ -333,3 +333,22 @@ test('Stock editor accepts multiple photos and uploads each one without replacin
   assert.match(view, /for \(let index = 0; index < photos\.length; index \+= 1\)/);
   assert.match(view, /item\.photos\.length : 0\) \+ index/);
 });
+
+test('Publisher persists every selected photo when saving a garment to Stock', () => {
+  const publisher = read('js/features/publisher/garment-publisher.js');
+  assert.match(publisher, /pendingCatalogPhotos = selectedPhotos\.slice\(\)/);
+  assert.match(publisher, /while \(pendingCatalogPhotoIndex < pendingCatalogPhotos\.length\)/);
+  assert.match(publisher, /pendingCatalogPhotos\[pendingCatalogPhotoIndex\]/);
+  assert.match(publisher, /pendingCatalogPhotoIndex \+= 1/);
+  assert.doesNotMatch(publisher, /selectedPhotos\.length === 1 \? selectedPhoto : null/);
+});
+
+test('Stock action labels and measurement values remain readable in narrow cards', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /\? 'Sin publicar' : 'Publicar'/);
+  assert.match(view, /assignmentBlocked \? 'No disponible' : \(sale \? 'Cliente' : 'Cliente'\)/);
+  assert.match(css, /white-space:nowrap!important/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /justify-content:space-between/);
+});
