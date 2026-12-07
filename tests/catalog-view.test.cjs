@@ -33,7 +33,8 @@ test('Publicador saves the garment, optional photo and optional client link into
   assert.match(html, /id="publisherSaveToCatalog"[^>]*>Guardar prenda/);
   assert.match(html, /id="publisherClientName"[^>]*list="clientsDatalist"/);
   assert.match(publisher, /repository\.createItem\(pendingCatalogPayload\)/);
-  assert.match(publisher, /repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
+  assert.match(publisher, /while \(pendingCatalogPhotoIndex < pendingCatalogPhotos\.length\)/);
+  assert.match(publisher, /repository\.uploadPhoto\([\s\S]*?pendingCatalogPhotos\[pendingCatalogPhotoIndex\][\s\S]*?pendingCatalogPhotoIndex\s*\)/);
   assert.match(publisher, /repository\.assignItem\(pendingCatalogItemId, clientName\)/);
   assert.match(publisher, /feritapp:sales-reload-requested/);
   assert.match(publisher, /pendingCatalogCreated/);
@@ -69,7 +70,11 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /repository\.deleteItem\(item\.id\)/);
   assert.match(view, /repository\.assignItem\(item\.id, choice\.value\)/);
   assert.match(view, /sale\.pagado \|\| sale\.entregado/);
-  assert.match(view, /Reasignación no disponible/);
+  assert.match(view, /const assignmentBlocked = Boolean\(sale && \(sale\.pagado \|\| sale\.entregado\)\)/);
+  assert.match(view, /assignmentBlocked \? 'No disponible'/);
+  assert.match(view, /assignmentAction\.disabled = true/);
+  assert.match(view, /No se puede reasignar una prenda abonada/);
+  assert.match(view, /No se puede reasignar una prenda entregada/);
   assert.match(view, /if \(item\.sale\)/);
   assert.match(view, /control\.disabled = true/);
   assert.match(view, /Categoría, artículo y precio se editan desde Ventas/);
