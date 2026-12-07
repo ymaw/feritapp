@@ -569,7 +569,7 @@ export function initCatalogView() {
       actions.className = 'catalog-item-actions';
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Marcar como sin publicar' : 'Confirmar publicación',
+        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
@@ -587,7 +587,7 @@ export function initCatalogView() {
       if (activeTab === 'active') {
         const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
         const assignmentAction = createAction(
-          assignmentBlocked ? 'Reasignación no disponible' : (sale ? 'Cambiar cliente' : 'Asignar cliente'),
+          assignmentBlocked ? 'No disponible' : (sale ? 'Cliente' : 'Cliente'),
           'secondary-btn',
           async function() {
             const choice = await requestClientAssignment(item, Boolean(sale));
