@@ -62,3 +62,9 @@ assert.ok(css.includes('color:var(--text,#1e1b2e)'));
 assert.ok(css.includes('.feri-messages{min-height:0;flex:1 1 auto;overflow-y:auto'));
 assert.ok(!js.includes('supabase.from('), 'La primera etapa no debe consultar datos del negocio');
 console.log('Feri assistant foundation: OK');
+
+assert.match(js, /catalogCreate:\{view:'catalog'/);
+assert.match(js, /nextAction:'openPublisher'/);
+assert.match(js, /publisherMeasurementsDisclosure/);
+assert.match(js, /Aprender a preparar una prenda/);
+assert.match(js, /nextAction === 'openPublisher'/);
