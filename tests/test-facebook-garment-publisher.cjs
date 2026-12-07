@@ -115,7 +115,9 @@ assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Trans
 assert.match(html, /id="publisherCategory" class="publisher-category-select"/);
 assert.match(html, /id="publisherPhoto" class="publisher-photo-input" type="file"[^>]*multiple/);
 assert.doesNotMatch(html, /id="publisherPhoto"[^>]*required/);
-assert.match(moduleSource, /if \(pendingCatalogPhoto\) \{[\s\S]*?repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
+assert.match(moduleSource, /pendingCatalogPhotos = selectedPhotos\.slice\(\)/);
+assert.match(moduleSource, /while \(pendingCatalogPhotoIndex < pendingCatalogPhotos\.length\)/);
+assert.match(moduleSource, /repository\.uploadPhoto\([\s\S]*?pendingCatalogPhotos\[pendingCatalogPhotoIndex\][\s\S]*?pendingCatalogPhotoIndex \+= 1/);
 assert.match(moduleSource, /await repository\.createItem\(pendingCatalogPayload\)/);
 assert.match(html, /id="publisherObservations" class="publisher-fixed-textarea"/);
 assert.match(css, /publisher-category-select/);
