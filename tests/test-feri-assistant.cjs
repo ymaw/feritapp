@@ -32,7 +32,7 @@ assert.match(js, /mode:'card'/);
 assert.match(js, /mode:'group'/);
 assert.match(js, /Elegí una sección para hacer un recorrido breve/);
 assert.match(js, /positionTourCard/);
-assert.match(js, /rect.top < window.innerHeight \\* 0.5/);
+assert.ok(js.includes('rect.top < window.innerHeight * 0.5'));
 assert.match(js, /target:'#managementSearch'/);
 assert.match(js, /target:'#notesSearch'/);
 assert.match(js, /target:'.catalog-tabs'/);
