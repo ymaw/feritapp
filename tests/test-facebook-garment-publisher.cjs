@@ -225,3 +225,11 @@ assert.ok(css.includes('background: linear-gradient(180deg, var(--primary), var(
 assert.match(audioModule, /publisher:dictation-speaking/);
 assert.doesNotMatch(audioModule, /getUserMedia|AudioContext|getByteTimeDomainData/);
 console.log('Indicador de voz sin captura de micrófono adicional; SpeechRecognition preservado.');
+
+
+assert.match(html, /id="publisherDictationPause"[^>]*>Pausar/);
+assert.match(moduleSource, /dictationPause\.addEventListener\('click'/);
+assert.match(moduleSource, /dictationPaused/);
+assert.match(moduleSource, /Interpretación pausada/);
+assert.doesNotMatch(moduleSource, /visibilitychange', function\(\) \{[\s\S]*?abortDictationForLifecycle/);
+assert.doesNotMatch(audioModule, /visibilitychange', function\(\) \{[\s\S]*?stop\(\)/);
