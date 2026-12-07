@@ -218,6 +218,7 @@ export function initGarmentPublisher({ showToast }) {
   let finalTranscriptParts = [];
   let isDictating = false;
   let dictationRequested = false;
+  let dictationPaused = false;
   let dictationErrorMessage = '';
   let dictationNoticeMessage = '';
   let startRetryCount = 0;
@@ -228,8 +229,10 @@ export function initGarmentPublisher({ showToast }) {
   let interpretedObservations = null;
 
   function updateDictationControls() {
-    dictationStart.disabled = !SpeechRecognition || isDictating;
-    dictationStop.disabled = !isDictating;
+    dictationStart.disabled = !SpeechRecognition || dictationRequested;
+    dictationStop.disabled = !dictationRequested;
+    dictationPause.disabled = !dictationRequested;
+    dictationPause.textContent = dictationPaused ? 'Reanudar' : 'Pausar';
     useTranscript.disabled = !transcriptField.value.trim() || isDictating;
     dictationStart.textContent = isDictating ? 'Escuchando…' : 'Iniciar dictado';
   }
@@ -261,7 +264,7 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   function startRecognitionSession() {
-    if (!dictationRequested || !SpeechRecognition) return;
+    if (!dictationRequested || dictationPaused || !SpeechRecognition) return;
     const activeRecognition = new SpeechRecognition();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
@@ -301,7 +304,7 @@ export function initGarmentPublisher({ showToast }) {
     activeRecognition.onend = function() {
       if (recognition !== activeRecognition) return;
       recognition = null;
-      if (dictationRequested && !dictationErrorMessage) {
+      if (dictationRequested && !dictationPaused && !dictationErrorMessage) {
         dictationStatus.textContent = transcriptField.value.trim()
           ? 'Pausa breve detectada. Retomando la escucha…'
           : 'Esperando voz…';
@@ -315,7 +318,9 @@ export function initGarmentPublisher({ showToast }) {
       audioMeterStarted = false;
       window.dispatchEvent(new Event('publisher:dictation-stop'));
       updateDictationControls();
-      if (dictationErrorMessage) {
+      if (dictationPaused && dictationRequested) {
+        dictationStatus.textContent = 'Interpretación pausada. Tu transcripción está conservada; tocá «Reanudar» para continuar.';
+      } else if (dictationErrorMessage) {
         dictationStatus.textContent = dictationErrorMessage;
       } else if (transcriptField.value.trim()) {
         dictationStatus.textContent = 'Transcripción lista. Revisá y corregí el texto; después pulsá «Interpretar y completar campos» para aplicarlo.';
@@ -342,14 +347,42 @@ export function initGarmentPublisher({ showToast }) {
     dictationErrorMessage = '';
     transcriptField.value = '';
     dictationRequested = true;
+    dictationPaused = false;
     isDictating = true;
     updateDictationControls();
     startRecognitionSession();
   });
 
+  dictationPause.addEventListener('click', function() {
+    if (!dictationRequested) return;
+    if (dictationPaused) {
+      dictationPaused = false;
+      dictationStatus.textContent = 'Reanudando la escucha…';
+      isDictating = true;
+      updateDictationControls();
+      startRecognitionSession();
+      return;
+    }
+    dictationPaused = true;
+    isDictating = false;
+    if (restartTimer) window.clearTimeout(restartTimer);
+    restartTimer = null;
+    const activeRecognition = recognition;
+    recognition = null;
+    audioMeterStarted = false;
+    window.dispatchEvent(new Event('publisher:dictation-stop'));
+    if (activeRecognition) {
+      activeRecognition.onend = function() { updateDictationControls(); };
+      try { activeRecognition.stop(); } catch (error) { /* La sesión puede haberse detenido ya. */ }
+    }
+    dictationStatus.textContent = 'Interpretación pausada. Tu transcripción está conservada; tocá «Reanudar» para continuar.';
+    updateDictationControls();
+  });
+
   dictationStop.addEventListener('click', function() {
     if (!dictationRequested && !isDictating) return;
     dictationRequested = false;
+    dictationPaused = false;
     if (restartTimer) window.clearTimeout(restartTimer);
     restartTimer = null;
     const activeRecognition = recognition;
@@ -376,6 +409,7 @@ export function initGarmentPublisher({ showToast }) {
 
   function abortDictationForLifecycle() {
     dictationRequested = false;
+    dictationPaused = false;
     if (restartTimer) window.clearTimeout(restartTimer);
     restartTimer = null;
     if (!recognition || !isDictating) {
@@ -392,9 +426,8 @@ export function initGarmentPublisher({ showToast }) {
     updateDictationControls();
   }
 
-  document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'hidden') abortDictationForLifecycle();
-  });
+  // No abortar al pasar a segundo plano: algunos navegadores finalizan una sesión
+  // de SpeechRecognition al bloquearse la pantalla y onend debe poder reintentar.
   window.addEventListener('pagehide', abortDictationForLifecycle, { once: true });
 
   const publisherView = document.getElementById('viewPublisher');
