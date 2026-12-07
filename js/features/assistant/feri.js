@@ -30,6 +30,22 @@ const tourGuides = {
   ]}
 }
 
+const workflowGuides = {
+  salesCreate:{view:'sales',title:'Cómo registrar una venta',steps:[
+    {title:'Abrí Nueva venta',text:'Usá el botón + de la navegación para abrir el formulario. Feri lo abrirá para mostrarte sus partes.',target:'#openSheet',mode:'card',nextAction:'openSaleSheet'},
+    {title:'Identificá al comprador',text:'Escribí el nombre del cliente. Si ya existe, FeritApp puede ayudarte a reconocerlo mientras escribís.',target:'#fCliente',mode:'card'},
+    {title:'Cargá los artículos',text:'En esta zona agregás cada artículo y su precio. El total se actualiza automáticamente; podés sumar más de un artículo.',target:'#itemRowsContainer',mode:'group'},
+    {title:'Definí el pago y el retiro',text:'Elegí si está Pagado o Pendiente y quién va a retirar el pedido. Si retira otra persona, completá su nombre.',target:'#terceroField',mode:'card'},
+    {title:'Revisá antes de guardar',text:'Comprobá el total y los datos. Guardar venta registra la operación; no lo presiones durante este tutorial.',target:'#saveBtn',mode:'card'}
+  ]},
+  notesCreate:{view:'notes',title:'Cómo crear una nota',steps:[
+    {title:'Abrí el editor',text:'Tocá Nueva nota para desplegar el formulario. Feri lo abrirá para mostrarte los campos.',target:'#newNoteBtn',mode:'card',nextAction:'openNoteEditor'},
+    {title:'Escribí lo que necesitás recordar',text:'Este es el contenido principal de la nota. Podés anotar una tarea, un dato o algo que no quieras olvidar.',target:'#noteContent',mode:'card'},
+    {title:'Vinculá y clasificá',text:'Opcionalmente asociá un cliente y elegí un tipo y una importancia para organizar tus notas.',target:'.notes-label-grid',mode:'group'},
+    {title:'Agregá un recordatorio',text:'Si necesitás fecha y hora, activá esta opción y completá los campos que aparecen.',target:'.notes-reminder-row',mode:'card'},
+    {title:'Guardá cuando esté lista',text:'Revisá el contenido y los datos. Guardar nota crea el registro; no lo presiones durante este tutorial.',target:'#saveNoteBtn',mode:'card'}
+  ]}
+}
 const helpTopics = [
   { keys:['venta','vender','registrar','cargar'], answer:'En Ventas podés consultar tus operaciones, buscar por cliente o artículo y filtrar por estado de pago. Para registrar una nueva venta, usá el botón + fijo en la navegación; completá comprador, artículos, precio y estado del pago, y después guardá.', view:'sales', action:'Ir a Ventas' },
   { keys:['entrega','retirar','retiro'], answer:'En Entregas revisás los artículos pendientes y su estado. Abrí cada elemento para consultar sus datos y usar las acciones disponibles para actualizar el seguimiento.', view:'deliveries', action:'Ir a Entregas' },
@@ -125,7 +141,7 @@ function initFeri() {
   }
 
   function startTour(view = "dashboard") {
-    activeTour = tourGuides[view] || tourGuides.dashboard;
+    activeTour = tourGuides[view] || workflowGuides[view] || tourGuides.dashboard;
     panel.hidden = true;
     tourIndex = 0;
     tourActive = true;
@@ -195,7 +211,7 @@ function initFeri() {
       const choices = document.createElement('div');
       choices.className = 'feri-tour-choices';
       const labels = {dashboard:'Inicio',sales:'Ventas',deliveries:'Entregas',notes:'Notas',catalog:'Prendas',settings:'Configuración'};
-      Object.entries(tourGuides).forEach(([view]) => {
+      ['dashboard','sales','deliveries','notes','catalog','settings'].forEach((view) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = labels[view];
@@ -208,6 +224,16 @@ function initFeri() {
     }
     if (topic) {
       addMessage(topic.answer, 'assistant', { label: topic.action, view: topic.view });
+      if (topic.view === 'sales' && /venta|registr|vender/.test(question)) {
+        const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
+        action.textContent = 'Aprender a registrar una venta';
+        action.addEventListener('click', () => startTour('salesCreate')); messages.append(action);
+      } else if (topic.view === 'notes') {
+        const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
+        action.textContent = 'Aprender a crear una nota';
+        action.addEventListener('click', () => startTour('notesCreate')); messages.append(action);
+      }
+      messages.scrollTop = messages.scrollHeight;
       return;
     }
     addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
@@ -230,6 +256,15 @@ function initFeri() {
     if (tourIndex > 0) { tourIndex -= 1; renderTourStep(); }
   });
   tour.querySelector('.feri-tour-next').addEventListener('click', () => {
+    const currentStep = activeTour.steps[tourIndex];
+    if (currentStep?.nextAction === 'openSaleSheet') {
+      const sheet = document.getElementById('sheet');
+      if (!sheet?.classList.contains('open')) document.getElementById('openSheet')?.click();
+    }
+    if (currentStep?.nextAction === 'openNoteEditor') {
+      const editor = document.getElementById('notesEditor');
+      if (editor?.hidden) document.getElementById('newNoteBtn')?.click();
+    }
     if (tourIndex >= activeTour.steps.length - 1) endTour();
     else { tourIndex += 1; renderTourStep(); }
   });
