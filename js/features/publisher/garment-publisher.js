@@ -907,7 +907,8 @@ export function initGarmentPublisher({ showToast }) {
 
   let pendingCatalogItemId = null;
   let pendingCatalogPayload = null;
-  let pendingCatalogPhoto = null;
+  let pendingCatalogPhotos = [];
+  let pendingCatalogPhotoIndex = 0;
   let pendingCatalogCreated = false;
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
@@ -950,16 +951,21 @@ export function initGarmentPublisher({ showToast }) {
             observations: data.observations,
             measurements: measurements
           };
-          pendingCatalogPhoto = selectedPhotos.length === 1 ? selectedPhoto : null;
+          pendingCatalogPhotos = selectedPhotos.slice();
+          pendingCatalogPhotoIndex = 0;
         }
         if (!pendingCatalogCreated) {
           await repository.createItem(pendingCatalogPayload);
           pendingCatalogCreated = true;
         }
-        if (pendingCatalogPhoto) {
-          const uploadedPhoto = await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
-          photoPreviewWarning = Boolean(uploadedPhoto && uploadedPhoto.preview_error);
-          pendingCatalogPhoto = null;
+        while (pendingCatalogPhotoIndex < pendingCatalogPhotos.length) {
+          const uploadedPhoto = await repository.uploadPhoto(
+            pendingCatalogItemId,
+            pendingCatalogPhotos[pendingCatalogPhotoIndex],
+            pendingCatalogPhotoIndex
+          );
+          photoPreviewWarning = photoPreviewWarning || Boolean(uploadedPhoto && uploadedPhoto.preview_error);
+          pendingCatalogPhotoIndex += 1;
         }
         if (clientName) {
           await repository.assignItem(pendingCatalogItemId, clientName);
@@ -968,7 +974,8 @@ export function initGarmentPublisher({ showToast }) {
         const savedId = pendingCatalogItemId;
         pendingCatalogItemId = null;
         pendingCatalogPayload = null;
-        pendingCatalogPhoto = null;
+        pendingCatalogPhotos = [];
+        pendingCatalogPhotoIndex = 0;
         pendingCatalogCreated = false;
         resetCurrentGarment();
         const clientField = document.getElementById('publisherClientName');
