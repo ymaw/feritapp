@@ -211,6 +211,7 @@ export function initGarmentPublisher({ showToast }) {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const dictationStart = document.getElementById('publisherDictationStart');
   const dictationStop = document.getElementById('publisherDictationStop');
+  const dictationPause = document.getElementById('publisherDictationPause');
   const transcriptField = document.getElementById('publisherTranscript');
   const dictationStatus = document.getElementById('publisherDictationStatus');
   const useTranscript = document.getElementById('publisherUseTranscript');
