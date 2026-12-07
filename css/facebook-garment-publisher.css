@@ -2080,3 +2080,69 @@ body.catalog-image-viewer-open {
   #viewPublisher .publisher-dictation-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #viewPublisher .publisher-dictation-tools button{min-width:0;width:100%;padding:9px 8px;white-space:normal}
 }
+
+
+/* Ajuste final de Stock: etiquetas breves, una sola línea y medidas legibles. */
+#viewCatalog .catalog-item-details .catalog-item-actions{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;
+  align-items:stretch;
+}
+#viewCatalog .catalog-item-details .catalog-item-actions button{
+  min-width:0!important;
+  min-height:38px!important;
+  height:38px!important;
+  padding:6px 4px!important;
+  font-size:clamp(9px,2.7vw,11px)!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+  word-break:normal!important;
+  overflow-wrap:normal!important;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#viewCatalog .catalog-item-details .catalog-item-measurements-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-measurement{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+  min-height:42px;
+  padding:8px 10px!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-measurement span{
+  min-width:0;
+  font-size:11px!important;
+  line-height:1.25!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-measurement strong{
+  flex:0 0 auto;
+  font-size:12px!important;
+  white-space:nowrap;
+}
+#viewCatalog .catalog-item-details .catalog-item-measurement--long-label span{
+  font-size:10px!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-content{
+  min-width:0;
+}
+#viewCatalog .catalog-item-details .catalog-item-meta{
+  overflow-wrap:normal;
+  word-break:normal;
+  line-height:1.35;
+}
+@media(max-width:380px){
+  #viewCatalog .catalog-item-details .catalog-item-actions button{
+    font-size:9px!important;
+    padding-inline:2px!important;
+  }
+  #viewCatalog .catalog-item-details .catalog-item-measurement{
+    padding:7px!important;
+  }
+}
