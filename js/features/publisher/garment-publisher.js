@@ -234,7 +234,12 @@ export function initGarmentPublisher({ showToast }) {
     if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || !dictationRequested || dictationPaused) return;
     try {
       if (screenWakeLock && !screenWakeLock.released) return;
-      screenWakeLock = await navigator.wakeLock.request('screen');
+      const requestedLock = await navigator.wakeLock.request('screen');
+      if (!dictationRequested || dictationPaused || document.visibilityState !== 'visible') {
+        await requestedLock.release();
+        return;
+      }
+      screenWakeLock = requestedLock;
       screenWakeLock.addEventListener('release', function() { screenWakeLock = null; }, { once: true });
     } catch (error) {
       // La API no está disponible o el sistema no permite mantener la pantalla activa.
