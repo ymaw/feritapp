@@ -291,9 +291,10 @@ export function initCatalogView() {
     photoInput.type = 'file';
     photoInput.name = 'photo';
     photoInput.accept = 'image/*';
-    photoInput.setAttribute('aria-label', 'Seleccionar una fotografía de la prenda');
+    photoInput.multiple = true;
+    photoInput.setAttribute('aria-label', 'Seleccionar varias fotografías de la prenda');
     const photoHelp = document.createElement('small');
-    photoHelp.textContent = 'Podés tomar una foto o elegir una imagen. La fotografía actual se conserva.';
+    photoHelp.textContent = 'Podés seleccionar varias imágenes a la vez. Las fotografías existentes se conservan.';
     photoField.append(photoLabel, photoInput, photoHelp);
 
     const help = document.createElement('p');
@@ -328,8 +329,8 @@ export function initCatalogView() {
         setFeedback('El precio debe ser un importe entero no negativo en pesos.', true);
         return;
       }
-      const photo = photoInput.files && photoInput.files[0];
-      if (photo && !photo.type.startsWith('image/')) {
+      const photos = Array.from(photoInput.files || []);
+      if (photos.some(function(photo) { return !photo.type.startsWith('image/'); })) {
         setFeedback('Seleccioná un archivo de imagen válido.', true);
         return;
       }
@@ -346,10 +347,10 @@ export function initCatalogView() {
           observations: formData.get('observations'),
           measurements: nextMeasurements
         });
-        if (photo) {
-          await repository.uploadPhoto(item.id, photo, Array.isArray(item.photos) ? item.photos.length : 0);
+        for (let index = 0; index < photos.length; index += 1) {
+          await repository.uploadPhoto(item.id, photos[index], (Array.isArray(item.photos) ? item.photos.length : 0) + index);
         }
-        setFeedback(photo ? 'Prenda actualizada y fotografía agregada.' : 'Prenda actualizada. Las fotografías existentes se conservaron.');
+        setFeedback(photos.length ? 'Prenda actualizada y ' + photos.length + ' fotografía(s) agregada(s).' : 'Prenda actualizada. Las fotografías existentes se conservaron.');
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-updated', { detail: { itemId: item.id } }));
         form.remove();
       } catch (error) {
