@@ -319,6 +319,7 @@ export function initGarmentPublisher({ showToast }) {
       if (messages[event.error]) {
         dictationErrorMessage = messages[event.error];
         dictationRequested = false;
+        releaseScreenWakeLock();
         audioMeterStarted = false;
         window.dispatchEvent(new Event('publisher:dictation-stop'));
         dictationStatus.textContent = dictationErrorMessage;
@@ -433,6 +434,9 @@ export function initGarmentPublisher({ showToast }) {
     } else {
       isDictating = false;
       updateDictationControls();
+      dictationStatus.textContent = transcriptField.value.trim()
+        ? 'Transcripción lista. Revisá y corregí el texto; después pulsá «Interpretar y completar campos» para aplicarlo.'
+        : 'No se obtuvo una transcripción. Podés volver a intentarlo o completar los datos manualmente.';
     }
   });
 
