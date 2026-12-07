@@ -35,7 +35,8 @@ const workflowGuides = {
     {title:'Abrí Nueva venta',text:'Usá el botón + de la navegación para abrir el formulario. Feri lo abrirá para mostrarte sus partes.',target:'#openSheet',mode:'card',nextAction:'openSaleSheet'},
     {title:'Identificá al comprador',text:'Escribí el nombre del cliente. Si ya existe, FeritApp puede ayudarte a reconocerlo mientras escribís.',target:'#fCliente',mode:'card'},
     {title:'Cargá los artículos',text:'En esta zona agregás cada artículo y su precio. El total se actualiza automáticamente; podés sumar más de un artículo.',target:'#itemRowsContainer',mode:'group'},
-    {title:'Definí el pago y el retiro',text:'Elegí si está Pagado o Pendiente y quién va a retirar el pedido. Si retira otra persona, completá su nombre.',target:'#terceroField',mode:'card'},
+    {title:'Definí el estado del pago',text:'Elegí si la venta está Pagada o Pendiente. Esta opción se aplica a todos los artículos de la venta.',target:'.sheet .field:has(.pago-opt)',mode:'card'},
+    {title:'Indicá quién retira',text:'Elegí si retira el mismo cliente u otra persona. Si seleccionás otra persona, aparece un campo para indicar su nombre.',target:'.sheet .field:has(.retira-opt)',mode:'card'},
     {title:'Revisá antes de guardar',text:'Comprobá el total y los datos. Guardar venta registra la operación; no lo presiones durante este tutorial.',target:'#saveBtn',mode:'card'}
   ]},
   notesCreate:{view:'notes',title:'Cómo crear una nota',steps:[
