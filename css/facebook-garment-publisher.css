@@ -2449,3 +2449,25 @@ body.catalog-image-viewer-open {
   #viewCatalog .catalog-editor .catalog-editor-actions{gap:8px!important;padding-inline:1px!important}
   #viewCatalog .catalog-editor .catalog-editor-actions button{min-height:38px!important;padding:8px 6px!important;font-size:11px!important}
 }
+
+
+/* Centrar el selector recortado de fotografías dentro de su contenedor. */
+#viewCatalog .catalog-editor .catalog-editor-photo-field{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker{
+  align-self:center!important;
+  box-sizing:border-box!important;
+  width:min(100%,260px)!important;
+  max-width:100%!important;
+  margin:4px auto!important;
+  justify-content:center!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker-text{
+  min-width:0!important;
+  text-align:center!important;
+}
