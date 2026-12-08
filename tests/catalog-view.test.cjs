@@ -357,3 +357,12 @@ test('Stock action labels and measurement values remain readable in narrow cards
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
   assert.match(css, /justify-content:space-between/);
 });
+
+
+assert.match(catalogView, /catalog-editor-observations/);
+assert.match(catalogView, /observationsField, photoField/);
+assert.match(catalogView, /catalog-editor-photo-picker/);
+assert.match(catalogView, /fotografías seleccionadas/);
+assert.match(css, /catalog-editor-actions button[\\s\\S]*?min-width:104px!important[\\s\\S]*?padding:8px 14px!important/);
+assert.match(css, /catalog-editor-observations textarea[\\s\\S]*?min-height:104px!important/);
+assert.match(css, /catalog-editor-photo-picker[\\s\\S]*?border:1px dashed/);
