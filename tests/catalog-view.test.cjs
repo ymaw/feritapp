@@ -359,10 +359,14 @@ test('Stock action labels and measurement values remain readable in narrow cards
 });
 
 
-assert.match(catalogView, /catalog-editor-observations/);
-assert.match(catalogView, /observationsField, photoField/);
-assert.match(catalogView, /catalog-editor-photo-picker/);
-assert.match(catalogView, /fotografías seleccionadas/);
-assert.match(css, /catalog-editor-actions button[\\s\\S]*?min-width:104px!important[\\s\\S]*?padding:8px 14px!important/);
-assert.match(css, /catalog-editor-observations textarea[\\s\\S]*?min-height:104px!important/);
-assert.match(css, /catalog-editor-photo-picker[\\s\\S]*?border:1px dashed/);
+test('editor de Stock organiza observaciones, acciones y carga de fotografías', () => {
+  const source = read('js/features/catalog/catalog-view.js');
+  const styles = read('css/facebook-garment-publisher.css');
+  assert.match(source, /catalog-editor-observations/);
+  assert.match(source, /observationsField, photoField/);
+  assert.match(source, /catalog-editor-photo-picker/);
+  assert.match(source, /fotografías seleccionadas/);
+  assert.match(styles, /catalog-editor-actions button[\\s\\S]*?min-width:104px!important[\\s\\S]*?padding:8px 14px!important/);
+  assert.match(styles, /catalog-editor-observations textarea[\\s\\S]*?min-height:104px!important/);
+  assert.match(styles, /catalog-editor-photo-picker[\\s\\S]*?border:1px dashed/);
+});
