@@ -65,7 +65,8 @@ assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
 assert.match(moduleSource, /Dictá la prenda y revisá los datos sugeridos/);
-assert.match(html, /id="publisherDictationStart"[^>]*>Iniciar dictado/);
+assert.match(html, /id="publisherDictationStart"[^>]*aria-label="Iniciar dictado"/);
+assert.match(html, /publisher-control-label">Iniciar dictado/);
 assert.match(css, /publisher-preview-card\s*\{[^}]*position:\s*sticky/);
 
 console.log('Publicador: estructura, categorías, vista previa, privacidad y rutas de compartir verificadas.');
