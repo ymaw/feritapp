@@ -233,5 +233,7 @@ assert.match(html, /id="publisherDictationPause"[^>]*>Pausar/);
 assert.match(moduleSource, /dictationPause\.addEventListener\('click'/);
 assert.match(moduleSource, /dictationPaused/);
 assert.match(moduleSource, /Interpretación pausada/);
-assert.doesNotMatch(moduleSource, /visibilitychange', function\(\) \{[\s\S]*?abortDictationForLifecycle/);
+const visibilityHandler = moduleSource.match(/document\.addEventListener\('visibilitychange', function\(\) \{([\s\S]*?)\n  \}\);/);
+assert.ok(visibilityHandler, 'Debe existir el manejador de visibilidad del dictado.');
+assert.doesNotMatch(visibilityHandler[1], /abortDictationForLifecycle/);
 assert.doesNotMatch(audioModule, /visibilitychange', function\(\) \{[\s\S]*?stop\(\)/);
