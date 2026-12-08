@@ -332,7 +332,7 @@ export function initCatalogView() {
 
     const actions = document.createElement('div');
     actions.className = 'catalog-item-actions';
-    const save = createAction('Guardar cambios', 'save-btn', null);
+    const save = createAction('Guardar', 'save-btn', null);
     save.type = 'submit';
     const cancel = createAction('Cancelar', 'secondary-btn', function() { form.remove(); });
     actions.append(save, cancel);
@@ -379,7 +379,7 @@ export function initCatalogView() {
       } catch (error) {
         setFeedback(error && error.message ? error.message : 'No se pudo actualizar la prenda.', true);
         save.disabled = false;
-        save.textContent = 'Guardar cambios';
+        save.textContent = 'Guardar';
       }
     });
     card.appendChild(form);
@@ -463,6 +463,7 @@ export function initCatalogView() {
         media.appendChild(imageButton);
       } else {
         const placeholder = document.createElement('span');
+        placeholder.className = 'catalog-item-no-photo';
         placeholder.textContent = firstPhoto && firstPhoto.preview_error
           ? 'Fotografía guardada · vista previa no disponible'
           : 'Sin fotografía';
@@ -539,6 +540,7 @@ export function initCatalogView() {
       const publication = document.createElement('span');
       publication.className = 'catalog-publication-state';
       publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
+      publication.classList.toggle('is-unpublished', item.publication_status !== 'published');
       const measurements = item.measurements && typeof item.measurements === 'object'
         ? item.measurements : {};
       const measurementLabels = {
@@ -582,7 +584,7 @@ export function initCatalogView() {
             'Pago: ' + (sale.pagado ? 'Abonado' : 'Pendiente'),
             'Entrega: ' + (sale.entregado ? 'Entregado' : 'Pendiente')
           ]
-        : ['Sin cliente asignado', 'Sin venta vinculada'];
+        : ['Sin cliente', 'Sin venta'];
       commercialLines.forEach(function(line) {
         const detail = document.createElement('span');
         detail.textContent = line;
@@ -606,6 +608,7 @@ export function initCatalogView() {
           );
         }
       ));
+      actions.lastElementChild?.classList.add('catalog-action-publish');
 
       if (activeTab === 'active') {
         const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
@@ -640,10 +643,13 @@ export function initCatalogView() {
             ? 'No se puede reasignar una prenda abonada.'
             : 'No se puede reasignar una prenda entregada.';
         }
+        assignmentAction.classList.add('catalog-action-client');
         actions.appendChild(assignmentAction);
-        actions.appendChild(createAction('Archivar', 'secondary-btn', function() {
+        const archiveAction = createAction('Archivar', 'secondary-btn', function() {
           runItemAction(function() { return repository.archiveItem(item.id); }, 'Prenda archivada.');
-        }));
+        });
+        archiveAction.classList.add('catalog-action-archive');
+        actions.appendChild(archiveAction);
       } else {
         actions.appendChild(createAction('Restaurar al Stock', 'secondary-btn', function() {
           runItemAction(function() { return repository.restoreItem(item.id); }, 'Prenda restaurada al Stock.');
