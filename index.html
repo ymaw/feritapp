@@ -612,9 +612,9 @@
           <div class="publisher-dictation-engine publisher-dictation-engine-main">
             <span class="publisher-tool-label">Micrófono</span>
             <div class="publisher-actions publisher-dictation-controls">
-              <button class="secondary-btn" id="publisherDictationStart" type="button">Iniciar dictado</button>
-              <button class="secondary-btn" id="publisherDictationPause" type="button" disabled>Pausar</button>
-              <button class="secondary-btn" id="publisherDictationStop" type="button" disabled>Detener dictado</button>
+              <button class="secondary-btn publisher-dictation-icon-button" id="publisherDictationStart" type="button" aria-label="Iniciar dictado" title="Iniciar dictado"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" stroke="none"/></svg><span class="publisher-control-label">Iniciar dictado</span></button>
+              <button class="secondary-btn publisher-dictation-icon-button" id="publisherDictationPause" type="button" aria-label="Pausar dictado" title="Pausar dictado" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg><span class="publisher-control-label">Pausar</span></button>
+              <button class="secondary-btn publisher-dictation-icon-button" id="publisherDictationStop" type="button" aria-label="Detener dictado" title="Detener dictado" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg><span class="publisher-control-label">Detener dictado</span></button>
             </div>
             <div class="publisher-audio-visualizer" id="publisherAudioVisualizer" role="img" aria-label="Barras que muestran el nivel de voz detectado por el micrófono"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <p class="publisher-audio-level" id="publisherAudioLevel" aria-live="polite">Las barras se activan al iniciar el dictado y reaccionan al sonido.</p>
