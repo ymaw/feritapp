@@ -2146,3 +2146,126 @@ body.catalog-image-viewer-open {
     padding:7px!important;
   }
 }
+
+
+/* Controles de voz en una sola fila: iconos accesibles y estados visuales FeritApp. */
+#viewPublisher .publisher-dictation-tools{display:block!important;width:100%;min-width:0}
+#viewPublisher .publisher-dictation-engine-main{width:100%;min-width:0}
+#viewPublisher .publisher-dictation-controls{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:9px!important;
+  width:100%;
+  min-width:0;
+  margin:9px 0 10px;
+}
+#viewPublisher .publisher-dictation-icon-button{
+  box-sizing:border-box;
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:100%!important;
+  min-width:0!important;
+  min-height:66px!important;
+  margin:0!important;
+  padding:8px 5px!important;
+  border:1px solid var(--border)!important;
+  border-radius:12px!important;
+  background:var(--surface-2)!important;
+  color:var(--text)!important;
+  line-height:1.15!important;
+  white-space:normal!important;
+}
+#viewPublisher .publisher-dictation-icon-button svg{
+  display:block;
+  width:21px;
+  height:21px;
+  flex:0 0 21px;
+}
+#viewPublisher .publisher-dictation-icon-button .publisher-control-label{
+  display:block;
+  max-width:100%;
+  font-size:10px;
+  font-weight:700;
+  line-height:1.15;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#viewPublisher .publisher-dictation-icon-button:disabled{opacity:.42;cursor:not-allowed}
+#viewPublisher #publisherDictationStart:not(:disabled){
+  border-color:color-mix(in srgb,var(--primary) 45%,var(--border))!important;
+  color:var(--primary-soft)!important;
+}
+#viewPublisher #publisherDictationPause:not(:disabled){
+  border-color:color-mix(in srgb,var(--accent,#a78bfa) 45%,var(--border))!important;
+}
+#viewPublisher #publisherDictationStop:not(:disabled){
+  border-color:color-mix(in srgb,#d85c68 42%,var(--border))!important;
+  color:#d85c68!important;
+}
+#viewPublisher .publisher-dictation-icon-button:focus-visible{
+  outline:2px solid var(--primary);
+  outline-offset:3px;
+}
+@media(max-width:380px){
+  #viewPublisher .publisher-dictation-controls{gap:6px!important}
+  #viewPublisher .publisher-dictation-icon-button{min-height:62px!important;padding:7px 3px!important}
+  #viewPublisher .publisher-dictation-icon-button .publisher-control-label{font-size:9px}
+}
+
+/* Acciones expandidas de Stock: texto centrado, margen táctil y sin recortes. */
+#viewCatalog .catalog-item-details .catalog-item-actions{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch;
+  gap:7px!important;
+  width:100%;
+}
+#viewCatalog .catalog-item-details .catalog-item-actions button{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  min-height:40px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:7px 6px!important;
+  font-size:clamp(9px,2.8cqw,11px)!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  text-overflow:clip!important;
+}
+#viewCatalog .catalog-item-details .catalog-commercial-readonly span{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  min-height:34px;
+  padding:7px 10px!important;
+  line-height:1.35!important;
+  text-align:left;
+}
+#viewCatalog .catalog-item-details .catalog-item-meta,
+#viewCatalog .catalog-item-details .catalog-item-price,
+#viewCatalog .catalog-item-details .catalog-publication-state{
+  min-width:0;
+  text-align:left;
+}
+@media(max-width:380px){
+  #viewCatalog .catalog-item-details .catalog-item-actions{gap:5px!important}
+  #viewCatalog .catalog-item-details .catalog-item-actions button{
+    min-height:38px!important;
+    padding:6px 4px!important;
+    font-size:9px!important;
+  }
+}
