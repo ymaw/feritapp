@@ -2269,3 +2269,121 @@ body.catalog-image-viewer-open {
     font-size:9px!important;
   }
 }
+
+
+/* Editor de Stock: acciones compactas y observaciones a ancho completo bajo las medidas. */
+#viewCatalog .catalog-editor .catalog-editor-actions{
+  display:flex!important;
+  flex-direction:row!important;
+  justify-content:flex-end!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:9px!important;
+  width:100%;
+  margin-top:12px!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-actions button{
+  display:inline-flex!important;
+  flex:0 1 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:104px!important;
+  max-width:180px!important;
+  min-height:38px!important;
+  height:38px!important;
+  margin:0!important;
+  padding:8px 14px!important;
+  border-radius:10px!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-observations{
+  display:flex!important;
+  flex-direction:column!important;
+  grid-column:1/-1!important;
+  width:100%;
+  min-width:0;
+  margin-top:10px;
+}
+#viewCatalog .catalog-editor .catalog-editor-observations textarea{
+  box-sizing:border-box;
+  width:100%!important;
+  min-height:104px!important;
+  padding:11px 12px!important;
+  resize:vertical;
+  line-height:1.45!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-field{
+  display:grid!important;
+  grid-template-columns:1fr!important;
+  gap:8px!important;
+  width:100%;
+  min-width:0;
+  margin-top:12px!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker{
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  width:100%;
+  min-height:68px;
+  padding:12px 14px;
+  border:1px dashed color-mix(in srgb,var(--primary) 58%,var(--border));
+  border-radius:13px;
+  background:color-mix(in srgb,var(--primary) 7%,var(--surface-2));
+  color:var(--text);
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker:focus-within{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-icon{
+  display:grid;
+  place-items:center;
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:var(--primary);
+  color:#fff;
+  font-size:23px;
+  line-height:1;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker-text{
+  font-size:12px;
+  font-weight:750;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-input{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-field small{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.4;
+}
+@media(max-width:380px){
+  #viewCatalog .catalog-editor .catalog-editor-actions{justify-content:stretch!important;gap:7px!important}
+  #viewCatalog .catalog-editor .catalog-editor-actions button{
+    flex:1 1 0!important;
+    min-width:0!important;
+    max-width:none!important;
+    padding:7px 9px!important;
+    font-size:11px!important;
+  }
+  #viewCatalog .catalog-editor .catalog-editor-observations textarea{min-height:112px!important}
+}
