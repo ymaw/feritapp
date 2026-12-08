@@ -257,19 +257,29 @@ export function initGarmentPublisher({ showToast }) {
     dictationStart.disabled = !SpeechRecognition || dictationRequested;
     dictationStop.disabled = !dictationRequested;
     dictationPause.disabled = !dictationRequested;
-    dictationPause.textContent = dictationPaused ? 'Reanudar' : 'Pausar';
+    const pauseLabel = dictationPaused ? 'Reanudar dictado' : 'Pausar dictado';
+    const startLabel = isDictating ? 'Dictado en curso' : 'Iniciar dictado';
+    dictationPause.setAttribute('aria-label', pauseLabel);
+    dictationPause.title = pauseLabel;
+    dictationPause.querySelector('.publisher-control-label').textContent = dictationPaused ? 'Reanudar' : 'Pausar';
+    dictationStart.setAttribute('aria-label', startLabel);
+    dictationStart.title = startLabel;
+    dictationStart.querySelector('.publisher-control-label').textContent = isDictating ? 'Escuchando…' : 'Iniciar dictado';
     useTranscript.disabled = !transcriptField.value.trim() || isDictating;
-    dictationStart.textContent = isDictating ? 'Escuchando…' : 'Iniciar dictado';
   }
 
   if (!SpeechRecognition) {
     dictationStart.disabled = true;
     dictationStop.disabled = true;
-    dictationStart.textContent = 'Dictado no disponible';
+    dictationStart.setAttribute('aria-label', 'Dictado no disponible');
+    dictationStart.title = 'Dictado no disponible';
+    dictationStart.querySelector('.publisher-control-label').textContent = 'No disponible';
     dictationStatus.textContent = 'Este navegador no ofrece dictado por voz compatible. Probá con un navegador compatible o escribí/pegá la transcripción. La disponibilidad depende del navegador y del dispositivo.';
   } else {
     dictationStart.disabled = false;
-    dictationStart.textContent = 'Iniciar dictado';
+    dictationStart.setAttribute('aria-label', 'Iniciar dictado');
+    dictationStart.title = 'Iniciar dictado';
+    dictationStart.querySelector('.publisher-control-label').textContent = 'Iniciar dictado';
     dictationStatus.textContent = 'Dictá la prenda y revisá los datos sugeridos.';
   }
 
