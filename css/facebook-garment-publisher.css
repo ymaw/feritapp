@@ -2471,3 +2471,79 @@ body.catalog-image-viewer-open {
   min-width:0!important;
   text-align:center!important;
 }
+
+
+/* Pulido visual de las tarjetas de Stock y sus acciones. */
+#viewCatalog .catalog-editor .catalog-editor-photo-icon{
+  flex-basis:26px!important;
+  width:26px!important;
+  height:26px!important;
+  border-radius:8px!important;
+  font-size:18px!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-actions button.save-btn{
+  white-space:nowrap!important;
+}
+#viewCatalog .catalog-item-quick-actions{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:100%!important;
+}
+#viewCatalog .catalog-item-quick-actions button{
+  flex:0 1 132px!important;
+  min-width:0!important;
+  max-width:132px!important;
+  text-align:center!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-actions button.catalog-action-publish{
+  border:1px solid color-mix(in srgb,var(--primary) 48%,var(--border))!important;
+  background:color-mix(in srgb,var(--primary) 13%,var(--surface))!important;
+  color:var(--primary-soft,var(--primary))!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-actions button.catalog-action-client{
+  border:1px solid color-mix(in srgb,#38a6a0 48%,var(--border))!important;
+  background:color-mix(in srgb,#38a6a0 12%,var(--surface))!important;
+  color:var(--text)!important;
+}
+#viewCatalog .catalog-item-details .catalog-item-actions button.catalog-action-archive{
+  border:1px solid color-mix(in srgb,#d69a45 48%,var(--border))!important;
+  background:color-mix(in srgb,#d69a45 12%,var(--surface))!important;
+  color:var(--text)!important;
+}
+#viewCatalog .catalog-item-media .catalog-item-no-photo{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:100%!important;
+  padding:8px!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  text-align:center!important;
+}
+#viewCatalog .catalog-item-details .catalog-publication-state.is-unpublished{
+  display:inline-flex!important;
+  align-items:center!important;
+  align-self:flex-start!important;
+  width:max-content!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  padding:5px 8px!important;
+}
+#viewCatalog .catalog-item-details .catalog-commercial-readonly{
+  gap:5px!important;
+  padding:6px 8px!important;
+  border-radius:10px!important;
+}
+#viewCatalog .catalog-item-details .catalog-commercial-readonly span{
+  min-height:27px!important;
+  padding:4px 7px!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+}
