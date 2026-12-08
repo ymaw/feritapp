@@ -246,8 +246,7 @@ export function initCatalogView() {
       createEditorField('Artículo', 'article', item.article),
       createEditorField('Precio (ARS)', 'price', item.price, 'number'),
       createEditorField('Marca', 'brand', item.brand),
-      createEditorField('Talle', 'size', item.size),
-      createEditorField('Observaciones', 'observations', item.observations, 'textarea')
+      createEditorField('Talle', 'size', item.size)
     );
 
     const measurementLabels = {
@@ -283,7 +282,13 @@ export function initCatalogView() {
     });
     measurementsField.append(measurementsLegend, measurementsGrid);
 
-    const photoField = document.createElement('label');
+    const observationsField = createEditorField('Observaciones', 'observations', item.observations, 'textarea');
+    observationsField.classList.add('catalog-editor-observations');
+    const observationsInput = observationsField.querySelector('textarea');
+    observationsInput.rows = 4;
+    observationsInput.placeholder = 'Agregá detalles adicionales de la prenda…';
+
+    const photoField = document.createElement('div');
     photoField.className = 'catalog-editor-field catalog-editor-photo-field';
     const photoLabel = document.createElement('span');
     photoLabel.textContent = 'Agregar fotografía';
@@ -295,7 +300,24 @@ export function initCatalogView() {
     photoInput.setAttribute('aria-label', 'Seleccionar varias fotografías de la prenda');
     const photoHelp = document.createElement('small');
     photoHelp.textContent = 'Podés seleccionar varias imágenes a la vez. Las fotografías existentes se conservan.';
-    photoField.append(photoLabel, photoInput, photoHelp);
+    const photoPicker = document.createElement('label');
+    photoPicker.className = 'catalog-editor-photo-picker';
+    const photoPickerIcon = document.createElement('span');
+    photoPickerIcon.className = 'catalog-editor-photo-icon';
+    photoPickerIcon.setAttribute('aria-hidden', 'true');
+    photoPickerIcon.textContent = '+';
+    const photoPickerText = document.createElement('span');
+    photoPickerText.className = 'catalog-editor-photo-picker-text';
+    photoPickerText.textContent = 'Elegir fotografías';
+    photoPicker.append(photoPickerIcon, photoPickerText, photoInput);
+    photoInput.className = 'catalog-editor-photo-input';
+    photoInput.addEventListener('change', function() {
+      const count = photoInput.files ? photoInput.files.length : 0;
+      photoPickerText.textContent = count
+        ? count + (count === 1 ? ' fotografía seleccionada' : ' fotografías seleccionadas')
+        : 'Elegir fotografías';
+    });
+    photoField.append(photoLabel, photoPicker, photoHelp);
 
     const help = document.createElement('p');
     help.className = 'catalog-editor-help';
@@ -314,7 +336,8 @@ export function initCatalogView() {
     save.type = 'submit';
     const cancel = createAction('Cancelar', 'secondary-btn', function() { form.remove(); });
     actions.append(save, cancel);
-    form.append(heading, fields, measurementsField, photoField, help, actions);
+    actions.classList.add('catalog-editor-actions');
+    form.append(heading, fields, measurementsField, observationsField, photoField, help, actions);
 
     form.addEventListener('submit', async function(event) {
       event.preventDefault();
