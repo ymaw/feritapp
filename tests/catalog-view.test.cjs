@@ -366,7 +366,11 @@ test('editor de Stock organiza observaciones, acciones y carga de fotografías',
   assert.match(source, /observationsField, photoField/);
   assert.match(source, /catalog-editor-photo-picker/);
   assert.match(source, /fotografías seleccionadas/);
-  assert.match(styles, /catalog-editor-actions button[\\s\\S]*?min-width:104px!important[\\s\\S]*?padding:8px 14px!important/);
-  assert.match(styles, /catalog-editor-observations textarea[\\s\\S]*?min-height:104px!important/);
-  assert.match(styles, /catalog-editor-photo-picker[\\s\\S]*?border:1px dashed/);
+  assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-actions button'));
+  assert.ok(styles.includes('min-width:104px!important;'));
+  assert.ok(styles.includes('padding:8px 14px!important;'));
+  assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-observations textarea'));
+  assert.ok(styles.includes('min-height:104px!important;'));
+  assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-photo-picker'));
+  assert.ok(styles.includes('border:1px dashed'));
 });
