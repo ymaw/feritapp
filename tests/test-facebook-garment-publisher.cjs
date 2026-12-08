@@ -229,7 +229,11 @@ assert.doesNotMatch(audioModule, /getUserMedia|AudioContext|getByteTimeDomainDat
 console.log('Indicador de voz sin captura de micrófono adicional; SpeechRecognition preservado.');
 
 
-assert.match(html, /id="publisherDictationPause"[^>]*>Pausar/);
+assert.match(html, /id="publisherDictationPause"[^>]*aria-label="Pausar dictado"/);
+assert.match(html, /publisher-dictation-icon-button/);
+assert.match(html, /publisherDictationStart[\s\S]*?<svg[\s\S]*?publisherDictationPause[\s\S]*?<svg[\s\S]*?publisherDictationStop[\s\S]*?<svg/);
+assert.match(css, /publisher-dictation-controls[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(css, /catalog-item-actions button[\s\S]*?padding:7px 6px!important[\s\S]*?text-align:center!important/);
 assert.match(moduleSource, /dictationPause\.addEventListener\('click'/);
 assert.match(moduleSource, /dictationPaused/);
 assert.match(moduleSource, /Interpretación pausada/);
