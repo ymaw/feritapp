@@ -299,7 +299,7 @@ export function initCatalogView() {
     photoInput.multiple = true;
     photoInput.setAttribute('aria-label', 'Seleccionar varias fotografías de la prenda');
     const photoHelp = document.createElement('small');
-    photoHelp.textContent = 'Podés seleccionar varias imágenes a la vez. Las fotografías existentes se conservan.';
+    photoHelp.textContent = 'Se agregan a las fotografías existentes.';
     const photoPicker = document.createElement('label');
     photoPicker.className = 'catalog-editor-photo-picker';
     const photoPickerIcon = document.createElement('span');
@@ -321,13 +321,13 @@ export function initCatalogView() {
 
     const help = document.createElement('p');
     help.className = 'catalog-editor-help';
-    help.textContent = 'Las medidas se editan en campos individuales y se guardan junto con la prenda.';
+    help.textContent = '';
     if (item.sale) {
       ['category', 'article', 'price'].forEach(function(name) {
         const control = fields.querySelector('[name="' + name + '"]');
         if (control) control.disabled = true;
       });
-      help.textContent += ' Categoría, artículo y precio se editan desde Ventas para mantener sincronizada la ficha vinculada.';
+      help.textContent = '';
     }
 
     const actions = document.createElement('div');
