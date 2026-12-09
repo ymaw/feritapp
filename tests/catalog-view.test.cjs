@@ -77,7 +77,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /No se puede reasignar una prenda entregada/);
   assert.match(view, /if \(item\.sale\)/);
   assert.match(view, /control\.disabled = true/);
-  assert.match(view, /Categoría, artículo y precio se editan desde Ventas/);
+  assert.doesNotMatch(view, /Categoría, artículo y precio se editan desde Ventas/);
   assert.match(view, /feritapp:sales-loaded/);
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
