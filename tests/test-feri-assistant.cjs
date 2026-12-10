@@ -8,7 +8,7 @@ const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'ut
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
 assert.ok(html.includes('css/feri-assistant.css?v=11'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=5'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=6'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /Gatito Feri/);
 assert.match(js, /feri-mascot/);
@@ -30,6 +30,8 @@ assert.match(js, /Cómo hacer seguimiento de entregas/);
 assert.match(js, /Aprender a hacer seguimiento de entregas/);
 assert.match(js, /Recorrer Configuración/);
 assert.match(js, /target:'#deliveriesList'/);
+assert.match(js, /emptyWhenSelector:'.delivery-client-card'/);
+assert.match(js, /Todavía no hay entregas para mostrar/);
 assert.match(js, /target:'\.delivery-client-card'/);
 assert.match(js, /target:'\[data-set-delivery-client\]'/);
 assert.ok(js.includes(`target:'[data-settings="profile"]'`));
@@ -94,6 +96,8 @@ for (const scenario of ['dashboard-empty','sales-empty','deliveries-empty-overvi
 }
 assert.match(js, /fallbackTarget/);
 assert.match(js, /primaryVisible/);
+assert.match(js, /emptyWhenSelector/);
+assert.match(js, /primaryTarget\.querySelector\(step\.emptyWhenSelector\)/);
 
 assert.match(js, /fallbackTarget:'#deliveriesList'/);
 assert.match(js, /emptyStateText:/);
