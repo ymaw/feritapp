@@ -28,6 +28,7 @@ assert.match(js, /Cómo registrar una venta/);
 assert.match(js, /Cómo crear una nota/);
 assert.match(js, /Cómo hacer seguimiento de entregas/);
 assert.match(js, /Aprender a hacer seguimiento de entregas/);
+assert.match(js, /Recorrer Configuración/);
 assert.match(js, /target:'#deliveriesList'/);
 assert.match(js, /target:'\.delivery-client-card'/);
 assert.match(js, /target:'\[data-set-delivery\]'/);
