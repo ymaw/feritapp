@@ -7,7 +7,7 @@ const tourGuides = {
   sales:{view:'sales',title:'Aprendé a usar Ventas',demoScenario:{id:'sales-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',fallbackTarget:'#viewSales',emptyStateText:'Todavía no hay ventas para resumir. Cuando registres operaciones, acá vas a ver las tarjetas con sus importes y estados.',mode:'group'},
     {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',fallbackTarget:'#viewSales',emptyStateText:'La búsqueda está disponible en Ventas. Cuando tengas operaciones registradas, vas a poder encontrarlas por cliente o artículo.',mode:'card'},
-    {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',fallbackTarget:'#viewSales',emptyStateText:'Todavía no hay operaciones en el listado de esta semana. Las ventas que registres aparecerán acá para que puedas revisarlas.',mode:'group'}
+    {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',fallbackTarget:'#viewSales',emptyWhenSelector:'.sales-client-groups',emptyStateText:'Todavía no hay operaciones en el listado de esta semana. Las ventas que registres aparecerán acá para que puedas revisarlas.',mode:'group'}
   ]},
   deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',demoScenario:{id:'deliveries-empty-overview',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'Todavía no hay entregas para mostrar. Cuando registres ventas con artículos pendientes, los clientes y sus entregas aparecerán en esta lista.',mode:'group'},
@@ -16,12 +16,12 @@ const tourGuides = {
   notes:{view:'notes',title:'Aprendé a usar Notas',demoScenario:{id:'notes-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',fallbackTarget:'#viewNotes',emptyStateText:'Todavía no hay notas. Podés crear la primera con el botón Nueva nota cuando termines este recorrido.',mode:'card'},
     {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',fallbackTarget:'#viewNotes',emptyStateText:'La búsqueda te permitirá encontrar notas por su contenido cuando ya tengas notas guardadas.',mode:'card'},
-    {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',fallbackTarget:'#viewNotes',emptyStateText:'Tu lista todavía está vacía. Las notas que guardes aparecerán acá para que puedas consultarlas y editarlas.',mode:'group'}
+    {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',fallbackTarget:'#viewNotes',emptyWhenSelector:'.note-card',emptyStateText:'Tu lista todavía está vacía. Las notas que guardes aparecerán acá para que puedas consultarlas y editarlas.',mode:'group'}
   ]},
   catalog:{view:'catalog',title:'Aprendé a usar Prendas',demoScenario:{id:'catalog-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',fallbackTarget:'#viewCatalog',emptyStateText:'Todavía no hay prendas cargadas. Desde Nueva prenda vas a poder incorporar la primera al inventario.',mode:'card'},
     {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',fallbackTarget:'#viewCatalog',emptyStateText:'Las pestañas separan Publicador, Stock y Archivadas. Podés recorrerlas aunque todavía no tengas prendas cargadas.',mode:'group'},
-    {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',fallbackTarget:'#viewCatalog',emptyStateText:'El Stock todavía está vacío. Las prendas que guardes aparecerán acá para consultar sus fotos, medidas y acciones.',mode:'group'}
+    {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',fallbackTarget:'#viewCatalog',emptyWhenSelector:'.catalog-item-card',emptyStateText:'El Stock todavía está vacío. Las prendas que guardes aparecerán acá para consultar sus fotos, medidas y acciones.',mode:'group'}
   ]},
   settings:{view:'settings',title:'Aprendé a usar Configuración',demoScenario:{id:'settings-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Personalizá tus accesos',text:'Elegí qué secciones querés tener a mano en la navegación. Podés adaptar los accesos a tu forma de trabajar.',target:'[data-settings="personalization"]',mode:'card'},
@@ -178,7 +178,7 @@ function initFeri() {
       const fallbackTarget = !primaryVisible && step.fallbackTarget ? document.querySelector(step.fallbackTarget) : null;
       const fallbackVisible = fallbackTarget && fallbackTarget.getClientRects().length;
       const emptyByContent = !!(primaryVisible && step.emptyWhenSelector && step.emptyStateText && !primaryTarget.querySelector(step.emptyWhenSelector));
-      const usingEmptyState = !!fallbackVisible || emptyByContent;
+      const usingEmptyState = !!((fallbackVisible || emptyByContent) && step.emptyStateText);
       const section = primaryVisible ? primaryTarget : (fallbackVisible ? fallbackTarget : null);
       highlighted = section || null;
       if (highlighted && step.mode === 'card' && !usingEmptyState) {
