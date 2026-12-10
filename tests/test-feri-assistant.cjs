@@ -8,7 +8,7 @@ const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'ut
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
 assert.ok(html.includes('css/feri-assistant.css?v=9'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=1'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=2'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /APRENDÉ A USAR FERITAPP/);
 assert.match(js, /feri-tour-back/);
@@ -18,6 +18,11 @@ assert.match(js, /tourGuides/);
 assert.match(js, /workflowGuides/);
 assert.match(js, /Cómo registrar una venta/);
 assert.match(js, /Cómo crear una nota/);
+assert.match(js, /target:'[data-settings="profile"]'/);
+assert.match(js, /target:'[data-settings="appearance"]'/);
+assert.match(js, /target:'[data-settings="notifications"]'/);
+assert.match(js, /target:'[data-settings="week"]'/);
+assert.match(js, /target:'[data-settings="backup"]'/);
 assert.match(js, /nextAction:'openSaleSheet'/);
 assert.match(js, /nextAction:'openNoteEditor'/);
 assert.match(js, /Aprender a registrar una venta/);
