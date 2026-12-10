@@ -1,27 +1,27 @@
 const tourGuides = {
   dashboard:{view:'dashboard',title:'Conocé Inicio',demoScenario:{id:'dashboard-empty',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',mode:'card'},
-    {title:'Lo que requiere atención',text:'Acá aparecen avisos y accesos a tareas pendientes para ir directamente a lo que necesita seguimiento.',target:'#dashboardTasks',mode:'card'},
-    {title:'Más información',text:'Las tarjetas desplegables permiten consultar el historial y comparar períodos.',target:'.dashboard-history-section',mode:'card'}
+    {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',fallbackTarget:'#viewDashboard',emptyStateText:'Todavía no hay actividad semanal para resumir. Cuando registres ventas, este espacio mostrará los importes y pendientes de la semana.',mode:'card'},
+    {title:'Lo que requiere atención',text:'Acá aparecen avisos y accesos a tareas pendientes para ir directamente a lo que necesita seguimiento.',target:'#dashboardTasks',fallbackTarget:'#viewDashboard',emptyStateText:'No hay tareas pendientes para mostrar en este momento. Cuando haya algo que requiera atención, aparecerá en esta sección.',mode:'card'},
+    {title:'Más información',text:'Las tarjetas desplegables permiten consultar el historial y comparar períodos.',target:'.dashboard-history-section',fallbackTarget:'#viewDashboard',emptyStateText:'El historial se completa a medida que registrás actividad. Por ahora podés continuar con el recorrido de Inicio.',mode:'card'}
   ]},
   sales:{view:'sales',title:'Aprendé a usar Ventas',demoScenario:{id:'sales-empty',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',mode:'group'},
-    {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',mode:'card'},
-    {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',mode:'group'}
+    {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',fallbackTarget:'#viewSales',emptyStateText:'Todavía no hay ventas para resumir. Cuando registres operaciones, acá vas a ver las tarjetas con sus importes y estados.',mode:'group'},
+    {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',fallbackTarget:'#viewSales',emptyStateText:'La búsqueda está disponible en Ventas. Cuando tengas operaciones registradas, vas a poder encontrarlas por cliente o artículo.',mode:'card'},
+    {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',fallbackTarget:'#viewSales',emptyStateText:'Todavía no hay operaciones en el listado de esta semana. Las ventas que registres aparecerán acá para que puedas revisarlas.',mode:'group'}
   ]},
   deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',demoScenario:{id:'deliveries-empty-overview',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',mode:'group'},
     {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',mode:'group'}
   ]},
   notes:{view:'notes',title:'Aprendé a usar Notas',demoScenario:{id:'notes-empty',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',mode:'card'},
-    {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',mode:'card'},
-    {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',mode:'group'}
+    {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',fallbackTarget:'#viewNotes',emptyStateText:'Todavía no hay notas. Podés crear la primera con el botón Nueva nota cuando termines este recorrido.',mode:'card'},
+    {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',fallbackTarget:'#viewNotes',emptyStateText:'La búsqueda te permitirá encontrar notas por su contenido cuando ya tengas notas guardadas.',mode:'card'},
+    {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',fallbackTarget:'#viewNotes',emptyStateText:'Tu lista todavía está vacía. Las notas que guardes aparecerán acá para que puedas consultarlas y editarlas.',mode:'group'}
   ]},
   catalog:{view:'catalog',title:'Aprendé a usar Prendas',demoScenario:{id:'catalog-empty',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',mode:'card'},
-    {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',mode:'group'},
-    {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',mode:'group'}
+    {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',fallbackTarget:'#viewCatalog',emptyStateText:'Todavía no hay prendas cargadas. Desde Nueva prenda vas a poder incorporar la primera al inventario.',mode:'card'},
+    {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',fallbackTarget:'#viewCatalog',emptyStateText:'Las pestañas separan Publicador, Stock y Archivadas. Podés recorrerlas aunque todavía no tengas prendas cargadas.',mode:'group'},
+    {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',fallbackTarget:'#viewCatalog',emptyStateText:'El Stock todavía está vacío. Las prendas que guardes aparecerán acá para consultar sus fotos, medidas y acciones.',mode:'group'}
   ]},
   settings:{view:'settings',title:'Aprendé a usar Configuración',demoScenario:{id:'settings-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Personalizá tus accesos',text:'Elegí qué secciones querés tener a mano en la navegación. Podés adaptar los accesos a tu forma de trabajar.',target:'[data-settings="personalization"]',mode:'card'},
@@ -36,7 +36,7 @@ const tourGuides = {
 const workflowGuides = {
   catalogCreate:{view:'catalog',title:'Cómo preparar una prenda',demoScenario:{id:'catalog-create-demo',when:'missing-target',persistence:'none'},steps:[
     {title:'Abrí el Publicador',text:'Desde Nueva prenda entrás al espacio donde cargás los datos y preparás la publicación. Feri lo abrirá para mostrarte el formulario.',target:'#catalogNewItemBtn',mode:'card',nextAction:'openPublisher'},
-    {title:'Elegí la categoría',text:'Seleccioná la categoría para que FeritApp muestre los campos y medidas que corresponden a esa prenda.',target:'.publisher-category-picker',mode:'card'},
+    {title:'Elegí la categoría',text:'Seleccioná la categoría para que FeritApp muestre los campos y medidas que corresponden a esa prenda.',target:'#publisherCategory',fallbackTarget:'#viewPublisher',emptyStateText:'Este selector permite elegir la categoría de la prenda. El formulario ya está abierto; podés continuar para conocer los demás campos.',mode:'card'},
     {title:'Completá los datos',text:'Indicá el artículo, marca, talle y precio. Los datos se usan para armar la ficha y el texto de publicación.',target:'#publisherGarmentName',mode:'card'},
     {title:'Agregá medidas',text:'Abrí Medidas de la prenda y completá únicamente las que correspondan. Podés dejar vacías las que no tengas.',target:'#publisherMeasurementsDisclosure',mode:'card'},
     {title:'Sumá fotografías',text:'Podés elegir varias imágenes o tomar fotos. Revisá la galería y el orden antes de compartir.',target:'#publisherPhoto',mode:'card'},
