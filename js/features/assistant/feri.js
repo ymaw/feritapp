@@ -50,10 +50,10 @@ const workflowGuides = {
     {title:'Indicá quién retira',text:'Elegí si retira el mismo cliente u otra persona. Si seleccionás otra persona, aparece un campo para indicar su nombre.',target:'.sheet .field:has(.retira-opt)',mode:'card'},
     {title:'Revisá antes de guardar',text:'Comprobá el total y los datos. Guardar venta registra la operación; no lo presiones durante este tutorial.',target:'#saveBtn',mode:'card'}
   ]},
-  deliveriesTrack:{view:'deliveries',title:'Cómo hacer seguimiento de entregas',steps:[
+  deliveriesTrack:{view:'deliveries',title:'Cómo hacer seguimiento de entregas',demoScenario:{id:'deliveries-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Revisá las entregas visibles',text:'Esta lista reúne los clientes con artículos pendientes o entregas que todavía están dentro del período visible. Si está vacía, significa que no hay entregas para mostrar en este momento.',target:'#deliveriesList',mode:'group'},
-    {title:'Consultá el detalle de un cliente',text:'Cada tarjeta agrupa sus artículos y los organiza por semana. Abrí una tarjeta para revisar qué artículos corresponden a cada período.',target:'.delivery-client-card',mode:'card'},
-    {title:'Identificá el estado de entrega',text:'El indicador muestra si los artículos están Por Entregar o Entregados. La acción para cambiar el estado actualiza el seguimiento; durante este tutorial no la presiones.',target:'[data-set-delivery]',mode:'card'}
+    {title:'Consultá el detalle de un cliente',text:'Cada tarjeta agrupa sus artículos y los organiza por semana. Abrí una tarjeta para revisar qué artículos corresponden a cada período.',target:'.delivery-client-card',fallbackTarget:'#deliveriesList',emptyStateText:'Todavía no hay entregas reales para mostrar. En este recorrido te explicamos cómo se organiza cada cliente y sus semanas. En una próxima etapa aparecerá aquí un ejemplo ficticio, temporal y claramente identificado.',mode:'card'},
+    {title:'Identificá el estado de entrega',text:'El indicador muestra si los artículos están Por Entregar o Entregados. La acción para cambiar el estado actualiza el seguimiento; durante este tutorial no la presiones.',target:'[data-set-delivery-client]',fallbackTarget:'#deliveriesList',emptyStateText:'Sin entregas registradas todavía no hay un estado real que mostrar. Más adelante este paso usará un ejemplo temporal de estado, sin modificar tus ventas.',mode:'card'}
   ]},
   notesCreate:{view:'notes',title:'Cómo crear una nota',steps:[
     {title:'Abrí el editor',text:'Tocá Nueva nota para desplegar el formulario. Feri lo abrirá para mostrarte los campos.',target:'#newNoteBtn',mode:'card',nextAction:'openNoteEditor'},
@@ -173,9 +173,14 @@ function initFeri() {
     navigate(activeTour.view);
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     const reveal = () => {
-      const section = document.querySelector(step.target);
-      highlighted = section && section.getClientRects().length ? section : null;
-      if (highlighted && step.mode === 'card') {
+      const primaryTarget = document.querySelector(step.target);
+      const primaryVisible = primaryTarget && primaryTarget.getClientRects().length;
+      const fallbackTarget = !primaryVisible && step.fallbackTarget ? document.querySelector(step.fallbackTarget) : null;
+      const fallbackVisible = fallbackTarget && fallbackTarget.getClientRects().length;
+      const usingEmptyState = !!fallbackVisible;
+      const section = primaryVisible ? primaryTarget : (fallbackVisible ? fallbackTarget : null);
+      highlighted = section || null;
+      if (highlighted && step.mode === 'card' && !usingEmptyState) {
         const card = highlighted.closest('.card,.dashboard-card,.summary-card,.stat-card,.management-stat-card,.note-card,.catalog-item-card,.delivery-card,article');
         if (card && card.getClientRects().length) highlighted = card;
       }
@@ -184,7 +189,7 @@ function initFeri() {
         highlighted.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
       }
       tour.querySelector('#feriTourTitle').textContent = step.title;
-      tour.querySelector('#feriTourText').textContent = highlighted ? step.text : step.text + ' (No se encontró este elemento en esta vista; podés continuar.)';
+      tour.querySelector('#feriTourText').textContent = usingEmptyState ? step.emptyStateText : (highlighted ? step.text : step.text + ' (No se encontró este elemento en esta vista; podés continuar.)');
       tour.querySelector('#feriTourProgress').textContent = `${activeTour.title} · ${tourIndex + 1}/${activeTour.steps.length}`;
       tour.querySelector('.feri-tour-back').disabled = tourIndex === 0;
       tour.querySelector('.feri-tour-next').textContent = tourIndex === activeTour.steps.length - 1 ? '✓' : '→';
