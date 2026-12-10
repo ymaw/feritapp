@@ -258,3 +258,32 @@
   .feri-tour-actions>div{flex:0 0 auto;gap:8px}
   .feri-tour-back,.feri-tour-next{width:40px;height:40px;min-width:40px;min-height:40px;flex-basis:40px}
 }
+
+
+/* Identidad visual de Feri: mascota gatito integrada a la paleta de FeritApp. */
+.feri-launcher-mark{
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  overflow:hidden;
+  border:1px solid #d8b98d;
+  border-radius:13px;
+  background:linear-gradient(145deg,#fff8ed,#f0d9b9);
+  box-shadow:0 2px 7px #173a5e20;
+}
+.feri-avatar{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  overflow:hidden;
+  border:1px solid #d8b98d;
+  border-radius:14px;
+  background:linear-gradient(145deg,#fff8ed,#f0d9b9);
+  box-shadow:0 3px 10px #173a5e20;
+}
+.feri-mascot{display:block;width:100%;height:100%}
+.feri-launcher-mark .feri-mascot{width:35px;height:35px}
+.feri-avatar .feri-mascot{width:40px;height:40px}
