@@ -50,6 +50,11 @@ const workflowGuides = {
     {title:'Indicá quién retira',text:'Elegí si retira el mismo cliente u otra persona. Si seleccionás otra persona, aparece un campo para indicar su nombre.',target:'.sheet .field:has(.retira-opt)',mode:'card'},
     {title:'Revisá antes de guardar',text:'Comprobá el total y los datos. Guardar venta registra la operación; no lo presiones durante este tutorial.',target:'#saveBtn',mode:'card'}
   ]},
+  deliveriesTrack:{view:'deliveries',title:'Cómo hacer seguimiento de entregas',steps:[
+    {title:'Revisá las entregas visibles',text:'Esta lista reúne los clientes con artículos pendientes o entregas que todavía están dentro del período visible. Si está vacía, significa que no hay entregas para mostrar en este momento.',target:'#deliveriesList',mode:'group'},
+    {title:'Consultá el detalle de un cliente',text:'Cada tarjeta agrupa sus artículos y los organiza por semana. Abrí una tarjeta para revisar qué artículos corresponden a cada período.',target:'.delivery-client-card',mode:'card'},
+    {title:'Identificá el estado de entrega',text:'El indicador muestra si los artículos están Por Entregar o Entregados. La acción para cambiar el estado actualiza el seguimiento; durante este tutorial no la presiones.',target:'[data-set-delivery]',mode:'card'}
+  ]},
   notesCreate:{view:'notes',title:'Cómo crear una nota',steps:[
     {title:'Abrí el editor',text:'Tocá Nueva nota para desplegar el formulario. Feri lo abrirá para mostrarte los campos.',target:'#newNoteBtn',mode:'card',nextAction:'openNoteEditor'},
     {title:'Escribí lo que necesitás recordar',text:'Este es el contenido principal de la nota. Podés anotar una tarea, un dato o algo que no quieras olvidar.',target:'#noteContent',mode:'card'},
@@ -241,6 +246,10 @@ function initFeri() {
         const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
         action.textContent = 'Aprender a registrar una venta';
         action.addEventListener('click', () => startTour('salesCreate')); messages.append(action);
+      } else if (topic.view === 'deliveries') {
+        const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
+        action.textContent = 'Aprender a hacer seguimiento de entregas';
+        action.addEventListener('click', () => startTour('deliveriesTrack')); messages.append(action);
       } else if (topic.view === 'notes') {
         const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
         action.textContent = 'Aprender a crear una nota';
