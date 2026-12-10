@@ -7,9 +7,14 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.ok(html.includes('css/feri-assistant.css?v=9'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=2'));
+assert.ok(html.includes('css/feri-assistant.css?v=10'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=3'));
 assert.match(js, /Hola, soy Feri/);
+assert.match(js, /Gatito Feri/);
+assert.match(js, /feri-mascot/);
+assert.match(js, /F8E9D4/);
+assert.match(css, /Identidad visual de Feri/);
+assert.match(css, /feri-avatar/);
 assert.match(js, /APRENDÉ A USAR FERITAPP/);
 assert.match(js, /feri-tour-back/);
 assert.match(js, /aria-label=\"Paso anterior\"/);
