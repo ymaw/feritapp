@@ -77,12 +77,13 @@ function initFeri() {
   const root = document.getElementById('appRoot');
   if (!root || document.getElementById('feriLauncher')) return;
 
+  const feriMascot = '<svg class="feri-mascot" viewBox="0 0 48 48" role="img" aria-label="Gatito Feri" xmlns="http://www.w3.org/2000/svg"><path d="M9 19 11.5 6.5 21 14h6l9.5-7.5L39 19v10.5C39 38 32.3 43 24 43S9 38 9 29.5V19Z" fill="#F8E9D4" stroke="#173A5E" stroke-width="2.2" stroke-linejoin="round"/><path d="m11.5 9.5 7 5.7-7.8 4.2.8-9.9Zm25 0-7 5.7 7.8 4.2-.8-9.9Z" fill="#E9A56F"/><path d="M15.5 25.5c1.7-2.2 4.5-2.2 6.2 0m4.6 0c1.7-2.2 4.5-2.2 6.2 0" fill="none" stroke="#173A5E" stroke-width="2.4" stroke-linecap="round"/><path d="m21.2 31 2.8 2 2.8-2" fill="#D98272" stroke="#173A5E" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 33v2.1m-3.3-2.2-5 1m11.6-1 5 1" fill="none" stroke="#173A5E" stroke-width="1.3" stroke-linecap="round"/><path d="M7 27h5m-5 4h5m24-4h5m-5 4h5" stroke="#E9A56F" stroke-width="1.5" stroke-linecap="round"/><path d="m38.5 12 1.3 2.4 2.7.4-2 1.9.5 2.7-2.5-1.3-2.4 1.3.4-2.7-1.9-1.9 2.7-.4 1.2-2.4Z" fill="#E9B85F"/></svg>';
   const launcher = document.createElement('button');
   launcher.id = 'feriLauncher';
   launcher.className = 'feri-launcher';
   launcher.type = 'button';
   launcher.setAttribute('aria-label', 'Abrir Feri, tu asistente');
-  launcher.innerHTML = '<span class="feri-launcher-mark" aria-hidden="true">f</span><span>Feri</span>';
+  launcher.innerHTML = '<span class="feri-launcher-mark" aria-hidden="true">' + feriMascot + '</span><span>Feri</span>';
 
   const panel = document.createElement('section');
   panel.id = 'feriPanel';
@@ -91,7 +92,7 @@ function initFeri() {
   panel.setAttribute('aria-label', 'Asistente Feri');
   panel.innerHTML = `
     <header class="feri-panel-header">
-      <div class="feri-avatar" aria-hidden="true">f</div>
+      <div class="feri-avatar" aria-hidden="true">${feriMascot}</div>
       <div class="feri-heading"><strong>Hola, soy Feri</strong><small>Tu asistente de FeritApp</small></div>
       <button class="feri-close" type="button" aria-label="Cerrar Feri">×</button>
     </header>
