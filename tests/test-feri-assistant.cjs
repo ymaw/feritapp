@@ -89,6 +89,12 @@ assert.match(js, /Aprender a preparar una prenda/);
 assert.match(js, /nextAction === 'openPublisher'/);
 
 assert.match(js, /demoScenario:\{id:'deliveries-empty',when:'no-live-records',persistence:'none'\}/);
+for (const scenario of ['dashboard-empty','sales-empty','deliveries-empty-overview','notes-empty','catalog-empty','settings-empty','catalog-create-demo','sales-create-demo','notes-create-demo']) {
+  assert.ok(js.includes(`id:'${scenario}'`), `Missing demo scenario metadata: ${scenario}`);
+}
+assert.match(js, /fallbackTarget/);
+assert.match(js, /primaryVisible/);
+
 assert.match(js, /fallbackTarget:'#deliveriesList'/);
 assert.match(js, /emptyStateText:/);
 assert.match(js, /usingEmptyState \? step\.emptyStateText/);
