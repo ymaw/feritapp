@@ -373,6 +373,6 @@ test('editor de Stock organiza observaciones, acciones y carga de fotografías',
   assert.ok(styles.includes('min-height:104px!important;'));
   assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-photo-picker'));
   assert.ok(styles.includes('border:1px dashed'));
-  assert.match(styles, /catalog-editor-photo-picker[\\s\\S]*?width:min\\(100%,220px\\)!important/);
-  assert.match(styles, /catalog-editor-photo-icon[\\s\\S]*?flex:0 0 18px!important/);
+  assert.match(styles, /catalog-editor-photo-picker[\s\S]*?width:min\\(100%,220px\\)!important/);
+  assert.match(styles, /catalog-editor-photo-icon[\s\S]*?flex:0 0 18px!important/);
 });
