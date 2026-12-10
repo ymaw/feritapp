@@ -10,8 +10,8 @@ const tourGuides = {
     {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',fallbackTarget:'#viewSales',emptyStateText:'Todavía no hay operaciones en el listado de esta semana. Las ventas que registres aparecerán acá para que puedas revisarlas.',mode:'group'}
   ]},
   deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',demoScenario:{id:'deliveries-empty-overview',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',mode:'group'},
-    {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',mode:'group'}
+    {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'Todavía no hay entregas para mostrar. Cuando registres ventas con artículos pendientes, los clientes y sus entregas aparecerán en esta lista.',mode:'group'},
+    {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'Cuando haya entregas pendientes, cada cliente aparecerá en una tarjeta. Desde allí vas a poder consultar sus artículos y el seguimiento.',mode:'group'}
   ]},
   notes:{view:'notes',title:'Aprendé a usar Notas',demoScenario:{id:'notes-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',fallbackTarget:'#viewNotes',emptyStateText:'Todavía no hay notas. Podés crear la primera con el botón Nueva nota cuando termines este recorrido.',mode:'card'},
@@ -51,7 +51,7 @@ const workflowGuides = {
     {title:'Revisá antes de guardar',text:'Comprobá el total y los datos. Guardar venta registra la operación; no lo presiones durante este tutorial.',target:'#saveBtn',mode:'card'}
   ]},
   deliveriesTrack:{view:'deliveries',title:'Cómo hacer seguimiento de entregas',demoScenario:{id:'deliveries-empty',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Revisá las entregas visibles',text:'Esta lista reúne los clientes con artículos pendientes o entregas que todavía están dentro del período visible. Si está vacía, significa que no hay entregas para mostrar en este momento.',target:'#deliveriesList',mode:'group'},
+    {title:'Revisá las entregas visibles',text:'Esta lista reúne los clientes con artículos pendientes o entregas que todavía están dentro del período visible. Si está vacía, significa que no hay entregas para mostrar en este momento.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'No hay entregas reales para mostrar ahora. Cuando registres ventas con artículos pendientes, vas a ver aquí los clientes que requieren seguimiento.',mode:'group'},
     {title:'Consultá el detalle de un cliente',text:'Cada tarjeta agrupa sus artículos y los organiza por semana. Abrí una tarjeta para revisar qué artículos corresponden a cada período.',target:'.delivery-client-card',fallbackTarget:'#deliveriesList',emptyStateText:'Todavía no hay entregas reales para mostrar. En este recorrido te explicamos cómo se organiza cada cliente y sus semanas. En una próxima etapa aparecerá aquí un ejemplo ficticio, temporal y claramente identificado.',mode:'card'},
     {title:'Identificá el estado de entrega',text:'El indicador muestra si los artículos están Por Entregar o Entregados. La acción para cambiar el estado actualiza el seguimiento; durante este tutorial no la presiones.',target:'[data-set-delivery-client]',fallbackTarget:'#deliveriesList',emptyStateText:'Sin entregas registradas todavía no hay un estado real que mostrar. Más adelante este paso usará un ejemplo temporal de estado, sin modificar tus ventas.',mode:'card'}
   ]},
@@ -177,7 +177,8 @@ function initFeri() {
       const primaryVisible = primaryTarget && primaryTarget.getClientRects().length;
       const fallbackTarget = !primaryVisible && step.fallbackTarget ? document.querySelector(step.fallbackTarget) : null;
       const fallbackVisible = fallbackTarget && fallbackTarget.getClientRects().length;
-      const usingEmptyState = !!fallbackVisible;
+      const emptyByContent = !!(primaryVisible && step.emptyWhenSelector && step.emptyStateText && !primaryTarget.querySelector(step.emptyWhenSelector));
+      const usingEmptyState = !!fallbackVisible || emptyByContent;
       const section = primaryVisible ? primaryTarget : (fallbackVisible ? fallbackTarget : null);
       highlighted = section || null;
       if (highlighted && step.mode === 'card' && !usingEmptyState) {
