@@ -258,6 +258,10 @@ function initFeri() {
         const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
         action.textContent = 'Aprender a preparar una prenda';
         action.addEventListener('click', () => startTour('catalogCreate')); messages.append(action);
+      } else if (topic.view === 'settings') {
+        const action = document.createElement('button'); action.type = 'button'; action.className = 'feri-inline-action';
+        action.textContent = 'Recorrer Configuración';
+        action.addEventListener('click', () => startTour('settings')); messages.append(action);
       }
       messages.scrollTop = messages.scrollHeight;
       return;
