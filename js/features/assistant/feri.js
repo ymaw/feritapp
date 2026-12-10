@@ -24,9 +24,12 @@ const tourGuides = {
     {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',mode:'group'}
   ]},
   settings:{view:'settings',title:'Aprendé a usar Configuración',steps:[
-    {title:'Personalizá tus accesos',text:'Desde Personalización elegís qué accesos aparecen en la navegación.',target:'[data-settings="personalization"]',mode:'card'},
-    {title:'Ajustá tu experiencia',text:'Mi Perfil, Apariencia y Notificaciones agrupan preferencias personales y avisos.',target:'.settings-menu-list',mode:'group'},
-    {title:'Configurá tu negocio',text:'Revisá semana, comprobantes y copias de seguridad. Las acciones de Zona crítica son permanentes.',target:'.settings-group-label:last-of-type',mode:'card'}
+    {title:'Personalizá tus accesos',text:'Elegí qué secciones querés tener a mano en la navegación. Podés adaptar los accesos a tu forma de trabajar.',target:'[data-settings="personalization"]',mode:'card'},
+    {title:'Revisá tu perfil',text:'Mi Perfil reúne los datos de tu cuenta y de tu tienda. Revisalos para mantener actualizada la información del negocio.',target:'[data-settings="profile"]',mode:'card'},
+    {title:'Elegí cómo ver FeritApp',text:'En Apariencia podés cambiar el tema visual y ajustar el tamaño de letra para leer con comodidad.',target:'[data-settings="appearance"]',mode:'card'},
+    {title:'Configurá tus avisos',text:'En Notificaciones administrás los avisos disponibles para estar al tanto de la actividad.',target:'[data-settings="notifications"]',mode:'card'},
+    {title:'Definí tu semana y comprobantes',text:'Ventas y Comprobantes permite configurar el inicio de semana y las preferencias de los comprobantes.',target:'[data-settings="week"]',mode:'card'},
+    {title:'Protegé tus datos',text:'En Datos y Seguridad encontrás las copias de seguridad. La Zona crítica contiene acciones permanentes: revisalas con especial cuidado.',target:'[data-settings="backup"]',mode:'card'}
   ]}
 }
 
