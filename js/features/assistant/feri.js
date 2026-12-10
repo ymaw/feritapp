@@ -1,29 +1,29 @@
 const tourGuides = {
-  dashboard:{view:'dashboard',title:'Conocé Inicio',steps:[
+  dashboard:{view:'dashboard',title:'Conocé Inicio',demoScenario:{id:'dashboard-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',mode:'card'},
     {title:'Lo que requiere atención',text:'Acá aparecen avisos y accesos a tareas pendientes para ir directamente a lo que necesita seguimiento.',target:'#dashboardTasks',mode:'card'},
     {title:'Más información',text:'Las tarjetas desplegables permiten consultar el historial y comparar períodos.',target:'.dashboard-history-section',mode:'card'}
   ]},
-  sales:{view:'sales',title:'Aprendé a usar Ventas',steps:[
+  sales:{view:'sales',title:'Aprendé a usar Ventas',demoScenario:{id:'sales-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Resumen de ventas',text:'Las tarjetas superiores resumen la actividad y los importes.',target:'.management-stat-grid',mode:'group'},
     {title:'Buscá y filtrá',text:'Buscá por cliente o artículo y combiná los filtros para encontrar una operación.',target:'#managementSearch',mode:'card'},
     {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',mode:'group'}
   ]},
-  deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',steps:[
+  deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',demoScenario:{id:'deliveries-empty-overview',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',mode:'group'},
     {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',mode:'group'}
   ]},
-  notes:{view:'notes',title:'Aprendé a usar Notas',steps:[
+  notes:{view:'notes',title:'Aprendé a usar Notas',demoScenario:{id:'notes-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',mode:'card'},
     {title:'Buscá y organizá',text:'Buscá por texto y aplicá filtros para encontrar una nota rápidamente.',target:'#notesSearch',mode:'card'},
     {title:'Consultá tus notas',text:'En esta lista podés abrir las notas guardadas para revisar o editar sus detalles.',target:'#notesList',mode:'group'}
   ]},
-  catalog:{view:'catalog',title:'Aprendé a usar Prendas',steps:[
+  catalog:{view:'catalog',title:'Aprendé a usar Prendas',demoScenario:{id:'catalog-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Incorporá una prenda',text:'Desde Nueva prenda podés cargar un artículo y completar sus datos.',target:'#catalogNewItemBtn',mode:'card'},
     {title:'Elegí dónde trabajar',text:'Publicador, Stock y Archivadas separan las distintas etapas del trabajo con prendas.',target:'.catalog-tabs',mode:'group'},
     {title:'Revisá el inventario',text:'En Stock encontrás tus prendas. Abrí una tarjeta para consultar detalles y acciones.',target:'#catalogItems',mode:'group'}
   ]},
-  settings:{view:'settings',title:'Aprendé a usar Configuración',steps:[
+  settings:{view:'settings',title:'Aprendé a usar Configuración',demoScenario:{id:'settings-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Personalizá tus accesos',text:'Elegí qué secciones querés tener a mano en la navegación. Podés adaptar los accesos a tu forma de trabajar.',target:'[data-settings="personalization"]',mode:'card'},
     {title:'Revisá tu perfil',text:'Mi Perfil reúne los datos de tu cuenta y de tu tienda. Revisalos para mantener actualizada la información del negocio.',target:'[data-settings="profile"]',mode:'card'},
     {title:'Elegí cómo ver FeritApp',text:'En Apariencia podés cambiar el tema visual y ajustar el tamaño de letra para leer con comodidad.',target:'[data-settings="appearance"]',mode:'card'},
@@ -34,7 +34,7 @@ const tourGuides = {
 }
 
 const workflowGuides = {
-  catalogCreate:{view:'catalog',title:'Cómo preparar una prenda',steps:[
+  catalogCreate:{view:'catalog',title:'Cómo preparar una prenda',demoScenario:{id:'catalog-create-demo',when:'missing-target',persistence:'none'},steps:[
     {title:'Abrí el Publicador',text:'Desde Nueva prenda entrás al espacio donde cargás los datos y preparás la publicación. Feri lo abrirá para mostrarte el formulario.',target:'#catalogNewItemBtn',mode:'card',nextAction:'openPublisher'},
     {title:'Elegí la categoría',text:'Seleccioná la categoría para que FeritApp muestre los campos y medidas que corresponden a esa prenda.',target:'.publisher-category-picker',mode:'card'},
     {title:'Completá los datos',text:'Indicá el artículo, marca, talle y precio. Los datos se usan para armar la ficha y el texto de publicación.',target:'#publisherGarmentName',mode:'card'},
@@ -42,7 +42,7 @@ const workflowGuides = {
     {title:'Sumá fotografías',text:'Podés elegir varias imágenes o tomar fotos. Revisá la galería y el orden antes de compartir.',target:'#publisherPhoto',mode:'card'},
     {title:'Revisá la publicación',text:'La vista previa y el texto para Facebook te permiten corregir el contenido. Compartir publica o abre las opciones del dispositivo; no lo presiones durante este tutorial.',target:'#publisherPostText',mode:'card'}
   ]},
-  salesCreate:{view:'sales',title:'Cómo registrar una venta',steps:[
+  salesCreate:{view:'sales',title:'Cómo registrar una venta',demoScenario:{id:'sales-create-demo',when:'missing-target',persistence:'none'},steps:[
     {title:'Abrí Nueva venta',text:'Usá el botón + de la navegación para abrir el formulario. Feri lo abrirá para mostrarte sus partes.',target:'#openSheet',mode:'card',nextAction:'openSaleSheet'},
     {title:'Identificá al comprador',text:'Escribí el nombre del cliente. Si ya existe, FeritApp puede ayudarte a reconocerlo mientras escribís.',target:'#fCliente',mode:'card'},
     {title:'Cargá los artículos',text:'En esta zona agregás cada artículo y su precio. El total se actualiza automáticamente; podés sumar más de un artículo.',target:'#itemRowsContainer',mode:'group'},
@@ -55,7 +55,7 @@ const workflowGuides = {
     {title:'Consultá el detalle de un cliente',text:'Cada tarjeta agrupa sus artículos y los organiza por semana. Abrí una tarjeta para revisar qué artículos corresponden a cada período.',target:'.delivery-client-card',fallbackTarget:'#deliveriesList',emptyStateText:'Todavía no hay entregas reales para mostrar. En este recorrido te explicamos cómo se organiza cada cliente y sus semanas. En una próxima etapa aparecerá aquí un ejemplo ficticio, temporal y claramente identificado.',mode:'card'},
     {title:'Identificá el estado de entrega',text:'El indicador muestra si los artículos están Por Entregar o Entregados. La acción para cambiar el estado actualiza el seguimiento; durante este tutorial no la presiones.',target:'[data-set-delivery-client]',fallbackTarget:'#deliveriesList',emptyStateText:'Sin entregas registradas todavía no hay un estado real que mostrar. Más adelante este paso usará un ejemplo temporal de estado, sin modificar tus ventas.',mode:'card'}
   ]},
-  notesCreate:{view:'notes',title:'Cómo crear una nota',steps:[
+  notesCreate:{view:'notes',title:'Cómo crear una nota',demoScenario:{id:'notes-create-demo',when:'missing-target',persistence:'none'},steps:[
     {title:'Abrí el editor',text:'Tocá Nueva nota para desplegar el formulario. Feri lo abrirá para mostrarte los campos.',target:'#newNoteBtn',mode:'card',nextAction:'openNoteEditor'},
     {title:'Escribí lo que necesitás recordar',text:'Este es el contenido principal de la nota. Podés anotar una tarea, un dato o algo que no quieras olvidar.',target:'#noteContent',mode:'card'},
     {title:'Vinculá y clasificá',text:'Opcionalmente asociá un cliente y elegí un tipo y una importancia para organizar tus notas.',target:'.notes-label-grid',mode:'group'},
