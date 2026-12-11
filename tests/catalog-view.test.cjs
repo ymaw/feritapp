@@ -376,3 +376,12 @@ test('editor de Stock organiza observaciones, acciones y carga de fotografías',
   assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-photo-picker'));
   assert.ok(styles.includes('border:1px dashed'));
 });
+
+
+test('Stock photo picker avoids repeating the section title', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/feri-assistant.css');
+  assert.match(view, /photoPicker\.setAttribute\('aria-label', 'Agregar fotografías'\)/);
+  assert.doesNotMatch(view, /photoPickerText\.textContent = 'Elegir fotografías'/);
+  assert.match(css, /catalog-editor-photo-picker-text\{display:none!important/);
+});
