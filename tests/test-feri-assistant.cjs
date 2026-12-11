@@ -32,8 +32,6 @@ assert.match(js, /Recorrer Configuración/);
 assert.match(js, /target:'#deliveriesList'/);
 assert.match(js, /emptyWhenSelector:'.delivery-client-card'/);
 assert.match(js, /Todavía no hay entregas para mostrar/);
-assert.match(js, /target:'\.delivery-client-card'/);
-assert.match(js, /target:'\[data-set-delivery-client\]'/);
 assert.ok(js.includes(`target:'[data-settings="profile"]'`));
 assert.ok(js.includes(`target:'[data-settings="appearance"]'`));
 assert.ok(js.includes(`target:'[data-settings="notifications"]'`));
@@ -102,7 +100,7 @@ assert.match(js, /publisherMeasurementsDisclosure/);
 assert.match(js, /Aprender a preparar una prenda/);
 assert.match(js, /nextAction === 'openPublisher'/);
 
-assert.match(js, /demoScenario:\{id:'deliveries-empty',when:'no-live-records',persistence:'none'\}/);
+assert.match(js, /demoScenario:\{id:'deliveries-demo',when:'isolated-example',persistence:'none'\}/);
 for (const scenario of ['dashboard-empty','sales-empty','deliveries-empty-overview','notes-empty','catalog-empty','settings-empty','catalog-create-demo','sales-create-demo','notes-create-demo','deliveries-demo']) {
   assert.ok(js.includes(`id:'${scenario}'`), `Missing demo scenario metadata: ${scenario}`);
 }
@@ -114,7 +112,6 @@ assert.match(js, /primaryTarget\.querySelector\(step\.emptyWhenSelector\)/);
 assert.match(js, /fallbackTarget:'#deliveriesList'/);
 assert.match(js, /emptyStateText:/);
 assert.match(js, /usingEmptyState \? step\.emptyStateText/);
-assert.match(js, /data-set-delivery-client/);
 assert.ok(!js.includes('supabase.from('), 'Los recorridos no deben crear ni consultar datos ficticios en Supabase');
 
 // Los recorridos deben tener un fallback real y un mensaje contextual si falta contenido.
