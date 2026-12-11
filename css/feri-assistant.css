@@ -352,3 +352,36 @@
   .feri-demo-row>span{font-size:10px}
   .feri-demo-row>strong{font-size:11px}
 }
+
+
+/* Feri: cabecera compacta para priorizar el espacio de conversación. */
+.feri-panel .feri-panel-header{
+  grid-template-columns:38px minmax(0,1fr) 30px!important;
+  min-height:54px!important;
+  padding:5px 10px!important;
+  gap:8px!important;
+}
+.feri-panel .feri-avatar{
+  width:36px!important;height:36px!important;flex:0 0 36px!important;
+  border-radius:11px!important;
+}
+.feri-panel .feri-avatar .feri-mascot{
+  width:36px!important;height:34px!important;
+}
+.feri-panel .feri-heading{gap:1px!important}
+.feri-panel .feri-heading strong{font-size:13px!important;line-height:1.2}
+.feri-panel .feri-heading small{font-size:10px!important;line-height:1.2}
+.feri-panel .feri-close{
+  width:30px!important;height:30px!important;min-width:30px!important;
+  font-size:22px!important;border-radius:8px!important;
+}
+@media(max-width:600px){
+  .feri-panel .feri-panel-header{
+    grid-template-columns:36px minmax(0,1fr) 30px!important;
+    min-height:48px!important;
+    padding:4px 9px!important;
+    gap:7px!important;
+  }
+  .feri-panel .feri-avatar{width:34px!important;height:34px!important;flex-basis:34px!important}
+  .feri-panel .feri-avatar .feri-mascot{width:34px!important;height:32px!important}
+}
