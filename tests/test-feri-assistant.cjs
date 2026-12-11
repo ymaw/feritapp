@@ -141,3 +141,7 @@ for (const [selector, fallback, message] of [
 assert.match(css, /cabecera compacta para priorizar el espacio de conversación/);
 assert.match(css, /min-height:48px!important/);
 assert.match(css, /\.feri-panel \.feri-avatar\{width:34px!important;height:34px!important/);
+
+
+assert.match(js, /feriFurNew/);
+assert.match(js, /feriEyeNew/);
