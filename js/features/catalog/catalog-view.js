@@ -307,16 +307,15 @@ export function initCatalogView() {
     photoPickerIcon.className = 'catalog-editor-photo-icon';
     photoPickerIcon.setAttribute('aria-hidden', 'true');
     photoPickerIcon.textContent = '+';
-    const photoPickerText = document.createElement('span');
-    photoPickerText.className = 'catalog-editor-photo-picker-text';
-    photoPickerText.textContent = 'Elegir fotografías';
-    photoPicker.append(photoPickerIcon, photoPickerText, photoInput);
+    photoPicker.setAttribute('aria-label', 'Agregar fotografías');
+    photoPicker.title = 'Agregar fotografías';
+    photoPicker.append(photoPickerIcon, photoInput);
     photoInput.className = 'catalog-editor-photo-input';
     photoInput.addEventListener('change', function() {
       const count = photoInput.files ? photoInput.files.length : 0;
-      photoPickerText.textContent = count
+      photoPicker.setAttribute('aria-label', count
         ? count + (count === 1 ? ' fotografía seleccionada' : ' fotografías seleccionadas')
-        : 'Elegir fotografías';
+        : 'Agregar fotografías');
     });
     photoField.append(photoLabel, photoPicker, photoHelp);
 
