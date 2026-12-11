@@ -110,23 +110,6 @@ assert.match(js, /data-set-delivery-client/);
 assert.ok(!js.includes('supabase.from('), 'Los recorridos no deben crear ni consultar datos ficticios en Supabase');
 
 // Los recorridos deben tener un fallback real y un mensaje contextual si falta contenido.
-const escapeRegex = value => value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\for (const [selector, fallback, message] of [
-  ['#currentTicket','#viewDashboard','Todavía no hay actividad semanal'],
-  ['#dashboardTasks','#viewDashboard','No hay tareas pendientes'],
-  ['.dashboard-history-section','#viewDashboard','El historial se completa'],
-  ['.management-stat-grid','#viewSales','Todavía no hay ventas'],
-  ['#managementSearch','#viewSales','La búsqueda está disponible'],
-  ['#currentWeekTable','#viewSales','Todavía no hay operaciones'],
-  ['#newNoteBtn','#viewNotes','Todavía no hay notas'],
-  ['#notesSearch','#viewNotes','La búsqueda te permitirá'],
-  ['#notesList','#viewNotes','Tu lista todavía está vacía'],
-  ['#catalogNewItemBtn','#viewCatalog','Todavía no hay prendas cargadas'],
-  ['.catalog-tabs','#viewCatalog','Las pestañas separan'],
-  ['#catalogItems','#viewCatalog','El Stock todavía está vacío'],
-  ['#publisherCategory','#viewPublisher','Este selector permite elegir']
-]) {
-  assert.ok(js.includes(`target:'${selector}',fallbackTarget:'${fallback}',emptyStateText:'${message}`), `Falta fallback/mensaje para ${selector}`);
-}');
 for (const [selector, fallback, message] of [
   ['#currentTicket','#viewDashboard','Todavía no hay actividad semanal'],
   ['#dashboardTasks','#viewDashboard','No hay tareas pendientes'],
@@ -142,6 +125,9 @@ for (const [selector, fallback, message] of [
   ['#catalogItems','#viewCatalog','El Stock todavía está vacío'],
   ['#publisherCategory','#viewPublisher','Este selector permite elegir']
 ]) {
-  const expectedStep = new RegExp(`target:'${escapeRegex(selector)}',fallbackTarget:'${escapeRegex(fallback)}',(?:emptyWhenSelector:'[^']+',)?emptyStateText:'${escapeRegex(message)}'`);
-  assert.match(js, expectedStep, `Falta fallback/mensaje para ${selector}`);
+  const targetStart = js.indexOf(`target:'${selector}',fallbackTarget:'${fallback}',`);
+  assert.notEqual(targetStart, -1, `Falta fallback para ${selector}`);
+  const stepEnd = js.indexOf('},', targetStart);
+  const step = js.slice(targetStart, stepEnd < 0 ? undefined : stepEnd);
+  assert.ok(step.includes(`emptyStateText:'${message}'`), `Falta mensaje contextual para ${selector}`);
 }
