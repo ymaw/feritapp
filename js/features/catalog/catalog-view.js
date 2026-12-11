@@ -219,9 +219,10 @@ export function initCatalogView() {
     control.value = value == null ? '' : String(value);
     if (name === 'price') {
       control.inputMode = 'numeric';
-      control.min = '0';
-      control.step = '1';
+      control.autocomplete = 'off';
       control.required = true;
+      control.placeholder = '$ 0';
+      control.setAttribute('aria-label', 'Precio en pesos');
     }
     if (name === 'category' || name === 'article') control.required = true;
     wrapper.append(label, control);
@@ -244,7 +245,7 @@ export function initCatalogView() {
     fields.append(
       createEditorField('Categoría', 'category', item.category),
       createEditorField('Artículo', 'article', item.article),
-      createEditorField('Precio (ARS)', 'price', item.price, 'number'),
+      createEditorField('Precio (ARS)', 'price', item.price, 'text'),
       createEditorField('Marca', 'brand', item.brand),
       createEditorField('Talle', 'size', item.size)
     );
