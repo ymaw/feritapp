@@ -7,8 +7,8 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.ok(html.includes('css/feri-assistant.css?v=11'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=7'));
+assert.ok(html.includes('css/feri-assistant.css?v=12'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=8'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /Gatito Feri/);
 assert.match(js, /feri-mascot/);
@@ -39,12 +39,20 @@ assert.ok(js.includes(`target:'[data-settings="appearance"]'`));
 assert.ok(js.includes(`target:'[data-settings="notifications"]'`));
 assert.ok(js.includes(`target:'[data-settings="week"]'`));
 assert.ok(js.includes(`target:'[data-settings="backup"]'`));
-assert.match(js, /nextAction:'openSaleSheet'/);
+assert.match(js, /feri-demo-sale-client/);
+assert.match(js, /feri-demo-sale-payment/);
+assert.match(js, /feri-demo-total/);
+assert.match(js, /Datos ficticios · No se guarda ni modifica tu negocio/);
+assert.match(js, /createDemoStage\(view\)/);
+assert.match(js, /if \(demoStage\) \{ demoStage\.remove\(\); demoStage = null; \}/);
+assert.doesNotMatch(js, /nextAction:'openSaleSheet'/);
 assert.match(js, /nextAction:'openNoteEditor'/);
 assert.match(js, /Aprender a registrar una venta/);
 assert.match(js, /Aprender a crear una nota/);
-assert.match(js, /target:'#fCliente'/);
-assert.match(js, /target:'#itemRowsContainer'/);
+assert.match(js, /feri-demo-delivery-client/);
+assert.match(js, /feri-demo-delivery-status/);
+assert.match(js, /feri-demo-delivery-action/);
+assert.match(js, /target:'.feri-demo-sale-item'/);
 assert.match(js, /target:'#noteContent'/);
 assert.match(js, /target:'#saveNoteBtn'/);
 assert.match(js, /tourIndex > 0/);
@@ -95,7 +103,7 @@ assert.match(js, /Aprender a preparar una prenda/);
 assert.match(js, /nextAction === 'openPublisher'/);
 
 assert.match(js, /demoScenario:\{id:'deliveries-empty',when:'no-live-records',persistence:'none'\}/);
-for (const scenario of ['dashboard-empty','sales-empty','deliveries-empty-overview','notes-empty','catalog-empty','settings-empty','catalog-create-demo','sales-create-demo','notes-create-demo']) {
+for (const scenario of ['dashboard-empty','sales-empty','deliveries-empty-overview','notes-empty','catalog-empty','settings-empty','catalog-create-demo','sales-create-demo','notes-create-demo','deliveries-demo']) {
   assert.ok(js.includes(`id:'${scenario}'`), `Missing demo scenario metadata: ${scenario}`);
 }
 assert.match(js, /fallbackTarget/);
