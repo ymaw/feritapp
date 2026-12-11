@@ -385,3 +385,14 @@
   .feri-panel .feri-avatar{width:34px!important;height:34px!important;flex-basis:34px!important}
   .feri-panel .feri-avatar .feri-mascot{width:34px!important;height:32px!important}
 }
+
+
+/* Isotipo Feri rediseñado: rostro legible incluso en tamaños pequeños. */
+.feri-launcher-mark{overflow:hidden; flex:0 0 36px; width:36px;height:36px;background:#f6f0e7!important;border:1px solid #d9cfc4;color:inherit!important;}
+.feri-avatar{overflow:hidden;flex:0 0 40px;width:40px;height:40px;background:#f6f0e7!important;border:1px solid #d9cfc4;color:inherit!important;}
+.feri-mascot{display:block;width:100%;height:100%;object-fit:contain;}
+.feri-launcher-mark .feri-mascot{width:32px;height:30px;}
+.feri-avatar .feri-mascot{width:38px;height:36px;}
+.catalog-editor-photo-picker{gap:0!important;}
+.catalog-editor-photo-picker-text{display:none!important;}
+.catalog-editor-photo-picker{min-width:42px!important;width:42px!important;padding:8px!important;justify-content:center!important;}
