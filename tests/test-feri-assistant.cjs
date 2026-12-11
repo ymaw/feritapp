@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
-assert.ok(html.includes('css/feri-assistant.css?v=12'));
+assert.ok(html.includes('css/feri-assistant.css?v=13'));
 assert.ok(html.includes('js/features/assistant/feri.js?v=8'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /Gatito Feri/);
@@ -136,3 +136,8 @@ for (const [selector, fallback, message] of [
   const step = js.slice(targetStart, stepEnd < 0 ? undefined : stepEnd);
   assert.ok(step.includes(`emptyStateText:'${message}`), `Falta mensaje contextual para ${selector}`);
 }
+
+
+assert.match(css, /cabecera compacta para priorizar el espacio de conversación/);
+assert.match(css, /min-height:48px!important/);
+assert.match(css, /\.feri-panel \.feri-avatar\{width:34px!important;height:34px!important/);
