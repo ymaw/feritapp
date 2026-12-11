@@ -366,7 +366,7 @@ test('editor de Stock organiza observaciones, acciones y carga de fotografías',
   assert.match(source, /observationsField, photoField/);
   assert.match(source, /catalog-editor-photo-picker/);
   assert.match(source, /createEditorField\('Precio \\(ARS\\)', 'price', item\\.price, 'text'\\)/);
-  assert.match(source, /control\\.inputMode = 'numeric'/);
+  assert.ok(source.includes("control.inputMode = 'numeric'"));
   assert.match(source, /fotografías seleccionadas/);
   assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-actions button'));
   assert.ok(styles.includes('min-width:104px!important;'));
