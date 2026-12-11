@@ -42,18 +42,20 @@ const workflowGuides = {
     {title:'Sumá fotografías',text:'Podés elegir varias imágenes o tomar fotos. Revisá la galería y el orden antes de compartir.',target:'#publisherPhoto',mode:'card'},
     {title:'Revisá la publicación',text:'La vista previa y el texto para Facebook te permiten corregir el contenido. Compartir publica o abre las opciones del dispositivo; no lo presiones durante este tutorial.',target:'#publisherPostText',mode:'card'}
   ]},
-  salesCreate:{view:'sales',title:'Cómo registrar una venta',demoScenario:{id:'sales-create-demo',when:'missing-target',persistence:'none'},steps:[
-    {title:'Abrí Nueva venta',text:'Usá el botón + de la navegación para abrir el formulario. Feri lo abrirá para mostrarte sus partes.',target:'#openSheet',mode:'card',nextAction:'openSaleSheet'},
-    {title:'Identificá al comprador',text:'Escribí el nombre del cliente. Si ya existe, FeritApp puede ayudarte a reconocerlo mientras escribís.',target:'#fCliente',mode:'card'},
-    {title:'Cargá los artículos',text:'En esta zona agregás cada artículo y su precio. El total se actualiza automáticamente; podés sumar más de un artículo.',target:'#itemRowsContainer',mode:'group'},
-    {title:'Definí el estado del pago',text:'Elegí si la venta está Pagada o Pendiente. Esta opción se aplica a todos los artículos de la venta.',target:'.sheet .field:has(.pago-opt)',mode:'card'},
-    {title:'Indicá quién retira',text:'Elegí si retira el mismo cliente u otra persona. Si seleccionás otra persona, aparece un campo para indicar su nombre.',target:'.sheet .field:has(.retira-opt)',mode:'card'},
-    {title:'Revisá antes de guardar',text:'Comprobá el total y los datos. Guardar venta registra la operación; no lo presiones durante este tutorial.',target:'#saveBtn',mode:'card'}
+  salesCreate:{view:'sales',title:'Cómo registrar una venta',demoScenario:{id:'sales-create-demo',when:'isolated-example',persistence:'none'},steps:[
+    {title:'Identificá al comprador',text:'Toda venta queda asociada a un cliente. En este ejemplo usamos una persona ficticia para mostrarte cómo aparece ese dato.',target:'.feri-demo-sale-client',mode:'card'},
+    {title:'Agregá los artículos',text:'Cada artículo incluye su descripción y talle. Una venta puede reunir más de un artículo.',target:'.feri-demo-sale-item',mode:'card'},
+    {title:'Definí el precio',text:'El precio de cada artículo se suma para calcular el total de la operación.',target:'.feri-demo-sale-price',mode:'card'},
+    {title:'Indicá el estado del pago',text:'Elegí si la venta está Pagada o Pendiente. El estado permite distinguir lo cobrado de lo que falta cobrar.',target:'.feri-demo-sale-payment',mode:'card'},
+    {title:'Definí quién retira',text:'Podés indicar si retira el mismo cliente u otra persona. Ese dato queda asociado a la operación.',target:'.feri-demo-sale-pickup',mode:'card'},
+    {title:'Revisá el resultado',text:'Antes de guardar, verificás cliente, artículos, importe, pago y retiro. El total queda resumido al final. Este ejemplo es temporal: no se crea ninguna venta.',target:'.feri-demo-total',mode:'card'}
   ]},
-  deliveriesTrack:{view:'deliveries',title:'Cómo hacer seguimiento de entregas',demoScenario:{id:'deliveries-empty',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Revisá las entregas visibles',text:'Esta lista reúne los clientes con artículos pendientes o entregas que todavía están dentro del período visible. Si está vacía, significa que no hay entregas para mostrar en este momento.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'No hay entregas reales para mostrar ahora. Cuando registres ventas con artículos pendientes, vas a ver aquí los clientes que requieren seguimiento.',mode:'group'},
-    {title:'Consultá el detalle de un cliente',text:'Cada tarjeta agrupa sus artículos y los organiza por semana. Abrí una tarjeta para revisar qué artículos corresponden a cada período.',target:'.delivery-client-card',fallbackTarget:'#deliveriesList',emptyStateText:'Todavía no hay entregas reales para mostrar. En este recorrido te explicamos cómo se organiza cada cliente y sus semanas. En una próxima etapa aparecerá aquí un ejemplo ficticio, temporal y claramente identificado.',mode:'card'},
-    {title:'Identificá el estado de entrega',text:'El indicador muestra si los artículos están Por Entregar o Entregados. La acción para cambiar el estado actualiza el seguimiento; durante este tutorial no la presiones.',target:'[data-set-delivery-client]',fallbackTarget:'#deliveriesList',emptyStateText:'Sin entregas registradas todavía no hay un estado real que mostrar. Más adelante este paso usará un ejemplo temporal de estado, sin modificar tus ventas.',mode:'card'}
+  deliveriesTrack:{view:'deliveries',title:'Cómo hacer seguimiento de entregas',demoScenario:{id:'deliveries-demo',when:'isolated-example',persistence:'none'},steps:[
+    {title:'Identificá al cliente',text:'Las entregas se agrupan por cliente para que puedas consultar todos sus artículos pendientes desde una misma tarjeta.',target:'.feri-demo-delivery-title',mode:'card'},
+    {title:'Revisá el período',text:'Los artículos se organizan por semana para que puedas ubicar cuándo corresponde realizar cada entrega.',target:'.feri-demo-delivery-week',mode:'card'},
+    {title:'Consultá el artículo',text:'Dentro de la tarjeta se muestra qué prenda debe entregarse, junto con sus datos principales.',target:'.feri-demo-delivery-item',mode:'card'},
+    {title:'Verificá el estado',text:'El estado Por Entregar indica que el artículo todavía está pendiente. Cuando lo entregás, podés actualizarlo a Entregado.',target:'.feri-demo-delivery-status',mode:'card'},
+    {title:'Conocé la acción',text:'Esta acción permite marcar la entrega como realizada. En el ejemplo está deshabilitada para evitar cualquier modificación: no hay una entrega real detrás de esta tarjeta.',target:'.feri-demo-delivery-action',mode:'card'}
   ]},
   notesCreate:{view:'notes',title:'Cómo crear una nota',demoScenario:{id:'notes-create-demo',when:'missing-target',persistence:'none'},steps:[
     {title:'Abrí el editor',text:'Tocá Nueva nota para desplegar el formulario. Feri lo abrirá para mostrarte los campos.',target:'#newNoteBtn',mode:'card',nextAction:'openNoteEditor'},
@@ -158,8 +160,42 @@ function initFeri() {
     messages.scrollTop = messages.scrollHeight;
   }
 
+  let demoStage = null;
+
+  function createDemoStage(view) {
+    if (demoStage) demoStage.remove();
+    if (view !== 'salesCreate' && view !== 'deliveriesTrack') return;
+    const host = document.getElementById(view === 'salesCreate' ? 'viewSales' : 'viewDeliveries');
+    if (!host) return;
+    demoStage = document.createElement('section');
+    demoStage.className = 'feri-demo-stage';
+    demoStage.setAttribute('aria-label', 'Ejemplo ficticio del tutorial');
+    if (view === 'salesCreate') {
+      demoStage.innerHTML = '<div class="feri-demo-heading"><span>VENTA DE EJEMPLO</span><strong>Así se vería una venta registrada</strong><small>Datos ficticios · No se guarda ni modifica tu negocio</small></div>' +
+        '<div class="feri-demo-record">' +
+        '<div class="feri-demo-row feri-demo-sale-client"><span>Cliente</span><strong>María González</strong></div>' +
+        '<div class="feri-demo-row feri-demo-sale-item"><span>Artículo</span><strong>Campera de jean · Talle M</strong></div>' +
+        '<div class="feri-demo-row feri-demo-sale-price"><span>Precio</span><strong>$ 28.500</strong></div>' +
+        '<div class="feri-demo-row feri-demo-sale-payment"><span>Estado del pago</span><strong><i class="feri-demo-pill">Pendiente</i></strong></div>' +
+        '<div class="feri-demo-row feri-demo-sale-pickup"><span>Retira</span><strong>La misma clienta</strong></div>' +
+        '<div class="feri-demo-total"><span>Total de la venta</span><strong>$ 28.500</strong></div>' +
+        '</div>';
+    } else {
+      demoStage.innerHTML = '<div class="feri-demo-heading"><span>ENTREGA DE EJEMPLO</span><strong>Así se organiza el seguimiento</strong><small>Datos ficticios · No se guarda ni modifica tu negocio</small></div>' +
+        '<div class="feri-demo-record feri-demo-delivery-client">' +
+        '<div class="feri-demo-delivery-title"><strong>María González</strong><span>1 artículo pendiente</span></div>' +
+        '<div class="feri-demo-row feri-demo-delivery-week"><span>Semana</span><strong>8 al 14 de diciembre</strong></div>' +
+        '<div class="feri-demo-row feri-demo-delivery-item"><span>Artículo</span><strong>Campera de jean · Talle M</strong></div>' +
+        '<div class="feri-demo-row feri-demo-delivery-status"><span>Estado</span><strong><i class="feri-demo-pill">Por Entregar</i></strong></div>' +
+        '<div class="feri-demo-delivery-action"><button type="button" disabled>Marcar como entregado</button><small>Acción ilustrativa: no modifica ningún registro.</small></div>' +
+        '</div>';
+    }
+    host.insertBefore(demoStage, host.firstChild);
+  }
+
   function startTour(view = "dashboard") {
     activeTour = tourGuides[view] || workflowGuides[view] || tourGuides.dashboard;
+    createDemoStage(view);
     panel.hidden = true;
     tourIndex = 0;
     tourActive = true;
@@ -223,6 +259,7 @@ function initFeri() {
     tourActive = false;
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     highlighted = null;
+    if (demoStage) { demoStage.remove(); demoStage = null; }
     launcher.focus();
   }
 
