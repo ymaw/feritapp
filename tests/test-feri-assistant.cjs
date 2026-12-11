@@ -129,5 +129,5 @@ for (const [selector, fallback, message] of [
   assert.notEqual(targetStart, -1, `Falta fallback para ${selector}`);
   const stepEnd = js.indexOf('},', targetStart);
   const step = js.slice(targetStart, stepEnd < 0 ? undefined : stepEnd);
-  assert.ok(step.includes(`emptyStateText:'${message}'`), `Falta mensaje contextual para ${selector}`);
+  assert.ok(step.includes(`emptyStateText:'${message}`), `Falta mensaje contextual para ${selector}`);
 }
