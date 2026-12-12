@@ -145,3 +145,7 @@ assert.match(css, /\.feri-panel \.feri-avatar\{width:34px!important;height:34px!
 
 assert.match(js, /feriFurNew/);
 assert.match(js, /feriEyeNew/);
+
+
+assert.match(css, /mascota sin placa ni fondo/);
+assert.match(css, /background:transparent!important;border:0!important;box-shadow:none!important/);
