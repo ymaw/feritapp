@@ -2575,3 +2575,64 @@ body.catalog-image-viewer-open {
   #viewCatalog .catalog-editor .catalog-editor-photo-field{padding:11px 14px!important}
   #viewCatalog .catalog-editor .catalog-editor-grid>.catalog-editor-field input{font-size:12px!important}
 }
+
+/* Editor Stock: selector de fotos minimalista y alineado en escritorio/móvil. */
+#viewCatalog .catalog-editor .catalog-editor-photo-field{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) 40px!important;
+  grid-template-areas:"title picker" "help picker"!important;
+  align-items:center!important;
+  justify-items:stretch!important;
+  gap:3px 14px!important;
+  width:100%!important;min-width:0!important;
+  margin:8px 0 0!important;padding:10px 12px!important;
+  border:1px solid var(--border)!important;border-radius:12px!important;
+  background:var(--surface-2)!important;
+  overflow:visible!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-field>span{
+  grid-area:title!important;align-self:end!important;
+  margin:0!important;color:var(--text)!important;
+  font-size:11px!important;font-weight:700!important;line-height:1.25!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-field>small{
+  grid-area:help!important;align-self:start!important;
+  margin:0!important;color:var(--muted)!important;
+  font-size:10px!important;line-height:1.35!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker{
+  grid-area:picker!important;justify-self:end!important;align-self:center!important;
+  display:grid!important;place-items:center!important;
+  width:38px!important;height:38px!important;min-height:38px!important;
+  max-width:38px!important;margin:0!important;padding:0!important;
+  border:1px solid color-mix(in srgb,var(--primary) 38%,var(--border))!important;
+  border-radius:10px!important;background:color-mix(in srgb,var(--primary) 9%,var(--surface))!important;
+  color:var(--primary)!important;box-shadow:none!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker:hover{
+  background:color-mix(in srgb,var(--primary) 15%,var(--surface))!important;
+  border-color:var(--primary)!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-icon{
+  display:grid!important;place-items:center!important;
+  width:20px!important;height:20px!important;flex:0 0 20px!important;
+  border-radius:0!important;background:transparent!important;
+  color:var(--primary)!important;font-size:23px!important;font-weight:500!important;
+}
+#viewCatalog .catalog-editor .catalog-editor-photo-picker-text{display:none!important}
+@media(min-width:700px){
+  #viewCatalog .catalog-editor{gap:12px!important}
+  #viewCatalog .catalog-editor .catalog-editor-photo-field{
+    max-width:100%!important;grid-template-columns:minmax(0,1fr) 40px!important;
+    padding:10px 14px!important;
+  }
+  #viewCatalog .catalog-editor .catalog-editor-grid{
+    align-items:start!important;column-gap:14px!important;row-gap:12px!important;
+  }
+}
+@media(max-width:699px){
+  #viewCatalog .catalog-editor .catalog-editor-photo-field{
+    grid-template-columns:minmax(0,1fr) 38px!important;
+    gap:3px 10px!important;padding:9px 10px!important;
+  }
+}
