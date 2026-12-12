@@ -149,3 +149,14 @@ assert.match(js, /feriEyeNew/);
 
 assert.match(css, /mascota sin placa ni fondo/);
 assert.match(css, /background:transparent!important;border:0!important;box-shadow:none!important/);
+
+
+// El recorrido general de Ventas muestra un registro de ejemplo dentro del listado,
+// sin persistirlo ni reutilizar acciones reales de edición/cobro.
+assert.match(js, /if \(view === 'sales'\) \{/);
+assert.match(js, /sales-client-groups/);
+assert.match(js, /data-feri-demo-only/);
+assert.match(js, /replaceChildren\(demoStage\)/);
+assert.match(js, /No hay ventas registradas en este período/);
+assert.match(css, /feri-demo-sales-list/);
+assert.match(js, /Datos ficticios · No se guarda ni modifica tu negocio/);
