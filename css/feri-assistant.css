@@ -396,3 +396,15 @@
 .catalog-editor-photo-picker{gap:0!important;}
 .catalog-editor-photo-picker-text{display:none!important;}
 .catalog-editor-photo-picker{min-width:42px!important;width:42px!important;padding:8px!important;justify-content:center!important;}
+
+/* Feri: mascota sin placa ni fondo; se integra directamente con el launcher y el chat. */
+.feri-launcher-mark,
+.feri-avatar{
+  display:grid!important;place-items:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:0!important;overflow:visible!important;
+}
+.feri-launcher-mark{width:38px!important;height:38px!important;flex:0 0 38px!important}
+.feri-launcher-mark .feri-mascot{width:100%!important;height:100%!important}
+.feri-avatar{width:38px!important;height:38px!important;flex:0 0 38px!important}
+.feri-avatar .feri-mascot{width:100%!important;height:100%!important;max-width:none!important}
