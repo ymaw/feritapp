@@ -299,8 +299,6 @@ export function initCatalogView() {
     photoInput.accept = 'image/*';
     photoInput.multiple = true;
     photoInput.setAttribute('aria-label', 'Seleccionar varias fotografías de la prenda');
-    const photoHelp = document.createElement('small');
-    photoHelp.textContent = 'Se agregan a las fotografías existentes.';
     const photoPicker = document.createElement('label');
     photoPicker.className = 'catalog-editor-photo-picker';
     const photoPickerIcon = document.createElement('span');
@@ -317,7 +315,7 @@ export function initCatalogView() {
         ? count + (count === 1 ? ' fotografía seleccionada' : ' fotografías seleccionadas')
         : 'Agregar fotografías');
     });
-    photoField.append(photoLabel, photoPicker, photoHelp);
+    photoField.append(photoLabel, photoPicker);
 
     const help = document.createElement('p');
     help.className = 'catalog-editor-help';
