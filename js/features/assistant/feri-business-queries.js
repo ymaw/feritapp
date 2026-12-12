@@ -1,0 +1,99 @@
+const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 });
+const dateLabel = value => value ? new Date(value).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) : 'sin fecha';
+const norm = value => String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+export function canHandleBusinessQuestion(question) {
+  const q = norm(question);
+  return /(venta|vendi|vendido|ventas|cobrar|cobro|debe|deuda|pendiente|entrega|entregar|retiro|retirar|cliente|compra|compr[oó]|factur)/.test(q);
+}
+
+export function answerBusinessQuestion(question, snapshot) {
+  const q = norm(question);
+  const all = Array.isArray(snapshot?.sales) ? snapshot.sales : [];
+  const currentWeek = Array.isArray(snapshot?.currentWeekSales) ? snapshot.currentWeekSales : [];
+  const clients = Array.isArray(snapshot?.clients) ? snapshot.clients : [];
+  const money = value => currency.format(Number(value) || 0);
+  const sum = items => items.reduce((total, item) => total + (Number(item.precio) || 0), 0);
+  const unpaid = items => items.filter(item => !item.pagado);
+  const pendingDelivery = items => items.filter(item => !item.entregado);
+
+  if (!all.length) return 'Todavía no hay ventas registradas. Cuando cargues la primera operación, voy a poder consultar ventas, cobros y entregas desde acá.';
+
+  const month = new Date();
+  const monthSales = all.filter(item => {
+    const date = new Date(item.fecha);
+    return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+  });
+
+  if (/entrega|entregar|retiro|retirar/.test(q)) {
+    const items = pendingDelivery(all);
+    if (!items.length) return 'No hay entregas pendientes registradas. ¡Está todo al día!';
+    const grouped = new Map();
+    items.forEach(item => {
+      const name = item.cliente || 'Sin nombre';
+      if (!grouped.has(name)) grouped.set(name, []);
+      grouped.get(name).push(item);
+    });
+    const lines = [...grouped.entries()].slice(0, 8).map(([name, rows]) =>
+      '• ' + name + ': ' + rows.length + (rows.length === 1 ? ' artículo' : ' artículos') +
+      ' · ' + rows.map(row => row.articulo).filter(Boolean).slice(0, 3).join(', ')
+    );
+    return 'Tenés ' + items.length + (items.length === 1 ? ' artículo pendiente de entrega' : ' artículos pendientes de entrega') +
+      ' para ' + grouped.size + (grouped.size === 1 ? ' cliente' : ' clientes') + ':\n' + lines.join('\n');
+  }
+
+  if (/debe|deuda|cobrar|cobro|pendiente/.test(q) && !/entrega|entregar/.test(q)) {
+    const items = unpaid(all);
+    if (!items.length) return 'No hay pagos pendientes registrados. ¡Todo cobrado!';
+    const grouped = new Map();
+    items.forEach(item => {
+      const name = item.cliente || 'Sin nombre';
+      grouped.set(name, (grouped.get(name) || 0) + (Number(item.precio) || 0));
+    });
+    const lines = [...grouped.entries()].sort((a,b) => b[1]-a[1]).slice(0, 8)
+      .map(([name, total]) => '• ' + name + ': ' + money(total));
+    return 'Tenés ' + money(sum(items)) + ' pendientes de cobro, correspondientes a ' +
+      grouped.size + (grouped.size === 1 ? ' cliente' : ' clientes') + ':\n' + lines.join('\n');
+  }
+
+  const clientMatch = question.match(/(?:cliente|de|para)\s+["“]?([^?.,]+)["”]?\s*$/i);
+  if (clientMatch) {
+    const wanted = norm(clientMatch[1]);
+    const rows = all.filter(item => norm(item.cliente) === wanted);
+    if (rows.length) {
+      const pending = unpaid(rows);
+      return clientMatch[1].trim() + ': ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
+        ' por ' + money(sum(rows)) + '. Pendiente de cobro: ' + money(sum(pending)) +
+        '. Última operación: ' + dateLabel(rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha))[0].fecha) + '.';
+    }
+    return 'No encontré ventas de "' + clientMatch[1].trim() + '". Revisá el nombre o consultá la sección Clientes.';
+  }
+
+  if (/cliente|clientes/.test(q) && !/venta|compra|debe|deuda/.test(q)) {
+    return 'Tenés ' + clients.length + (clients.length === 1 ? ' cliente registrado' : ' clientes registrados') +
+      '. Para consultar las compras y los saldos de una persona, preguntame por su nombre.';
+  }
+
+  const useMonth = /mes|mensual/.test(q);
+  const useWeek = /semana|semanal|esta semana/.test(q);
+  const rows = useMonth ? monthSales : (useWeek ? currentWeek : all);
+  const label = useMonth ? 'este mes' : (useWeek ? 'esta semana' : 'en todo el historial');
+  if (/ultima|ultimas|reciente|recientes/.test(q)) {
+    const latest = all.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha)).slice(0, 5);
+    return 'Estas son tus últimas operaciones:\n' + latest.map(item =>
+      '• ' + (item.cliente || 'Sin nombre') + ' · ' + (item.articulo || 'Artículo') + ' · ' +
+      money(item.precio) + ' · ' + dateLabel(item.fecha)
+    ).join('\n');
+  }
+  if (/cuant|cantidad|numero|número/.test(q)) {
+    return 'Registraste ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
+      ' ' + label + ', por un total de ' + money(sum(rows)) + '.';
+  }
+  if (/cuanto|cuánto|total|factur|vendi|vendido|venta/.test(q)) {
+    const pending = unpaid(rows);
+    return 'Tus ventas ' + label + ': ' + money(sum(rows)) + ' en ' + rows.length +
+      (rows.length === 1 ? ' artículo' : ' artículos') + '. Cobrado: ' +
+      money(sum(rows.filter(item => item.pagado))) + '. Pendiente de cobro: ' + money(sum(pending)) + '.';
+  }
+  return 'Puedo consultar ventas, cobros pendientes, entregas y actividad de clientes. Probá preguntarme, por ejemplo: «¿Cuánto vendí este mes?» o «¿Qué entregas tengo pendientes?».';
+}
