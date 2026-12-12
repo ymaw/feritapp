@@ -426,3 +426,27 @@
 .feri-demo-sales-list .feri-demo-sale-expanded[hidden]{display:block!important}
 .feri-demo-sales-list .sales-group-item{cursor:default!important}
 .feri-demo-sales-list .sales-group-item-side .pay-toggle{pointer-events:none}
+
+/* Primer ingreso: invitación breve a conocer FeritApp con Feri. */
+.feri-welcome-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.feri-welcome-actions .feri-inline-action{margin:0}
+.feri-welcome-actions .feri-inline-action.secondary{
+  background:var(--surface-2);color:var(--text);border:1px solid var(--border);
+}
+/* Ejemplo temporal de Entregas dentro del listado, sin acciones reales. */
+.feri-demo-stage.feri-demo-deliveries-list{
+  width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;
+}
+.feri-demo-deliveries-list .feri-demo-delivery-example{
+  border:1px dashed color-mix(in srgb,var(--primary) 65%,var(--border));
+  background:color-mix(in srgb,var(--primary) 4%,var(--surface));
+}
+.feri-demo-deliveries-list .delivery-client-status{pointer-events:none}
+.feri-demo-deliveries-list .delivery-client-weeks{display:block!important}
+.feri-demo-delivery-item{
+  display:flex;flex-direction:column;gap:3px;margin:8px 10px 2px;padding:10px;
+  border:1px solid var(--border);border-radius:10px;background:var(--surface);
+}
+.feri-demo-delivery-item strong{font-size:12px;color:var(--text)}
+.feri-demo-delivery-item small{font-size:10px;color:var(--muted)}
