@@ -27,5 +27,5 @@ assert.match(queries, /clientes registrados/);
 assert.match(queries, /No pude acceder a los datos del negocio/);
 assert.doesNotMatch(queries, /supabase|\.from\(/i, 'El intérprete no debe consultar Supabase directamente');
 assert.doesNotMatch(queries, /\.insert\(|\.update\(|\.delete\(/, 'Las consultas de Feri deben ser de solo lectura');
-assert.match(app, /using \(auth\.uid\(\) = user_id\)/);
+assert.match(schema, /using \(auth\.uid\(\) = user_id\)/);
 console.log('Feri business read queries: OK');
