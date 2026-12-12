@@ -408,3 +408,21 @@
 .feri-launcher-mark .feri-mascot{width:100%!important;height:100%!important}
 .feri-avatar{width:38px!important;height:38px!important;flex:0 0 38px!important}
 .feri-avatar .feri-mascot{width:100%!important;height:100%!important;max-width:none!important}
+
+/* Venta de ejemplo integrada visualmente al listado real, solo durante el tutorial. */
+.feri-demo-stage.feri-demo-sales-list{
+  width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;box-shadow:none;
+}
+.feri-demo-list-label{
+  margin:0 0 9px;padding:0 4px;color:var(--muted);
+  font-size:9px;font-weight:800;letter-spacing:.1em;
+}
+.feri-demo-sales-list .feri-demo-sale-example{
+  border:1px dashed color-mix(in srgb,var(--primary) 65%,var(--border));
+  background:color-mix(in srgb,var(--primary) 4%,var(--surface));
+}
+.feri-demo-sales-list .feri-demo-sale-expanded{display:block!important}
+.feri-demo-sales-list .feri-demo-sale-expanded[hidden]{display:block!important}
+.feri-demo-sales-list .sales-group-item{cursor:default!important}
+.feri-demo-sales-list .sales-group-item-side .pay-toggle{pointer-events:none}
