@@ -885,6 +885,8 @@ document.addEventListener('DOMContentLoaded', function(){
   ========================================================= */
 
   let sales = [];
+  let salesLoaded = false;
+  let salesLoadError = false;
   let categories = [];
   let clients = [];
 
@@ -1105,11 +1107,15 @@ document.addEventListener('DOMContentLoaded', function(){
 
   async function loadSales(){
     if(!sb) return;
+    salesLoaded = false;
+    salesLoadError = false;
     try{
       let res = await sb.from('sales').select('*').order('fecha', { ascending:false });
+      if(res.error) throw res.error;
       sales = (res.data || []).map(mapRowToSale);
     }catch(e){
       sales = [];
+      salesLoadError = true;
       showToast('No se pudieron cargar las ventas.');
     }
 
@@ -1185,6 +1191,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     render();
     resetForm();
+    salesLoaded = true;
     window.dispatchEvent(new CustomEvent('feritapp:sales-loaded'));
   }
 
