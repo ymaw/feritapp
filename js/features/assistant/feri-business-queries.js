@@ -8,6 +8,9 @@ export function canHandleBusinessQuestion(question) {
 }
 
 export function answerBusinessQuestion(question, snapshot) {
+  if (!snapshot?.ready) return snapshot?.error
+    ? 'No pude acceder a los datos del negocio en este momento. Revisá tu conexión e intentá nuevamente.'
+    : 'Estoy terminando de cargar la información de tu tienda. Volvé a preguntarme en unos segundos.';
   const q = norm(question);
   const all = Array.isArray(snapshot?.sales) ? snapshot.sales : [];
   const currentWeek = Array.isArray(snapshot?.currentWeekSales) ? snapshot.currentWeekSales : [];
