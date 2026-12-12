@@ -378,7 +378,7 @@ function initFeri() {
       messages.scrollTop = messages.scrollHeight;
       return;
     }
-    addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
+    addMessage('Puedo guiarte por FeritApp o consultar los datos de tu negocio. Probá preguntarme «¿Cuánto vendí este mes?», «¿Qué pagos tengo pendientes?» o «¿Qué entregas faltan?»');
   }
 
   function offerWelcomePresentation(storeName = '') {
