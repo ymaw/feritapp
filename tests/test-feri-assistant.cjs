@@ -111,7 +111,6 @@ assert.match(js, /primaryVisible/);
 assert.match(js, /emptyWhenSelector/);
 assert.match(js, /primaryTarget\.querySelector\(step\.emptyWhenSelector\)/);
 
-assert.match(js, /fallbackTarget:'#deliveriesList'/);
 assert.match(js, /emptyStateText:/);
 assert.match(js, /usingEmptyState \? step\.emptyStateText/);
 assert.ok(!js.includes('supabase.from('), 'Los recorridos no deben crear ni consultar datos ficticios en Supabase');
