@@ -394,3 +394,10 @@ test('Stock photo picker is minimal and aligned on desktop and mobile', () => {
   assert.match(styles, /catalog-editor-photo-picker-text\{display:none!important/);
   assert.match(styles, /@media\(min-width:700px\)/);
 });
+
+
+test('Stock photo field does not repeat explanatory legend', () => {
+  const source = read('js/features/catalog/catalog-view.js');
+  assert.doesNotMatch(source, /Se agregan a las fotografías existentes/);
+  assert.match(source, /photoField\.append\(photoLabel, photoPicker\)/);
+});
