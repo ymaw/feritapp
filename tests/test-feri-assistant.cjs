@@ -160,3 +160,19 @@ assert.match(js, /replaceChildren\(demoStage\)/);
 assert.match(js, /No hay ventas registradas en este período/);
 assert.match(css, /feri-demo-sales-list/);
 assert.match(js, /Datos ficticios · No se guarda ni modifica tu negocio/);
+
+
+// Primer ingreso: Feri se presenta luego de guardar el nombre de la tienda y ofrece el recorrido integral.
+assert.match(script, /feritapp:store-onboarding-complete/);
+assert.match(script, /feritappUserId/);
+assert.match(js, /offerWelcomePresentation/);
+assert.match(js, /Soy Feri, la asistente de FeritApp/);
+assert.match(js, /Sí, conocer FeritApp/);
+assert.match(js, /startTour\('welcome'\)/);
+assert.match(js, /welcome:\{view:'dashboard'/);
+assert.match(js, /view:'sales',title:'Tus ventas'/);
+assert.match(js, /view:'deliveries',title:'Tus entregas'/);
+assert.match(js, /data-feri-demo-only/);
+assert.match(js, /feri-demo-deliveries-list/);
+assert.match(css, /feri-demo-delivery-example/);
+assert.match(js, /feri-welcome-offered:/);
