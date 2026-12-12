@@ -33,7 +33,8 @@ test('Publicador saves the garment, optional photo and optional client link into
   assert.match(html, /id="publisherSaveToCatalog"[^>]*>Guardar prenda/);
   assert.match(html, /id="publisherClientName"[^>]*list="clientsDatalist"/);
   assert.match(publisher, /repository\.createItem\(pendingCatalogPayload\)/);
-  assert.match(publisher, /repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
+  assert.match(publisher, /while \(pendingCatalogPhotoIndex < pendingCatalogPhotos\.length\)/);
+  assert.match(publisher, /repository\.uploadPhoto\([\s\S]*?pendingCatalogPhotos\[pendingCatalogPhotoIndex\][\s\S]*?pendingCatalogPhotoIndex\s*\)/);
   assert.match(publisher, /repository\.assignItem\(pendingCatalogItemId, clientName\)/);
   assert.match(publisher, /feritapp:sales-reload-requested/);
   assert.match(publisher, /pendingCatalogCreated/);
@@ -69,10 +70,14 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /repository\.deleteItem\(item\.id\)/);
   assert.match(view, /repository\.assignItem\(item\.id, choice\.value\)/);
   assert.match(view, /sale\.pagado \|\| sale\.entregado/);
-  assert.match(view, /Reasignación no disponible/);
+  assert.match(view, /const assignmentBlocked = Boolean\(sale && \(sale\.pagado \|\| sale\.entregado\)\)/);
+  assert.match(view, /assignmentBlocked \? 'No disponible'/);
+  assert.match(view, /assignmentAction\.disabled = true/);
+  assert.match(view, /No se puede reasignar una prenda abonada/);
+  assert.match(view, /No se puede reasignar una prenda entregada/);
   assert.match(view, /if \(item\.sale\)/);
   assert.match(view, /control\.disabled = true/);
-  assert.match(view, /Categoría, artículo y precio se editan desde Ventas/);
+  assert.doesNotMatch(view, /Categoría, artículo y precio se editan desde Ventas/);
   assert.match(view, /feritapp:sales-loaded/);
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
@@ -105,11 +110,11 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
 test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
-  assert.match(html, /script\.js\?v=12\.144/);
+  assert.match(html, /script\\.js\\?v=12\\.145/);
   assert.match(html, /publisher\/entry\.js\?v=14/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
   assert.match(entry, /catalog-view\.js\?v=15/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=33/);
+  assert.match(html, /facebook-garment-publisher\\.css\\?v=37/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -162,7 +167,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=33/);
+  assert.match(read('index.html'), /facebook-garment-publisher\\.css\\?v=37/);
 });
 
 
@@ -322,5 +327,77 @@ test('Stock action buttons stay compact in three columns on mobile and desktop',
   assert.match(css, /\.catalog-item-actions\s*\{[\s\S]*?display:\s*grid\s*!important[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)\s*!important/);
   assert.match(css, /\.catalog-item-actions button\s*\{[\s\S]*?min-height:\s*38px\s*!important[\s\S]*?height:\s*auto\s*!important[\s\S]*?padding:\s*7px 5px\s*!important/);
   assert.match(css, /@media\s*\(max-width:\s*380px\)[\s\S]*?min-height:\s*36px\s*!important/);
-  assert.match(index, /facebook-garment-publisher\.css\?v=33/);
+  assert.match(index, /facebook-garment-publisher\\.css\\?v=37/);
+});
+
+
+test('Stock editor accepts multiple photos and uploads each one without replacing existing photos', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  assert.match(view, /photoInput\.multiple = true/);
+  assert.match(view, /Array\.from\(photoInput\.files \|\| \[\]\)/);
+  assert.match(view, /for \(let index = 0; index < photos\.length; index \+= 1\)/);
+  assert.match(view, /item\.photos\.length : 0\) \+ index/);
+});
+
+test('Publisher persists every selected photo when saving a garment to Stock', () => {
+  const publisher = read('js/features/publisher/garment-publisher.js');
+  assert.match(publisher, /pendingCatalogPhotos = selectedPhotos\.slice\(\)/);
+  assert.match(publisher, /while \(pendingCatalogPhotoIndex < pendingCatalogPhotos\.length\)/);
+  assert.match(publisher, /pendingCatalogPhotos\[pendingCatalogPhotoIndex\]/);
+  assert.match(publisher, /pendingCatalogPhotoIndex \+= 1/);
+  assert.doesNotMatch(publisher, /selectedPhotos\.length === 1 \? selectedPhoto : null/);
+});
+
+test('Stock action labels and measurement values remain readable in narrow cards', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(view, /\? 'Sin publicar' : 'Publicar'/);
+  assert.match(view, /assignmentBlocked \? 'No disponible' : \(sale \? 'Cliente' : 'Cliente'\)/);
+  assert.match(css, /white-space:nowrap!important/);
+  assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+  assert.match(css, /justify-content:space-between/);
+});
+
+
+test('editor de Stock organiza observaciones, acciones y carga de fotografías', () => {
+  const source = read('js/features/catalog/catalog-view.js');
+  const styles = read('css/facebook-garment-publisher.css');
+  assert.match(source, /catalog-editor-observations/);
+  assert.match(source, /observationsField, photoField/);
+  assert.match(source, /catalog-editor-photo-picker/);
+  assert.ok(source.includes("createEditorField('Precio (ARS)', 'price', item.price, 'text')"));
+  assert.ok(source.includes("control.inputMode = 'numeric'"));
+  assert.match(source, /fotografías seleccionadas/);
+  assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-actions button'));
+  assert.ok(styles.includes('min-width:104px!important;'));
+  assert.ok(styles.includes('padding:8px 14px!important;'));
+  assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-observations textarea'));
+  assert.ok(styles.includes('min-height:104px!important;'));
+  assert.ok(styles.includes('#viewCatalog .catalog-editor .catalog-editor-photo-picker'));
+  assert.ok(styles.includes('border:1px dashed'));
+});
+
+
+test('Stock photo picker avoids repeating the section title', () => {
+  const view = read('js/features/catalog/catalog-view.js');
+  const css = read('css/feri-assistant.css');
+  assert.match(view, /photoPicker\.setAttribute\('aria-label', 'Agregar fotografías'\)/);
+  assert.doesNotMatch(view, /photoPickerText\.textContent = 'Elegir fotografías'/);
+  assert.match(css, /catalog-editor-photo-picker-text\{display:none!important/);
+});
+
+
+test('Stock photo picker is minimal and aligned on desktop and mobile', () => {
+  const styles = read('css/facebook-garment-publisher.css');
+  assert.match(styles, /grid-template-areas:"title picker" "help picker"/);
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 40px/);
+  assert.match(styles, /catalog-editor-photo-picker-text\{display:none!important/);
+  assert.match(styles, /@media\(min-width:700px\)/);
+});
+
+
+test('Stock photo field does not repeat explanatory legend', () => {
+  const source = read('js/features/catalog/catalog-view.js');
+  assert.doesNotMatch(source, /Se agregan a las fotografías existentes/);
+  assert.match(source, /photoField\.append\(photoLabel, photoPicker\)/);
 });

@@ -219,9 +219,10 @@ export function initCatalogView() {
     control.value = value == null ? '' : String(value);
     if (name === 'price') {
       control.inputMode = 'numeric';
-      control.min = '0';
-      control.step = '1';
+      control.autocomplete = 'off';
       control.required = true;
+      control.placeholder = '$ 0';
+      control.setAttribute('aria-label', 'Precio en pesos');
     }
     if (name === 'category' || name === 'article') control.required = true;
     wrapper.append(label, control);
@@ -244,10 +245,9 @@ export function initCatalogView() {
     fields.append(
       createEditorField('Categoría', 'category', item.category),
       createEditorField('Artículo', 'article', item.article),
-      createEditorField('Precio (ARS)', 'price', item.price, 'number'),
+      createEditorField('Precio (ARS)', 'price', item.price, 'text'),
       createEditorField('Marca', 'brand', item.brand),
-      createEditorField('Talle', 'size', item.size),
-      createEditorField('Observaciones', 'observations', item.observations, 'textarea')
+      createEditorField('Talle', 'size', item.size)
     );
 
     const measurementLabels = {
@@ -283,7 +283,13 @@ export function initCatalogView() {
     });
     measurementsField.append(measurementsLegend, measurementsGrid);
 
-    const photoField = document.createElement('label');
+    const observationsField = createEditorField('Observaciones', 'observations', item.observations, 'textarea');
+    observationsField.classList.add('catalog-editor-observations');
+    const observationsInput = observationsField.querySelector('textarea');
+    observationsInput.rows = 4;
+    observationsInput.placeholder = 'Agregá detalles adicionales de la prenda…';
+
+    const photoField = document.createElement('div');
     photoField.className = 'catalog-editor-field catalog-editor-photo-field';
     const photoLabel = document.createElement('span');
     photoLabel.textContent = 'Agregar fotografía';
@@ -291,29 +297,45 @@ export function initCatalogView() {
     photoInput.type = 'file';
     photoInput.name = 'photo';
     photoInput.accept = 'image/*';
-    photoInput.setAttribute('aria-label', 'Seleccionar una fotografía de la prenda');
-    const photoHelp = document.createElement('small');
-    photoHelp.textContent = 'Podés tomar una foto o elegir una imagen. La fotografía actual se conserva.';
-    photoField.append(photoLabel, photoInput, photoHelp);
+    photoInput.multiple = true;
+    photoInput.setAttribute('aria-label', 'Seleccionar varias fotografías de la prenda');
+    const photoPicker = document.createElement('label');
+    photoPicker.className = 'catalog-editor-photo-picker';
+    const photoPickerIcon = document.createElement('span');
+    photoPickerIcon.className = 'catalog-editor-photo-icon';
+    photoPickerIcon.setAttribute('aria-hidden', 'true');
+    photoPickerIcon.textContent = '+';
+    photoPicker.setAttribute('aria-label', 'Agregar fotografías');
+    photoPicker.title = 'Agregar fotografías';
+    photoPicker.append(photoPickerIcon, photoInput);
+    photoInput.className = 'catalog-editor-photo-input';
+    photoInput.addEventListener('change', function() {
+      const count = photoInput.files ? photoInput.files.length : 0;
+      photoPicker.setAttribute('aria-label', count
+        ? count + (count === 1 ? ' fotografía seleccionada' : ' fotografías seleccionadas')
+        : 'Agregar fotografías');
+    });
+    photoField.append(photoLabel, photoPicker);
 
     const help = document.createElement('p');
     help.className = 'catalog-editor-help';
-    help.textContent = 'Las medidas se editan en campos individuales y se guardan junto con la prenda.';
+    help.textContent = '';
     if (item.sale) {
       ['category', 'article', 'price'].forEach(function(name) {
         const control = fields.querySelector('[name="' + name + '"]');
         if (control) control.disabled = true;
       });
-      help.textContent += ' Categoría, artículo y precio se editan desde Ventas para mantener sincronizada la ficha vinculada.';
+      help.textContent = '';
     }
 
     const actions = document.createElement('div');
     actions.className = 'catalog-item-actions';
-    const save = createAction('Guardar cambios', 'save-btn', null);
+    const save = createAction('Guardar', 'save-btn', null);
     save.type = 'submit';
     const cancel = createAction('Cancelar', 'secondary-btn', function() { form.remove(); });
     actions.append(save, cancel);
-    form.append(heading, fields, measurementsField, photoField, help, actions);
+    actions.classList.add('catalog-editor-actions');
+    form.append(heading, fields, measurementsField, observationsField, photoField, help, actions);
 
     form.addEventListener('submit', async function(event) {
       event.preventDefault();
@@ -328,8 +350,8 @@ export function initCatalogView() {
         setFeedback('El precio debe ser un importe entero no negativo en pesos.', true);
         return;
       }
-      const photo = photoInput.files && photoInput.files[0];
-      if (photo && !photo.type.startsWith('image/')) {
+      const photos = Array.from(photoInput.files || []);
+      if (photos.some(function(photo) { return !photo.type.startsWith('image/'); })) {
         setFeedback('Seleccioná un archivo de imagen válido.', true);
         return;
       }
@@ -346,16 +368,16 @@ export function initCatalogView() {
           observations: formData.get('observations'),
           measurements: nextMeasurements
         });
-        if (photo) {
-          await repository.uploadPhoto(item.id, photo, Array.isArray(item.photos) ? item.photos.length : 0);
+        for (let index = 0; index < photos.length; index += 1) {
+          await repository.uploadPhoto(item.id, photos[index], (Array.isArray(item.photos) ? item.photos.length : 0) + index);
         }
-        setFeedback(photo ? 'Prenda actualizada y fotografía agregada.' : 'Prenda actualizada. Las fotografías existentes se conservaron.');
+        setFeedback(photos.length ? 'Prenda actualizada y ' + photos.length + ' fotografía(s) agregada(s).' : 'Prenda actualizada. Las fotografías existentes se conservaron.');
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-updated', { detail: { itemId: item.id } }));
         form.remove();
       } catch (error) {
         setFeedback(error && error.message ? error.message : 'No se pudo actualizar la prenda.', true);
         save.disabled = false;
-        save.textContent = 'Guardar cambios';
+        save.textContent = 'Guardar';
       }
     });
     card.appendChild(form);
@@ -439,6 +461,7 @@ export function initCatalogView() {
         media.appendChild(imageButton);
       } else {
         const placeholder = document.createElement('span');
+        placeholder.className = 'catalog-item-no-photo';
         placeholder.textContent = firstPhoto && firstPhoto.preview_error
           ? 'Fotografía guardada · vista previa no disponible'
           : 'Sin fotografía';
@@ -515,6 +538,7 @@ export function initCatalogView() {
       const publication = document.createElement('span');
       publication.className = 'catalog-publication-state';
       publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
+      publication.classList.toggle('is-unpublished', item.publication_status !== 'published');
       const measurements = item.measurements && typeof item.measurements === 'object'
         ? item.measurements : {};
       const measurementLabels = {
@@ -558,7 +582,7 @@ export function initCatalogView() {
             'Pago: ' + (sale.pagado ? 'Abonado' : 'Pendiente'),
             'Entrega: ' + (sale.entregado ? 'Entregado' : 'Pendiente')
           ]
-        : ['Sin cliente asignado', 'Sin venta vinculada'];
+        : ['Sin cliente', 'Sin venta'];
       commercialLines.forEach(function(line) {
         const detail = document.createElement('span');
         detail.textContent = line;
@@ -568,7 +592,7 @@ export function initCatalogView() {
       actions.className = 'catalog-item-actions';
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Marcar como sin publicar' : 'Confirmar publicación',
+        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
@@ -582,11 +606,12 @@ export function initCatalogView() {
           );
         }
       ));
+      actions.lastElementChild?.classList.add('catalog-action-publish');
 
       if (activeTab === 'active') {
         const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
         const assignmentAction = createAction(
-          assignmentBlocked ? 'Reasignación no disponible' : (sale ? 'Cambiar cliente' : 'Asignar cliente'),
+          assignmentBlocked ? 'No disponible' : (sale ? 'Cliente' : 'Cliente'),
           'secondary-btn',
           async function() {
             const choice = await requestClientAssignment(item, Boolean(sale));
@@ -616,10 +641,13 @@ export function initCatalogView() {
             ? 'No se puede reasignar una prenda abonada.'
             : 'No se puede reasignar una prenda entregada.';
         }
+        assignmentAction.classList.add('catalog-action-client');
         actions.appendChild(assignmentAction);
-        actions.appendChild(createAction('Archivar', 'secondary-btn', function() {
+        const archiveAction = createAction('Archivar', 'secondary-btn', function() {
           runItemAction(function() { return repository.archiveItem(item.id); }, 'Prenda archivada.');
-        }));
+        });
+        archiveAction.classList.add('catalog-action-archive');
+        actions.appendChild(archiveAction);
       } else {
         actions.appendChild(createAction('Restaurar al Stock', 'secondary-btn', function() {
           runItemAction(function() { return repository.restoreItem(item.id); }, 'Prenda restaurada al Stock.');

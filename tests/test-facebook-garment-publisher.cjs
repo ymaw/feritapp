@@ -26,7 +26,7 @@ assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.onresult = updateTranscript/);
 assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?startRecognitionSession\(\)/);
-assert.match(audioModule, /document\.visibilityState === 'hidden'/);
+assert.doesNotMatch(audioModule, /document\\.visibilityState === 'hidden'/);
 assert.match(migration, /grant insert \([\s\S]*?id, category, article/);
 assert.match(moduleSource, /function abortDictationForLifecycle\(\)/);
 assert.match(moduleSource, /activeRecognition\.abort\(\)/);
@@ -65,7 +65,8 @@ assert.match(moduleSource, /activeRecognition\.lang = 'es-AR'/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
 assert.match(moduleSource, /Dictá la prenda y revisá los datos sugeridos/);
-assert.match(html, /id="publisherDictationStart"[^>]*>Iniciar dictado/);
+assert.match(html, /id="publisherDictationStart"[^>]*aria-label="Iniciar dictado"/);
+assert.match(html, /publisher-control-label">Iniciar dictado/);
 assert.match(css, /publisher-preview-card\s*\{[^}]*position:\s*sticky/);
 
 console.log('Publicador: estructura, categorías, vista previa, privacidad y rutas de compartir verificadas.');
@@ -115,7 +116,9 @@ assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Trans
 assert.match(html, /id="publisherCategory" class="publisher-category-select"/);
 assert.match(html, /id="publisherPhoto" class="publisher-photo-input" type="file"[^>]*multiple/);
 assert.doesNotMatch(html, /id="publisherPhoto"[^>]*required/);
-assert.match(moduleSource, /if \(pendingCatalogPhoto\) \{[\s\S]*?repository\.uploadPhoto\(pendingCatalogItemId, pendingCatalogPhoto, 0\)/);
+assert.match(moduleSource, /pendingCatalogPhotos = selectedPhotos\.slice\(\)/);
+assert.match(moduleSource, /while \(pendingCatalogPhotoIndex < pendingCatalogPhotos\.length\)/);
+assert.match(moduleSource, /repository\.uploadPhoto\([\s\S]*?pendingCatalogPhotos\[pendingCatalogPhotoIndex\][\s\S]*?pendingCatalogPhotoIndex \+= 1/);
 assert.match(moduleSource, /await repository\.createItem\(pendingCatalogPayload\)/);
 assert.match(html, /id="publisherObservations" class="publisher-fixed-textarea"/);
 assert.match(css, /publisher-category-select/);
@@ -213,7 +216,7 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=33/);
+assert.match(html, /facebook-garment-publisher\.css\?v=36/);
 
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
@@ -225,3 +228,17 @@ assert.ok(css.includes('background: linear-gradient(180deg, var(--primary), var(
 assert.match(audioModule, /publisher:dictation-speaking/);
 assert.doesNotMatch(audioModule, /getUserMedia|AudioContext|getByteTimeDomainData/);
 console.log('Indicador de voz sin captura de micrófono adicional; SpeechRecognition preservado.');
+
+
+assert.match(html, /id="publisherDictationPause"[^>]*aria-label="Pausar dictado"/);
+assert.match(html, /publisher-dictation-icon-button/);
+assert.match(html, /publisherDictationStart[\s\S]*?<svg[\s\S]*?publisherDictationPause[\s\S]*?<svg[\s\S]*?publisherDictationStop[\s\S]*?<svg/);
+assert.match(css, /publisher-dictation-controls[\s\S]*?grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+assert.match(css, /catalog-item-actions button[\s\S]*?padding:7px 6px!important[\s\S]*?text-align:center!important/);
+assert.match(moduleSource, /dictationPause\.addEventListener\('click'/);
+assert.match(moduleSource, /dictationPaused/);
+assert.match(moduleSource, /Interpretación pausada/);
+const visibilityHandler = moduleSource.match(/document\.addEventListener\('visibilitychange', function\(\) \{([\s\S]*?)\n  \}\);/);
+assert.ok(visibilityHandler, 'Debe existir el manejador de visibilidad del dictado.');
+assert.doesNotMatch(visibilityHandler[1], /abortDictationForLifecycle/);
+assert.doesNotMatch(audioModule, /visibilitychange', function\(\) \{[\s\S]*?stop\(\)/);

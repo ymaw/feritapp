@@ -41,8 +41,6 @@ export function initAudioVisualizer() {
   window.addEventListener('publisher:dictation-start', start);
   window.addEventListener('publisher:dictation-speaking', onRecognizedSpeech);
   window.addEventListener('publisher:dictation-stop', stop);
-  document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'hidden') stop();
-  });
+  // El indicador acompaña la sesión de reconocimiento; no debe cancelarla al bloquearse.
   window.addEventListener('pagehide', stop, { once: true });
 }
