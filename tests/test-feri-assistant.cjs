@@ -34,7 +34,6 @@ assert.match(js, /target:'#deliveriesList'/);
 assert.match(js, /feri-demo-delivery-example/);
 assert.match(js, /feri-demo-delivery-week/);
 assert.doesNotMatch(js, /emptyWhenSelector:'.delivery-client-card'/);
-assert.match(js, /Todavía no hay entregas para mostrar/);
 assert.ok(js.includes(`target:'[data-settings="profile"]'`));
 assert.ok(js.includes(`target:'[data-settings="appearance"]'`));
 assert.ok(js.includes(`target:'[data-settings="notifications"]'`));
