@@ -164,13 +164,26 @@ function initFeri() {
 
   function createDemoStage(view) {
     if (demoStage) demoStage.remove();
-    if (view !== 'salesCreate' && view !== 'deliveriesTrack') return;
-    const host = document.getElementById(view === 'salesCreate' ? 'viewSales' : 'viewDeliveries');
+    if (view !== 'sales' && view !== 'salesCreate' && view !== 'deliveriesTrack') return;
+    const salesList = view === 'sales' ? document.getElementById('currentWeekTable') : null;
+    const host = salesList || document.getElementById(view === 'salesCreate' ? 'viewSales' : 'viewDeliveries');
     if (!host) return;
+    if (view === 'sales' && host.querySelector('.sales-client-groups')) return;
     demoStage = document.createElement('section');
     demoStage.className = 'feri-demo-stage';
     demoStage.setAttribute('aria-label', 'Ejemplo ficticio del tutorial');
-    if (view === 'salesCreate') {
+    if (view === 'sales') {
+      demoStage.classList.add('feri-demo-sales-list');
+      demoStage.innerHTML = '<div class="feri-demo-list-label">EJEMPLO FICTICIO · SOLO DURANTE ESTE TUTORIAL</div>' +
+        '<div class="sales-client-groups"><section class="sales-client-group feri-demo-sale-example">' +
+        '<div class="sales-client-group-header"><div class="sales-client-group-trigger">' +
+        '<span class="client-avatar">M</span><span class="sales-client-group-copy"><strong>María González</strong><small>1 artículo · $ 28.500</small><small class="sales-retira-label">Retira: María González (cliente)</small></span></div>' +
+        '<div class="sales-group-statuses"><span class="delivery-status pending">Pendiente de Pago</span></div></div>' +
+        '<div class="sales-client-group-content management-expanded-layout feri-demo-sale-expanded">' +
+        '<div class="management-items-column"><div class="management-last-purchase"><strong>Última compra</strong><span>Hoy</span></div>' +
+        '<article class="sales-group-item"><div class="sales-group-item-main"><strong>Campera de jean</strong><small>Indumentaria · Talle M</small></div><div class="sales-group-item-side"><strong>$ 28.500</strong><span class="pay-toggle pending">Pendiente de Pago</span></div></article>' +
+        '<div class="sales-group-total"><span>Total</span><strong>$ 28.500</strong></div></div></div></section></div>';
+    } else if (view === 'salesCreate') {
       demoStage.innerHTML = '<div class="feri-demo-heading"><span>VENTA DE EJEMPLO</span><strong>Así se vería una venta registrada</strong><small>Datos ficticios · No se guarda ni modifica tu negocio</small></div>' +
         '<div class="feri-demo-record">' +
         '<div class="feri-demo-row feri-demo-sale-client"><span>Cliente</span><strong>María González</strong></div>' +
@@ -190,7 +203,12 @@ function initFeri() {
         '<div class="feri-demo-delivery-action"><button type="button" disabled>Marcar como entregado</button><small>Acción ilustrativa: no modifica ningún registro.</small></div>' +
         '</div>';
     }
-    host.insertBefore(demoStage, host.firstChild);
+    if (view === 'sales') {
+      demoStage.setAttribute('data-feri-demo-only', 'true');
+      host.replaceChildren(demoStage);
+    } else {
+      host.insertBefore(demoStage, host.firstChild);
+    }
   }
 
   function startTour(view = "dashboard") {
@@ -259,7 +277,20 @@ function initFeri() {
     tourActive = false;
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     highlighted = null;
-    if (demoStage) { demoStage.remove(); demoStage = null; }
+    if (demoStage) {
+      const wasSalesList = demoStage.classList.contains('feri-demo-sales-list');
+      demoStage.remove();
+      demoStage = null;
+      if (wasSalesList) {
+        const list = document.getElementById('currentWeekTable');
+        if (list && !list.querySelector('.sales-client-groups')) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-inline';
+          empty.textContent = 'No hay ventas registradas en este período.';
+          list.replaceChildren(empty);
+        }
+      }
+    }
     launcher.focus();
   }
 
