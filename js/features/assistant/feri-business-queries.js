@@ -4,7 +4,7 @@ const norm = value => String(value || '').toLocaleLowerCase('es-AR').normalize('
 
 export function canHandleBusinessQuestion(question) {
   const q = norm(question);
-  return /(venta|vendi|vendido|ventas|cobrar|cobro|debe|deuda|pendiente|entrega|entregar|retiro|retirar|cliente|compra|compr[oó]|factur)/.test(q);
+  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|compras de)/.test(q);
 }
 
 export function answerBusinessQuestion(question, snapshot) {
