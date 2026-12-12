@@ -887,6 +887,22 @@ document.addEventListener('DOMContentLoaded', function(){
   let sales = [];
   let categories = [];
   let clients = [];
+
+  // Feri consulta una instantánea de los datos ya cargados por la sesión autenticada.
+  // No recibe credenciales ni ejecuta escrituras; Supabase aplica RLS en loadSales().
+  window.FeritFeriBusinessSnapshot = function(){
+    const safeSale = function(item){
+      return {
+        id:item.id, fecha:item.fecha, cliente:item.cliente, articulo:item.articulo,
+        precio:item.precio, pagado:!!item.pagado, entregado:!!item.entregado
+      };
+    };
+    return {
+      sales:sales.map(safeSale),
+      currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
+      clients:clients.slice()
+    };
+  };
   let activeClientDetailName = '';
   let pendingReceiptItems = [];
   let pendingReceiptClient = '';
