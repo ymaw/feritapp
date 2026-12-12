@@ -26,8 +26,9 @@ export function answerBusinessQuestion(question, snapshot) {
     return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
   });
 
-  const clientMatch = question.match(/(?:cliente|de|para)\s+["“]?([^?.,]+)["”]?\s*$/i) ||
-    question.match(/(?:debe|compr[oó]|vendió|vendio)\s+["“]?([^?.,]+)["”]?\s*$/i);
+  const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
+  const clientMatch = cleanQuestion.match(/(?:cliente|de|para)\s+["“]?([^?.,]+)["”]?\s*$/i) ||
+    cleanQuestion.match(/(?:debe|compr[oó]|vendió|vendio)\s+["“]?([^?.,]+)["”]?\s*$/i);
   if (clientMatch) {
     const wanted = norm(clientMatch[1]);
     const rows = all.filter(item => norm(item.cliente) === wanted);
