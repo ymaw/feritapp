@@ -900,6 +900,8 @@ document.addEventListener('DOMContentLoaded', function(){
       };
     };
     return {
+      ready:salesLoaded,
+      error:salesLoadError,
       sales:sales.map(safeSale),
       currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
       clients:clients.slice()
