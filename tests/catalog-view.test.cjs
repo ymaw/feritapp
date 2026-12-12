@@ -385,3 +385,12 @@ test('Stock photo picker avoids repeating the section title', () => {
   assert.doesNotMatch(view, /photoPickerText\.textContent = 'Elegir fotografías'/);
   assert.match(css, /catalog-editor-photo-picker-text\{display:none!important/);
 });
+
+
+test('Stock photo picker is minimal and aligned on desktop and mobile', () => {
+  const styles = read('css/facebook-garment-publisher.css');
+  assert.match(styles, /grid-template-areas:"title picker" "help picker"/);
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\) 40px/);
+  assert.match(styles, /catalog-editor-photo-picker-text\{display:none!important/);
+  assert.match(styles, /@media\(min-width:700px\)/);
+});
