@@ -171,9 +171,29 @@ function initFeri() {
 
   let demoStage = null;
 
+  function restoreDemoStage() {
+    if (!demoStage) return;
+    const wasSalesList = demoStage.classList.contains('feri-demo-sales-list');
+    const wasDeliveriesList = demoStage.classList.contains('feri-demo-deliveries-list');
+    demoStage.remove();
+    demoStage = null;
+    if (wasSalesList || wasDeliveriesList) {
+      const list = document.getElementById(wasSalesList ? 'currentWeekTable' : 'deliveriesList');
+      const selector = wasSalesList ? '.sales-client-groups' : '.delivery-client-card';
+      if (list && !list.querySelector(selector)) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-inline';
+        empty.textContent = wasSalesList
+          ? 'No hay ventas registradas en este período.'
+          : 'No hay entregas pendientes ni entregas realizadas durante esta semana para este filtro.';
+        list.replaceChildren(empty);
+      }
+    }
+  }
+
   function createDemoStage(view) {
-    if (demoStage) demoStage.remove();
-    if (view !== 'sales' && view !== 'salesCreate' && view !== 'deliveriesTrack') return;
+    restoreDemoStage();
+    if (view !== 'sales' && view !== 'salesCreate' && view !== 'deliveries' && view !== 'deliveriesTrack') return;
     const salesList = view === 'sales' ? document.getElementById('currentWeekTable') : null;
     const host = salesList || document.getElementById(view === 'salesCreate' ? 'viewSales' : 'viewDeliveries');
     if (!host) return;
@@ -298,23 +318,7 @@ function initFeri() {
     tourActive = false;
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     highlighted = null;
-    if (demoStage) {
-      const wasSalesList = demoStage.classList.contains('feri-demo-sales-list');
-      const wasDeliveriesList = demoStage.classList.contains('feri-demo-deliveries-list');
-      demoStage.remove();
-      demoStage = null;
-      if (wasSalesList || wasDeliveriesList) {
-        const list = document.getElementById(wasSalesList ? 'currentWeekTable' : 'deliveriesList');
-        if (list && !list.querySelector(wasSalesList ? '.sales-client-groups' : '.delivery-client-card')) {
-          const empty = document.createElement('div');
-          empty.className = 'empty-inline';
-          empty.textContent = wasSalesList
-            ? 'No hay ventas registradas en este período.'
-            : 'No hay entregas pendientes ni entregas realizadas durante esta semana para este filtro.';
-          list.replaceChildren(empty);
-        }
-      }
-    }
+    restoreDemoStage();
     launcher.focus();
   }
 
