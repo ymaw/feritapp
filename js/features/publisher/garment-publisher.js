@@ -211,6 +211,7 @@ export function initGarmentPublisher({ showToast }) {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const dictationStart = document.getElementById('publisherDictationStart');
   const dictationStop = document.getElementById('publisherDictationStop');
+  const dictationPause = document.getElementById('publisherDictationPause');
   const transcriptField = document.getElementById('publisherTranscript');
   const dictationStatus = document.getElementById('publisherDictationStatus');
   const useTranscript = document.getElementById('publisherUseTranscript');
@@ -218,30 +219,67 @@ export function initGarmentPublisher({ showToast }) {
   let finalTranscriptParts = [];
   let isDictating = false;
   let dictationRequested = false;
+  let dictationPaused = false;
   let dictationErrorMessage = '';
   let dictationNoticeMessage = '';
   let startRetryCount = 0;
   let restartTimer = null;
   let audioMeterStarted = false;
+  let screenWakeLock = null;
   let dictationRequestsMeasurements = false;
   const interpretedFieldValues = new Map();
   let interpretedObservations = null;
 
+  async function keepScreenAwake() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || !dictationRequested || dictationPaused) return;
+    try {
+      if (screenWakeLock && !screenWakeLock.released) return;
+      const requestedLock = await navigator.wakeLock.request('screen');
+      if (!dictationRequested || dictationPaused || document.visibilityState !== 'visible') {
+        await requestedLock.release();
+        return;
+      }
+      screenWakeLock = requestedLock;
+      screenWakeLock.addEventListener('release', function() { screenWakeLock = null; }, { once: true });
+    } catch (error) {
+      // La API no está disponible o el sistema no permite mantener la pantalla activa.
+      screenWakeLock = null;
+    }
+  }
+
+  function releaseScreenWakeLock() {
+    const lock = screenWakeLock;
+    screenWakeLock = null;
+    if (lock && !lock.released) lock.release().catch(function() {});
+  }
+
   function updateDictationControls() {
-    dictationStart.disabled = !SpeechRecognition || isDictating;
-    dictationStop.disabled = !isDictating;
+    dictationStart.disabled = !SpeechRecognition || dictationRequested;
+    dictationStop.disabled = !dictationRequested;
+    dictationPause.disabled = !dictationRequested;
+    const pauseLabel = dictationPaused ? 'Reanudar dictado' : 'Pausar dictado';
+    const startLabel = isDictating ? 'Dictado en curso' : 'Iniciar dictado';
+    dictationPause.setAttribute('aria-label', pauseLabel);
+    dictationPause.title = pauseLabel;
+    dictationPause.querySelector('.publisher-control-label').textContent = dictationPaused ? 'Reanudar' : 'Pausar';
+    dictationStart.setAttribute('aria-label', startLabel);
+    dictationStart.title = startLabel;
+    dictationStart.querySelector('.publisher-control-label').textContent = isDictating ? 'Escuchando…' : 'Iniciar dictado';
     useTranscript.disabled = !transcriptField.value.trim() || isDictating;
-    dictationStart.textContent = isDictating ? 'Escuchando…' : 'Iniciar dictado';
   }
 
   if (!SpeechRecognition) {
     dictationStart.disabled = true;
     dictationStop.disabled = true;
-    dictationStart.textContent = 'Dictado no disponible';
+    dictationStart.setAttribute('aria-label', 'Dictado no disponible');
+    dictationStart.title = 'Dictado no disponible';
+    dictationStart.querySelector('.publisher-control-label').textContent = 'No disponible';
     dictationStatus.textContent = 'Este navegador no ofrece dictado por voz compatible. Probá con un navegador compatible o escribí/pegá la transcripción. La disponibilidad depende del navegador y del dispositivo.';
   } else {
     dictationStart.disabled = false;
-    dictationStart.textContent = 'Iniciar dictado';
+    dictationStart.setAttribute('aria-label', 'Iniciar dictado');
+    dictationStart.title = 'Iniciar dictado';
+    dictationStart.querySelector('.publisher-control-label').textContent = 'Iniciar dictado';
     dictationStatus.textContent = 'Dictá la prenda y revisá los datos sugeridos.';
   }
 
@@ -261,7 +299,7 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   function startRecognitionSession() {
-    if (!dictationRequested || !SpeechRecognition) return;
+    if (!dictationRequested || dictationPaused || !SpeechRecognition) return;
     const activeRecognition = new SpeechRecognition();
     recognition = activeRecognition;
     activeRecognition.lang = 'es-AR';
@@ -291,6 +329,7 @@ export function initGarmentPublisher({ showToast }) {
       if (messages[event.error]) {
         dictationErrorMessage = messages[event.error];
         dictationRequested = false;
+        releaseScreenWakeLock();
         audioMeterStarted = false;
         window.dispatchEvent(new Event('publisher:dictation-stop'));
         dictationStatus.textContent = dictationErrorMessage;
@@ -301,7 +340,7 @@ export function initGarmentPublisher({ showToast }) {
     activeRecognition.onend = function() {
       if (recognition !== activeRecognition) return;
       recognition = null;
-      if (dictationRequested && !dictationErrorMessage) {
+      if (dictationRequested && !dictationPaused && !dictationErrorMessage) {
         dictationStatus.textContent = transcriptField.value.trim()
           ? 'Pausa breve detectada. Retomando la escucha…'
           : 'Esperando voz…';
@@ -315,7 +354,9 @@ export function initGarmentPublisher({ showToast }) {
       audioMeterStarted = false;
       window.dispatchEvent(new Event('publisher:dictation-stop'));
       updateDictationControls();
-      if (dictationErrorMessage) {
+      if (dictationPaused && dictationRequested) {
+        dictationStatus.textContent = 'Interpretación pausada. Tu transcripción está conservada; tocá «Reanudar» para continuar.';
+      } else if (dictationErrorMessage) {
         dictationStatus.textContent = dictationErrorMessage;
       } else if (transcriptField.value.trim()) {
         dictationStatus.textContent = 'Transcripción lista. Revisá y corregí el texto; después pulsá «Interpretar y completar campos» para aplicarlo.';
@@ -342,14 +383,46 @@ export function initGarmentPublisher({ showToast }) {
     dictationErrorMessage = '';
     transcriptField.value = '';
     dictationRequested = true;
+    dictationPaused = false;
     isDictating = true;
+    keepScreenAwake();
     updateDictationControls();
     startRecognitionSession();
+  });
+
+  dictationPause.addEventListener('click', function() {
+    if (!dictationRequested) return;
+    if (dictationPaused) {
+      dictationPaused = false;
+      keepScreenAwake();
+      dictationStatus.textContent = 'Reanudando la escucha…';
+      isDictating = true;
+      updateDictationControls();
+      startRecognitionSession();
+      return;
+    }
+    dictationPaused = true;
+    releaseScreenWakeLock();
+    isDictating = false;
+    if (restartTimer) window.clearTimeout(restartTimer);
+    restartTimer = null;
+    const activeRecognition = recognition;
+    recognition = null;
+    audioMeterStarted = false;
+    window.dispatchEvent(new Event('publisher:dictation-stop'));
+    if (activeRecognition) {
+      activeRecognition.onend = function() { updateDictationControls(); };
+      try { activeRecognition.stop(); } catch (error) { /* La sesión puede haberse detenido ya. */ }
+    }
+    dictationStatus.textContent = 'Interpretación pausada. Tu transcripción está conservada; tocá «Reanudar» para continuar.';
+    updateDictationControls();
   });
 
   dictationStop.addEventListener('click', function() {
     if (!dictationRequested && !isDictating) return;
     dictationRequested = false;
+    dictationPaused = false;
+    releaseScreenWakeLock();
     if (restartTimer) window.clearTimeout(restartTimer);
     restartTimer = null;
     const activeRecognition = recognition;
@@ -371,11 +444,15 @@ export function initGarmentPublisher({ showToast }) {
     } else {
       isDictating = false;
       updateDictationControls();
+      dictationStatus.textContent = transcriptField.value.trim()
+        ? 'Transcripción lista. Revisá y corregí el texto; después pulsá «Interpretar y completar campos» para aplicarlo.'
+        : 'No se obtuvo una transcripción. Podés volver a intentarlo o completar los datos manualmente.';
     }
   });
 
   function abortDictationForLifecycle() {
     dictationRequested = false;
+    dictationPaused = false;
     if (restartTimer) window.clearTimeout(restartTimer);
     restartTimer = null;
     if (!recognition || !isDictating) {
@@ -392,8 +469,12 @@ export function initGarmentPublisher({ showToast }) {
     updateDictationControls();
   }
 
+  // No abortar al pasar a segundo plano: algunos navegadores finalizan una sesión
+  // de SpeechRecognition al bloquearse la pantalla y onend debe poder reintentar.
   document.addEventListener('visibilitychange', function() {
-    if (document.visibilityState === 'hidden') abortDictationForLifecycle();
+    if (document.visibilityState !== 'visible' || !dictationRequested || dictationPaused) return;
+    keepScreenAwake();
+    if (!recognition && !restartTimer) startRecognitionSession();
   });
   window.addEventListener('pagehide', abortDictationForLifecycle, { once: true });
 
@@ -836,7 +917,8 @@ export function initGarmentPublisher({ showToast }) {
 
   let pendingCatalogItemId = null;
   let pendingCatalogPayload = null;
-  let pendingCatalogPhoto = null;
+  let pendingCatalogPhotos = [];
+  let pendingCatalogPhotoIndex = 0;
   let pendingCatalogCreated = false;
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
@@ -879,16 +961,21 @@ export function initGarmentPublisher({ showToast }) {
             observations: data.observations,
             measurements: measurements
           };
-          pendingCatalogPhoto = selectedPhotos.length === 1 ? selectedPhoto : null;
+          pendingCatalogPhotos = selectedPhotos.slice();
+          pendingCatalogPhotoIndex = 0;
         }
         if (!pendingCatalogCreated) {
           await repository.createItem(pendingCatalogPayload);
           pendingCatalogCreated = true;
         }
-        if (pendingCatalogPhoto) {
-          const uploadedPhoto = await repository.uploadPhoto(pendingCatalogItemId, pendingCatalogPhoto, 0);
-          photoPreviewWarning = Boolean(uploadedPhoto && uploadedPhoto.preview_error);
-          pendingCatalogPhoto = null;
+        while (pendingCatalogPhotoIndex < pendingCatalogPhotos.length) {
+          const uploadedPhoto = await repository.uploadPhoto(
+            pendingCatalogItemId,
+            pendingCatalogPhotos[pendingCatalogPhotoIndex],
+            pendingCatalogPhotoIndex
+          );
+          photoPreviewWarning = photoPreviewWarning || Boolean(uploadedPhoto && uploadedPhoto.preview_error);
+          pendingCatalogPhotoIndex += 1;
         }
         if (clientName) {
           await repository.assignItem(pendingCatalogItemId, clientName);
@@ -897,7 +984,8 @@ export function initGarmentPublisher({ showToast }) {
         const savedId = pendingCatalogItemId;
         pendingCatalogItemId = null;
         pendingCatalogPayload = null;
-        pendingCatalogPhoto = null;
+        pendingCatalogPhotos = [];
+        pendingCatalogPhotoIndex = 0;
         pendingCatalogCreated = false;
         resetCurrentGarment();
         const clientField = document.getElementById('publisherClientName');

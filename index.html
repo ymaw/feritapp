@@ -43,7 +43,7 @@
 <link href="css/style.css?v=12.142" rel="stylesheet"/>
 <link href="css/ranking-filters.css?v=1" rel="stylesheet"/>
 <link href="css/notes.css?v=7" rel="stylesheet"/>
-<link href="css/facebook-garment-publisher.css?v=33" rel="stylesheet"/>
+<link href="css/facebook-garment-publisher.css?v=37" rel="stylesheet"/>
 <link href="css/navigation-personalization.css?v=1" rel="stylesheet"/>
 <link href="css/clients.css?v=12.126" rel="stylesheet"/>
 <link href="css/empty-states.css?v=12.126" rel="stylesheet"/>
@@ -62,6 +62,7 @@
 <link href="css/accessibility-deliveries.css?v=12.126" rel="stylesheet"/>
 <link href="css/accessibility-settings.css?v=12.126" rel="stylesheet"/>
 <link href="css/app-layout-centering.css?v=24" rel="stylesheet"/>
+<link href="css/feri-assistant.css?v=17" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -611,8 +612,9 @@
           <div class="publisher-dictation-engine publisher-dictation-engine-main">
             <span class="publisher-tool-label">Micrófono</span>
             <div class="publisher-actions publisher-dictation-controls">
-              <button class="secondary-btn" id="publisherDictationStart" type="button">Iniciar dictado</button>
-              <button class="secondary-btn" id="publisherDictationStop" type="button" disabled>Detener dictado</button>
+              <button class="secondary-btn publisher-dictation-icon-button" id="publisherDictationStart" type="button" aria-label="Iniciar dictado" title="Iniciar dictado"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5-10-6.5Z" fill="currentColor" stroke="none"/></svg><span class="publisher-control-label">Iniciar dictado</span></button>
+              <button class="secondary-btn publisher-dictation-icon-button" id="publisherDictationPause" type="button" aria-label="Pausar dictado" title="Pausar dictado" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></svg><span class="publisher-control-label">Pausar</span></button>
+              <button class="secondary-btn publisher-dictation-icon-button" id="publisherDictationStop" type="button" aria-label="Detener dictado" title="Detener dictado" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg><span class="publisher-control-label">Detener dictado</span></button>
             </div>
             <div class="publisher-audio-visualizer" id="publisherAudioVisualizer" role="img" aria-label="Barras que muestran el nivel de voz detectado por el micrófono"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
             <p class="publisher-audio-level" id="publisherAudioLevel" aria-live="polite">Las barras se activan al iniciar el dictado y reaccionan al sonido.</p>
@@ -820,8 +822,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <script src="js/features/dashboard/ranked-clients.js?v=1"></script>
 <script src="js/ui/app-dialogs.js?v=1"></script>
-  <script src="script.js?v=12.144-remember2"></script>
+  <script src="script.js?v=12.145-feri-welcome"></script>
 <script type="module" src="js/features/publisher/entry.js?v=14"></script>
 <script type="module" src="js/features/catalog/entry.js?v=9"></script>
+<script type="module" src="js/features/assistant/feri.js?v=9"></script>
 </body>
 </html>

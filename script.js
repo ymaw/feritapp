@@ -755,6 +755,7 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   let currentUserEmail = null;
+  let currentUserId = null;
 
   function enterApp(user, freshAuthentication){
     if(entered) return;
@@ -791,6 +792,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
     entered = true;
     currentUserEmail = user.email;
+    currentUserId = user.id || null;
+    window.feritappUserId = currentUserId;
     // Compartir la misma instancia autenticada; Catalogo no crea otro cliente.
     window.dispatchEvent(new CustomEvent('feritapp:supabase-ready', { detail: { client: sb } }));
     document.getElementById('authGate').style.display = 'none';
@@ -959,6 +962,7 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('appRoot').style.display = 'block';
     updateGreeting();
     updateAvatarDisplay();
+    window.dispatchEvent(new CustomEvent('feritapp:store-onboarding-complete', { detail: { storeName: val } }));
   });
 
   function resizeImageFile(file, maxSize){
