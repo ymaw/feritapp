@@ -1,3 +1,5 @@
+import { canHandleBusinessQuestion, answerBusinessQuestion } from './feri-business-queries.js';
+
 const tourGuides = {
   dashboard:{view:'dashboard',title:'Conocé Inicio',demoScenario:{id:'dashboard-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',fallbackTarget:'#viewDashboard',emptyStateText:'Todavía no hay actividad semanal para resumir. Cuando registres ventas, este espacio mostrará los importes y pendientes de la semana.',mode:'card'},
@@ -322,9 +324,17 @@ function initFeri() {
     launcher.focus();
   }
 
-  function respond(raw) {
+  async function respond(raw) {
     const question = normalize(raw);
     addMessage(raw, 'user');
+    if (canHandleBusinessQuestion(raw)) {
+      const snapshot = typeof window.FeritFeriBusinessSnapshot === 'function'
+        ? window.FeritFeriBusinessSnapshot()
+        : null;
+      addMessage(answerBusinessQuestion(raw, snapshot), 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
     const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
     if (topic?.tour) {
       addMessage('Elegí una sección para hacer un recorrido breve:');
