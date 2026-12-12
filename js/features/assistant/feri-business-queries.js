@@ -4,7 +4,7 @@ const norm = value => String(value || '').toLocaleLowerCase('es-AR').normalize('
 
 export function canHandleBusinessQuestion(question) {
   const q = norm(question);
-  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|compras de)/.test(q);
+  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|compras de|ventas? (esta semana|este mes|recientes|ultimas))/.test(q);
 }
 
 export function answerBusinessQuestion(question, snapshot) {
@@ -24,6 +24,20 @@ export function answerBusinessQuestion(question, snapshot) {
     const date = new Date(item.fecha);
     return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
   });
+
+  const clientMatch = question.match(/(?:cliente|de|para)\\s+["“]?([^?.,]+)["”]?\\s*$/i) ||
+    question.match(/(?:debe|compr[oó])\\s+["“]?([^?.,]+)["”]?\\s*$/i);
+  if (clientMatch) {
+    const wanted = norm(clientMatch[1]);
+    const rows = all.filter(item => norm(item.cliente) === wanted);
+    if (rows.length) {
+      const pending = unpaid(rows);
+      return clientMatch[1].trim() + ': ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
+        ' por ' + money(sum(rows)) + '. Pendiente de cobro: ' + money(sum(pending)) +
+        '. Última operación: ' + dateLabel(rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha))[0].fecha) + '.';
+    }
+    return 'No encontré ventas de "' + clientMatch[1].trim() + '". Revisá el nombre o consultá la sección Clientes.';
+  }
 
   if (/entrega|entregar|retiro|retirar/.test(q)) {
     const items = pendingDelivery(all);
@@ -54,19 +68,6 @@ export function answerBusinessQuestion(question, snapshot) {
       .map(([name, total]) => '• ' + name + ': ' + money(total));
     return 'Tenés ' + money(sum(items)) + ' pendientes de cobro, correspondientes a ' +
       grouped.size + (grouped.size === 1 ? ' cliente' : ' clientes') + ':\n' + lines.join('\n');
-  }
-
-  const clientMatch = question.match(/(?:cliente|de|para)\s+["“]?([^?.,]+)["”]?\s*$/i);
-  if (clientMatch) {
-    const wanted = norm(clientMatch[1]);
-    const rows = all.filter(item => norm(item.cliente) === wanted);
-    if (rows.length) {
-      const pending = unpaid(rows);
-      return clientMatch[1].trim() + ': ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
-        ' por ' + money(sum(rows)) + '. Pendiente de cobro: ' + money(sum(pending)) +
-        '. Última operación: ' + dateLabel(rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha))[0].fecha) + '.';
-    }
-    return 'No encontré ventas de "' + clientMatch[1].trim() + '". Revisá el nombre o consultá la sección Clientes.';
   }
 
   if (/cliente|clientes/.test(q) && !/venta|compra|debe|deuda/.test(q)) {
