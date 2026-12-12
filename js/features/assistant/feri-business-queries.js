@@ -17,8 +17,6 @@ export function answerBusinessQuestion(question, snapshot) {
   const unpaid = items => items.filter(item => !item.pagado);
   const pendingDelivery = items => items.filter(item => !item.entregado);
 
-  if (!all.length) return 'Todavía no hay ventas registradas. Cuando cargues la primera operación, voy a poder consultar ventas, cobros y entregas desde acá.';
-
   const month = new Date();
   const monthSales = all.filter(item => {
     const date = new Date(item.fecha);
