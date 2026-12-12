@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
+const feri = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
+const queries = fs.readFileSync(path.join(root, 'js/features/assistant/feri-business-queries.js'), 'utf8');
+
+assert.match(html, /js\/features\/assistant\/feri\.js\?v=10/);
+assert.match(feri, /import \{ canHandleBusinessQuestion, answerBusinessQuestion \}/);
+assert.match(feri, /async function respond\(raw\)/);
+assert.match(feri, /window\.FeritFeriBusinessSnapshot\(\)/);
+assert.match(app, /window\.FeritFeriBusinessSnapshot = function\(\)/);
+assert.match(app, /salesForOperationalWeek\(sales, weekKey\(new Date\(\)\)\)/);
+assert.match(app, /ready:salesLoaded/);
+assert.match(app, /error:salesLoadError/);
+assert.match(app, /if\(res\.error\) throw res\.error/);
+assert.match(queries, /export function canHandleBusinessQuestion/);
+assert.match(queries, /export function answerBusinessQuestion/);
+assert.match(queries, /pendingDelivery/);
+assert.match(queries, /Pendiente de cobro/);
+assert.match(queries, /Última operación/);
+assert.match(queries, /clientes registrados/);
+assert.match(queries, /No pude acceder a los datos del negocio/);
+assert.doesNotMatch(queries, /supabase|\.from\(/i, 'El intérprete no debe consultar Supabase directamente');
+assert.doesNotMatch(queries, /\.insert\(|\.update\(|\.delete\(/, 'Las consultas de Feri deben ser de solo lectura');
+assert.match(app, /using \(auth\.uid\(\) = user_id\)/);
+console.log('Feri business read queries: OK');
