@@ -10,8 +10,9 @@ const tourGuides = {
     {title:'Revisá una operación',text:'En el listado consultás los artículos y las acciones disponibles para gestionar la venta.',target:'#currentWeekTable',fallbackTarget:'#viewSales',emptyWhenSelector:'.sales-client-groups',emptyStateText:'Todavía no hay operaciones en el listado de esta semana. Las ventas que registres aparecerán acá para que puedas revisarlas.',mode:'group'}
   ]},
   deliveries:{view:'deliveries',title:'Aprendé a usar Entregas',demoScenario:{id:'deliveries-empty-overview',when:'no-live-records',persistence:'none'},steps:[
-    {title:'Tu lista de entregas',text:'Acá encontrás los artículos que necesitan seguimiento. Revisá los datos de cada tarjeta.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'Todavía no hay entregas para mostrar. Cuando registres ventas con artículos pendientes, los clientes y sus entregas aparecerán en esta lista.',mode:'group'},
-    {title:'Abrí una entrega',text:'Entrá en una tarjeta para consultar la información de la prenda y las acciones disponibles.',target:'#deliveriesList',emptyWhenSelector:'.delivery-client-card',emptyStateText:'Cuando haya entregas pendientes, cada cliente aparecerá en una tarjeta. Desde allí vas a poder consultar sus artículos y el seguimiento.',mode:'group'}
+    {title:'Tu lista de entregas',text:'Acá encontrás los clientes con artículos pendientes. En este ejemplo ves cómo queda una tarjeta cuando todavía no tenés entregas reales.',target:'#deliveriesList',mode:'group'},
+    {title:'Revisá el período y el artículo',text:'Cada cliente reúne sus entregas por semana. Al desplegar una semana podés consultar las prendas que tenés que entregar.',target:'.feri-demo-delivery-week',mode:'card'},
+    {title:'Verificá el estado',text:'El estado Por Entregar indica que el artículo todavía está pendiente. Al completar la entrega, podés actualizarlo a Entregado.',target:'.feri-demo-delivery-status',mode:'card'}
   ]},
   notes:{view:'notes',title:'Aprendé a usar Notas',demoScenario:{id:'notes-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Creá una nota',text:'Usá Nueva nota. Podés agregar un cliente, tipo, importancia y recordatorio.',target:'#newNoteBtn',fallbackTarget:'#viewNotes',emptyStateText:'Todavía no hay notas. Podés crear la primera con el botón Nueva nota cuando termines este recorrido.',mode:'card'},
@@ -34,6 +35,14 @@ const tourGuides = {
 }
 
 const workflowGuides = {
+  welcome:{view:'dashboard',title:'Tu primer recorrido por FeritApp',demoScenario:{id:'first-login-tour',when:'temporary-examples-only',persistence:'none'},steps:[
+    {view:'dashboard',title:'Este es tu Inicio',text:'Acá vas a encontrar un resumen de la actividad de tu tienda y los temas que necesitan tu atención.',target:'#currentTicket',fallbackTarget:'#viewDashboard',mode:'card'},
+    {view:'sales',title:'Tus ventas',text:'En Ventas consultás operaciones, clientes, artículos, cobros y lo que queda pendiente. El ejemplo está marcado como ficticio y solo existe durante este recorrido.',target:'#currentWeekTable',mode:'group'},
+    {view:'deliveries',title:'Tus entregas',text:'En Entregas seguís qué artículos debe retirar cada cliente, organizados por semana. Este ejemplo también es temporal y no crea una venta ni una entrega real.',target:'#deliveriesList',mode:'group'},
+    {view:'catalog',title:'Tus prendas',text:'En Prendas preparás publicaciones, administrás el Stock y consultás lo que archivaste.',target:'.catalog-tabs',fallbackTarget:'#viewCatalog',mode:'group'},
+    {view:'notes',title:'Tus notas',text:'Usá Notas para guardar recordatorios, tareas e información importante de tus clientes.',target:'#notesList',fallbackTarget:'#viewNotes',mode:'group'},
+    {view:'settings',title:'Configurá tu espacio',text:'Desde Configuración podés personalizar tu perfil, la apariencia, las notificaciones y las preferencias de tu tienda.',target:'[data-settings="profile"]',fallbackTarget:'#viewSettings',mode:'card'}
+  ]},
   catalogCreate:{view:'catalog',title:'Cómo preparar una prenda',demoScenario:{id:'catalog-create-demo',when:'missing-target',persistence:'none'},steps:[
     {title:'Abrí el Publicador',text:'Desde Nueva prenda entrás al espacio donde cargás los datos y preparás la publicación. Feri lo abrirá para mostrarte el formulario.',target:'#catalogNewItemBtn',mode:'card',nextAction:'openPublisher'},
     {title:'Elegí la categoría',text:'Seleccioná la categoría para que FeritApp muestre los campos y medidas que corresponden a esa prenda.',target:'#publisherCategory',fallbackTarget:'#viewPublisher',emptyStateText:'Este selector permite elegir la categoría de la prenda. El formulario ya está abierto; podés continuar para conocer los demás campos.',mode:'card'},
@@ -183,6 +192,17 @@ function initFeri() {
         '<div class="management-items-column"><div class="management-last-purchase"><strong>Última compra</strong><span>Hoy</span></div>' +
         '<article class="sales-group-item"><div class="sales-group-item-main"><strong>Campera de jean</strong><small>Indumentaria · Talle M</small></div><div class="sales-group-item-side"><strong>$ 28.500</strong><span class="pay-toggle pending">Pendiente de Pago</span></div></article>' +
         '<div class="sales-group-total"><span>Total</span><strong>$ 28.500</strong></div></div></div></section></div>';
+    } else if (view === 'deliveries') {
+      demoStage.classList.add('feri-demo-deliveries-list');
+      demoStage.innerHTML = '<div class="feri-demo-list-label">EJEMPLO FICTICIO · SOLO DURANTE ESTE TUTORIAL</div>' +
+        '<article class="delivery-client-card feri-demo-delivery-example">' +
+        '<div class="delivery-client-header"><div class="delivery-client-trigger feri-demo-delivery-title">' +
+        '<span class="client-avatar">M</span><span class="delivery-client-heading-copy"><strong>María González</strong><small>1 semana visible · $ 28.500</small></span></div>' +
+        '<button type="button" class="delivery-client-status is-pending feri-demo-delivery-status" disabled>Por Entregar</button>' +
+        '<span class="delivery-client-chevron-toggle" aria-hidden="true">⌄</span></div>' +
+        '<div class="delivery-client-weeks feri-demo-delivery-week">' +
+        '<section class="delivery-week-row is-current-week"><div class="delivery-week-summary"><span class="delivery-week-label">Esta semana</span><small>14 al 20 de diciembre · 1 artículo · $ 28.500</small></div>' +
+        '<div class="feri-demo-delivery-item"><strong>Campera de jean · Talle M</strong><small>Precio: $ 28.500 · Estado: Por Entregar</small></div></section></div></article>';
     } else if (view === 'salesCreate') {
       demoStage.innerHTML = '<div class="feri-demo-heading"><span>VENTA DE EJEMPLO</span><strong>Así se vería una venta registrada</strong><small>Datos ficticios · No se guarda ni modifica tu negocio</small></div>' +
         '<div class="feri-demo-record">' +
@@ -203,7 +223,7 @@ function initFeri() {
         '<div class="feri-demo-delivery-action"><button type="button" disabled>Marcar como entregado</button><small>Acción ilustrativa: no modifica ningún registro.</small></div>' +
         '</div>';
     }
-    if (view === 'sales') {
+    if (view === 'sales' || view === 'deliveries') {
       demoStage.setAttribute('data-feri-demo-only', 'true');
       host.replaceChildren(demoStage);
     } else {
@@ -213,7 +233,6 @@ function initFeri() {
 
   function startTour(view = "dashboard") {
     activeTour = tourGuides[view] || workflowGuides[view] || tourGuides.dashboard;
-    createDemoStage(view);
     panel.hidden = true;
     tourIndex = 0;
     tourActive = true;
@@ -224,7 +243,9 @@ function initFeri() {
   function renderTourStep() {
     const step = activeTour.steps[tourIndex];
     if (!step) return endTour();
-    navigate(activeTour.view);
+    const stepView = step.view || activeTour.view;
+    navigate(stepView);
+    createDemoStage(stepView);
     if (highlighted) highlighted.classList.remove('feri-tour-highlight');
     const reveal = () => {
       const primaryTarget = document.querySelector(step.target);
@@ -279,14 +300,17 @@ function initFeri() {
     highlighted = null;
     if (demoStage) {
       const wasSalesList = demoStage.classList.contains('feri-demo-sales-list');
+      const wasDeliveriesList = demoStage.classList.contains('feri-demo-deliveries-list');
       demoStage.remove();
       demoStage = null;
-      if (wasSalesList) {
-        const list = document.getElementById('currentWeekTable');
-        if (list && !list.querySelector('.sales-client-groups')) {
+      if (wasSalesList || wasDeliveriesList) {
+        const list = document.getElementById(wasSalesList ? 'currentWeekTable' : 'deliveriesList');
+        if (list && !list.querySelector(wasSalesList ? '.sales-client-groups' : '.delivery-client-card')) {
           const empty = document.createElement('div');
           empty.className = 'empty-inline';
-          empty.textContent = 'No hay ventas registradas en este período.';
+          empty.textContent = wasSalesList
+            ? 'No hay ventas registradas en este período.'
+            : 'No hay entregas pendientes ni entregas realizadas durante esta semana para este filtro.';
           list.replaceChildren(empty);
         }
       }
@@ -342,6 +366,33 @@ function initFeri() {
     }
     addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
   }
+
+  function offerWelcomePresentation(storeName = '') {
+    const key = 'feri-welcome-offered:' + (window.feritappUserId || 'current');
+    try { if (localStorage.getItem(key) === '1') return; } catch (error) {}
+    try { localStorage.setItem(key, '1'); } catch (error) {}
+    panel.hidden = false;
+    messages.replaceChildren();
+    const shop = String(storeName || '').trim();
+    addMessage('¡Hola' + (shop ? ', ' + shop : '') + '! Soy Feri, la asistente de FeritApp. Estoy acá para explicarte cómo funciona la app, mostrarte dónde está cada herramienta y acompañarte paso a paso para que puedas organizar tu tienda.', 'assistant');
+    addMessage('¿Querés que hagamos un primer recorrido guiado por Inicio, Ventas, Entregas, Prendas, Notas y Configuración? Va a ser breve. Los ejemplos de ventas y entregas son ficticios y desaparecen al terminar; no modifican tus datos.', 'assistant');
+    const actions = document.createElement('div');
+    actions.className = 'feri-welcome-actions';
+    const start = document.createElement('button');
+    start.type = 'button'; start.className = 'feri-inline-action';
+    start.textContent = 'Sí, conocer FeritApp';
+    start.addEventListener('click', () => { messages.replaceChildren(); startTour('welcome'); });
+    const later = document.createElement('button');
+    later.type = 'button'; later.className = 'feri-inline-action secondary';
+    later.textContent = 'Ahora no';
+    later.addEventListener('click', () => { panel.hidden = true; launcher.focus(); });
+    actions.append(start, later); messages.append(actions);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  window.addEventListener('feritapp:store-onboarding-complete', event => {
+    offerWelcomePresentation(event.detail?.storeName || '');
+  });
 
   launcher.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
