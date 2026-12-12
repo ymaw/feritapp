@@ -7,6 +7,7 @@ const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const feri = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const queries = fs.readFileSync(path.join(root, 'js/features/assistant/feri-business-queries.js'), 'utf8');
+const schema = fs.readFileSync(path.join(root, 'supabase/migrations/20261113000000_core_schema.sql'), 'utf8');
 
 assert.match(html, /js\/features\/assistant\/feri\.js\?v=10/);
 assert.match(feri, /import \{ canHandleBusinessQuestion, answerBusinessQuestion \}/);
