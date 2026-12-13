@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<span class="rank-medal-ribbon rank-medal-ribbon-left" aria-hidden="true"></span><span class="rank-medal-ribbon rank-medal-ribbon-right" aria-hidden="true"></span><span class="rank-medal-rosette" aria-hidden="true"></span><span class="rank-medal-wreath rank-medal-wreath-left" aria-hidden="true">❧</span><span class="rank-medal-wreath rank-medal-wreath-right" aria-hidden="true">❧</span><span class="rank-medal-face" aria-hidden="true"><span>'+String(index+1)+'</span></span>';
+      const medal='<svg class="rank-medal-svg" viewBox="0 0 68 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M24 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M39 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-wreath" d="M31 58C16 52 9 38 12 23 14 14 20 7 27 4M37 58c15-6 22-20 19-35-2-9-8-16-15-19"/><path class="rank-medal-leaf" d="M14 43q-8-1-8-8 8 0 8 8m-2-13q-7-3-5-10 7 2 5 10m5-12q-5-6 0-11 5 5 0 11m-3 32q-7 1-9-6 8-2 9 6m40 0q8-1 8-8-8 0-8 8m2-13q7-3 5-10-7 2-5 10m-5-12q5-6 0-11-5 5 0 11m3 32q7 1 9-6-8-2-9 6"/><circle class="rank-medal-disc" cx="34" cy="29" r="20"/><circle class="rank-medal-inner" cx="34" cy="29" r="15.5"/><text class="rank-medal-number" x="34" y="30">'+(index+1)+'</text></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2718,34 +2718,33 @@ document.addEventListener('DOMContentLoaded', function(){
       rr(82,y,916,rowH-12,24);ctx.fill();
       ctx.strokeStyle=topThree?colors[1]:palette.line;ctx.lineWidth=topThree?3:1.5;rr(82,y,916,rowH-12,24);ctx.stroke();
 
-      // Medalla tipo roseta con listones: metales para el podio y paleta FeritApp para el resto.
-      const cx=145,cy=y+45;
-      ctx.save();ctx.shadowColor='rgba(25,12,45,.28)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
-      ctx.fillStyle=grad(cx-22,cy+15,cx+22,cy+82,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);
-      ctx.beginPath();ctx.moveTo(cx-17,cy+18);ctx.lineTo(cx-4,cy+20);ctx.lineTo(cx-8,cy+72);ctx.lineTo(cx-19,cy+61);ctx.lineTo(cx-29,cy+73);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(cx+4,cy+20);ctx.lineTo(cx+17,cy+18);ctx.lineTo(cx+29,cy+73);ctx.lineTo(cx+19,cy+61);ctx.lineTo(cx+8,cy+72);ctx.closePath();ctx.fill();
+      // Medalla circular sin placa: dos listones y laureles que ascienden desde la base.
+      const cx=145,cy=y+43;
+      const ribbonGradient=grad(cx-16,cy+16,cx+16,cy+75,[[0,colors[0]],[.52,colors[1]],[1,colors[2]]]);
+      ctx.save();ctx.fillStyle=ribbonGradient;ctx.shadowColor='rgba(25,12,45,.22)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
+      for(const dx of [-8,8]){ctx.beginPath();ctx.moveTo(cx+dx-5,cy+16);ctx.lineTo(cx+dx+5,cy+16);ctx.lineTo(cx+dx+5,cy+53);ctx.lineTo(cx+dx,cy+48);ctx.lineTo(cx+dx-5,cy+53);ctx.closePath();ctx.fill();}
       ctx.restore();
-      ctx.save();ctx.shadowColor=topThree?'rgba(255,190,55,.38)':'rgba(95,55,190,.28)';ctx.shadowBlur=topThree?18:12;
-      ctx.beginPath();
-      for(let point=0;point<32;point++){
-        const angle=-Math.PI/2+point*Math.PI/16,radius=point%2===0?35:30;
-        const px=cx+Math.cos(angle)*radius,py=cy+Math.sin(angle)*radius;
-        if(point===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
-      }
-      ctx.closePath();ctx.fillStyle=grad(cx-34,cy-34,cx+34,cy+34,[[0,colors[0]],[.42,colors[1]],[1,colors[2]]]);ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.86)';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();
-      ctx.beginPath();ctx.arc(cx,cy,26,0,Math.PI*2);ctx.fillStyle=grad(cx-25,cy-25,cx+25,cy+25,[[0,colors[0]],[.55,colors[1]],[1,colors[2]]]);ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.stroke();
-      ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=1.8;ctx.stroke();
-      // Laureles simétricos alrededor de la roseta.
-      ctx.save();ctx.strokeStyle=colors[2];ctx.lineWidth=2.2;ctx.lineCap='round';
+      ctx.save();ctx.strokeStyle=colors[2];ctx.fillStyle=colors[1];ctx.lineWidth=2.1;ctx.lineCap='round';ctx.lineJoin='round';
       for(const side of [-1,1]){
-        ctx.beginPath();ctx.arc(cx,cy+2,43,side===-1?Math.PI*.72:Math.PI*.28,side===-1?Math.PI*1.28:Math.PI*.72,side===1);ctx.stroke();
-        for(let leaf=0;leaf<5;leaf++){const angle=(side===-1?Math.PI*.78:Math.PI*.22)+(side===-1?1:-1)*leaf*.105;const lx=cx+Math.cos(angle)*42,ly=cy+Math.sin(angle)*42;ctx.save();ctx.translate(lx,ly);ctx.rotate(angle+(side===-1?-.7:.7));ctx.fillStyle=colors[1];ctx.beginPath();ctx.ellipse(0,0,5,2.2,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+        ctx.beginPath();
+        if(side===-1){ctx.moveTo(cx-2,cy+30);ctx.bezierCurveTo(cx-25,cy+23,cx-34,cy-2,cx-20,cy-24);}
+        else{ctx.moveTo(cx+2,cy+30);ctx.bezierCurveTo(cx+25,cy+23,cx+34,cy-2,cx+20,cy-24);}
+        ctx.stroke();
+        for(let leaf=0;leaf<6;leaf++){
+          const t=.12+leaf*.145;
+          const px=side===-1?cx-2-22*t-4*Math.sin(Math.PI*t):cx+2+22*t+4*Math.sin(Math.PI*t);
+          const py=cy+30-54*t;
+          ctx.save();ctx.translate(px,py);ctx.rotate(side*(.45+leaf*.09));
+          ctx.beginPath();ctx.ellipse(0,0,5.5,2.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
       }
       ctx.restore();
-      ctx.fillStyle=index<3?'#39244e':'#fff';ctx.font='900 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy+1);
-
+      ctx.save();ctx.shadowColor='rgba(25,12,45,.24)';ctx.shadowBlur=9;ctx.shadowOffsetY=2;
+      ctx.beginPath();ctx.arc(cx,cy-1,21,0,Math.PI*2);ctx.fillStyle=grad(cx-20,cy-22,cx+20,cy+20,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.8;ctx.stroke();ctx.restore();
+      ctx.beginPath();ctx.arc(cx,cy-1,15.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=1.2;ctx.stroke();
+      ctx.fillStyle=index<3?'#4a3514':'#fff';ctx.font='900 23px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy);
+      
       const name=fit(client.name,includeTotals||includeArticleCount?570:650,'800 29px Arial');
       ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#b17a08','#7186a7','#b66539'][index]:palette.text;
       ctx.font='800 29px Arial';ctx.fillText(name,215,y+43);
