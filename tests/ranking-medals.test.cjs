@@ -41,3 +41,16 @@ test('podium borders retain metallic glow and customer labels stay centered', ()
   assert.ok(css.includes('text-align:center!important'));
   assert.ok(css.includes('justify-content:center!important'));
 });
+
+
+test('shared ranking image contains only place and customer name, never purchase metrics', () => {
+  const shareStart = script.indexOf('async function shareCustomerRanking()');
+  const shareEnd = script.indexOf('\n  }', shareStart);
+  const share = script.slice(shareStart, shareEnd);
+  assert.ok(share.includes('solo revela puesto y nombre'));
+  assert.ok(!share.includes('includeTotals'));
+  assert.ok(!share.includes('includeArticleCount'));
+  assert.ok(!share.includes('client.count'));
+  assert.ok(!share.includes('money(client.total)'));
+  assert.ok(share.includes("'8° LUGAR'"));
+});
