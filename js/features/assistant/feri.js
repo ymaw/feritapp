@@ -335,24 +335,6 @@ function initFeri() {
       return;
     }
 
-    if (canHandleCatalogQuestion(raw)) {
-      const repository = window.FeritCatalogRepository;
-      if (!repository || typeof repository.listItems !== 'function') {
-        addMessage('Estoy conectando con el catálogo. Volvé a consultarme en unos segundos.', 'assistant');
-        messages.scrollTop = messages.scrollHeight;
-        return;
-      }
-      try {
-        const items = await repository.listItems({ lifecycleStatus: 'all' });
-        addMessage(answerCatalogQuestion(raw, items), 'assistant');
-      } catch (error) {
-        addMessage(error && error.message
-          ? 'No pude consultar el Stock: ' + error.message
-          : 'No pude consultar el Stock en este momento. Revisá la conexión e intentá nuevamente.', 'assistant');
-      }
-      messages.scrollTop = messages.scrollHeight;
-      return;
-    }
     if (/^(ayuda|ayudame|ayúdame|necesito ayuda|faq|preguntas frecuentes|como funciona feritapp|cómo funciona feritapp)$/.test(question) || /\\b(?:ayuda|faq|preguntas frecuentes)\\b/.test(question)) {
       addMessage('¡Claro! 😊 Puedo ayudarte a conocer FeritApp, resolver dudas habituales o guiarte paso a paso. ¿Qué necesitás?', 'assistant');
       const choices = document.createElement('div');
@@ -372,6 +354,25 @@ function initFeri() {
         const button=document.createElement('button');button.type='button';button.textContent=option.label;button.addEventListener('click',option.run);choices.append(button);
       });
       messages.append(choices);messages.scrollTop=messages.scrollHeight;
+      return;
+    }
+
+    if (canHandleCatalogQuestion(raw)) {
+      const repository = window.FeritCatalogRepository;
+      if (!repository || typeof repository.listItems !== 'function') {
+        addMessage('Estoy conectando con el catálogo. Volvé a consultarme en unos segundos.', 'assistant');
+        messages.scrollTop = messages.scrollHeight;
+        return;
+      }
+      try {
+        const items = await repository.listItems({ lifecycleStatus: 'all' });
+        addMessage(answerCatalogQuestion(raw, items), 'assistant');
+      } catch (error) {
+        addMessage(error && error.message
+          ? 'No pude consultar el Stock: ' + error.message
+          : 'No pude consultar el Stock en este momento. Revisá la conexión e intentá nuevamente.', 'assistant');
+      }
+      messages.scrollTop = messages.scrollHeight;
       return;
     }
 
