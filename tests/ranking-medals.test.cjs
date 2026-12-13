@@ -54,3 +54,13 @@ test('shared ranking image contains only place and customer name, never purchase
   assert.ok(!share.includes('money(client.total)'));
   assert.ok(share.includes("'8° LUGAR'"));
 });
+
+
+test('ranking v2 defines a single responsive visual system for the app ranking', () => {
+  assert.ok(css.includes('RANKING V2 — reconstrucción visual canónica'));
+  assert.ok(css.includes('grid-template-columns:104px minmax(0,1fr) 142px!important'));
+  assert.ok(css.includes('width:104px!important;height:104px!important'));
+  assert.ok(css.includes('grid-template-columns:76px minmax(0,1fr) 66px!important'));
+  assert.ok(css.includes('#viewRanking .rank-info{display:flex!important;flex-direction:column;align-items:center!important'));
+  assert.ok(css.includes('#viewRanking .rank-metrics{display:flex!important;flex-direction:column;align-items:flex-end'));
+});
