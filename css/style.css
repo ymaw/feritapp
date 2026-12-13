@@ -4550,3 +4550,25 @@ textarea,
 #viewRanking .rank-top-1 .rank-medal{--ribbon-hi:#ffe08a;--ribbon-mid:#d99a20;--ribbon-shadow:#95620d;color:#513000!important;}
 #viewRanking .rank-top-2 .rank-medal{--ribbon-hi:#fff;--ribbon-mid:#a9bdd8;--ribbon-shadow:#637b9b;color:#34445e!important;}
 #viewRanking .rank-top-3 .rank-medal{--ribbon-hi:#ffd4a8;--ribbon-mid:#c87845;--ribbon-shadow:#87401f;color:#5d2b16!important;}
+
+
+/* Centro de Ayuda FeritApp */
+.help-center{max-width:980px;margin:0 auto;padding-bottom:28px}
+.help-center-intro{padding:16px 18px;border:1px solid var(--border,rgba(160,130,220,.22));border-radius:16px;background:var(--surface-2,rgba(120,90,170,.08));margin:14px 0 22px}
+.help-center-intro strong{font-size:15px}
+.help-center-intro p,.help-center-card p,.help-faq-list p{margin:6px 0 0;color:var(--muted,var(--text-muted,#aaa));line-height:1.55;font-size:13px}
+.help-center-heading{font-size:15px;font-weight:750;margin:24px 0 12px}
+.help-center-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.help-center-card{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--border,rgba(160,130,220,.2));border-radius:14px;background:var(--surface,rgba(255,255,255,.025))}
+.help-center-card>span{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:rgba(139,92,246,.13);color:var(--accent,#a78bfa);font-size:19px}
+.help-center-card strong{font-size:13px}
+.help-faq-list{display:grid;gap:8px}
+.help-faq-list details{padding:13px 15px;border:1px solid var(--border,rgba(160,130,220,.2));border-radius:13px;background:var(--surface,rgba(255,255,255,.025))}
+.help-faq-list summary{font-size:13px;font-weight:650;cursor:pointer;list-style:none}
+.help-faq-list summary::-webkit-details-marker{display:none}
+.help-faq-list summary::after{content:'＋';float:right;color:var(--accent,#a78bfa)}
+.help-faq-list details[open] summary::after{content:'−'}
+.help-center-actions{display:flex;flex-wrap:wrap;gap:9px}
+.help-center-actions button{min-height:38px}
+.help-center-footnote{font-size:12px;color:var(--muted,var(--text-muted,#aaa));line-height:1.5;margin-top:16px}
+@media(max-width:520px){.help-center-grid{grid-template-columns:1fr}.help-center{padding-left:12px;padding-right:12px}}

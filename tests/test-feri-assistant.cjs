@@ -9,7 +9,7 @@ const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'ut
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
 assert.ok(html.includes('css/feri-assistant.css?v=17'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=9'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=13'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /Gatito Feri/);
 assert.match(js, /feri-mascot/);
@@ -177,3 +177,19 @@ assert.match(js, /data-feri-demo-only/);
 assert.match(js, /feri-demo-deliveries-list/);
 assert.match(css, /feri-demo-delivery-example/);
 assert.match(js, /feri-welcome-offered:/);
+
+// Feri debe responder saludos y ofrecer opciones contextuales si no entiende una consulta.
+assert.match(js, /¡Hola! 😊 Qué lindo leerte/);
+assert.match(js, /No terminé de entender qué necesitás/);
+assert.match(js, /suggestionGroups/);
+assert.match(js, /feri-smart-suggestions/);
+assert.doesNotMatch(js, /Las consultas sobre datos reales del negocio todavía no están habilitadas/);
+
+assert.match(html, /id="viewHelp"/);
+assert.match(html, /Ayuda y preguntas frecuentes/);
+assert.match(html, /helpKnownProblems/);
+assert.match(html, /data-help-tour="sales"/);
+assert.ok(script.includes("help:{label:'Ayuda',icon:'?',view:'help'}"));
+assert.match(js, /Abrir Ayuda y preguntas frecuentes/);
+assert.match(js, /Problemas frecuentes/);
+assert.match(js, /data-help-tour/);

@@ -40,7 +40,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
 <link href="css/receipt.css?v=12.126" rel="stylesheet"/>
-<link href="css/style.css?v=12.146-ranking-ribbons" rel="stylesheet"/>
+<link href="css/style.css?v=12.148-help-center" rel="stylesheet"/>
 <link href="css/ranking-filters.css?v=1" rel="stylesheet"/>
 <link href="css/notes.css?v=7" rel="stylesheet"/>
 <link href="css/facebook-garment-publisher.css?v=37" rel="stylesheet"/>
@@ -707,6 +707,44 @@
     </div>
   </div>
 </div>
+<div class="app-view" id="viewHelp" style="display:none;">
+  <section class="section-block help-center">
+    <div class="section-heading"><div><p class="section-title">Ayuda y preguntas frecuentes</p><p class="section-description">Una guía rápida para conocer FeritApp y resolver dudas habituales.</p></div></div>
+    <div class="help-center-intro"><strong>¿Por dónde empezar?</strong><p>FeritApp te ayuda a organizar las ventas, los clientes, las entregas, las notas y tus prendas desde un solo lugar.</p></div>
+    <h3 class="help-center-heading">Conocé cada sección</h3>
+    <div class="help-center-grid">
+      <article class="help-center-card"><span>⌂</span><div><strong>Inicio</strong><p>Resumen de actividad, tareas que requieren atención, historial y comparación de ventas.</p></div></article>
+      <article class="help-center-card"><span>▤</span><div><strong>Ventas</strong><p>Registrá operaciones, asociá clientes y artículos, consultá importes y estados de cobro.</p></div></article>
+      <article class="help-center-card"><span>◇</span><div><strong>Entregas</strong><p>Revisá qué artículos están pendientes y llevá el seguimiento de cada entrega.</p></div></article>
+      <article class="help-center-card"><span>✎</span><div><strong>Notas</strong><p>Guardá ideas, tareas y recordatorios que te ayuden a organizar el trabajo.</p></div></article>
+      <article class="help-center-card"><span>♧</span><div><strong>Prendas</strong><p>Prepará publicaciones, administrá el Stock y consultá artículos archivados.</p></div></article>
+      <article class="help-center-card"><span>⚙</span><div><strong>Configuración</strong><p>Personalizá accesos, perfil, apariencia, notificaciones y preferencias.</p></div></article>
+    </div>
+    <h3 class="help-center-heading">Preguntas frecuentes</h3>
+    <div class="help-faq-list">
+      <details><summary>¿Cómo registro una venta?</summary><p>Usá el botón + de la barra inferior, completá los datos del cliente, los artículos, el precio y el estado del pago. Revisá la información y guardá.</p></details>
+      <details><summary>¿Cómo sé qué pagos o entregas están pendientes?</summary><p>Consultá las secciones Ventas y Entregas. Allí podés revisar cada operación y su estado.</p></details>
+      <details><summary>¿Cómo organizo una tarea para más adelante?</summary><p>Creá una nota y, si necesitás un aviso, activá el recordatorio con fecha y hora.</p></details>
+      <details><summary>¿Cómo publico una prenda?</summary><p>Entrá en Prendas, abrí el Publicador, completá los datos y las fotografías, revisá la vista previa y confirmá cuando esté lista.</p></details>
+      <details><summary>¿Dónde cambio el aspecto de la aplicación?</summary><p>Entrá en Configuración y elegí Apariencia para ajustar el tema y las preferencias visuales.</p></details>
+    </div>
+    <h3 class="help-center-heading" id="helpKnownProblems">Problemas habituales</h3>
+    <div class="help-faq-list">
+      <details><summary>No veo una venta o un cliente</summary><p>Revisá los filtros y el período seleccionado. También verificá que la operación se haya guardado correctamente y que tengas conexión.</p></details>
+      <details><summary>No puedo consultar o guardar información</summary><p>Comprobá tu conexión, volvé a iniciar sesión si la sesión venció e intentá nuevamente. Si el problema continúa, anotá qué estabas haciendo para poder identificarlo.</p></details>
+      <details><summary>Una prenda no aparece en el Publicador o Stock</summary><p>Revisá si está activa o archivada y consultá la pestaña correspondiente dentro de Prendas.</p></details>
+    </div>
+    <h3 class="help-center-heading">Tutoriales guiados</h3>
+    <div class="help-center-actions">
+      <button class="secondary-btn" type="button" data-help-tour="dashboard">Recorrer Inicio</button>
+      <button class="secondary-btn" type="button" data-help-tour="sales">Aprender Ventas</button>
+      <button class="secondary-btn" type="button" data-help-tour="deliveries">Conocer Entregas</button>
+      <button class="secondary-btn" type="button" data-help-tour="catalog">Aprender Prendas</button>
+      <button class="secondary-btn" type="button" data-help-tour="settings">Recorrer Configuración</button>
+    </div>
+    <p class="help-center-footnote">También podés escribirle a Feri «Ayuda», «¿Cómo registro una venta?» o contarle qué problema estás teniendo.</p>
+  </section>
+</div>
 <nav aria-label="Navegación principal" class="bottom-nav" id="bottomNav">
 <button class="nav-item active" data-nav-slot="1" data-nav-key="dashboard" data-view="dashboard" type="button">
 <span class="nav-icon">⌂</span><span class="nav-label">Inicio</span>
@@ -733,6 +771,7 @@
 <button class="sidebar-item" data-view="ranking" data-nav-key="ranking" type="button">♕ Ranking</button>
 <button class="sidebar-item" data-view="catalog" data-nav-key="catalog" type="button"><span class="sidebar-garment-icon" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 4 4 2 4-2 5 3-2 5-3-1v9H8v-9l-3 1-2-5 5-3Z"/><path d="m8 4 4 5 4-5"/></svg></span><span class="sidebar-item-label">Prendas</span></button>
 <button class="sidebar-item" data-view="settings" data-nav-key="settings" type="button">⚙ Configuración</button>
+<button class="sidebar-item" data-view="help" data-nav-key="help" type="button">? Ayuda</button>
 </div>
 <button class="sidebar-item sidebar-logout" id="sidebarLogoutBtn" type="button">🚪 Cerrar sesión</button>
 </nav>
@@ -820,9 +859,9 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <script src="js/features/dashboard/ranked-clients.js?v=1"></script>
 <script src="js/ui/app-dialogs.js?v=1"></script>
-  <script src="script.js?v=12.147&rev=feritapp-ranking-ribbons"></script>
+  <script src="script.js?v=12.149-feri-help"></script>
 <script type="module" src="js/features/publisher/entry.js?v=14"></script>
 <script type="module" src="js/features/catalog/entry.js?v=9"></script>
-<script type="module" src="js/features/assistant/feri.js?v=9"></script>
+<script type="module" src="js/features/assistant/feri.js?v=13"></script>
 </body>
 </html>
