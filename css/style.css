@@ -4530,7 +4530,7 @@ textarea,
 #viewRanking .rank-medal-disc{fill:var(--medal-face,#8b5cf6);stroke:var(--medal-edge,#d9c8ff);stroke-width:3;}
 #viewRanking .rank-medal-inner{fill:none;stroke:rgba(255,255,255,.68);stroke-width:1.1;}
 #viewRanking .rank-medal-number{fill:#fff;font:900 17px var(--mono);text-anchor:middle;dominant-baseline:central;}
-#viewRanking .rank-info{min-width:0;text-align:left!important;justify-self:stretch;}
+#viewRanking .rank-info{min-width:0;min-height:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;text-align:left!important;justify-self:stretch;align-self:stretch;}
 #viewRanking .rank-name{display:block;width:100%;text-align:left!important;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #viewRanking .rank-sub{text-align:left!important;line-height:1.35;white-space:normal;}
 #viewRanking .rank-metrics{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;}
