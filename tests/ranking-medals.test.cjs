@@ -21,7 +21,7 @@ test('ranking renders metallic podium medals and violet rosettes for places 4–
   assert.ok(css.includes('#viewRanking .rank-medal-svg{display:block!important;width:104px!important;height:104px!important'));
   assert.ok(css.includes('grid-template-columns:104px minmax(0,1fr) 142px!important'));
   assert.ok(!css.includes('/* Ranking: tres columnas estables, medalla con hojas laterales y podio luminoso. */'));
-  assert.ok(css.includes('.rank-medal-podium .rank-medal-number{fill:#000!important'));
+  assert.ok(css.includes('.rank-medal-podium .rank-medal-number{fill:#20152f!important'));
 });
 
 test('shared ranking image draws matching metallic medals and violet rosettes', () => {
