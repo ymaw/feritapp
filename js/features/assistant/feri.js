@@ -1,4 +1,4 @@
-import { canHandleBusinessQuestion, answerBusinessQuestion } from './feri-business-queries.js';
+import { canHandleBusinessQuestion, answerBusinessQuestion, canHandleCatalogQuestion, answerCatalogQuestion } from './feri-business-queries.js';
 
 const tourGuides = {
   dashboard:{view:'dashboard',title:'Conocé Inicio',demoScenario:{id:'dashboard-empty',when:'no-live-records',persistence:'none'},steps:[
@@ -327,6 +327,24 @@ function initFeri() {
   async function respond(raw) {
     const question = normalize(raw);
     addMessage(raw, 'user');
+    if (canHandleCatalogQuestion(raw)) {
+      const repository = window.FeritCatalogRepository;
+      if (!repository || typeof repository.listItems !== 'function') {
+        addMessage('Estoy conectando con el catálogo. Volvé a consultarme en unos segundos.', 'assistant');
+        messages.scrollTop = messages.scrollHeight;
+        return;
+      }
+      try {
+        const items = await repository.listItems({ lifecycleStatus: 'all' });
+        addMessage(answerCatalogQuestion(raw, items), 'assistant');
+      } catch (error) {
+        addMessage(error && error.message
+          ? 'No pude consultar el Stock: ' + error.message
+          : 'No pude consultar el Stock en este momento. Revisá la conexión e intentá nuevamente.', 'assistant');
+      }
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
     if (canHandleBusinessQuestion(raw)) {
       const snapshot = typeof window.FeritFeriBusinessSnapshot === 'function'
         ? window.FeritFeriBusinessSnapshot()
