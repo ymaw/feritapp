@@ -27,16 +27,25 @@ export function answerBusinessQuestion(question, snapshot) {
   });
 
   const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
-  const clientMatch = cleanQuestion.match(/(?:cliente|de|para)\s+["“]?([^?.,]+)["”]?\s*$/i) ||
-    cleanQuestion.match(/(?:debe|compr[oó]|vendió|vendio)\s+["“]?([^?.,]+)["”]?\s*$/i);
+  const clientMatch = cleanQuestion.match(/(?:historial|compras?|ventas?|cliente|de|para)\s+(?:de\s+)?["“]?([^?.,]+)["”]?\s*$/i) ||
+    cleanQuestion.match(/(?:debe|compr[oó]|vendió|vendio|le vend[ií])\s+(?:a\s+)?["“]?([^?.,]+)["”]?\s*$/i);
   if (clientMatch) {
     const wanted = norm(clientMatch[1]);
     const rows = all.filter(item => norm(item.cliente) === wanted);
     if (rows.length) {
       const pending = unpaid(rows);
+      const pendingDeliveryRows = rows.filter(item => !item.entregado);
+      const latest = rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha));
+      const history = latest.slice(0, 5).map(item =>
+        '• ' + (item.articulo || 'Artículo') + ' · ' + money(item.precio) + ' · ' +
+        (item.pagado ? 'Abonado' : 'Debe') + ' · ' + (item.entregado ? 'Entregado' : 'Pendiente de entrega') +
+        ' · ' + dateLabel(item.fecha)
+      );
       return clientMatch[1].trim() + ': ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
-        ' por ' + money(sum(rows)) + '. Pendiente de cobro: ' + money(sum(pending)) +
-        '. Última operación: ' + dateLabel(rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha))[0].fecha) + '.';
+        ' por ' + money(sum(rows)) + '. Cobrado: ' + money(sum(rows.filter(item => item.pagado))) +
+        '. Pendiente de cobro: ' + money(sum(pending)) +
+        '. Pendiente de entrega: ' + pendingDeliveryRows.length + '.' +
+        ' Última operación: ' + dateLabel(latest[0].fecha) + '.\\nHistorial reciente:\\n' + history.join('\\n');
     }
     return 'No encontré ventas de "' + clientMatch[1].trim() + '". Revisá el nombre o consultá la sección Clientes.';
   }
@@ -73,6 +82,10 @@ export function answerBusinessQuestion(question, snapshot) {
   }
 
   if (/cliente|clientes/.test(q) && !/venta|compra|debe|deuda/.test(q)) {
+    if (snapshot.clientsReady === false && snapshot.clientsError) {
+      return 'No pude cargar la lista de clientes. Revisá la conexión e intentá nuevamente.';
+    }
+    if (snapshot.clientsReady === false) return 'Estoy terminando de cargar tus clientes. Volvé a preguntarme en unos segundos.';
     return 'Tenés ' + clients.length + (clients.length === 1 ? ' cliente registrado' : ' clientes registrados') +
       '. Para consultar las compras y los saldos de una persona, preguntame por su nombre.';
   }
