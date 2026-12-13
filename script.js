@@ -2728,13 +2728,21 @@ document.addEventListener('DOMContentLoaded', function(){
       const metal=index===0?['#fff2a8','#ffc629','#d98700']:index===1?['#ffffff','#cbd9ed','#7489ad']:index===2?['#ffd2a1','#e87835','#9c3e19']:[dark?'#b5a6d5':'#e9e4f6',dark?'#675a83':'#c9bfdc',dark?'#403650':'#a79abf'];
       const medalTextColor=index<3?'#39244e':(dark?'#fff':'#51466d');
       ctx.save();
-      // Podio luminoso: cintas más largas, metal degradado, doble aro y reflejo superior.
-      const ribbon=gradient(105,y+42,160,y+88,[[0,metal[0]],[.52,metal[1]],[1,metal[2]]]);
-      ctx.shadowColor=index<3?'rgba(20,10,45,.34)':'rgba(39,28,70,.18)';
-      ctx.shadowBlur=index<3?16:8;ctx.shadowOffsetY=4;
-      ctx.fillStyle=ribbon;
-      ctx.beginPath();ctx.moveTo(108,y+39);ctx.lineTo(122,y+86);ctx.lineTo(134,y+73);ctx.lineTo(146,y+86);ctx.lineTo(160,y+39);ctx.closePath();ctx.fill();
-      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      // Corona de laurel: ramas que nacen bajo la medalla y ascienden por ambos laterales.
+      const laurelGradient=gradient(98,y+18,170,y+82,[[0,metal[0]],[.48,metal[1]],[1,metal[2]]]);
+      function drawLaurelSide(side){
+        ctx.save();ctx.strokeStyle=laurelGradient;ctx.lineWidth=5;ctx.lineCap='round';
+        ctx.beginPath();
+        if(side<0){ctx.moveTo(128,y+72);ctx.bezierCurveTo(101,y+67,94,y+38,111,y+12);}
+        else{ctx.moveTo(140,y+72);ctx.bezierCurveTo(167,y+67,174,y+38,157,y+12);}
+        ctx.stroke();
+        const leaves=side<0?[[124,y+64,-.7],[113,y+53,-.9],[106,y+40,-.9],[108,y+27,-.45],[115,y+17,-.15]]:[[144,y+64,.7],[155,y+53,.9],[162,y+40,.9],[160,y+27,.45],[153,y+17,.15]];
+        ctx.fillStyle=laurelGradient;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=1.2;
+        leaves.forEach(([x,yy,angle])=>{ctx.save();ctx.translate(x,yy);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(0,0,5,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();});
+        ctx.restore();
+      }
+      ctx.save();ctx.shadowColor=index<3?'rgba(20,10,45,.30)':'rgba(39,28,70,.14)';ctx.shadowBlur=index<3?10:5;
+      drawLaurelSide(-1);drawLaurelSide(1);ctx.restore();
       const medalGradient=gradient(104,y+4,160,y+64,[[0,metal[0]],[.34,metal[1]],[.72,metal[2]],[1,metal[1]]]);
       ctx.beginPath();ctx.arc(134,y+34,31,0,Math.PI*2);ctx.fillStyle=medalGradient;ctx.fill();
       ctx.lineWidth=5;ctx.strokeStyle=index<3?'rgba(255,255,255,.95)':(dark?'#a99ac5':'#fff');ctx.stroke();
@@ -2742,7 +2750,7 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.strokeStyle=index<3?'rgba(255,255,255,.78)':(dark?'#d0c4e7':'#fff');ctx.stroke();
       ctx.beginPath();ctx.arc(134,y+34,27,Math.PI*1.08,Math.PI*1.82);ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=5;ctx.stroke();
       ctx.fillStyle=medalTextColor;ctx.font='900 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.shadowColor='rgba(255,255,255,.55)';ctx.shadowBlur=5;ctx.fillText(String(index+1),134,y+34);
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.fillText(String(index+1),134,y+34);
       ctx.restore();
       const centerX=W/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#a66a00','#65758f','#a64f20'][index]:palette.text;ctx.font='800 27px Arial';
       let name=String(client.name||'Sin nombre');
