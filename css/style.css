@@ -4496,3 +4496,25 @@ textarea,
 /* La marca se centra respecto del ancho total del header, incluso cuando Atrás está visible. */
 #appRoot>header>.header-home-link{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100% - 132px)!important;margin:0!important;}
 #appRoot>header>.header-home-link .brand-logo{flex:0 0 44px!important;}
+
+
+/* Corrección definitiva del eje vertical del header móvil.
+   Los selectores por ID heredados (#globalBackBtn/#headerMoreBtn) tenían más
+   especificidad que las reglas anteriores y mantenían top:29px sin centrado. */
+@media(max-width:899px){
+  #appRoot>header{position:relative!important;}
+  #appRoot>header>#globalBackBtn,
+  #appRoot>header>#headerMoreBtn{
+    top:50%!important;
+    bottom:auto!important;
+    transform:translateY(-50%)!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+  }
+  #appRoot>header>#globalBackBtn{left:16px!important;right:auto!important;}
+  #appRoot>header>#headerMoreBtn{left:auto!important;right:16px!important;}
+}
+@media(max-width:520px){
+  #appRoot>header>#globalBackBtn{left:12px!important;}
+  #appRoot>header>#headerMoreBtn{right:12px!important;}
+}
