@@ -152,7 +152,7 @@ export function answerCatalogQuestion(question, items) {
     return 'Tenés ' + unpublished.length + ' prendas activas sin publicar.';
   }
   if (/disponible|stock|inventario|cuant|cantidad|cuantas|cuantos/.test(q)) {
-    return 'En Stock tenés ' + available.length + ' prendas disponibles de ' + active.length +
+    return 'En Stock tenés ' + available.length + (available.length === 1 ? ' prenda disponible de ' : ' prendas disponibles de ') + active.length +
       ' activas. Además, hay ' + published.length + ' publicadas, ' + unpublished.length +
       ' sin publicar y ' + archived.length + ' archivadas.';
   }
