@@ -353,6 +353,28 @@ function initFeri() {
       messages.scrollTop = messages.scrollHeight;
       return;
     }
+    if (/^(ayuda|ayudame|ayúdame|necesito ayuda|faq|preguntas frecuentes|como funciona feritapp|cómo funciona feritapp)$/.test(question) || /\\b(?:ayuda|faq|preguntas frecuentes)\\b/.test(question)) {
+      addMessage('¡Claro! 😊 Puedo ayudarte a conocer FeritApp, resolver dudas habituales o guiarte paso a paso. ¿Qué necesitás?', 'assistant');
+      const choices = document.createElement('div');
+      choices.className = 'feri-tour-choices feri-smart-suggestions';
+      [
+        {label:'📖 Abrir Ayuda y preguntas frecuentes',run:() => { navigate('help'); panel.hidden = true; }},
+        {label:'🧭 Ver tutoriales guiados',run:() => {
+          addMessage('Elegí qué parte querés recorrer:', 'assistant');
+          const tours = document.createElement('div'); tours.className='feri-tour-choices';
+          [['Inicio','dashboard'],['Ventas','sales'],['Entregas','deliveries'],['Notas','notes'],['Prendas','catalog'],['Configuración','settings']].forEach(([label,view])=>{
+            const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',()=>startTour(view));tours.append(button);
+          });
+          messages.append(tours);messages.scrollTop=messages.scrollHeight;
+        }},
+        {label:'🛠 Problemas frecuentes',run:() => { navigate('help'); panel.hidden = true; document.getElementById('helpKnownProblems')?.scrollIntoView({behavior:'smooth',block:'start'}); }}
+      ].forEach(option => {
+        const button=document.createElement('button');button.type='button';button.textContent=option.label;button.addEventListener('click',option.run);choices.append(button);
+      });
+      messages.append(choices);messages.scrollTop=messages.scrollHeight;
+      return;
+    }
+
     if (canHandleBusinessQuestion(raw)) {
       const snapshot = typeof window.FeritFeriBusinessSnapshot === 'function'
         ? window.FeritFeriBusinessSnapshot()
@@ -433,6 +455,10 @@ function initFeri() {
     messages.append(choices);
     messages.scrollTop = messages.scrollHeight;
   }
+
+  document.querySelectorAll('[data-help-tour]').forEach(button => {
+    button.addEventListener('click', () => startTour(button.getAttribute('data-help-tour')));
+  });
 
   function offerWelcomePresentation(storeName = '') {
     const key = 'feri-welcome-offered:' + (window.feritappUserId || 'current');
