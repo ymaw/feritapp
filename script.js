@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<span class="rank-medal-ribbon rank-medal-ribbon-left" aria-hidden="true"></span><span class="rank-medal-ribbon rank-medal-ribbon-right" aria-hidden="true"></span><span class="rank-medal-wreath rank-medal-wreath-left" aria-hidden="true">❧</span><span class="rank-medal-wreath rank-medal-wreath-right" aria-hidden="true">❧</span><span class="rank-medal-face" aria-hidden="true"><span>'+String(index+1)+'</span></span>';
+      const medal='<span class="rank-medal-ribbon rank-medal-ribbon-left" aria-hidden="true"></span><span class="rank-medal-ribbon rank-medal-ribbon-right" aria-hidden="true"></span><span class="rank-medal-rosette" aria-hidden="true"></span><span class="rank-medal-wreath rank-medal-wreath-left" aria-hidden="true">❧</span><span class="rank-medal-wreath rank-medal-wreath-right" aria-hidden="true">❧</span><span class="rank-medal-face" aria-hidden="true"><span>'+String(index+1)+'</span></span>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
