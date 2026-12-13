@@ -49,7 +49,10 @@ assert.match(schema, /using \(auth\.uid\(\) = user_id\)/);
 
 const sampleSales = [
   { id: 's1', fecha: '2026-12-10T12:00:00Z', cliente: 'Ana', articulo: 'Remera', precio: 12000, pagado: false, entregado: false },
-  { id: 's2', fecha: '2026-12-08T12:00:00Z', cliente: 'Ana', articulo: 'Pantalón', precio: 18000, pagado: true, entregado: true }
+  { id: 's2', fecha: '2026-12-08T12:00:00Z', cliente: 'Ana', articulo: 'Pantalón', precio: 18000, pagado: true, entregado: true },
+  { id: 's3', fecha: '2026-11-15T12:00:00Z', cliente: 'Luz', articulo: 'Vestido', precio: 25000, pagado: true, entregado: true },
+  { id: 's4', fecha: '2026-12-03T12:00:00Z', cliente: 'Majo', articulo: 'Campera', precio: 7000, pagado: false, entregado: true },
+  { id: 's5', fecha: '2026-10-20T12:00:00Z', cliente: 'Nati', articulo: 'Zapatos', precio: 9000, pagado: true, entregado: true }
 ];
 const snapshot = { ready: true, sales: sampleSales, currentWeekSales: sampleSales, clients: ['Ana'], clientsReady: true };
 assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas tengo en Stock?'), true);
@@ -71,5 +74,12 @@ assert.match(api.answerBusinessQuestion('¿Cuánto vendí este mes?', { ready: t
 assert.match(api.answerBusinessQuestion('¿Cuántos clientes tengo?', {
   ready: true, sales: [], currentWeekSales: [], clients: [], clientsReady: false, clientsError: true
 }), /No pude cargar la lista de clientes/);
+
+
+assert.equal(api.canHandleBusinessQuestion('¿Cuánto vendí en noviembre de 2026?'), true);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí en noviembre de 2026?', snapshot), /Tus ventas noviembre de 2026:.*25\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí en octubre?', snapshot), /Tus ventas octubre de 2026:.*9\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana del 1 al 7 de diciembre de 2026?', snapshot), /Tus ventas la semana del 1 al 7 de diciembre:.*7\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana pasada?', snapshot), /Tus ventas la semana pasada:/);
 
 console.log('Feri business and catalog read queries: OK');
