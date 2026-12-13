@@ -64,6 +64,7 @@ assert.match(api.answerCatalogQuestion('¿Qué prendas tiene Ana?', [
 assert.equal(api.canHandleBusinessQuestion('Quiero ver el historial de Ana'), true);
 assert.match(api.answerBusinessQuestion('¿Cuánto debe Ana?', snapshot), /Pendiente de cobro/);
 assert.match(api.answerBusinessQuestion('¿Cuánto debe Ana?', snapshot), /Historial reciente/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí este mes?', { ready: true, error: true, sales: [], currentWeekSales: [], clients: [] }), /No pude acceder a los datos/);
 assert.match(api.answerBusinessQuestion('¿Cuántos clientes tengo?', {
   ready: true, sales: [], currentWeekSales: [], clients: [], clientsReady: false, clientsError: true
 }), /No pude cargar la lista de clientes/);
