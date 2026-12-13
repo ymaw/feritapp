@@ -24,16 +24,22 @@ function resolveSalesPeriod(question, referenceDate = new Date()) {
     if (end <= start) end.setMonth(end.getMonth() + 1);
     return range(start, end, 'la semana del ' + Number(explicitDays[1]) + ' al ' + Number(explicitDays[2]) + ' de ' + monthName);
   }
-  const weekNumber = q.match(/semana\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
-  if (weekNumber) {
-    const monthName = weekNumber[2] === 'setiembre' ? 'septiembre' : weekNumber[2];
+  const ordinalWeeks = { primera:1, primer:1, segunda:2, tercer:3, tercera:3, cuarta:4, cuarto:4, quinta:5, quinto:5, ultima:5, ultimo:5 };
+  const ordinalMatch = q.match(/(?:la\s+)?(primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  const weekNumber = q.match(/(?:la\s+)?semana\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  if (ordinalMatch || weekNumber) {
+    const monthNameRaw = ordinalMatch ? ordinalMatch[2] : weekNumber[2];
+    const monthName = monthNameRaw === 'setiembre' ? 'septiembre' : monthNameRaw;
     const month = monthNames.indexOf(monthName);
-    const year = Number(weekNumber[3]) || now.getFullYear();
-    const start = monday(new Date(year, month, 1));
-    start.setDate(start.getDate() + (Number(weekNumber[1]) - 1) * 7);
+    const year = Number((ordinalMatch || weekNumber)[3]) || now.getFullYear();
+    const index = ordinalMatch ? ordinalWeeks[ordinalMatch[1]] : Number(weekNumber[1]);
+    const firstMonday = monday(new Date(year, month, 1));
+    const start = new Date(firstMonday);
+    start.setDate(start.getDate() + (index - 1) * 7);
     const end = new Date(start);
     end.setDate(end.getDate() + 7);
-    return range(start, end, 'la semana ' + weekNumber[1] + ' de ' + monthName);
+    const label = ordinalMatch ? 'la ' + ordinalMatch[1] + ' semana de ' + monthName : 'la semana ' + index + ' de ' + monthName;
+    return range(start, end, label);
   }
   const monthMatch = q.match(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?\b/);
   if (monthMatch && /venta|vendi|factur|cuant|cuanto|total|mes|mensual/.test(q)) {
@@ -84,27 +90,46 @@ export function answerBusinessQuestion(question, snapshot) {
   const requestedPeriod = resolveSalesPeriod(question);
 
   const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
-  const clientMatch = cleanQuestion.match(/(?:historial|compras?|ventas?|cliente|de|para)\s+(?:de\s+)?["“]?([^?.,]+)["”]?\s*$/i) ||
-    cleanQuestion.match(/(?:debe|compr[oó]|vendió|vendio|le vend[ií])\s+(?:a\s+)?["“]?([^?.,]+)["”]?\s*$/i);
-  if (clientMatch && !requestedPeriod) {
-    const wanted = norm(clientMatch[1]);
-    const rows = all.filter(item => norm(item.cliente) === wanted);
-    if (rows.length) {
-      const pending = unpaid(rows);
-      const pendingDeliveryRows = rows.filter(item => !item.entregado);
-      const latest = rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha));
-      const history = latest.slice(0, 5).map(item =>
-        '• ' + (item.articulo || 'Artículo') + ' · ' + money(item.precio) + ' · ' +
-        (item.pagado ? 'Abonado' : 'Debe') + ' · ' + (item.entregado ? 'Entregado' : 'Pendiente de entrega') +
-        ' · ' + dateLabel(item.fecha)
-      );
-      return clientMatch[1].trim() + ': ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
-        ' por ' + money(sum(rows)) + '. Cobrado: ' + money(sum(rows.filter(item => item.pagado))) +
-        '. Pendiente de cobro: ' + money(sum(pending)) +
-        '. Pendiente de entrega: ' + pendingDeliveryRows.length + '.' +
-        ' Última operación: ' + dateLabel(latest[0].fecha) + '.\\nHistorial reciente:\\n' + history.join('\\n');
+  const clientIntent = /(?:compro|compra|compras|vendio|vendio|le vendi|historial|debe|cliente)/.test(q) && /cuant|comp|vend|historial|debe|cliente/.test(q);
+  if (clientIntent) {
+    let clientName = q
+      .replace(/^(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|mostrame|decime|quiero saber)\\s+/,'')
+      .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\\s+(?:a\\s+)?/,'');
+    clientName = clientName
+      .replace(/\\b(?:la\\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\\s+semana\\s+de\\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+\\d{4})?\\b/g,'')
+      .replace(/\\b(?:semana\\s+pasada|semana\\s+anterior|ultima\\s+semana|esta\\s+semana|semana\\s+actual)\\b/g,'')
+      .replace(/\\b(?:el\\s+)?(?:mes\\s+pasado|mes\\s+anterior|ultimo\\s+mes|este\\s+mes|mes\\s+actual)\\b/g,'')
+      .replace(/\\b(?:semana\\s+\\d{1,2}\\s+de\\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+\\d{4})?\\b/g,'')
+      .replace(/\\b(?:del?\\s+)?\\d{1,2}\\s+(?:al|a)\\s+\\d{1,2}\\s+de\\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+\\d{4})?\\b/g,'')
+      .replace(/\\b(?:cuanto|cuanta|cuantos|cuantas|compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|cliente|de|para|a|la|el)\\b/g,' ')
+      .replace(/[^a-zñ\\s]/g,' ').replace(/\\s+/g,' ').trim();
+    if (clientName.length >= 2) {
+      const candidates = clients.filter(name => {
+        const normalized = norm(name);
+        return normalized === clientName || normalized.includes(clientName) || clientName.includes(normalized);
+      });
+      if (candidates.length > 1) return 'Encontré más de un cliente que coincide con «' + clientName + '». Decime el nombre y apellido para consultar las compras correctas.';
+      const wanted = candidates.length === 1 ? norm(candidates[0]) : clientName;
+      const clientRows = all.filter(item => norm(item.cliente) === wanted || (candidates.length === 0 && norm(item.cliente).includes(wanted)));
+      const rows = requestedPeriod ? clientRows.filter(item => {
+        const date = new Date(item.fecha);
+        return !Number.isNaN(date.getTime()) && date >= requestedPeriod.start && date < requestedPeriod.end;
+      }) : clientRows;
+      if (rows.length) {
+        const pending = unpaid(rows);
+        const latest = rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha));
+        const history = latest.slice(0, 8).map(item =>
+          '• ' + (item.articulo || 'Artículo') + ' · ' + money(item.precio) + ' · ' +
+          (item.pagado ? 'Abonado' : 'Debe') + ' · ' + (item.entregado ? 'Entregado' : 'Pendiente de entrega') + ' · ' + dateLabel(item.fecha)
+        );
+        const label = requestedPeriod ? ' ' + requestedPeriod.label : ' en todo el historial';
+        return (candidates[0] || clientName) + ' compró ' + rows.length + (rows.length === 1 ? ' artículo' : ' artículos') +
+          label + ' por ' + money(sum(rows)) + '. Cobrado: ' + money(sum(rows.filter(item => item.pagado))) +
+          '. Pendiente de cobro: ' + money(sum(pending)) + '.\\nDetalle:\\n' + history.join('\\n');
+      }
+      return 'No encontré compras de «' + (candidates[0] || clientName) + '»' +
+        (requestedPeriod ? ' en ' + requestedPeriod.label : '') + '. Podés probar con otro período o revisar su historial en Clientes.';
     }
-    return 'No encontré ventas de "' + clientMatch[1].trim() + '". Revisá el nombre o consultá la sección Clientes.';
   }
 
   if (/entrega|entregar|retiro|retirar/.test(q)) {
