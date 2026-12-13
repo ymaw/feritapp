@@ -19,16 +19,12 @@ export function answerBusinessQuestion(question, snapshot) {
   const unpaid = items => items.filter(item => !item.pagado);
   const pendingDelivery = items => items.filter(item => !item.entregado);
 
-  const month = new Date();
-  const monthSales = all.filter(item => {
-    const date = new Date(item.fecha);
-    return date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
-  });
+  const requestedPeriod = resolveSalesPeriod(question);
 
   const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
   const clientMatch = cleanQuestion.match(/(?:historial|compras?|ventas?|cliente|de|para)\s+(?:de\s+)?["“]?([^?.,]+)["”]?\s*$/i) ||
     cleanQuestion.match(/(?:debe|compr[oó]|vendió|vendio|le vend[ií])\s+(?:a\s+)?["“]?([^?.,]+)["”]?\s*$/i);
-  if (clientMatch) {
+  if (clientMatch && !requestedPeriod) {
     const wanted = norm(clientMatch[1]);
     const rows = all.filter(item => norm(item.cliente) === wanted);
     if (rows.length) {
@@ -89,10 +85,14 @@ export function answerBusinessQuestion(question, snapshot) {
       '. Para consultar las compras y los saldos de una persona, preguntame por su nombre.';
   }
 
-  const useMonth = /mes|mensual/.test(q);
-  const useWeek = /semana|semanal|esta semana/.test(q);
-  const rows = useMonth ? monthSales : (useWeek ? currentWeek : all);
-  const label = useMonth ? 'este mes' : (useWeek ? 'esta semana' : 'en todo el historial');
+  const period = requestedPeriod || resolveSalesPeriod(question);
+  const rows = period
+    ? all.filter(item => {
+        const date = new Date(item.fecha);
+        return !Number.isNaN(date.getTime()) && date >= period.start && date < period.end;
+      })
+    : all;
+  const label = period ? period.label : 'en todo el historial';
   if (/ultima|ultimas|reciente|recientes/.test(q)) {
     const latest = all.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha)).slice(0, 5);
     return 'Estas son tus últimas operaciones:\n' + latest.map(item =>
