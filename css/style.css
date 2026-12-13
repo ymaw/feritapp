@@ -4532,8 +4532,9 @@ textarea,
 
 /* Medallas del ranking: listones clásicos debajo de cada medalla. */
 #viewRanking .rank-medal{
-  z-index:0!important;overflow:visible!important;color:#352344!important;
-  text-shadow:none!important;font-weight:950!important;isolation:isolate!important;
+  z-index:0!important;overflow:visible!important;color:#fff!important;
+  --ribbon-shadow:var(--primary);--ribbon-hi:var(--primary-soft);--ribbon-mid:var(--secondary);
+  text-shadow:0 1px 2px rgba(35,20,55,.35)!important;font-weight:950!important;isolation:isolate!important;
 }
 #viewRanking .rank-medal:before,
 #viewRanking .rank-medal:after{
