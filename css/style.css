@@ -237,15 +237,6 @@ h1{
 
 /* ---------- ranking de clientes ---------- */
 .rank-list{ display:flex; flex-direction:column; gap:8px; }
-.rank-item{
-  display:flex; align-items:center; gap:12px;
-  background:var(--table-bg); border:1px solid var(--table-border); border-radius:12px; padding:12px 14px;
-}
-.rank-medal{ font-size: calc((19px) * var(--font-scale, 1)); width:26px; text-align:center; flex-shrink:0; font-family:var(--mono); color:var(--text-muted); }
-.rank-info{ flex:1; min-width:0; text-align:center; }
-.rank-name{ font-size: calc((14px) * var(--font-scale, 1)); font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.rank-sub{ font-family:var(--mono); font-size: calc((11px) * var(--font-scale, 1)); color:var(--text-muted); margin-top:2px; }
-.rank-total{ font-family:var(--mono); font-size: calc((14px) * var(--font-scale, 1)); font-weight:700; color:var(--primary-soft); white-space:nowrap; flex-shrink:0; }
 
 /* ---------- repeatable item rows (nueva venta) ---------- */
 .new-cat-row{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
@@ -1097,30 +1088,6 @@ input:focus,.settings-select:focus,.settings-textarea:focus{
 #viewClients .client-edit-btn,#viewClients .client-del-btn{width:46px;border-radius:13px;}
 
 /* Ranking */
-#viewRanking .section-block{padding-top:24px;}
-#viewRanking .reset-link{
-  min-height:40px;background:var(--surface);box-shadow:0 3px 10px rgba(15,23,42,.025);
-}
-#viewRanking .rank-list{
-  display:flex;flex-direction:column;gap:9px;
-  padding:4px 0;
-}
-#viewRanking .rank-item{
-  display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px;
-  min-height:68px;padding:10px 13px;border:1px solid var(--table-border);border-radius:16px;
-  background:var(--surface);box-shadow:0 4px 14px rgba(15,23,42,.035);
-  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
-}
-#viewRanking .rank-item:hover{transform:translateY(-1px);border-color:rgba(var(--primary-rgb),.3);box-shadow:0 8px 20px rgba(var(--primary-rgb),.07);}
-#viewRanking .rank-medal{
-  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
-  background:var(--surface-2);font-size: calc((18px) * var(--font-scale, 1));font-family:var(--mono);font-weight:800;color:var(--primary-soft);
-}
-#viewRanking .rank-info{min-width:0;}
-#viewRanking .rank-name{font-size: calc((14px) * var(--font-scale, 1));font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
-#viewRanking .rank-sub{margin-top:3px;font-size: calc((11px) * var(--font-scale, 1));color:var(--text-muted);}
-#viewRanking .rank-total{font-family:var(--mono);font-size: calc((13px) * var(--font-scale, 1));font-weight:750;color:var(--primary-soft);white-space:nowrap;}
-#viewRanking #rankingShowMoreBtn{margin-top:10px!important;width:100%;justify-content:center;}
 
 @media (min-width:900px){
   .view-hero{margin-left:30px;margin-right:30px;max-width:1120px;padding:25px 26px;}
@@ -1140,8 +1107,6 @@ input:focus,.settings-select:focus,.settings-textarea:focus{
 @media (max-width:360px){
   .view-hero{padding:17px 16px;}
   .view-hero h2{font-size: calc((20px) * var(--font-scale, 1));}
-  #viewRanking .rank-item{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;padding:9px 10px;}
-  #viewRanking .rank-medal{width:34px;height:34px;}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -1438,18 +1403,8 @@ header{position:relative;}
 .menu-dropdown .menu-item:hover,.menu-dropdown .menu-item:focus-visible{background:var(--surface-2);outline:2px solid rgba(var(--primary-rgb),.16);}
 .menu-dropdown .menu-item-danger .menu-item-icon{color:var(--danger);background:rgba(var(--warning-rgb),.1);border-color:rgba(var(--warning-rgb),.2);}
 .menu-dropdown .menu-item-danger:hover{color:var(--danger);}
-#viewRanking .rank-item{grid-template-columns:42px minmax(0,1fr) 38px auto;gap:10px;}
-#viewRanking .rank-info{text-align:center;align-self:center;}
-#viewRanking .rank-name{display:block;width:100%;text-align:center;}
-#viewRanking .rank-sub{text-align:center;line-height:1.35;}
-#viewRanking .rank-count{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(var(--primary-rgb),.10);color:var(--primary-soft);font: 800 calc((13px) * var(--font-scale, 1)) var(--mono);justify-self:center;}
-#viewRanking .rank-item.has-money{grid-template-columns:42px minmax(0,1fr) 38px auto;}
 @media(max-width:420px){
   .menu-dropdown{min-width:min(280px,calc(100vw - 24px));}
-  #viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) 32px auto;gap:7px;padding:9px 8px;}
-  #viewRanking .rank-medal{width:32px;height:32px;border-radius:10px;font-size: calc((16px) * var(--font-scale, 1));}
-  #viewRanking .rank-count{width:30px;height:30px;border-radius:10px;font-size: calc((12px) * var(--font-scale, 1));}
-  #viewRanking .rank-total{font-size: calc((11px) * var(--font-scale, 1));}
 }
 
 /* V12.9 — menú Más compacto: una sola línea por opción, sin subtítulos multilínea */
@@ -1983,23 +1938,6 @@ header.has-back-button .session-email { margin-left: 0 !important; margin-right:
 .dashboard-history-section { max-width: 1180px; margin-left: auto; margin-right: auto; }
 
 /* Hero de Ventas: compacto y con el mismo tratamiento visual que Ranking */
-#viewSales .view-hero.sales-hero.ranking-hero {
-  display: block !important;
-  box-sizing: border-box !important;
-  width: auto;
-  max-width: none;
-  margin: 18px 16px 14px;
-  padding: 17px 18px !important;
-  border: 1px solid rgba(var(--primary-rgb),.22) !important;
-  border-radius: 18px !important;
-  background: linear-gradient(135deg,rgba(var(--primary-rgb),.13),var(--surface) 72%) !important;
-  box-shadow: 0 8px 22px rgba(15,23,42,.055) !important;
-  overflow: hidden !important;
-}
-#viewSales .view-hero.sales-hero.ranking-hero::after { display: block !important; }
-#viewSales .view-hero.sales-hero.ranking-hero .view-hero-kicker { margin-bottom: 5px !important; font-size: calc((10px) * var(--font-scale, 1)) !important; font-weight: 800 !important; letter-spacing: .13em !important; }
-#viewSales .view-hero.sales-hero.ranking-hero h2 { margin: 0 0 5px !important; font-size: calc((clamp(18px,2.4vw,23px)) * var(--font-scale, 1)) !important; line-height: 1.2 !important; }
-#viewSales .view-hero.sales-hero.ranking-hero p { max-width: 62ch !important; margin: 0 !important; font-size: calc((12px) * var(--font-scale, 1)) !important; line-height: 1.45 !important; }
 #viewSales .management-expanded-layout .sales-group-item { grid-template-columns: minmax(0,1fr) auto !important; }
 #viewSales .management-expanded-layout .sales-group-item-main { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
 #viewSales .management-expanded-layout .sales-group-item-main strong { flex: 1 1 auto !important; }
@@ -2024,7 +1962,6 @@ header.has-back-button .session-email { margin-left: 0 !important; margin-right:
   #weeksContainer .week-items .sales-group-item-main strong { font-size: calc((12px) * var(--font-scale, 1)); }
   #weeksContainer .week-items .sales-group-item-main small { font-size: calc((10px) * var(--font-scale, 1)); }
   #weeksContainer .week-items .sales-group-item-side > strong { font-size: calc((11px) * var(--font-scale, 1)); }
-  #viewSales .view-hero.sales-hero.ranking-hero { margin: 18px 12px 14px !important; padding: 14px 14px !important; }
   #viewSales .sales-group-statuses { gap: 4px !important; }
   #viewSales .sales-group-statuses .delivery-status { padding: 4px 6px !important; font-size: calc((9px) * var(--font-scale, 1)) !important; }
   #viewSales .sales-group-chevron { flex-basis: 20px; width: 20px; }
@@ -2041,7 +1978,6 @@ header.has-back-button .session-email { margin-left: 0 !important; margin-right:
 .field-spaced-top { margin-top: 12px; }
 .logout-all-btn { background: var(--paper-3); border: 1px solid var(--rose); color: var(--rose); }
 .danger-zone-description { margin: 6px 0 14px; }
-.ranking-money-toggle { margin-bottom: 12px; }
 .sale-items-label { margin: 0; }
 
 
