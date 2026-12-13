@@ -189,7 +189,7 @@ assert.match(html, /id="viewHelp"/);
 assert.match(html, /Ayuda y preguntas frecuentes/);
 assert.match(html, /helpKnownProblems/);
 assert.match(html, /data-help-tour="sales"/);
-assert.match(script, /help:\\{label:'Ayuda',icon:'\\?',view:'help'\\}/);
+assert.ok(script.includes("help:{label:'Ayuda',icon:'?',view:'help'}"));
 assert.match(js, /Abrir Ayuda y preguntas frecuentes/);
 assert.match(js, /Problemas frecuentes/);
 assert.match(js, /data-help-tour/);
