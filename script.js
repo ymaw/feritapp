@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<svg class="rank-medal-svg" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M32 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M43 47h9v32l-4.5-4-4.5 4z"/><circle class="rank-medal-disc" cx="42" cy="30" r="20"/><circle class="rank-medal-inner" cx="42" cy="30" r="15.5"/><path class="rank-medal-wreath" d="M31 49C17 43 14 27 22 9M53 49C67 43 70 27 62 9"/><path class="rank-medal-leaf" d="M27 46C21 44 18 40 17 35C22 36 26 40 27 46Z"/><path class="rank-medal-leaf" d="M22 39C17 36 15 31 15 26C20 28 23 33 22 39Z"/><path class="rank-medal-leaf" d="M19 31C15 27 14 22 16 17C21 21 22 26 19 31Z"/><path class="rank-medal-leaf" d="M18 23C15 18 17 13 21 9C24 15 22 20 18 23Z"/><path class="rank-medal-leaf" d="M21 15C19 10 22 5 27 2C29 8 26 13 21 15Z"/><path class="rank-medal-leaf" d="M57 46C63 44 66 40 67 35C62 36 58 40 57 46Z"/><path class="rank-medal-leaf" d="M62 39C67 36 69 31 69 26C64 28 61 33 62 39Z"/><path class="rank-medal-leaf" d="M65 31C69 27 70 22 68 17C63 21 62 26 65 31Z"/><path class="rank-medal-leaf" d="M66 23C69 18 67 13 63 9C60 15 62 20 66 23Z"/><path class="rank-medal-leaf" d="M63 15C65 10 62 5 57 2C55 8 58 13 63 15Z"/><text class="rank-medal-number" x="42" y="31">'+(index+1)+'</text></svg>';
+      const medal='<svg class="rank-medal-svg" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M32 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M43 47h9v32l-4.5-4-4.5 4z"/><circle class="rank-medal-disc" cx="42" cy="30" r="20"/><circle class="rank-medal-inner" cx="42" cy="30" r="15.5"/><path class="rank-medal-wreath" d="M31 49C19 44 16 36 22 27M53 49C65 44 68 36 62 27"/><path class="rank-medal-leaf" d="M27 46C21 44 18 40 17 35C22 36 26 40 27 46Z"/><path class="rank-medal-leaf" d="M23 42C17 40 14 36 14 31C20 33 23 37 23 42Z"/><path class="rank-medal-leaf" d="M21 38C15 35 13 31 14 26C20 28 22 33 21 38Z"/><path class="rank-medal-leaf" d="M20 34C15 31 14 27 16 22C21 25 22 30 20 34Z"/><path class="rank-medal-leaf" d="M22 30C18 28 17 25 19 22C23 24 24 27 22 30Z"/><path class="rank-medal-leaf" d="M57 46C63 44 66 40 67 35C62 36 58 40 57 46Z"/><path class="rank-medal-leaf" d="M61 42C67 40 70 36 70 31C64 33 61 37 61 42Z"/><path class="rank-medal-leaf" d="M63 38C69 35 71 31 70 26C64 28 62 33 63 38Z"/><path class="rank-medal-leaf" d="M64 34C69 31 70 27 68 22C63 25 62 30 64 34Z"/><path class="rank-medal-leaf" d="M62 30C66 28 67 25 65 22C61 24 60 27 62 30Z"/><text class="rank-medal-number" x="42" y="31">'+(index+1)+'</text></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2737,10 +2737,10 @@ document.addEventListener('DOMContentLoaded', function(){
         ctx.beginPath();ctx.moveTo(cx-side*11,cy+19);ctx.bezierCurveTo(cx-side*26,cy+14,cx-side*33,cy+1,cx-side*28,cy-16);ctx.stroke();
         const leafShapes=[
           [-15,16,-21,14,-25,10,-25,5,-20,7,-16,11],
-          [-20,9,-25,6,-27,1,-25,-5,-20,-1,-18,4],
-          [-23,1,-27,-4,-26,-10,-22,-15,-19,-9,-20,-3],
-          [-24,-7,-27,-13,-24,-19,-19,-22,-19,-15,-22,-10],
-          [-21,-15,-23,-21,-18,-26,-12,-28,-14,-21,-18,-17]
+          [-18,12,-24,10,-27,6,-26,1,-21,4,-18,8],
+          [-20,8,-26,6,-28,2,-26,-3,-21,0,-19,4],
+          [-21,4,-27,2,-28,-2,-25,-7,-20,-4,-20,0],
+          [-20,0,-25,-2,-25,-6,-21,-10,-17,-6,-18,-2]
         ];
         for(const p of leafShapes){
           ctx.beginPath();ctx.moveTo(cx+side*p[0],cy+p[1]);
