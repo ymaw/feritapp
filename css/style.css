@@ -4518,3 +4518,32 @@ textarea,
   #appRoot>header>#globalBackBtn{left:12px!important;}
   #appRoot>header>#headerMoreBtn{right:12px!important;}
 }
+
+
+/* V12.141: acción Unir clientes compacta y separada del buscador en mobile. */
+.management-search-row{row-gap:10px!important;}
+.sales-merge-client-btn{width:auto!important;flex:0 0 auto!important;align-self:flex-start!important;margin-top:2px!important;padding:8px 12px!important;min-height:36px!important;white-space:nowrap!important;}
+@media(max-width:520px){
+  .management-search-row{display:flex!important;align-items:center!important;column-gap:8px!important;row-gap:12px!important;}
+  .management-search-row>.search-wrap,
+  .management-search-row>.management-search-wrap{flex:1 1 100%!important;width:100%!important;}
+  .sales-merge-client-btn{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;margin-top:2px!important;}
+}
+
+/* Medallas: laureles laterales en lugar de listón y cifras siempre legibles. */
+#viewRanking .rank-medal{z-index:0!important;overflow:visible!important;color:#352344!important;text-shadow:none!important;font-weight:950!important;isolation:isolate!important;}
+#viewRanking .rank-medal:before,
+#viewRanking .rank-medal:after{
+  content:""!important;position:absolute!important;z-index:-1!important;top:18px!important;bottom:-13px!important;width:15px!important;height:34px!important;
+  border:0!important;border-radius:0!important;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))!important;
+  background:
+    radial-gradient(ellipse 5px 3px at 50% 8%,var(--laurel-hi,#fff0a0) 0 90%,transparent 100%),
+    radial-gradient(ellipse 5px 3px at 50% 31%,var(--laurel-mid,#d99a20) 0 90%,transparent 100%),
+    radial-gradient(ellipse 5px 3px at 50% 54%,var(--laurel-hi,#fff0a0) 0 90%,transparent 100%),
+    radial-gradient(ellipse 5px 3px at 50% 77%,var(--laurel-mid,#d99a20) 0 90%,transparent 100%)!important;
+}
+#viewRanking .rank-medal:before{left:-8px!important;transform:rotate(24deg)!important;}
+#viewRanking .rank-medal:after{right:-8px!important;transform:rotate(-24deg)!important;}
+#viewRanking .rank-top-1 .rank-medal{--laurel-hi:#fff2a0;--laurel-mid:#d98a00;color:#513000!important;}
+#viewRanking .rank-top-2 .rank-medal{--laurel-hi:#fff;--laurel-mid:#91a9ca;color:#34445e!important;}
+#viewRanking .rank-top-3 .rank-medal{--laurel-hi:#ffd4a8;--laurel-mid:#b85b2b;color:#5d2b16!important;}
