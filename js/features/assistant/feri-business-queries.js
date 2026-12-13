@@ -66,7 +66,7 @@ function resolveSalesPeriod(question, referenceDate = new Date()) {
 
 export function canHandleBusinessQuestion(question) {
   const q = norm(question);
-  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|que clientes|lista de clientes|historial de|compras? de|ultima compra|compro|le vendi|ventas? (esta semana|este mes|recientes|ultimas)|stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q);
+  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|que clientes|lista de clientes|historial de|compras? de|ultima compra|compro|le vendi|ventas? (esta semana|este mes|recientes|ultimas|de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)|en (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)|la semana pasada|semana pasada)|stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q);
 }
 
 export function answerBusinessQuestion(question, snapshot) {
