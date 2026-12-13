@@ -2,6 +2,33 @@ const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: '
 const dateLabel = value => value ? new Date(value).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) : 'sin fecha';
 const norm = value => String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
+const editDistance = (left, right) => {
+  const a = norm(left), b = norm(right);
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return row[b.length];
+};
+const suggestClientNames = (query, names) => {
+  const needle = norm(query);
+  if (!needle || needle.length < 3) return [];
+  return names.map(name => {
+    const full = norm(name);
+    const parts = full.split(/\\s+/);
+    const distance = Math.min(editDistance(needle, full), ...parts.map(part => editDistance(needle, part)));
+    return { name, distance };
+  }).filter(item => item.distance <= (needle.length <= 5 ? 2 : 3))
+    .sort((a, b) => a.distance - b.distance || a.name.localeCompare(b.name, 'es'))
+    .slice(0, 3).map(item => item.name);
+};
+
 
 function resolveSalesPeriod(question, referenceDate = new Date()) {
   const q = norm(question);
@@ -112,7 +139,11 @@ export function answerBusinessQuestion(question, snapshot) {
             const normalized = norm(name);
             return normalized.includes(clientName) || clientName.includes(normalized);
           });
-      if (candidates.length > 1) return 'Encontré más de un cliente que coincide con «' + clientName + '». Decime el nombre y apellido para consultar las compras correctas.';
+      if (candidates.length > 1) return 'Encontré más de un cliente que coincide con «' + clientName + '». ¿A cuál te referís?\\n' + candidates.slice(0, 3).map((name, index) => (index + 1) + '. ' + name).join('\\n') + '\\nDecime el nombre completo para consultar las compras correctas.';
+      if (!candidates.length) {
+        const suggestions = suggestClientNames(clientName, clients);
+        if (suggestions.length) return 'No encontré un cliente con el nombre exacto «' + clientName + '». ¿Quizás te referís a alguno de estos?\\n' + suggestions.map((name, index) => (index + 1) + '. ' + name).join('\\n') + '\\nDecime cuál es y mantengo el período de tu consulta.';
+      }
       const wanted = candidates.length === 1 ? norm(candidates[0]) : clientName;
       const clientRows = all.filter(item => norm(item.cliente) === wanted || (candidates.length === 0 && norm(item.cliente).includes(wanted)));
       const rows = requestedPeriod ? clientRows.filter(item => {
