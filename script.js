@@ -2609,7 +2609,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const podium=index<3?' rank-top-'+(index+1):'';
       const medalTopThree=index<3;
       const medalColors=[
-        {face:'#f5bd32',edge:'#ffe8a0,',leaf:'#f0c35b',ribbon:'#ffc52e',ribbonDark:'#d77900'},
+        {face:'#f5bd32',edge:'#ffe8a0',leaf:'#f0c35b',ribbon:'#ffc52e',ribbonDark:'#d77900'},
         {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',ribbonDark:'#8299bc'},
         {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',ribbonDark:'#a94c22'}
       ];
