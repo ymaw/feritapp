@@ -184,3 +184,12 @@ assert.match(js, /No terminé de entender qué necesitás/);
 assert.match(js, /suggestionGroups/);
 assert.match(js, /feri-smart-suggestions/);
 assert.doesNotMatch(js, /Las consultas sobre datos reales del negocio todavía no están habilitadas/);
+
+assert.match(html, /id="viewHelp"/);
+assert.match(html, /Ayuda y preguntas frecuentes/);
+assert.match(html, /helpKnownProblems/);
+assert.match(html, /data-help-tour="sales"/);
+assert.match(script, /help:\\{label:'Ayuda',icon:'\\?',view:'help'\\}/);
+assert.match(js, /Abrir Ayuda y preguntas frecuentes/);
+assert.match(js, /Problemas frecuentes/);
+assert.match(js, /data-help-tour/);
