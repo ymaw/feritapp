@@ -4491,3 +4491,8 @@ textarea,
 #viewRanking .rank-top-2 .rank-name{color:#d5e4ff!important;}
 #viewRanking .rank-top-3 .rank-name{color:#ffbd91!important;}
 @media(max-width:520px){#viewRanking .rank-medal{flex-basis:34px;width:34px;height:34px;font-size:14px;}#viewRanking .rank-medal:before{top:21px;height:24px;}}
+
+
+/* La marca se centra respecto del ancho total del header, incluso cuando Atrás está visible. */
+#appRoot>header>.header-home-link{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100% - 132px)!important;margin:0!important;}
+#appRoot>header>.header-home-link .brand-logo{flex:0 0 44px!important;}
