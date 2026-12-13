@@ -43,8 +43,8 @@ test('podium borders retain metallic glow and customer labels stay centered', ()
   assert.ok(css.includes('inset 0 1px 0 rgba(255,248,210,.95)'));
   assert.ok(css.includes('inset 0 1px 0 rgba(255,255,255,.98)'));
   assert.ok(css.includes('inset 0 1px 0 rgba(255,238,220,.98)'));
-  assert.ok(css.includes('box-shadow:0 0 0 1px rgba(145,162,189'));
-  assert.ok(css.includes('box-shadow:0 0 0 1px rgba(189,121,86'));
+  assert.ok(css.includes('box-shadow:0 0 0 1px rgba(255,211,91,.62)'));
+  assert.ok(css.includes('box-shadow:0 0 0 1px rgba(232,150,104,.68)'));
   assert.ok(css.includes('text-align:center!important'));
   assert.ok(css.includes('justify-content:center!important'));
 });
