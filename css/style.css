@@ -4430,7 +4430,7 @@ textarea,
 #viewRanking .rank-count{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:36px;padding:0 12px;border-radius:12px;background:rgba(var(--primary-rgb),.11);color:var(--primary);font-size:16px;font-weight:900;}
 #viewRanking .rank-total{color:var(--text);font-size:14px;font-weight:850;white-space:nowrap;}
 #viewRanking #rankingShowMoreBtn{display:flex;justify-content:center;width:100%;min-height:44px;margin:16px 0 0!important;border:1px solid rgba(var(--primary-rgb),.24);border-radius:13px;background:rgba(var(--primary-rgb),.07);color:var(--primary);font-weight:800;}
-#viewRanking .empty-inline{padding:24px;border:1px dashed var(--border);border-radius:18px;text-align:center;color:var(--text-muted);}
+
 @media(max-width:600px){
 #viewRanking .section-block{padding:22px 14px 0;}
 #viewRanking .ranking-actions{align-items:stretch;}
