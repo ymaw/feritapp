@@ -36,7 +36,13 @@ test('shared ranking image draws matching metallic medals and violet rosettes', 
 
 test('podium borders retain metallic glow and customer labels stay centered', () => {
   for (const place of [1,2,3]) assert.ok(css.includes('#viewRanking .rank-top-' + place + ' .rank-name'));
-  assert.ok(css.includes('box-shadow:0 0 0 1px rgba(198,154,54'));
+  assert.ok(css.includes('0 0 10px 2px rgba(255,195,55,.48)'));
+  assert.ok(css.includes('0 0 26px 5px rgba(255,184,35,.28)'));
+  assert.ok(css.includes('0 0 10px 2px rgba(195,215,244,.48)'));
+  assert.ok(css.includes('0 0 10px 2px rgba(235,147,96,.48)'));
+  assert.ok(css.includes('inset 0 1px 0 rgba(255,248,210,.95)'));
+  assert.ok(css.includes('inset 0 1px 0 rgba(255,255,255,.98)'));
+  assert.ok(css.includes('inset 0 1px 0 rgba(255,238,220,.98)'));
   assert.ok(css.includes('box-shadow:0 0 0 1px rgba(145,162,189'));
   assert.ok(css.includes('box-shadow:0 0 0 1px rgba(189,121,86'));
   assert.ok(css.includes('text-align:center!important'));
