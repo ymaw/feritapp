@@ -93,7 +93,7 @@ export function answerBusinessQuestion(question, snapshot) {
   const clientIntent = /(?:compro|compra|compras|vendio|vendio|le vendi|historial|debe|cliente)/.test(q) && /cuant|comp|vend|historial|debe|cliente/.test(q);
   if (clientIntent) {
     let clientName = q
-      .replace(/^(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|mostrame|decime|quiero saber)\s+/,'')
+      .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|que|mostrame|decime|quiero saber)\s+)+/,'')
       .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
       .replace(/\b(?:la\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
@@ -101,8 +101,9 @@ export function answerBusinessQuestion(question, snapshot) {
       .replace(/\b(?:el\s+)?(?:mes\s+pasado|mes\s+anterior|ultimo\s+mes|este\s+mes|mes\s+actual)\b/g,'')
       .replace(/\b(?:semana\s+\d{1,2}\s+de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
       .replace(/\b(?:del?\s+)?\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
-      .replace(/\b(?:cuanto|cuanta|cuantos|cuantas|compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|cliente|de|para|a|la|el)\b/g,' ')
-      .replace(/[^a-zñ\s]/g,' ').replace(/\s+/g,' ').trim();
+      .replace(/^(?:de|para|a)\s+/,'')
+      .replace(/\s+(?:de|para|a|la|el)$/,'')
+      .replace(/\s+/g,' ').trim();
     if (clientName.length >= 2) {
       const exactCandidates = clients.filter(name => norm(name) === clientName);
       const candidates = exactCandidates.length
