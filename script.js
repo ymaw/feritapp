@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<svg class="rank-medal-svg" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M32 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M43 47h9v32l-4.5-4-4.5 4z"/><circle class="rank-medal-disc" cx="42" cy="30" r="20"/><circle class="rank-medal-inner" cx="42" cy="30" r="15.5"/><path class="rank-medal-wreath" d="M31 49C16 44 9 31 14 14M53 49C68 44 75 31 70 14"/><path class="rank-medal-leaf" d="M30 45C22 45 17 41 16 35C23 35 28 39 30 45Z"/><path class="rank-medal-leaf" d="M22 40C14 39 10 34 11 28C18 29 22 34 22 40Z"/><path class="rank-medal-leaf" d="M17 33C10 30 8 24 11 18C17 21 19 27 17 33Z"/><path class="rank-medal-leaf" d="M15 25C10 20 11 14 16 9C21 15 19 21 15 25Z"/><path class="rank-medal-leaf" d="M17 17C14 11 17 6 23 3C26 10 23 15 17 17Z"/><path class="rank-medal-leaf" d="M54 45C62 45 67 41 68 35C61 35 56 39 54 45Z"/><path class="rank-medal-leaf" d="M62 40C70 39 74 34 73 28C66 29 62 34 62 40Z"/><path class="rank-medal-leaf" d="M67 33C74 30 76 24 73 18C67 21 65 27 67 33Z"/><path class="rank-medal-leaf" d="M69 25C74 20 73 14 68 9C63 15 65 21 69 25Z"/><path class="rank-medal-leaf" d="M67 17C70 11 67 6 61 3C58 10 61 15 67 17Z"/><text class="rank-medal-number" x="42" y="31">'+(index+1)+'</text></svg>';
+      const medal='<svg class="rank-medal-svg" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M32 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M43 47h9v32l-4.5-4-4.5 4z"/><circle class="rank-medal-disc" cx="42" cy="30" r="20"/><circle class="rank-medal-inner" cx="42" cy="30" r="15.5"/><path class="rank-medal-wreath" d="M31 49C17 43 14 27 22 9M53 49C67 43 70 27 62 9"/><path class="rank-medal-leaf" d="M27 46C21 44 18 40 17 35C22 36 26 40 27 46Z"/><path class="rank-medal-leaf" d="M22 39C17 36 15 31 15 26C20 28 23 33 22 39Z"/><path class="rank-medal-leaf" d="M19 31C15 27 14 22 16 17C21 21 22 26 19 31Z"/><path class="rank-medal-leaf" d="M18 23C15 18 17 13 21 9C24 15 22 20 18 23Z"/><path class="rank-medal-leaf" d="M21 15C19 10 22 5 27 2C29 8 26 13 21 15Z"/><path class="rank-medal-leaf" d="M57 46C63 44 66 40 67 35C62 36 58 40 57 46Z"/><path class="rank-medal-leaf" d="M62 39C67 36 69 31 69 26C64 28 61 33 62 39Z"/><path class="rank-medal-leaf" d="M65 31C69 27 70 22 68 17C63 21 62 26 65 31Z"/><path class="rank-medal-leaf" d="M66 23C69 18 67 13 63 9C60 15 62 20 66 23Z"/><path class="rank-medal-leaf" d="M63 15C65 10 62 5 57 2C55 8 58 13 63 15Z"/><text class="rank-medal-number" x="42" y="31">'+(index+1)+'</text></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2736,11 +2736,11 @@ document.addEventListener('DOMContentLoaded', function(){
       for(const side of [-1,1]){
         ctx.beginPath();ctx.moveTo(cx-side*11,cy+19);ctx.bezierCurveTo(cx-side*26,cy+14,cx-side*33,cy+1,cx-side*28,cy-16);ctx.stroke();
         const leafShapes=[
-          [-12,15,-20,15,-25,11,-26,5,-19,5,-14,9],
-          [-20,10,-28,9,-32,4,-31,-2,-24,-1,-20,4],
-          [-25,3,-32,0,-34,-6,-31,-12,-25,-9,-23,-3],
-          [-27,-5,-32,-10,-31,-16,-26,-21,-21,-15,-27,-9],
-          [-25,-13,-28,-19,-25,-24,-19,-27,-16,-20,-25,-13]
+          [-15,16,-21,14,-25,10,-25,5,-20,7,-16,11],
+          [-20,9,-25,6,-27,1,-25,-5,-20,-1,-18,4],
+          [-23,1,-27,-4,-26,-10,-22,-15,-19,-9,-20,-3],
+          [-24,-7,-27,-13,-24,-19,-19,-22,-19,-15,-22,-10],
+          [-21,-15,-23,-21,-18,-26,-12,-28,-14,-21,-18,-17]
         ];
         for(const p of leafShapes){
           ctx.beginPath();ctx.moveTo(cx+side*p[0],cy+p[1]);
