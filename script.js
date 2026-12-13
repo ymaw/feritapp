@@ -2617,7 +2617,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const medalRibbon='<path class="rank-medal-ribbon" fill="'+medalPalette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" fill="'+medalPalette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
       const medalTopArt='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g class="rank-medal-laurels" fill="'+medalPalette.leaf+'" stroke="'+medalPalette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Z"/></g>';
       const rosetteArt='<path class="rank-medal-rosette" d="M42 7C46 7 48 11 52 12C56 10 61 12 62 17C67 18 70 22 68 27C72 31 72 36 68 40C70 45 67 50 62 51C61 56 56 59 52 57C48 61 43 62 39 58C34 61 29 59 28 54C23 53 20 49 22 44C18 40 18 35 22 31C20 26 23 21 28 20C29 15 34 12 38 14C40 10 41 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="34" r="17"/>';
-      const medal='<svg class="rank-medal-svg'+(medalTopThree?' rank-medal-podium':' rank-medal-rosette-svg')+'" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg">'+medalRibbon+(medalTopThree?medalTopArt:rosetteArt)+'<text class="rank-medal-number" x="42" y="'+(medalTopThree?31:35)+'">'+(index+1)+'</text></svg>';
+      const medal='<svg class="rank-medal-svg'+(medalTopThree?' rank-medal-podium':' rank-medal-rosette-svg')+'" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-5 -3) scale(1.12)">'+medalRibbon+(medalTopThree?medalTopArt:rosetteArt)+'<text class="rank-medal-number" x="42" y="'+(medalTopThree?31:35)+'">'+(index+1)+'</text></g></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2771,7 +2771,6 @@ document.addEventListener('DOMContentLoaded', function(){
       const centerTextX=590;
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
       ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;
-      ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+43);
       // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+56);
       const labels=['1° LUGAR','2° LUGAR','3° LUGAR','4° LUGAR','5° LUGAR','6° LUGAR','7° LUGAR','8° LUGAR'];
