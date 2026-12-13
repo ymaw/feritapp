@@ -11,7 +11,9 @@ test('ranking app renders one circular medal with ascending laurels and exactly 
   assert.match(script, /rank-medal-svg/);
   assert.match(script, /rank-medal-wreath/);
   assert.match(script, /rank-medal-ribbon/);
-  assert.match(script, /<path class="rank-medal-ribbon"/g);
+  const ribbonPaths = script.match(/<path class="rank-medal-ribbon"/g) || [];
+  assert.equal(ribbonPaths.length, 2);
+  assert.match(script, /M31 58C16 52 9 38 12 23/);
   assert.match(script, /aria-label="Puesto '\+\(index\+1\)/);
   assert.match(css, /#viewRanking \.rank-medal-svg/);
   assert.match(css, /#viewRanking \.rank-medal-wreath/);
