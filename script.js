@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<span class="rank-medal-ribbon" aria-hidden="true"></span><span class="rank-medal-face" aria-hidden="true"><span>'+String(index+1)+'</span></span>';
+      const medal='<span class="rank-medal-ribbon rank-medal-ribbon-left" aria-hidden="true"></span><span class="rank-medal-ribbon rank-medal-ribbon-right" aria-hidden="true"></span><span class="rank-medal-wreath rank-medal-wreath-left" aria-hidden="true">❧</span><span class="rank-medal-wreath rank-medal-wreath-right" aria-hidden="true">❧</span><span class="rank-medal-face" aria-hidden="true"><span>'+String(index+1)+'</span></span>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2737,6 +2737,13 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.beginPath();ctx.arc(cx,cy,26,0,Math.PI*2);ctx.fillStyle=grad(cx-25,cy-25,cx+25,cy+25,[[0,colors[0]],[.55,colors[1]],[1,colors[2]]]);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.stroke();
       ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=1.8;ctx.stroke();
+      // Laureles simétricos alrededor de la roseta.
+      ctx.save();ctx.strokeStyle=colors[2];ctx.lineWidth=2.2;ctx.lineCap='round';
+      for(const side of [-1,1]){
+        ctx.beginPath();ctx.arc(cx,cy+2,43,side===-1?Math.PI*.72:Math.PI*.28,side===-1?Math.PI*1.28:Math.PI*.72,side===1);ctx.stroke();
+        for(let leaf=0;leaf<5;leaf++){const angle=(side===-1?Math.PI*.78:Math.PI*.22)+(side===-1?1:-1)*leaf*.105;const lx=cx+Math.cos(angle)*42,ly=cy+Math.sin(angle)*42;ctx.save();ctx.translate(lx,ly);ctx.rotate(angle+(side===-1?-.7:.7));ctx.fillStyle=colors[1];ctx.beginPath();ctx.ellipse(0,0,5,2.2,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+      }
+      ctx.restore();
       ctx.fillStyle=index<3?'#39244e':'#fff';ctx.font='900 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy+1);
 
       const name=fit(client.name,includeTotals||includeArticleCount?570:650,'800 29px Arial');
