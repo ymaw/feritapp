@@ -177,3 +177,10 @@ assert.match(js, /data-feri-demo-only/);
 assert.match(js, /feri-demo-deliveries-list/);
 assert.match(css, /feri-demo-delivery-example/);
 assert.match(js, /feri-welcome-offered:/);
+
+// Feri debe responder saludos y ofrecer opciones contextuales si no entiende una consulta.
+assert.match(js, /¡Hola! 😊 Qué lindo leerte/);
+assert.match(js, /No terminé de entender qué necesitás/);
+assert.match(js, /suggestionGroups/);
+assert.match(js, /feri-smart-suggestions/);
+assert.doesNotMatch(js, /Las consultas sobre datos reales del negocio todavía no están habilitadas/);
