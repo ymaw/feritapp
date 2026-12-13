@@ -4359,12 +4359,6 @@ textarea,
 }
 
 
-/* Ranking en pantalla: nombres y artículos alineados a la izquierda; la imagen compartida se dibuja por separado. */
-#viewRanking .rank-info{align-items:flex-start!important;text-align:left!important;}
-#viewRanking .rank-name{justify-content:flex-start!important;text-align:left!important;}
-#viewRanking .rank-sub{text-align:left!important;}
-
-
 /* Gestión de categorías: edición y eliminación desde el mismo lugar de creación. */
 .category-manager{display:grid;gap:7px;margin:12px 0 4px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);}
 .category-manager-title{margin:0 0 2px;color:var(--text);font-size:12px;font-weight:750;}
