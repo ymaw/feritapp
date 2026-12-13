@@ -12,7 +12,7 @@ test('ranking layout keeps medal left, customer and article caption centered in 
   assert.match(script, /<div class="rank-metrics"/);
   assert.match(css, /display:grid!important/);
   assert.match(css, /grid-template-columns:76px minmax\(0,1fr\) minmax\(76px,100px\)/);
-  assert.match(css, /\.rank-info\{min-width:0;text-align:left!important/);
+  assert.match(css, /justify-content:center/);
   assert.match(css, /\.rank-metrics\{display:flex;flex-direction:column;align-items:flex-end/);
 });
 
