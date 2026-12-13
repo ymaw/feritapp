@@ -568,9 +568,7 @@ document.addEventListener('DOMContentLoaded', function(){
       closeMoreMenu();
     });
   });
-  const headerProfileBtn = document.getElementById('headerProfileBtn');
   function openProfile(){ switchView('settings'); showSettingsPanel('profile'); }
-  if(headerProfileBtn) headerProfileBtn.addEventListener('click', openProfile);
   const headerHomeBtn = document.getElementById('headerHomeBtn');
   function openHome(){ switchView('dashboard'); closeMoreMenu(); }
   if(headerHomeBtn){
@@ -904,8 +902,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let greetingAvatar = document.getElementById('greetingAvatar');
     let profileAvatar = document.getElementById('profileAvatarPreview');
     let summaryAvatar = document.getElementById('dashboardSummaryAvatar');
-    let headerAvatar = document.getElementById('headerProfileAvatar');
-    let targets = [greetingAvatar, profileAvatar, summaryAvatar, headerAvatar];
+    let targets = [greetingAvatar, profileAvatar, summaryAvatar];
     targets.forEach(function(el){
       if(!el) return;
       let src = avatarUrl || 'assets/images/feritapp-icon.png';
@@ -2645,12 +2642,19 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const toggleRankingMoneyBtn = document.getElementById('toggleRankingMoney');
   if(toggleRankingMoneyBtn){
+    toggleRankingMoneyBtn.textContent = showRankingMoney ? '💰 Ocultar montos' : '💰 Ver montos';
+    toggleRankingMoneyBtn.classList.toggle('is-active', showRankingMoney);
+    toggleRankingMoneyBtn.setAttribute('aria-pressed', String(showRankingMoney));
     toggleRankingMoneyBtn.addEventListener('click', function(){
       showRankingMoney = !showRankingMoney;
-      toggleRankingMoneyBtn.textContent = showRankingMoney ? '💰 Ocultar montos gastados' : '💰 Mostrar montos gastados';
+      toggleRankingMoneyBtn.textContent = showRankingMoney ? '💰 Ocultar montos' : '💰 Ver montos';
+      toggleRankingMoneyBtn.classList.toggle('is-active', showRankingMoney);
+      toggleRankingMoneyBtn.setAttribute('aria-pressed', String(showRankingMoney));
       renderTopClients();
     });
   }
+  const mergeRankingClientsBtn = document.getElementById('mergeRankingClientsBtn');
+  if(mergeRankingClientsBtn) mergeRankingClientsBtn.addEventListener('click', mergeClientsFromRanking);
   const rankingSortControl=document.getElementById('rankingSortBy');
   const rankingPeriodControl=document.getElementById('rankingPeriod');
   if(rankingSortControl) rankingSortControl.addEventListener('change',function(){
@@ -3801,32 +3805,68 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   async function renameClientEntry(oldName, newName){
-    let collision = clients.some(function(c){
-      return c.toLowerCase() === newName.toLowerCase() && c.toLowerCase() !== oldName.toLowerCase();
+    oldName = String(oldName || '').trim();
+    newName = String(newName || '').trim();
+    if(!oldName || !newName || oldName.toLocaleLowerCase('es') === newName.toLocaleLowerCase('es')) return false;
+    const collision = clients.some(function(c){
+      return c.toLocaleLowerCase('es') === newName.toLocaleLowerCase('es')
+        && c.toLocaleLowerCase('es') !== oldName.toLocaleLowerCase('es');
     });
-
     try{
+      // Primero se reasignan TODAS las ventas históricas, incluidas las entregadas.
+      // No dependemos de clients[]: el cliente puede no aparecer en la lista de esta semana.
+      const salesResult = await sb.from('sales').update({ cliente: newName }).eq('cliente', oldName);
+      if(salesResult && salesResult.error) throw salesResult.error;
+      sales.forEach(function(s){
+        if(String(s.cliente || '').toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es')) s.cliente = newName;
+      });
+
+      // Solo después de confirmar la reasignación se limpia/actualiza el catálogo de clientes.
       if(collision){
-        // Ya existe un cliente con ese nombre: fusiono en vez de duplicar.
-        // Sus ventas pasan a quedar unificadas bajo el nombre existente,
-        // y se borra la entrada vieja de la lista de clientes.
-        await sb.from('clients').delete().eq('name', oldName);
-        clients = clients.filter(function(c){ return c.toLowerCase() !== oldName.toLowerCase(); });
+        const deleteResult = await sb.from('clients').delete().eq('name', oldName);
+        if(deleteResult && deleteResult.error) throw deleteResult.error;
+        clients = clients.filter(function(c){ return c.toLocaleLowerCase('es') !== oldName.toLocaleLowerCase('es'); });
       }else{
-        await sb.from('clients').update({ name: newName }).eq('name', oldName);
-        clients = clients.map(function(c){ return c.toLowerCase() === oldName.toLowerCase() ? newName : c; });
+        const updateResult = await sb.from('clients').update({ name: newName }).eq('name', oldName);
+        if(updateResult && updateResult.error) throw updateResult.error;
+        clients = clients.map(function(c){ return c.toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es') ? newName : c; });
       }
-
-      await sb.from('sales').update({ cliente: newName }).eq('cliente', oldName);
-      sales.forEach(function(s){ if(s.cliente === oldName){ s.cliente = newName; } });
-
       refreshClientsDatalist();
-      document.getElementById('clientSearch').value = '';
+      const search = document.getElementById('clientSearch');
+      if(search) search.value = '';
       render();
-      showToast(collision ? 'Cliente fusionado con "' + newName + '"' : 'Cliente actualizado');
-    }catch(e){
-      showToast('No se pudo actualizar el cliente.');
+      showToast(collision ? 'Historial unificado con "' + newName + '"' : 'Cliente actualizado');
+      return true;
+    }catch(error){
+      console.error('No se pudo completar la unificación de clientes:', error);
+      try{
+        const refreshed = await sb.from('sales').select('*').order('fecha', { ascending:false });
+        if(!refreshed.error) sales = (refreshed.data || []).map(mapRowToSale);
+      }catch(refreshError){}
+      render();
+      showToast('No se completó la unificación. No se eliminaron ventas; revisá e intentá nuevamente.');
+      return false;
     }
+  }
+
+  async function mergeClientsFromRanking(){
+    const oldName = await window.FeritDialogs.prompt('¿Qué nombre querés unificar? (también se buscan ventas históricas)', '');
+    if(oldName === null || !oldName.trim()) return;
+    const newName = await window.FeritDialogs.prompt('¿Con qué nombre definitivo?', '');
+    if(newName === null || !newName.trim()) return;
+    const source = oldName.trim(), target = newName.trim();
+    const matches = sales.filter(function(item){
+      return String(item.cliente || '').toLocaleLowerCase('es') === source.toLocaleLowerCase('es');
+    });
+    if(!matches.length){
+      showToast('No encontramos ventas históricas con el nombre "' + source + '". Revisá cómo está escrito.');
+      return;
+    }
+    const confirmed = await window.FeritDialogs.confirm(
+      '¿Unificar "' + source + '" con "' + target + '"? Se reasignarán ' + matches.length +
+      ' artículo(s) de todo el historial, incluso los ya entregados. No se borrará ninguna venta.'
+    );
+    if(confirmed) await renameClientEntry(source, target);
   }
 
   async function deleteClientEntry(name){
