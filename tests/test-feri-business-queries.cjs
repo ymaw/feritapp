@@ -53,6 +53,7 @@ const sampleSales = [
 ];
 const snapshot = { ready: true, sales: sampleSales, currentWeekSales: sampleSales, clients: ['Ana'], clientsReady: true };
 assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas tengo en Stock?'), true);
+assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas vendí este mes?'), false, 'Las consultas de prendas vendidas deben ir al historial de ventas');
 assert.match(api.answerCatalogQuestion('¿Cuántas prendas tengo?', [
   { article: 'Remera', price: 12000, lifecycle_status: 'active', publication_status: 'published', sale: null },
   { article: 'Vestido', price: 20000, lifecycle_status: 'active', publication_status: 'unpublished', sale: { cliente: 'Ana', pagado: false, entregado: false } },
