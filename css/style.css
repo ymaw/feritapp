@@ -4524,6 +4524,13 @@ textarea,
 #viewRanking .rank-medal{display:block!important;position:relative!important;flex:none!important;width:68px!important;height:84px!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--primary)!important;text-shadow:none!important;isolation:isolate!important;}
 #viewRanking .rank-medal::before,#viewRanking .rank-medal::after{content:none!important;display:none!important;}
 #viewRanking .rank-medal-svg{display:block;width:68px;height:84px;overflow:visible;}
+#viewRanking .rank-medal-ribbon{stroke:rgba(0,0,0,.16);stroke-width:.45;stroke-linejoin:round;}
+#viewRanking .rank-medal-podium .rank-medal-number{fill:#000!important;font:900 17px var(--body);text-anchor:middle;dominant-baseline:central;}
+#viewRanking .rank-medal-podium .rank-medal-laurels{display:block;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-rosette{fill:#8b5cf6;stroke:#c4b5fd;stroke-width:2.6;stroke-linejoin:round;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-rosette-inner{fill:none;stroke:rgba(255,255,255,.52);stroke-width:1.2;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font:900 17px var(--body);text-anchor:middle;dominant-baseline:central;}
+
 #viewRanking .rank-medal{--medal-ribbon-shadow:var(--secondary);--medal-ribbon-highlight:var(--primary-soft);--medal-ribbon-mid:var(--primary);}
 #viewRanking .rank-medal-wreath{fill:none;stroke:var(--medal-laurel,#7657ff);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 #viewRanking .rank-medal-leaf{fill:var(--medal-leaf,#9a7bff);stroke:var(--medal-laurel,#7657ff);stroke-width:.45;}
