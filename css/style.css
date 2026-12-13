@@ -4524,7 +4524,7 @@ textarea,
 #viewRanking .rank-medal{display:block!important;position:relative!important;flex:none!important;width:68px!important;height:84px!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--primary)!important;text-shadow:none!important;isolation:isolate!important;}
 #viewRanking .rank-medal::before,#viewRanking .rank-medal::after{content:none!important;display:none!important;}
 #viewRanking .rank-medal-svg{display:block;width:68px;height:84px;overflow:visible;}
-#viewRanking .rank-medal-ribbon{fill:var(--medal-ribbon,#7657ff);}
+#viewRanking .rank-medal{--medal-ribbon-shadow:var(--secondary);--medal-ribbon-highlight:var(--primary-soft);--medal-ribbon-mid:var(--primary);}
 #viewRanking .rank-medal-wreath{fill:none;stroke:var(--medal-laurel,#7657ff);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 #viewRanking .rank-medal-leaf{fill:var(--medal-leaf,#9a7bff);stroke:var(--medal-laurel,#7657ff);stroke-width:.45;}
 #viewRanking .rank-medal-disc{fill:var(--medal-face,#8b5cf6);stroke:var(--medal-edge,#d9c8ff);stroke-width:3;}
@@ -4543,11 +4543,11 @@ textarea,
 #viewRanking .rank-top-1 .rank-name{color:#8b650f!important;text-shadow:none!important;}
 #viewRanking .rank-top-2 .rank-name{color:#596b83!important;text-shadow:none!important;}
 #viewRanking .rank-top-3 .rank-name{color:#895034!important;text-shadow:none!important;}
-#viewRanking .rank-top-1 .rank-medal{--medal-ribbon:#c98a13;--medal-laurel:#b77a12;--medal-leaf:#f0c35b;--medal-face:#f5bd32;--medal-edge:#ffe8a0;}
+#viewRanking .rank-top-1 .rank-medal{--medal-ribbon-shadow:#d77900;--medal-ribbon-highlight:#fff1a3;--medal-ribbon-mid:#ffc52e;--medal-laurel:#b77a12;--medal-leaf:#f0c35b;--medal-face:#f5bd32;--medal-edge:#ffe8a0;}
 #viewRanking .rank-top-1 .rank-medal-number{fill:#553600;}
-#viewRanking .rank-top-2 .rank-medal{--medal-ribbon:#8294b1;--medal-laurel:#8b9bb5;--medal-leaf:#d9e1ed;--medal-face:#cbd6e6;--medal-edge:#f5f8ff;}
+#viewRanking .rank-top-2 .rank-medal{--medal-ribbon-shadow:#8299bc;--medal-ribbon-highlight:#fff;--medal-ribbon-mid:#d8e5f8;--medal-laurel:#8b9bb5;--medal-leaf:#d9e1ed;--medal-face:#cbd6e6;--medal-edge:#f5f8ff;}
 #viewRanking .rank-top-2 .rank-medal-number{fill:#35445d;}
-#viewRanking .rank-top-3 .rank-medal{--medal-ribbon:#a95830;--medal-laurel:#b56b42;--medal-leaf:#e8a47a;--medal-face:#dc8750;--medal-edge:#ffd0ad;}
+#viewRanking .rank-top-3 .rank-medal{--medal-ribbon-shadow:#a94c22;--medal-ribbon-highlight:#ffdfc1;--medal-ribbon-mid:#f09a5b;--medal-laurel:#b56b42;--medal-leaf:#e8a47a;--medal-face:#dc8750;--medal-edge:#ffd0ad;}
 #viewRanking .rank-top-3 .rank-medal-number{fill:#542713;}
 @media(max-width:520px){
   #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:66px minmax(0,1fr) minmax(62px,78px)!important;min-height:92px!important;gap:7px!important;padding:7px 8px!important;}
