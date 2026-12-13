@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal=index<3?String(index+1):('#'+(index+1));
+      const medal='<span class="rank-medal-ribbon" aria-hidden="true"></span><span class="rank-medal-face" aria-hidden="true"><span>'+String(index+1)+'</span></span>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2718,17 +2718,25 @@ document.addEventListener('DOMContentLoaded', function(){
       rr(82,y,916,rowH-12,24);ctx.fill();
       ctx.strokeStyle=topThree?colors[1]:palette.line;ctx.lineWidth=topThree?3:1.5;rr(82,y,916,rowH-12,24);ctx.stroke();
 
-      // Medalla actual de FeritApp: círculo metálico y dos listones colgantes.
+      // Medalla tipo roseta con listones: metales para el podio y paleta FeritApp para el resto.
       const cx=145,cy=y+45;
-      ctx.save();ctx.shadowColor='rgba(25,12,45,.24)';ctx.shadowBlur=13;ctx.shadowOffsetY=5;
-      ctx.fillStyle=grad(cx-22,cy+15,cx+22,cy+80,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);
-      ctx.beginPath();ctx.moveTo(cx-17,cy+20);ctx.lineTo(cx-3,cy+20);ctx.lineTo(cx-7,cy+70);ctx.lineTo(cx-19,cy+59);ctx.lineTo(cx-29,cy+70);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(cx+3,cy+20);ctx.lineTo(cx+17,cy+20);ctx.lineTo(cx+29,cy+70);ctx.lineTo(cx+18,cy+59);ctx.lineTo(cx+7,cy+70);ctx.closePath();ctx.fill();
+      ctx.save();ctx.shadowColor='rgba(25,12,45,.28)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;
+      ctx.fillStyle=grad(cx-22,cy+15,cx+22,cy+82,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);
+      ctx.beginPath();ctx.moveTo(cx-17,cy+18);ctx.lineTo(cx-4,cy+20);ctx.lineTo(cx-8,cy+72);ctx.lineTo(cx-19,cy+61);ctx.lineTo(cx-29,cy+73);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(cx+4,cy+20);ctx.lineTo(cx+17,cy+18);ctx.lineTo(cx+29,cy+73);ctx.lineTo(cx+19,cy+61);ctx.lineTo(cx+8,cy+72);ctx.closePath();ctx.fill();
       ctx.restore();
-      ctx.save();ctx.shadowColor=topThree?'rgba(255,190,55,.34)':'rgba(40,25,70,.14)';ctx.shadowBlur=topThree?18:8;
-      ctx.fillStyle=grad(cx-30,cy-30,cx+30,cy+30,[[0,colors[0]],[.38,colors[1]],[.78,colors[2]],[1,colors[1]]]);
-      ctx.beginPath();ctx.arc(cx,cy,31,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.stroke();ctx.restore();
-      ctx.beginPath();ctx.arc(cx,cy,24,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=2;ctx.stroke();
+      ctx.save();ctx.shadowColor=topThree?'rgba(255,190,55,.38)':'rgba(95,55,190,.28)';ctx.shadowBlur=topThree?18:12;
+      ctx.beginPath();
+      for(let point=0;point<32;point++){
+        const angle=-Math.PI/2+point*Math.PI/16,radius=point%2===0?35:30;
+        const px=cx+Math.cos(angle)*radius,py=cy+Math.sin(angle)*radius;
+        if(point===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+      }
+      ctx.closePath();ctx.fillStyle=grad(cx-34,cy-34,cx+34,cy+34,[[0,colors[0]],[.42,colors[1]],[1,colors[2]]]);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.86)';ctx.lineWidth=2.5;ctx.stroke();ctx.restore();
+      ctx.beginPath();ctx.arc(cx,cy,26,0,Math.PI*2);ctx.fillStyle=grad(cx-25,cy-25,cx+25,cy+25,[[0,colors[0]],[.55,colors[1]],[1,colors[2]]]);ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=1.8;ctx.stroke();
       ctx.fillStyle=index<3?'#39244e':'#fff';ctx.font='900 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy+1);
 
       const name=fit(client.name,includeTotals||includeArticleCount?570:650,'800 29px Arial');
