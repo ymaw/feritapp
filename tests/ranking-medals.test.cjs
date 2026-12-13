@@ -25,6 +25,7 @@ test('medal has two ribbons and five visible laurel leaves on each side', () => 
   assert.ok(svg.indexOf('<circle class="rank-medal-disc"') < svg.indexOf('<path class="rank-medal-leaf"'), 'laurel leaves render above the medal disc');
   assert.ok(svg.includes('M27 46C21 44 18 40 17 35'));
   assert.ok(svg.includes('M57 46C63 44 66 40 67 35'));
+  assert.ok(svg.includes('M22 30C18 28 17 25 19 22'), 'laurel stops around the medal midline');
 });
 
 test('top-three glow is restricted to the card border and names remain readable', () => {
