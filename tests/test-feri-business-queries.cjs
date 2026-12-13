@@ -57,7 +57,7 @@ assert.match(api.answerCatalogQuestion('¿Cuántas prendas tengo?', [
   { article: 'Remera', price: 12000, lifecycle_status: 'active', publication_status: 'published', sale: null },
   { article: 'Vestido', price: 20000, lifecycle_status: 'active', publication_status: 'unpublished', sale: { cliente: 'Ana', pagado: false, entregado: false } },
   { article: 'Campera', price: 30000, lifecycle_status: 'archived', publication_status: 'unpublished', sale: null }
-]), /1 prendas disponibles de 2 activas/);
+]), /1 prenda disponible de 2 activas/);
 assert.match(api.answerCatalogQuestion('¿Qué prendas tiene Ana?', [
   { article: 'Vestido', price: 20000, lifecycle_status: 'active', publication_status: 'unpublished', sale: { cliente: 'Ana', pagado: false, entregado: false } }
 ]), /Prendas de Ana/);
