@@ -127,7 +127,7 @@ function initFeri() {
       <input id="feriInput" type="text" maxlength="300" placeholder="Preguntale a Feri…" autocomplete="off">
       <button type="submit" aria-label="Enviar mensaje">Enviar</button>
     </form>
-    <p class="feri-disclaimer">Ayuda guiada. Las consultas sobre datos reales del negocio todavía no están habilitadas.</p>`;
+    <p class="feri-disclaimer">Puedo ayudarte con las secciones de FeritApp y consultar información real de ventas, cobros, entregas, clientes y prendas.</p>`;
 
   const tour = document.createElement('div');
   tour.id = 'feriTour';
@@ -327,6 +327,14 @@ function initFeri() {
   async function respond(raw) {
     const question = normalize(raw);
     addMessage(raw, 'user');
+
+    // Los saludos se responden como conversación, sin forzar una sección de la app.
+    if (/^(hola|holi|buen dia|buenas|buenas tardes|buenas noches|hey|que tal|como estas|como andas)( feri)?[!,. ]*$/.test(question)) {
+      addMessage('¡Hola! 😊 Qué lindo leerte. Soy Feri, estoy acá para ayudarte con FeritApp. ¿Qué necesitás resolver hoy?', 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+
     if (canHandleCatalogQuestion(raw)) {
       const repository = window.FeritCatalogRepository;
       if (!repository || typeof repository.listItems !== 'function') {
@@ -353,7 +361,12 @@ function initFeri() {
       messages.scrollTop = messages.scrollHeight;
       return;
     }
-    const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
+    // Evita que una palabra aislada (por ejemplo, «semana») se tome como
+    // intención de abrir Inicio. Se requieren términos concretos de la sección.
+    const topic = helpTopics.find(item => item.keys.some(key => {
+      const normalizedKey = normalize(key);
+      return normalizedKey.length >= 4 && (question === normalizedKey || question.includes(normalizedKey));
+    }));
     if (topic?.tour) {
       addMessage('Elegí una sección para hacer un recorrido breve:');
       const choices = document.createElement('div');
@@ -396,7 +409,29 @@ function initFeri() {
       messages.scrollTop = messages.scrollHeight;
       return;
     }
-    addMessage('Puedo guiarte por FeritApp o consultar los datos de tu negocio. Probá preguntarme «¿Cuánto vendí este mes?», «¿Qué pagos tengo pendientes?» o «¿Qué entregas faltan?»');
+    const suggestionGroups = [
+      { keys:['venta','vendi','ventas','factur','cobro','pago'], prompts:['¿Cuánto vendí esta semana?','¿Cuánto vendí este mes?','¿Qué pagos tengo pendientes?'] },
+      { keys:['entrega','retirar','retiro'], prompts:['¿Qué entregas tengo pendientes?','¿Qué tengo que entregar esta semana?'] },
+      { keys:['stock','prenda','inventario','catalogo'], prompts:['¿Cuántas prendas tengo disponibles?','¿Qué prendas están publicadas?','¿Qué prendas tengo en Stock?'] },
+      { keys:['cliente','compras','historial'], prompts:['¿Cuántos clientes tengo?','Mostrame el historial de compras de un cliente'] },
+      { keys:['nota','recordatorio'], prompts:['¿Cómo creo una nota?','¿Dónde veo mis recordatorios?'] }
+    ];
+    const relevant = suggestionGroups.filter(group => group.keys.some(key => question.includes(normalize(key))));
+    const prompts = relevant.length
+      ? [...new Set(relevant.flatMap(group => group.prompts))].slice(0, 3)
+      : ['Quiero consultar mis ventas','Quiero ver las entregas pendientes','Quiero conocer las secciones de FeritApp'];
+    addMessage('No terminé de entender qué necesitás. Por lo que escribiste, quizás te referís a alguna de estas opciones. Elegí una o reformulá tu consulta con un poco más de detalle:', 'assistant');
+    const choices = document.createElement('div');
+    choices.className = 'feri-tour-choices feri-smart-suggestions';
+    prompts.forEach(prompt => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = prompt;
+      button.addEventListener('click', () => respond(prompt));
+      choices.append(button);
+    });
+    messages.append(choices);
+    messages.scrollTop = messages.scrollHeight;
   }
 
   function offerWelcomePresentation(storeName = '') {
