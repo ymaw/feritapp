@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<svg class="rank-medal-svg" viewBox="0 0 68 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M24 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M39 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-wreath" d="M31 58C16 52 9 38 12 23 14 14 20 7 27 4M37 58c15-6 22-20 19-35-2-9-8-16-15-19"/><path class="rank-medal-leaf" d="M14 43q-8-1-8-8 8 0 8 8m-2-13q-7-3-5-10 7 2 5 10m5-12q-5-6 0-11 5 5 0 11m-3 32q-7 1-9-6 8-2 9 6m40 0q8-1 8-8-8 0-8 8m2-13q7-3 5-10-7 2-5 10m-5-12q5-6 0-11-5 5 0 11m3 32q7 1 9-6-8-2-9 6"/><circle class="rank-medal-disc" cx="34" cy="29" r="20"/><circle class="rank-medal-inner" cx="34" cy="29" r="15.5"/><text class="rank-medal-number" x="34" y="30">'+(index+1)+'</text></svg>';
+      const medal='<svg class="rank-medal-svg" viewBox="0 0 68 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M24 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M39 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-wreath" d="M30 49C18 45 11 38 12 29M38 49C50 45 57 38 56 29"/><path class="rank-medal-leaf" d="M25 46q-8-1-9-8 8 0 9 8m-7-7q-7-4-5-10 7 2 5 10m10 5q-7-3-6-10 7 1 6 10m21 2q8-1 9-8-8 0-9 8m7-7q7-4 5-10-7 2-5 10m-10 5q7-3 6-10-7 1-6 10"/><circle class="rank-medal-disc" cx="34" cy="29" r="20"/><circle class="rank-medal-inner" cx="34" cy="29" r="15.5"/><text class="rank-medal-number" x="34" y="30">'+(index+1)+'</text></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2724,22 +2724,22 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.save();ctx.fillStyle=ribbonGradient;ctx.shadowColor='rgba(25,12,45,.22)';ctx.shadowBlur=5;ctx.shadowOffsetY=2;
       for(const dx of [-8,8]){ctx.beginPath();ctx.moveTo(cx+dx-5,cy+16);ctx.lineTo(cx+dx+5,cy+16);ctx.lineTo(cx+dx+5,cy+53);ctx.lineTo(cx+dx,cy+48);ctx.lineTo(cx+dx-5,cy+53);ctx.closePath();ctx.fill();}
       ctx.restore();
-      ctx.save();ctx.strokeStyle=colors[2];ctx.fillStyle=colors[1];ctx.lineWidth=2.1;ctx.lineCap='round';ctx.lineJoin='round';
+      ctx.save();ctx.strokeStyle=colors[2];ctx.fillStyle=colors[1];ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
       for(const side of [-1,1]){
         ctx.beginPath();
-        if(side===-1){ctx.moveTo(cx-2,cy+30);ctx.bezierCurveTo(cx-25,cy+23,cx-34,cy-2,cx-20,cy-24);}
-        else{ctx.moveTo(cx+2,cy+30);ctx.bezierCurveTo(cx+25,cy+23,cx+34,cy-2,cx+20,cy-24);}
+        if(side===-1){ctx.moveTo(cx-3,cy+20);ctx.quadraticCurveTo(cx-25,cy+15,cx-23,cy-1);}
+        else{ctx.moveTo(cx+3,cy+20);ctx.quadraticCurveTo(cx+25,cy+15,cx+23,cy-1);}
         ctx.stroke();
-        for(let leaf=0;leaf<6;leaf++){
-          const t=.12+leaf*.145;
-          const px=side===-1?cx-2-22*t-4*Math.sin(Math.PI*t):cx+2+22*t+4*Math.sin(Math.PI*t);
-          const py=cy+30-54*t;
-          ctx.save();ctx.translate(px,py);ctx.rotate(side*(.45+leaf*.09));
-          ctx.beginPath();ctx.ellipse(0,0,5.5,2.5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+        for(let leaf=0;leaf<3;leaf++){
+          const t=leaf/2;
+          const px=side===-1?cx-3-20*t:cx+3+20*t;
+          const py=cy+18-18*t;
+          ctx.save();ctx.translate(px,py);ctx.rotate(side*(.55+leaf*.22));
+          ctx.beginPath();ctx.ellipse(0,0,5,2.3,0,0,Math.PI*2);ctx.fill();ctx.restore();
         }
       }
       ctx.restore();
-      ctx.save();ctx.shadowColor='rgba(25,12,45,.24)';ctx.shadowBlur=9;ctx.shadowOffsetY=2;
+      ctx.save();ctx.shadowColor=topThree?['rgba(245,189,50,.78)','rgba(203,214,230,.82)','rgba(220,135,80,.76)'][index]:'rgba(25,12,45,.24)';ctx.shadowBlur=topThree?17:9;ctx.shadowOffsetY=2;
       ctx.beginPath();ctx.arc(cx,cy-1,21,0,Math.PI*2);ctx.fillStyle=grad(cx-20,cy-22,cx+20,cy+20,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.8;ctx.stroke();ctx.restore();
       ctx.beginPath();ctx.arc(cx,cy-1,15.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=1.2;ctx.stroke();
@@ -2747,7 +2747,7 @@ document.addEventListener('DOMContentLoaded', function(){
       
       const name=fit(client.name,includeTotals||includeArticleCount?570:650,'800 29px Arial');
       ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#b17a08','#7186a7','#b66539'][index]:palette.text;
-      ctx.font='800 29px Arial';ctx.fillText(name,215,y+43);
+      ctx.font='800 29px Arial';if(topThree){ctx.shadowColor=['rgba(245,189,50,.55)','rgba(203,214,230,.62)','rgba(220,135,80,.52)'][index];ctx.shadowBlur=9;}ctx.fillText(name,215,y+43);ctx.shadowBlur=0;
       if(includeTotals||includeArticleCount){
         const detail=[includeArticleCount?client.count+' '+(client.count===1?'artículo':'artículos'):'',includeTotals?money(client.total)+' gastados':''].filter(Boolean).join('  •  ');
         ctx.fillStyle=palette.muted;ctx.font='600 20px Arial';ctx.fillText(detail,217,y+76);
