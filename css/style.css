@@ -4437,3 +4437,23 @@ textarea,
  #appRoot>header .header-back-btn{left:10px!important;}
  #appRoot>header .header-more-btn{right:10px;}
 }
+
+
+/* Ajustes del ranking y gestión del historial desde Ventas. */
+.ranking-toolbar{margin:2px 0 14px;}
+#toggleRankingMoney.ranking-money-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;color:var(--text)!important;box-shadow:none!important;opacity:1!important;font-weight:800!important;}
+#toggleRankingMoney.ranking-money-toggle.is-active{background:linear-gradient(135deg,#7457f5,#9a72ff)!important;border:1px solid #b59bff!important;color:#fff!important;box-shadow:0 0 0 3px rgba(145,111,255,.24),0 5px 18px rgba(111,76,220,.28)!important;}
+#viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) 88px!important;align-items:center;}
+#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 88px!important;}
+#viewRanking .rank-metrics{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;}
+#viewRanking .rank-count{width:auto!important;min-width:54px;text-align:right!important;padding:5px 9px;border-radius:10px;background:var(--surface-2);font-variant-numeric:tabular-nums;}
+#viewRanking .rank-total{width:auto!important;text-align:right!important;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sales-merge-client-btn{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font:700 12px var(--body);cursor:pointer;}
+.sales-merge-client-btn:disabled{opacity:.55;cursor:wait;}
+@media(max-width:520px){
+ .management-search-row{flex-wrap:wrap;}
+ .sales-merge-client-btn{width:100%;}
+ #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 80px!important;gap:7px;}
+ #viewRanking .rank-count{min-width:48px;padding:4px 7px;}
+ #viewRanking .rank-total{font-size:11px;}
+}
