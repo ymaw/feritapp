@@ -12,7 +12,7 @@ test('ranking centers customer name and article caption inside the middle column
   assert.ok(script.includes('<div class="rank-metrics"'));
   assert.ok(css.includes('grid-template-columns:76px minmax(0,1fr) minmax(76px,100px)'));
   assert.ok(css.includes('align-items:center;gap:3px;text-align:center!important'));
-  assert.ok(css.includes('justify-content:center;width:100%;margin:0!important;padding:0!important;line-height:1.25;text-align:center!important'));
+  assert.ok(css.includes('justify-content:center!important;width:100%;min-width:0;box-sizing:border-box;margin:0 auto!important;padding:0!important;line-height:1.25;text-align:center!important'));
 });
 
 test('medal has two ribbons and five visible laurel leaves on each side', () => {
@@ -23,8 +23,8 @@ test('medal has two ribbons and five visible laurel leaves on each side', () => 
   assert.equal((svg.match(/<path class="rank-medal-leaf"/g) || []).length, 10);
   assert.ok(svg.includes('viewBox="0 0 84 84"'));
   assert.ok(svg.indexOf('<circle class="rank-medal-disc"') < svg.indexOf('<path class="rank-medal-leaf"'), 'laurel leaves render above the medal disc');
-  assert.ok(svg.includes('M30 45C22 45 17 41 16 35'));
-  assert.ok(svg.includes('M54 45C62 45 67 41 68 35'));
+  assert.ok(svg.includes('M27 46C21 44 18 40 17 35'));
+  assert.ok(svg.includes('M57 46C63 44 66 40 67 35'));
 });
 
 test('top-three glow is restricted to the card border and names remain readable', () => {
