@@ -93,16 +93,16 @@ export function answerBusinessQuestion(question, snapshot) {
   const clientIntent = /(?:compro|compra|compras|vendio|vendio|le vendi|historial|debe|cliente)/.test(q) && /cuant|comp|vend|historial|debe|cliente/.test(q);
   if (clientIntent) {
     let clientName = q
-      .replace(/^(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|mostrame|decime|quiero saber)\\s+/,'')
-      .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\\s+(?:a\\s+)?/,'');
+      .replace(/^(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|mostrame|decime|quiero saber)\s+/,'')
+      .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
-      .replace(/\\b(?:la\\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\\s+semana\\s+de\\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+\\d{4})?\\b/g,'')
-      .replace(/\\b(?:semana\\s+pasada|semana\\s+anterior|ultima\\s+semana|esta\\s+semana|semana\\s+actual)\\b/g,'')
-      .replace(/\\b(?:el\\s+)?(?:mes\\s+pasado|mes\\s+anterior|ultimo\\s+mes|este\\s+mes|mes\\s+actual)\\b/g,'')
-      .replace(/\\b(?:semana\\s+\\d{1,2}\\s+de\\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+\\d{4})?\\b/g,'')
-      .replace(/\\b(?:del?\\s+)?\\d{1,2}\\s+(?:al|a)\\s+\\d{1,2}\\s+de\\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\\s+de\\s+\\d{4})?\\b/g,'')
-      .replace(/\\b(?:cuanto|cuanta|cuantos|cuantas|compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|cliente|de|para|a|la|el)\\b/g,' ')
-      .replace(/[^a-zñ\\s]/g,' ').replace(/\\s+/g,' ').trim();
+      .replace(/\b(?:la\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
+      .replace(/\b(?:semana\s+pasada|semana\s+anterior|ultima\s+semana|esta\s+semana|semana\s+actual)\b/g,'')
+      .replace(/\b(?:el\s+)?(?:mes\s+pasado|mes\s+anterior|ultimo\s+mes|este\s+mes|mes\s+actual)\b/g,'')
+      .replace(/\b(?:semana\s+\d{1,2}\s+de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
+      .replace(/\b(?:del?\s+)?\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
+      .replace(/\b(?:cuanto|cuanta|cuantos|cuantas|compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|cliente|de|para|a|la|el)\b/g,' ')
+      .replace(/[^a-zñ\s]/g,' ').replace(/\s+/g,' ').trim();
     if (clientName.length >= 2) {
       const candidates = clients.filter(name => {
         const normalized = norm(name);
@@ -125,7 +125,7 @@ export function answerBusinessQuestion(question, snapshot) {
         const label = requestedPeriod ? ' ' + requestedPeriod.label : ' en todo el historial';
         return (candidates[0] || clientName) + ' compró ' + rows.length + (rows.length === 1 ? ' artículo' : ' artículos') +
           label + ' por ' + money(sum(rows)) + '. Cobrado: ' + money(sum(rows.filter(item => item.pagado))) +
-          '. Pendiente de cobro: ' + money(sum(pending)) + '.\\nDetalle:\\n' + history.join('\\n');
+          '. Pendiente de cobro: ' + money(sum(pending)) + '.\nDetalle:\n' + history.join('\n');
       }
       return 'No encontré compras de «' + (candidates[0] || clientName) + '»' +
         (requestedPeriod ? ' en ' + requestedPeriod.label : '') + '. Podés probar con otro período o revisar su historial en Clientes.';
