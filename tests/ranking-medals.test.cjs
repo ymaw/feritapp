@@ -11,7 +11,7 @@ test('ranking centers customer name and article caption inside the middle column
   assert.ok(script.includes('<div class="rank-info"'));
   assert.ok(script.includes('<div class="rank-metrics"'));
   assert.ok(css.includes('grid-template-columns:76px minmax(0,1fr) minmax(76px,100px)'));
-  assert.ok(css.includes('align-items:center;gap:3px;text-align:center!important'));
+  assert.ok(css.includes('align-items:center!important;gap:3px;text-align:center!important'));
   assert.ok(css.includes('justify-content:center!important;width:100%;min-width:0;box-sizing:border-box;margin:0 auto!important;padding:0!important;line-height:1.25;text-align:center!important'));
 });
 
