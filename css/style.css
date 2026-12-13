@@ -4416,7 +4416,7 @@ textarea,
 #viewRanking .rank-top-2 .rank-medal-podium .rank-medal-disc{fill:#cbd6e6;stroke:#f5f8ff;stroke-width:3;}
 #viewRanking .rank-top-3 .rank-medal-podium .rank-medal-disc{fill:#dc8750;stroke:#ffd0ad;stroke-width:3;}
 #viewRanking .rank-medal-podium .rank-medal-inner{fill:none;stroke:rgba(255,255,255,.82);stroke-width:1.5;}
-#viewRanking .rank-medal-podium .rank-medal-number{fill:#20152f!important;font-size:23px;font-weight:950;paint-order:stroke;stroke:rgba(255,255,255,.28);stroke-width:.7px;}
+#viewRanking .rank-medal-podium .rank-medal-number{fill:#000!important;font-size:23px;font-weight:950;paint-order:stroke;stroke:rgba(255,255,255,.28);stroke-width:.7px;}
 #viewRanking .rank-medal-rosette-svg .rank-medal-rosette{fill:#8b5cf6!important;stroke:#d6c7ff!important;stroke-width:2.5;}
 #viewRanking .rank-medal-rosette-svg .rank-medal-rosette-inner{fill:#7048d9;stroke:rgba(255,255,255,.65);stroke-width:1.5;}
 #viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font-size:22px;font-weight:950;}
