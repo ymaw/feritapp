@@ -2607,7 +2607,17 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<svg class="rank-medal-svg" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rank-medal-ribbon-gradient-'+(index+1)+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--medal-ribbon-shadow)"/><stop offset=".48" stop-color="var(--medal-ribbon-highlight)"/><stop offset="1" stop-color="var(--medal-ribbon-mid)"/></linearGradient></defs><path class="rank-medal-ribbon" fill="url(#rank-medal-ribbon-gradient-'+(index+1)+')" d="M32 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" fill="url(#rank-medal-ribbon-gradient-'+(index+1)+')" d="M43 47h9v32l-4.5-4-4.5 4z"/><circle class="rank-medal-disc" cx="42" cy="30" r="20"/><circle class="rank-medal-inner" cx="42" cy="30" r="15.5"/><path class="rank-medal-wreath" d="M31 49C19 44 16 36 22 27M53 49C65 44 68 36 62 27"/><path class="rank-medal-leaf" d="M27 46C21 44 18 40 17 35C22 36 26 40 27 46Z"/><path class="rank-medal-leaf" d="M23 42C17 40 14 36 14 31C20 33 23 37 23 42Z"/><path class="rank-medal-leaf" d="M21 38C15 35 13 31 14 26C20 28 22 33 21 38Z"/><path class="rank-medal-leaf" d="M20 34C15 31 14 27 16 22C21 25 22 30 20 34Z"/><path class="rank-medal-leaf" d="M22 30C18 28 17 25 19 22C23 24 24 27 22 30Z"/><path class="rank-medal-leaf" d="M57 46C63 44 66 40 67 35C62 36 58 40 57 46Z"/><path class="rank-medal-leaf" d="M61 42C67 40 70 36 70 31C64 33 61 37 61 42Z"/><path class="rank-medal-leaf" d="M63 38C69 35 71 31 70 26C64 28 62 33 63 38Z"/><path class="rank-medal-leaf" d="M64 34C69 31 70 27 68 22C63 25 62 30 64 34Z"/><path class="rank-medal-leaf" d="M62 30C66 28 67 25 65 22C61 24 60 27 62 30Z"/><text class="rank-medal-number" x="42" y="31">'+(index+1)+'</text></svg>';
+      const medalTopThree=index<3;
+      const medalColors=[
+        {face:'#f5bd32',edge:'#ffe8a0,',leaf:'#f0c35b',ribbon:'#ffc52e',ribbonDark:'#d77900'},
+        {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',ribbonDark:'#8299bc'},
+        {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',ribbonDark:'#a94c22'}
+      ];
+      const medalPalette=medalTopThree?medalColors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',ribbonDark:'#5531a8'};
+      const medalRibbon='<path class="rank-medal-ribbon" fill="'+medalPalette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" fill="'+medalPalette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
+      const medalTopArt='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g class="rank-medal-laurels" fill="'+medalPalette.leaf+'" stroke="'+medalPalette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Z"/></g>';
+      const rosetteArt='<path class="rank-medal-rosette" d="M42 7C46 7 48 11 52 12C56 10 61 12 62 17C67 18 70 22 68 27C72 31 72 36 68 40C70 45 67 50 62 51C61 56 56 59 52 57C48 61 43 62 39 58C34 61 29 59 28 54C23 53 20 49 22 44C18 40 18 35 22 31C20 26 23 21 28 20C29 15 34 12 38 14C40 10 41 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="34" r="17"/>';
+      const medal='<svg class="rank-medal-svg'+(medalTopThree?' rank-medal-podium':' rank-medal-rosette-svg')+'" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg">'+medalRibbon+(medalTopThree?medalTopArt:rosetteArt)+'<text class="rank-medal-number" x="42" y="'+(medalTopThree?31:35)+'">'+(index+1)+'</text></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2723,34 +2733,41 @@ document.addEventListener('DOMContentLoaded', function(){
       rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.stroke();
       ctx.restore();
 
-      // Medalla y laureles: misma composición y cinco hojas visibles por lado que en el ranking.
+      // Medallas del ranking: podio metálico con laureles; puestos 4–8 en roseta violeta.
       const cx=145,cy=y+43;
-      const ribbonGradient=grad(cx-16,cy+16,cx+16,cy+75,[[0,colors[0]],[.52,colors[1]],[1,colors[2]]]);
-      ctx.save();ctx.fillStyle=ribbonGradient;
-      for(const dx of [-5,7]){ctx.beginPath();ctx.moveTo(cx+dx-4,cy+16);ctx.lineTo(cx+dx+4,cy+16);ctx.lineTo(cx+dx+4,cy+53);ctx.lineTo(cx+dx,cy+48);ctx.lineTo(cx+dx-4,cy+53);ctx.closePath();ctx.fill();}
-      ctx.restore();
-      ctx.save();ctx.fillStyle=grad(cx-20,cy-22,cx+20,cy+20,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);
-      ctx.beginPath();ctx.arc(cx,cy-1,21,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.8;ctx.stroke();
-      ctx.beginPath();ctx.arc(cx,cy-1,15.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=1.2;ctx.stroke();ctx.restore();
-      ctx.save();ctx.strokeStyle=colors[2];ctx.fillStyle=colors[1];ctx.lineWidth=1.8;ctx.lineCap='round';ctx.lineJoin='round';
-      for(const side of [-1,1]){
-        ctx.beginPath();ctx.moveTo(cx-side*11,cy+19);ctx.bezierCurveTo(cx-side*26,cy+14,cx-side*33,cy+1,cx-side*28,cy-16);ctx.stroke();
-        const leafShapes=[
-          [-15,16,-21,14,-25,10,-25,5,-20,7,-16,11],
-          [-18,12,-24,10,-27,6,-26,1,-21,4,-18,8],
-          [-20,8,-26,6,-28,2,-26,-3,-21,0,-19,4],
-          [-21,4,-27,2,-28,-2,-25,-7,-20,-4,-20,0],
-          [-20,0,-25,-2,-25,-6,-21,-10,-17,-6,-18,-2]
-        ];
-        for(const p of leafShapes){
-          ctx.beginPath();ctx.moveTo(cx+side*p[0],cy+p[1]);
-          ctx.bezierCurveTo(cx+side*p[2],cy+p[3],cx+side*p[4],cy+p[5],cx+side*p[6],cy+p[7]);
-          ctx.bezierCurveTo(cx+side*p[8],cy+p[9],cx+side*p[10],cy+p[11],cx+side*p[0],cy+p[1]);
-          ctx.closePath();ctx.fill();
+      const medalColors=[
+        {face:'#f5bd32',edge:'#ffe8a0',leaf:'#f0c35b',ribbon:'#ffc52e',dark:'#d77900',number:'#000'},
+        {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',dark:'#8299bc',number:'#000'},
+        {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',dark:'#a94c22',number:'#000'}
+      ];
+      const medal=index<3?medalColors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',dark:'#5531a8',number:'#fff'};
+      ctx.save();
+      ctx.fillStyle=grad(cx-12,cy+16,cx+12,cy+72,[[0,medal.dark],[1,medal.ribbon]]);
+      for(const dx of [-6,7]){ctx.beginPath();ctx.moveTo(cx+dx-4,cy+16);ctx.lineTo(cx+dx+4,cy+16);ctx.lineTo(cx+dx+4,cy+48);ctx.lineTo(cx+dx,cy+44);ctx.lineTo(cx+dx-4,cy+48);ctx.closePath();ctx.fill();}
+      if(index<3){
+        ctx.fillStyle=grad(cx-20,cy-21,cx+20,cy+20,[[0,medal.edge],[.5,medal.face],[1,medal.dark]]);
+        ctx.beginPath();ctx.arc(cx,cy-1,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle=medal.edge;ctx.lineWidth=3;ctx.stroke();
+        ctx.beginPath();ctx.arc(cx,cy-1,14.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.2;ctx.stroke();
+        ctx.strokeStyle=medal.dark;ctx.fillStyle=medal.leaf;ctx.lineWidth=1.6;ctx.lineCap='round';
+        for(const side of [-1,1]){
+          ctx.beginPath();ctx.moveTo(cx-side*11,cy+19);ctx.bezierCurveTo(cx-side*26,cy+14,cx-side*30,cy+1,cx-side*25,cy-17);ctx.stroke();
+          for(const p of [[-15,16,-21,14,-25,10,-25,5,-20,7,-16,11],[-18,11,-24,9,-26,5,-25,0,-20,3,-18,7],[-20,6,-26,4,-27,0,-25,-5,-20,-2,-19,2],[-20,1,-25,-1,-24,-5,-20,-9,-17,-5,-18,-1]]){
+            ctx.beginPath();ctx.moveTo(cx+side*p[0],cy+p[1]);ctx.bezierCurveTo(cx+side*p[2],cy+p[3],cx+side*p[4],cy+p[5],cx+side*p[6],cy+p[7]);ctx.bezierCurveTo(cx+side*p[8],cy+p[9],cx+side*p[10],cy+p[11],cx+side*p[0],cy+p[1]);ctx.closePath();ctx.fill();
+          }
         }
+      }else{
+        ctx.fillStyle=grad(cx-23,cy-22,cx+23,cy+22,[[0,'#c4b5fd'],[.5,medal.face],[1,'#5531a8']]);
+        ctx.beginPath();
+        for(let point=0;point<32;point++){
+          const angle=-Math.PI/2+point*Math.PI/16,r=point%2===0?25:21;
+          const px=cx+Math.cos(angle)*r,py=cy-1+Math.sin(angle)*r;
+          if(point===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+        }
+        ctx.closePath();ctx.fill();ctx.strokeStyle=medal.edge;ctx.lineWidth=2.5;ctx.stroke();
+        ctx.beginPath();ctx.arc(cx,cy-1,16.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.2;ctx.stroke();
       }
+      ctx.fillStyle=medal.number;ctx.font='900 23px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy-1);
       ctx.restore();
-      ctx.fillStyle=index<3?'#4a3514':'#fff';ctx.font='900 23px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy-1);
 
       const name=fit(client.name,620,'800 29px Arial');
       const centerTextX=590;
