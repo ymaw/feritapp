@@ -568,9 +568,7 @@ document.addEventListener('DOMContentLoaded', function(){
       closeMoreMenu();
     });
   });
-  const headerProfileBtn = document.getElementById('headerProfileBtn');
   function openProfile(){ switchView('settings'); showSettingsPanel('profile'); }
-  if(headerProfileBtn) headerProfileBtn.addEventListener('click', openProfile);
   const headerHomeBtn = document.getElementById('headerHomeBtn');
   function openHome(){ switchView('dashboard'); closeMoreMenu(); }
   if(headerHomeBtn){
@@ -904,8 +902,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let greetingAvatar = document.getElementById('greetingAvatar');
     let profileAvatar = document.getElementById('profileAvatarPreview');
     let summaryAvatar = document.getElementById('dashboardSummaryAvatar');
-    let headerAvatar = document.getElementById('headerProfileAvatar');
-    let targets = [greetingAvatar, profileAvatar, summaryAvatar, headerAvatar];
+    let targets = [greetingAvatar, profileAvatar, summaryAvatar];
     targets.forEach(function(el){
       if(!el) return;
       let src = avatarUrl || 'assets/images/feritapp-icon.png';
@@ -2606,16 +2603,17 @@ document.addEventListener('DOMContentLoaded', function(){
       wrap.innerHTML='<div class="empty-inline">No hay ventas registradas para este período.</div>';
       return;
     }
-    const visible=ranked.slice(0,rankingVisibleCount),medals=['🥇','🥈','🥉'];
+    const visible=ranked.slice(0,rankingVisibleCount);
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
-      const medal=medals[index] || ('#'+(index+1));
-      html+='<div class="rank-item'+(showRankingMoney?' has-money':'')+'">'+
-        '<div class="rank-medal">'+medal+'</div><div class="rank-info">'+
+      const podium=index<3?' rank-top-'+(index+1):'';
+      const medal=index<3?String(index+1):('#'+(index+1));
+      html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
+        '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
         '<div class="rank-sub">'+client.count+(client.count===1?' artículo comprado':' artículos comprados')+'</div></div>'+
-        '<div class="rank-count" aria-label="'+client.count+' artículos">'+client.count+'</div>'+
-        (showRankingMoney?'<div class="rank-total">'+money(client.total)+'</div>':'')+'</div>';
+        '<div class="rank-metrics"><div class="rank-count" aria-label="'+client.count+' artículos">'+client.count+'</div>'+
+        (showRankingMoney?'<div class="rank-total">'+money(client.total)+'</div>':'')+'</div></div>';
     });
     html+='</div>';
     if(ranked.length>visible.length){
@@ -2645,12 +2643,19 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const toggleRankingMoneyBtn = document.getElementById('toggleRankingMoney');
   if(toggleRankingMoneyBtn){
+    toggleRankingMoneyBtn.textContent = showRankingMoney ? '💰 Ocultar montos' : '💰 Ver montos';
+    toggleRankingMoneyBtn.classList.toggle('is-active', showRankingMoney);
+    toggleRankingMoneyBtn.setAttribute('aria-pressed', String(showRankingMoney));
     toggleRankingMoneyBtn.addEventListener('click', function(){
       showRankingMoney = !showRankingMoney;
-      toggleRankingMoneyBtn.textContent = showRankingMoney ? '💰 Ocultar montos gastados' : '💰 Mostrar montos gastados';
+      toggleRankingMoneyBtn.textContent = showRankingMoney ? '💰 Ocultar montos' : '💰 Ver montos';
+      toggleRankingMoneyBtn.classList.toggle('is-active', showRankingMoney);
+      toggleRankingMoneyBtn.setAttribute('aria-pressed', String(showRankingMoney));
       renderTopClients();
     });
   }
+  const mergeSalesClientsBtn = document.getElementById('mergeSalesClientsBtn');
+  if(mergeSalesClientsBtn) mergeSalesClientsBtn.addEventListener('click', mergeClientsFromSales);
   const rankingSortControl=document.getElementById('rankingSortBy');
   const rankingPeriodControl=document.getElementById('rankingPeriod');
   if(rankingSortControl) rankingSortControl.addEventListener('change',function(){
@@ -2714,28 +2719,40 @@ document.addEventListener('DOMContentLoaded', function(){
 
     shareRows.forEach(function(client,index){
       const y=420+index*102,topThree=index<3;
-      ctx.fillStyle=topThree?palette.rowTop:palette.row;roundedRect(82,y,W-164,88,22);ctx.fill();
-      ctx.strokeStyle=palette.border;ctx.lineWidth=1;roundedRect(82,y,W-164,88,22);ctx.stroke();
-      const medalColor=topThree?['#f3c969','#c8d4e5','#d99a73'][index]:(dark?'#51466d':'#e9e4f6');
-      const medalTextColor=topThree?'#34264e':(dark?'#f7f4ff':'#51466d');
+      const podiumFill=index===0?gradient(82,y,W-82,y+88,[[0,dark?'#594321':'#fff2c4'],[.5,dark?'#44331f':'#ffe7a0'],[1,dark?'#30253e':'#fff8e4']]):
+        index===1?gradient(82,y,W-82,y+88,[[0,dark?'#42445d':'#f5f8ff'],[.5,dark?'#34364c':'#e6edf8'],[1,dark?'#2c263f':'#ffffff']]):
+        index===2?gradient(82,y,W-82,y+88,[[0,dark?'#56352e':'#ffead9'],[.5,dark?'#442d2c':'#ffd8bd'],[1,dark?'#30253e':'#fff4eb']]):palette.row;
+      ctx.fillStyle=topThree?podiumFill:palette.row;roundedRect(82,y,W-164,88,22);ctx.fill();
+      ctx.save();if(topThree){ctx.shadowColor=['rgba(255,194,45,.32)','rgba(195,214,245,.28)','rgba(235,133,72,.28)'][index];ctx.shadowBlur=18;}
+      ctx.strokeStyle=topThree?['#f5c94e','#b9c9e2','#e79a67'][index]:palette.border;ctx.lineWidth=topThree?3:1;roundedRect(82,y,W-164,88,22);ctx.stroke();ctx.restore();
+      const metal=index===0?['#fff2a8','#ffc629','#d98700']:index===1?['#ffffff','#cbd9ed','#7489ad']:index===2?['#ffd2a1','#e87835','#9c3e19']:[dark?'#b5a6d5':'#e9e4f6',dark?'#675a83':'#c9bfdc',dark?'#403650':'#a79abf'];
+      const medalTextColor=index<3?'#39244e':(dark?'#fff':'#51466d');
       ctx.save();
-      // Medalla de lectura inmediata: cinta, aro doble y número con contraste alto.
-      ctx.shadowColor=dark?'rgba(0,0,0,.38)':'rgba(39,28,70,.18)';
-      ctx.shadowBlur=9;ctx.shadowOffsetY=3;
-      ctx.fillStyle=topThree?medalColor:(dark?'#625779':'#d9d2e8');
-      ctx.beginPath();
-      ctx.moveTo(111,y+47);ctx.lineTo(121,y+72);ctx.lineTo(132,y+63);
-      ctx.lineTo(143,y+72);ctx.lineTo(153,y+47);ctx.closePath();ctx.fill();
-      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-      ctx.beginPath();ctx.arc(132,y+35,29,0,Math.PI*2);
-      ctx.fillStyle=topThree?medalColor:(dark?'#51466d':'#e9e4f6');ctx.fill();
-      ctx.lineWidth=4;ctx.strokeStyle=topThree?'#9b7130':(dark?'#8879a8':'#b9aecf');ctx.stroke();
-      ctx.beginPath();ctx.arc(132,y+35,22,0,Math.PI*2);
-      ctx.lineWidth=2;ctx.strokeStyle=topThree?'rgba(255,255,255,.72)':(dark?'#b8a9d6':'#ffffff');ctx.stroke();
-      ctx.fillStyle=medalTextColor;ctx.font='900 25px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(String(index+1),132,y+35);
+      // Corona de laurel: ramas que nacen bajo la medalla y ascienden por ambos laterales.
+      const laurelGradient=gradient(98,y+18,170,y+82,[[0,metal[0]],[.48,metal[1]],[1,metal[2]]]);
+      function drawLaurelSide(side){
+        ctx.save();ctx.strokeStyle=laurelGradient;ctx.lineWidth=5;ctx.lineCap='round';
+        ctx.beginPath();
+        if(side<0){ctx.moveTo(128,y+72);ctx.bezierCurveTo(101,y+67,94,y+38,111,y+12);}
+        else{ctx.moveTo(140,y+72);ctx.bezierCurveTo(167,y+67,174,y+38,157,y+12);}
+        ctx.stroke();
+        const leaves=side<0?[[124,y+64,-.7],[113,y+53,-.9],[106,y+40,-.9],[108,y+27,-.45],[115,y+17,-.15]]:[[144,y+64,.7],[155,y+53,.9],[162,y+40,.9],[160,y+27,.45],[153,y+17,.15]];
+        ctx.fillStyle=laurelGradient;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=1.2;
+        leaves.forEach(([x,yy,angle])=>{ctx.save();ctx.translate(x,yy);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(0,0,5,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();});
+        ctx.restore();
+      }
+      ctx.save();ctx.shadowColor=index<3?'rgba(20,10,45,.30)':'rgba(39,28,70,.14)';ctx.shadowBlur=index<3?10:5;
+      drawLaurelSide(-1);drawLaurelSide(1);ctx.restore();
+      const medalGradient=gradient(104,y+4,160,y+64,[[0,metal[0]],[.34,metal[1]],[.72,metal[2]],[1,metal[1]]]);
+      ctx.beginPath();ctx.arc(134,y+34,31,0,Math.PI*2);ctx.fillStyle=medalGradient;ctx.fill();
+      ctx.lineWidth=5;ctx.strokeStyle=index<3?'rgba(255,255,255,.95)':(dark?'#a99ac5':'#fff');ctx.stroke();
+      ctx.beginPath();ctx.arc(134,y+34,24,0,Math.PI*2);ctx.lineWidth=2.5;
+      ctx.strokeStyle=index<3?'rgba(255,255,255,.78)':(dark?'#d0c4e7':'#fff');ctx.stroke();
+      ctx.beginPath();ctx.arc(134,y+34,27,Math.PI*1.08,Math.PI*1.82);ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=5;ctx.stroke();
+      ctx.fillStyle=medalTextColor;ctx.font='900 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.fillText(String(index+1),134,y+34);
       ctx.restore();
-      const centerX=W/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#b8860b','#7d8798','#a85d32'][index]:palette.text;ctx.font='800 27px Arial';
+      const centerX=W/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#a66a00','#65758f','#a64f20'][index]:palette.text;ctx.font='800 27px Arial';
       let name=String(client.name||'Sin nombre');
       while(ctx.measureText(name).width>620 && name.length>4) name=name.slice(0,-2)+'…';
       if(includeTotals||includeArticleCount){
@@ -3801,31 +3818,119 @@ document.addEventListener('DOMContentLoaded', function(){
   });
 
   async function renameClientEntry(oldName, newName){
-    let collision = clients.some(function(c){
-      return c.toLowerCase() === newName.toLowerCase() && c.toLowerCase() !== oldName.toLowerCase();
+    oldName = String(oldName || '').trim();
+    newName = String(newName || '').trim();
+    if(!oldName || !newName || oldName.toLocaleLowerCase('es') === newName.toLocaleLowerCase('es')) return false;
+    const collision = clients.some(function(c){
+      return c.toLocaleLowerCase('es') === newName.toLocaleLowerCase('es')
+        && c.toLocaleLowerCase('es') !== oldName.toLocaleLowerCase('es');
     });
-
     try{
-      if(collision){
-        // Ya existe un cliente con ese nombre: fusiono en vez de duplicar.
-        // Sus ventas pasan a quedar unificadas bajo el nombre existente,
-        // y se borra la entrada vieja de la lista de clientes.
-        await sb.from('clients').delete().eq('name', oldName);
-        clients = clients.filter(function(c){ return c.toLowerCase() !== oldName.toLowerCase(); });
-      }else{
-        await sb.from('clients').update({ name: newName }).eq('name', oldName);
-        clients = clients.map(function(c){ return c.toLowerCase() === oldName.toLowerCase() ? newName : c; });
+      // Primero se reasignan TODAS las ventas históricas, incluidas las entregadas.
+      // No dependemos de clients[]: el cliente puede no aparecer en la lista de esta semana.
+      const expectedSalesCount = sales.filter(function(s){
+        return String(s.cliente || '').toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es');
+      }).length;
+      if(!expectedSalesCount) throw new Error('No se encontraron ventas históricas para el cliente de origen.');
+      const salesResult = await sb.from('sales').update({ cliente: newName }).eq('cliente', oldName).select('id');
+      if(salesResult && salesResult.error) throw salesResult.error;
+      if(!salesResult || !Array.isArray(salesResult.data) || salesResult.data.length !== expectedSalesCount){
+        throw new Error('La cantidad de ventas reasignadas no coincide con el historial cargado.');
       }
+      sales.forEach(function(s){
+        if(String(s.cliente || '').toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es')) s.cliente = newName;
+      });
 
-      await sb.from('sales').update({ cliente: newName }).eq('cliente', oldName);
-      sales.forEach(function(s){ if(s.cliente === oldName){ s.cliente = newName; } });
-
+      // Solo después de confirmar la reasignación se limpia/actualiza el catálogo de clientes.
+      if(collision){
+        const deleteResult = await sb.from('clients').delete().eq('name', oldName);
+        if(deleteResult && deleteResult.error) throw deleteResult.error;
+        clients = clients.filter(function(c){ return c.toLocaleLowerCase('es') !== oldName.toLocaleLowerCase('es'); });
+      }else{
+        const updateResult = await sb.from('clients').update({ name: newName }).eq('name', oldName);
+        if(updateResult && updateResult.error) throw updateResult.error;
+        clients = clients.map(function(c){ return c.toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es') ? newName : c; });
+      }
       refreshClientsDatalist();
-      document.getElementById('clientSearch').value = '';
+      const search = document.getElementById('clientSearch');
+      if(search) search.value = '';
       render();
-      showToast(collision ? 'Cliente fusionado con "' + newName + '"' : 'Cliente actualizado');
-    }catch(e){
-      showToast('No se pudo actualizar el cliente.');
+      showToast(collision ? 'Historial unificado con "' + newName + '"' : 'Cliente actualizado');
+      return true;
+    }catch(error){
+      console.error('No se pudo completar la unificación de clientes:', error);
+      try{
+        const refreshed = await sb.from('sales').select('*').order('fecha', { ascending:false });
+        if(!refreshed.error) sales = (refreshed.data || []).map(mapRowToSale);
+      }catch(refreshError){}
+      render();
+      showToast('No se completó la unificación. No se eliminaron ventas; revisá e intentá nuevamente.');
+      return false;
+    }
+  }
+
+  async function mergeClientsFromSales(){
+    const oldName = await window.FeritDialogs.prompt('¿Qué nombre querés buscar en todo el historial?', '');
+    if(oldName === null || !oldName.trim()) return;
+    const newName = await window.FeritDialogs.prompt('¿Con qué nombre definitivo querés unificarlo?', '');
+    if(newName === null || !newName.trim()) return;
+    const source = oldName.trim(), target = newName.trim();
+    if(source.toLocaleLowerCase('es') === target.toLocaleLowerCase('es')){
+      showToast('Elegí dos nombres diferentes para unificarlos.');
+      return;
+    }
+    const confirm = await window.FeritDialogs.confirm(
+      'Se buscarán todas las ventas de "' + source + '" en el historial, incluidas las entregadas, y se reasignarán a "' + target + '". No se borrará ninguna venta. ¿Continuar?'
+    );
+    if(!confirm) return;
+    const button = document.getElementById('mergeSalesClientsBtn');
+    if(button) button.disabled = true;
+    try{
+      // Buscar directamente en Supabase: el nombre puede no estar en la lista cargada en pantalla.
+      const lookup = await sb.from('sales').select('id').ilike('cliente', source);
+      if(lookup.error) throw lookup.error;
+      const matchedIds = (lookup.data || []).map(function(row){ return row.id; });
+      if(!matchedIds.length){
+        showToast('No encontramos ventas históricas con el nombre "' + source + '". Revisá cómo está escrito.');
+        return;
+      }
+      const update = await sb.from('sales').update({cliente:target}).ilike('cliente',source).select('id');
+      if(update.error) throw update.error;
+      if(!Array.isArray(update.data) || update.data.length !== matchedIds.length){
+        throw new Error('La cantidad de ventas actualizadas no coincide con la búsqueda histórica.');
+      }
+      const normalizedSource = source.toLocaleLowerCase('es');
+      sales.forEach(function(item){
+        if(String(item.cliente || '').toLocaleLowerCase('es') === normalizedSource) item.cliente = target;
+      });
+      const hasTarget = clients.some(function(name){return name.toLocaleLowerCase('es')===target.toLocaleLowerCase('es');});
+      const hasSource = clients.some(function(name){return name.toLocaleLowerCase('es')===normalizedSource;});
+      if(hasSource && hasTarget){
+        const removed = await sb.from('clients').delete().ilike('name',source);
+        if(removed.error) throw removed.error;
+        clients = clients.filter(function(name){return name.toLocaleLowerCase('es')!==normalizedSource;});
+      }else if(hasSource){
+        const renamed = await sb.from('clients').update({name:target}).ilike('name',source);
+        if(renamed.error) throw renamed.error;
+        clients = clients.map(function(name){return name.toLocaleLowerCase('es')===normalizedSource?target:name;});
+      }else if(!hasTarget){
+        // Ventas son la fuente del ranking; no creamos un registro de cliente artificial.
+      }
+      refreshClientsDatalist();
+      render();
+      renderTopClients();
+      showToast('Historial unificado: ' + update.data.length + ' venta(s) reasignada(s) a "' + target + '".');
+    }catch(error){
+      console.error('Error al unificar el historial de clientes:',error);
+      try{
+        const refreshed = await sb.from('sales').select('*').order('fecha',{ascending:false});
+        if(!refreshed.error) sales = (refreshed.data || []).map(mapRowToSale);
+      }catch(refreshError){}
+      render();
+      renderTopClients();
+      showToast('No se pudo completar la unificación. No se eliminaron ventas; verificá el historial e intentá nuevamente.');
+    }finally{
+      if(button) button.disabled = false;
     }
   }
 

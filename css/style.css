@@ -1631,10 +1631,6 @@ header.has-back-button .session-email{
 #viewRanking .rank-total{text-align:center;}
 @media(max-width:520px){#viewRanking .rank-count{min-width:76px;}}
 
-/* V12.19 etapa 1 — gestión unificada, entregas y cabecera con perfil */
-.header-profile-btn{position:absolute;right:18px;top:calc(28px + env(safe-area-inset-top));width:42px;height:42px;padding:0;border:2px solid var(--border);border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 3px 12px rgba(20,20,50,.12);cursor:pointer;z-index:3;}
-.header-profile-btn img{display:block;width:100%;height:100%;object-fit:cover;}
-header.has-back-button .header-profile-btn{right:68px;}
 header.has-back-button .header-back-btn{right:16px!important;left:auto!important;}
 header.has-back-button .brand-lockup,header.has-back-button .eyebrow,header.has-back-button h1,header.has-back-button .session-email{margin-left:0!important;margin-right:112px!important;}
 .management-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px;}
@@ -4404,3 +4400,152 @@ textarea,
 @media (min-width: 900px) {
   html body.auth-locked > nav#sidebar.sidebar { display: none !important; visibility: hidden !important; pointer-events: none !important; }
 }
+
+
+/* Ranking: acciones visibles y columnas estables para cantidad e importe. */
+.ranking-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px;}
+.ranking-money-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font-weight:750;text-decoration:none;transition:background .18s,border-color .18s,box-shadow .18s;}
+.ranking-money-toggle.is-active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 3px rgba(var(--primary-rgb),.16);}
+.ranking-merge-btn{min-height:40px;padding:8px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:700 calc(12px * var(--font-scale,1)) var(--body);cursor:pointer;}
+#viewRanking .rank-item{display:grid;grid-template-columns:34px minmax(0,1fr) 48px;align-items:center;gap:10px;}
+#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 48px minmax(96px,120px);}
+#viewRanking .rank-medal{width:34px;}
+#viewRanking .rank-info{min-width:0;text-align:left;}
+#viewRanking .rank-name,#viewRanking .rank-sub{text-align:left;}
+#viewRanking .rank-count{width:42px;justify-self:center;font-variant-numeric:tabular-nums;}
+#viewRanking .rank-total{width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+@media(max-width:420px){
+ #viewRanking .rank-item{grid-template-columns:30px minmax(0,1fr) 38px;gap:7px;padding:9px 8px;}
+ #viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 38px minmax(82px,96px);}
+ #viewRanking .rank-medal{width:30px;}
+ #viewRanking .rank-count{width:34px;}
+ #viewRanking .rank-total{font-size:calc(11px * var(--font-scale,1));}
+}
+
+
+/* Header simplificado: marca centrada y controles laterales, sin avatar ni subtítulos. */
+#appRoot>header{display:flex;align-items:center;justify-content:center;min-height:76px;padding:calc(18px + env(safe-area-inset-top)) 58px 12px;position:relative;}
+#appRoot>header .header-home-link{position:static;margin:0!important;flex:0 1 auto;justify-content:center;}
+#appRoot>header .header-internal-state{display:none!important;}
+#appRoot>header .header-back-btn{display:inline-flex;position:absolute;left:14px!important;right:auto!important;top:50%;transform:translateY(-50%);z-index:4;}
+#appRoot>header .header-back-btn[hidden]{display:none!important;}
+#appRoot>header .header-more-btn{display:inline-flex!important;position:absolute;right:14px;left:auto;top:50%;transform:translateY(-50%);z-index:4;}
+#appRoot>header.has-back-button .header-home-link{margin:0!important;}
+#appRoot>header.has-back-button .header-back-btn{left:14px!important;right:auto!important;}
+@media(max-width:520px){
+ #appRoot>header{min-height:70px;padding:calc(16px + env(safe-area-inset-top)) 52px 10px;}
+ #appRoot>header .header-back-btn{left:10px!important;}
+ #appRoot>header .header-more-btn{right:10px;}
+}
+
+
+/* Ajustes del ranking y gestión del historial desde Ventas. */
+.ranking-toolbar{margin:2px 0 14px;}
+#toggleRankingMoney.ranking-money-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;color:var(--text)!important;box-shadow:none!important;opacity:1!important;font-weight:800!important;}
+#toggleRankingMoney.ranking-money-toggle.is-active{background:linear-gradient(135deg,#7457f5,#9a72ff)!important;border:1px solid #b59bff!important;color:#fff!important;box-shadow:0 0 0 3px rgba(145,111,255,.24),0 5px 18px rgba(111,76,220,.28)!important;}
+#viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) 88px!important;align-items:center;}
+#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 88px!important;}
+#viewRanking .rank-metrics{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;}
+#viewRanking .rank-count{width:auto!important;min-width:54px;text-align:right!important;padding:5px 9px;border-radius:10px;background:var(--surface-2);font-variant-numeric:tabular-nums;}
+#viewRanking .rank-total{width:auto!important;text-align:right!important;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.sales-merge-client-btn{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font:700 12px var(--body);cursor:pointer;}
+.sales-merge-client-btn:disabled{opacity:.55;cursor:wait;}
+@media(max-width:520px){
+ .management-search-row{flex-wrap:wrap;}
+ .sales-merge-client-btn{width:100%;}
+ #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 80px!important;gap:7px;}
+ #viewRanking .rank-count{min-width:48px;padding:4px 7px;}
+ #viewRanking .rank-total{font-size:11px;}
+}
+
+
+/* Header: Atrás, marca y Más comparten un único eje vertical real. */
+#appRoot>header{display:flex!important;align-items:center!important;justify-content:center!important;min-height:76px!important;box-sizing:border-box!important;padding-top:calc(12px + env(safe-area-inset-top))!important;padding-bottom:12px!important;}
+#appRoot>header>.header-home-link{display:flex!important;align-items:center!important;align-self:center!important;margin:0!important;min-height:44px;}
+#appRoot>header>.header-home-link .brand-logo{width:44px!important;height:44px!important;margin:0!important;}
+#appRoot>header>.header-back-btn,#appRoot>header>.header-more-btn{position:absolute!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;margin:0!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;}
+#appRoot>header>.header-back-btn{left:16px!important;right:auto!important;}
+#appRoot>header>.header-more-btn{left:auto!important;right:16px!important;}
+#appRoot>header>.header-back-btn[hidden]{display:none!important;}
+@media(max-width:520px){
+ #appRoot>header{min-height:70px!important;padding-top:calc(10px + env(safe-area-inset-top))!important;padding-bottom:10px!important;}
+ #appRoot>header>.header-back-btn{left:12px!important;}
+ #appRoot>header>.header-more-btn{right:12px!important;}
+}
+
+/* Podio del ranking: medallas metálicas luminosas, listones largos y top 3 vibrante. */
+#viewRanking .rank-item{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;}
+#viewRanking .rank-medal{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;margin:0 2px 0 0;border-radius:50%;font:900 15px/1 var(--display);color:#fff!important;text-shadow:0 1px 2px rgba(35,20,55,.55);background:linear-gradient(145deg,#b9a9d5,#77658f 55%,#493c61);border:2px solid rgba(255,255,255,.8);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 3px 9px rgba(0,0,0,.24);}
+#viewRanking .rank-medal:before{content:"";position:absolute;z-index:-2;left:5px;right:5px;top:23px;height:27px;clip-path:polygon(0 0,100% 0,78% 100%,50% 72%,22% 100%);background:linear-gradient(90deg,#74658d,#b6a5d3,#625278);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
+#viewRanking .rank-medal:after{content:"";position:absolute;inset:4px 7px auto;height:9px;border-radius:50%;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.88),rgba(255,255,255,.08));filter:blur(1px);}
+#viewRanking .rank-top-1{background:linear-gradient(110deg,rgba(255,197,54,.19),rgba(255,225,132,.08) 55%,var(--table-bg))!important;border-color:#e9b83f!important;box-shadow:0 0 0 1px rgba(255,203,69,.22),0 0 22px rgba(255,190,38,.16),inset 0 0 22px rgba(255,209,88,.07);}
+#viewRanking .rank-top-1 .rank-medal{background:linear-gradient(145deg,#fff6b5 0%,#ffd23e 34%,#e88a00 72%,#fff0a0 100%);border-color:#fff4b2;box-shadow:inset 0 0 0 2px rgba(255,255,255,.48),0 0 8px rgba(255,209,64,.9),0 0 20px rgba(255,177,0,.48);}
+#viewRanking .rank-top-1 .rank-medal:before{background:linear-gradient(90deg,#b96b00,#ffe58a 48%,#d17a00);}
+#viewRanking .rank-top-2{background:linear-gradient(110deg,rgba(188,211,246,.18),rgba(220,232,255,.07) 55%,var(--table-bg))!important;border-color:#b9cce9!important;box-shadow:0 0 0 1px rgba(205,223,255,.2),0 0 20px rgba(179,207,255,.13),inset 0 0 20px rgba(213,228,255,.06);}
+#viewRanking .rank-top-2 .rank-medal{background:linear-gradient(145deg,#fff 0%,#dce9fa 32%,#879fbe 72%,#f7fbff 100%);border-color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.56),0 0 8px rgba(209,226,255,.86),0 0 18px rgba(170,199,242,.4);}
+#viewRanking .rank-top-2 .rank-medal:before{background:linear-gradient(90deg,#7186a8,#edf5ff 48%,#8398b8);}
+#viewRanking .rank-top-3{background:linear-gradient(110deg,rgba(229,135,82,.19),rgba(255,191,142,.07) 55%,var(--table-bg))!important;border-color:#d98b5d!important;box-shadow:0 0 0 1px rgba(239,155,104,.18),0 0 20px rgba(226,125,68,.14),inset 0 0 20px rgba(255,179,126,.06);}
+#viewRanking .rank-top-3 .rank-medal{background:linear-gradient(145deg,#ffe0b8 0%,#f39a55 35%,#a94d22 72%,#ffd1a5 100%);border-color:#ffe0c2;box-shadow:inset 0 0 0 2px rgba(255,255,255,.46),0 0 8px rgba(244,160,98,.82),0 0 18px rgba(220,108,54,.4);}
+#viewRanking .rank-top-3 .rank-medal:before{background:linear-gradient(90deg,#9c421e,#ffc08c 48%,#a94d22);}
+#viewRanking .rank-top-1 .rank-name{color:#ffd76b!important;}
+#viewRanking .rank-top-2 .rank-name{color:#d5e4ff!important;}
+#viewRanking .rank-top-3 .rank-name{color:#ffbd91!important;}
+@media(max-width:520px){#viewRanking .rank-medal{flex-basis:34px;width:34px;height:34px;font-size:14px;}#viewRanking .rank-medal:before{top:21px;height:24px;}}
+
+
+/* La marca se centra respecto del ancho total del header, incluso cuando Atrás está visible. */
+#appRoot>header>.header-home-link{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100% - 132px)!important;margin:0!important;}
+#appRoot>header>.header-home-link .brand-logo{flex:0 0 44px!important;}
+
+
+/* Corrección definitiva del eje vertical del header móvil.
+   Los selectores por ID heredados (#globalBackBtn/#headerMoreBtn) tenían más
+   especificidad que las reglas anteriores y mantenían top:29px sin centrado. */
+@media(max-width:899px){
+  #appRoot>header{position:relative!important;}
+  #appRoot>header>#globalBackBtn,
+  #appRoot>header>#headerMoreBtn{
+    top:50%!important;
+    bottom:auto!important;
+    transform:translateY(-50%)!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+  }
+  #appRoot>header>#globalBackBtn{left:16px!important;right:auto!important;}
+  #appRoot>header>#headerMoreBtn{left:auto!important;right:16px!important;}
+}
+@media(max-width:520px){
+  #appRoot>header>#globalBackBtn{left:12px!important;}
+  #appRoot>header>#headerMoreBtn{right:12px!important;}
+}
+
+
+/* V12.141: acción Unir clientes compacta y separada del buscador en mobile. */
+.management-search-row{row-gap:10px!important;}
+.sales-merge-client-btn{width:auto!important;flex:0 0 auto!important;align-self:flex-start!important;margin-top:2px!important;padding:8px 12px!important;min-height:36px!important;white-space:nowrap!important;}
+@media(max-width:520px){
+  .management-search-row{display:flex!important;align-items:center!important;column-gap:8px!important;row-gap:12px!important;}
+  .management-search-row>.search-wrap,
+  .management-search-row>.management-search-wrap{flex:1 1 100%!important;width:100%!important;}
+  .sales-merge-client-btn{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;margin-top:2px!important;}
+}
+
+/* Medallas del ranking: listones clásicos debajo de cada medalla. */
+#viewRanking .rank-medal{
+  z-index:0!important;overflow:visible!important;color:#352344!important;
+  text-shadow:none!important;font-weight:950!important;isolation:isolate!important;
+}
+#viewRanking .rank-medal:before,
+#viewRanking .rank-medal:after{
+  content:""!important;position:absolute!important;z-index:-1!important;
+  top:calc(100% - 5px)!important;width:10px!important;height:31px!important;
+  border:0!important;border-radius:0!important;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)!important;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.22))!important;
+  background:linear-gradient(90deg,var(--ribbon-shadow,#95620d) 0%,var(--ribbon-hi,#ffe08a) 48%,var(--ribbon-mid,#c88a18) 100%)!important;
+}
+#viewRanking .rank-medal:before{left:calc(50% - 9px)!important;transform:rotate(9deg)!important;transform-origin:top center!important;}
+#viewRanking .rank-medal:after{left:calc(50% - 1px)!important;transform:rotate(-9deg)!important;transform-origin:top center!important;}
+#viewRanking .rank-top-1 .rank-medal{--ribbon-hi:#ffe08a;--ribbon-mid:#d99a20;--ribbon-shadow:#95620d;color:#513000!important;}
+#viewRanking .rank-top-2 .rank-medal{--ribbon-hi:#fff;--ribbon-mid:#a9bdd8;--ribbon-shadow:#637b9b;color:#34445e!important;}
+#viewRanking .rank-top-3 .rank-medal{--ribbon-hi:#ffd4a8;--ribbon-mid:#c87845;--ribbon-shadow:#87401f;color:#5d2b16!important;}
