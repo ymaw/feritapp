@@ -2607,7 +2607,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal='<svg class="rank-medal-svg" viewBox="0 0 68 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M24 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M39 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-wreath" d="M30 49C18 45 11 38 12 29M38 49C50 45 57 38 56 29"/><path class="rank-medal-leaf" d="M25 46q-8-1-9-8 8 0 9 8m-7-7q-7-4-5-10 7 2 5 10m10 5q-7-3-6-10 7 1 6 10m21 2q8-1 9-8-8 0-9 8m7-7q7-4 5-10-7 2-5 10m-10 5q7-3 6-10-7 1-6 10"/><circle class="rank-medal-disc" cx="34" cy="29" r="20"/><circle class="rank-medal-inner" cx="34" cy="29" r="15.5"/><text class="rank-medal-number" x="34" y="30">'+(index+1)+'</text></svg>';
+      const medal='<svg class="rank-medal-svg" viewBox="0 0 68 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><path class="rank-medal-ribbon" d="M24 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" d="M39 47h9v32l-4.5-4-4.5 4z"/><path class="rank-medal-wreath" d="M30 49C18 45 11 38 12 29M38 49C50 45 57 38 56 29"/><path class="rank-medal-leaf" d="M25 46q-8-1-9-8 8 0 9 8"/><path class="rank-medal-leaf" d="M19 41q-7-3-6-10 7 1 6 10"/><path class="rank-medal-leaf" d="M15 35q-7-4-4-10 7 2 4 10"/><path class="rank-medal-leaf" d="M13 29q-6-5-2-11 6 3 2 11"/><path class="rank-medal-leaf" d="M15 23q-5-6 1-11 5 4-1 11"/><path class="rank-medal-leaf" d="M43 46q8-1 9-8-8 0-9 8"/><path class="rank-medal-leaf" d="M49 41q7-3 6-10-7 1-6 10"/><path class="rank-medal-leaf" d="M53 35q7-4 4-10-7 2-4 10"/><path class="rank-medal-leaf" d="M55 29q6-5 2-11-6 3-2 11"/><path class="rank-medal-leaf" d="M53 23q5-6-1-11-5 4 1 11"/><circle class="rank-medal-disc" cx="34" cy="29" r="20"/><circle class="rank-medal-inner" cx="34" cy="29" r="15.5"/><text class="rank-medal-number" x="34" y="30">'+(index+1)+'</text></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2730,15 +2730,22 @@ document.addEventListener('DOMContentLoaded', function(){
         if(side===-1){ctx.moveTo(cx-3,cy+20);ctx.quadraticCurveTo(cx-25,cy+15,cx-23,cy-1);}
         else{ctx.moveTo(cx+3,cy+20);ctx.quadraticCurveTo(cx+25,cy+15,cx+23,cy-1);}
         ctx.stroke();
-        for(let leaf=0;leaf<3;leaf++){
-          const t=leaf/2;
+        for(let leaf=0;leaf<5;leaf++){
+          const t=leaf/4;
           const px=side===-1?cx-3-20*t:cx+3+20*t;
           const py=cy+18-18*t;
-          ctx.save();ctx.translate(px,py);ctx.rotate(side*(.55+leaf*.22));
-          ctx.beginPath();ctx.ellipse(0,0,5,2.3,0,0,Math.PI*2);ctx.fill();ctx.restore();
+          ctx.save();ctx.translate(px,py);ctx.rotate(side*(.48+leaf*.13));
+          ctx.beginPath();ctx.ellipse(0,0,4.8,2.1,0,0,Math.PI*2);ctx.fill();ctx.restore();
         }
       }
       ctx.restore();
+      if(topThree){
+        const glow=['rgba(245,189,50,.19)','rgba(203,214,230,.22)','rgba(220,135,80,.19)'][index];
+        ctx.save();ctx.shadowColor=glow;ctx.shadowBlur=18;ctx.fillStyle=glow;
+        ctx.beginPath();ctx.roundRect(42,y+3,936,88,16);ctx.fill();ctx.restore();
+        ctx.save();ctx.fillStyle=['rgba(245,189,50,.055)','rgba(203,214,230,.065)','rgba(220,135,80,.055)'][index];
+        ctx.beginPath();ctx.roundRect(42,y+3,936,88,16);ctx.fill();ctx.restore();
+      }
       ctx.save();ctx.shadowColor=topThree?['rgba(245,189,50,.78)','rgba(203,214,230,.82)','rgba(220,135,80,.76)'][index]:'rgba(25,12,45,.24)';ctx.shadowBlur=topThree?17:9;ctx.shadowOffsetY=2;
       ctx.beginPath();ctx.arc(cx,cy-1,21,0,Math.PI*2);ctx.fillStyle=grad(cx-20,cy-22,cx+20,cy+20,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.8;ctx.stroke();ctx.restore();
