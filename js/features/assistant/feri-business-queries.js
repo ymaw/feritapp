@@ -116,7 +116,10 @@ export function answerBusinessQuestion(question, snapshot) {
 
 export function canHandleCatalogQuestion(question) {
   const q = norm(question);
-  return /(stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q);
+  const salesIntent = /(vendi|vendio|vendiste|venta|ventas|compro|compras|compre|factur|cobro|debe)/.test(q);
+  if (salesIntent) return false;
+  return /(stock|inventario|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q)
+    || /prendas?/.test(q);
 }
 
 export function answerCatalogQuestion(question, items) {
