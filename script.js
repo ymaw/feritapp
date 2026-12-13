@@ -2603,12 +2603,13 @@ document.addEventListener('DOMContentLoaded', function(){
       wrap.innerHTML='<div class="empty-inline">No hay ventas registradas para este período.</div>';
       return;
     }
-    const visible=ranked.slice(0,rankingVisibleCount),medals=['🥇','🥈','🥉'];
+    const visible=ranked.slice(0,rankingVisibleCount);
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
-      const medal=medals[index] || ('#'+(index+1));
-      html+='<div class="rank-item'+(showRankingMoney?' has-money':'')+'">'+
-        '<div class="rank-medal">'+medal+'</div><div class="rank-info">'+
+      const podium=index<3?' rank-top-'+(index+1):'';
+      const medal=index<3?String(index+1):('#'+(index+1));
+      html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
+        '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
         '<div class="rank-sub">'+client.count+(client.count===1?' artículo comprado':' artículos comprados')+'</div></div>'+
         '<div class="rank-metrics"><div class="rank-count" aria-label="'+client.count+' artículos">'+client.count+'</div>'+
@@ -2718,28 +2719,32 @@ document.addEventListener('DOMContentLoaded', function(){
 
     shareRows.forEach(function(client,index){
       const y=420+index*102,topThree=index<3;
-      ctx.fillStyle=topThree?palette.rowTop:palette.row;roundedRect(82,y,W-164,88,22);ctx.fill();
-      ctx.strokeStyle=palette.border;ctx.lineWidth=1;roundedRect(82,y,W-164,88,22);ctx.stroke();
-      const medalColor=topThree?['#f3c969','#c8d4e5','#d99a73'][index]:(dark?'#51466d':'#e9e4f6');
-      const medalTextColor=topThree?'#34264e':(dark?'#f7f4ff':'#51466d');
+      const podiumFill=index===0?gradient(82,y,W-82,y+88,[[0,dark?'#594321':'#fff2c4'],[.5,dark?'#44331f':'#ffe7a0'],[1,dark?'#30253e':'#fff8e4']]):
+        index===1?gradient(82,y,W-82,y+88,[[0,dark?'#42445d':'#f5f8ff'],[.5,dark?'#34364c':'#e6edf8'],[1,dark?'#2c263f':'#ffffff']]):
+        index===2?gradient(82,y,W-82,y+88,[[0,dark?'#56352e':'#ffead9'],[.5,dark?'#442d2c':'#ffd8bd'],[1,dark?'#30253e':'#fff4eb']]):palette.row;
+      ctx.fillStyle=topThree?podiumFill:palette.row;roundedRect(82,y,W-164,88,22);ctx.fill();
+      ctx.save();if(topThree){ctx.shadowColor=['rgba(255,194,45,.32)','rgba(195,214,245,.28)','rgba(235,133,72,.28)'][index];ctx.shadowBlur=18;}
+      ctx.strokeStyle=topThree?['#f5c94e','#b9c9e2','#e79a67'][index]:palette.border;ctx.lineWidth=topThree?3:1;roundedRect(82,y,W-164,88,22);ctx.stroke();ctx.restore();
+      const metal=index===0?['#fff2a8','#ffc629','#d98700']:index===1?['#ffffff','#cbd9ed','#7489ad']:index===2?['#ffd2a1','#e87835','#9c3e19']:[dark?'#b5a6d5':'#e9e4f6',dark?'#675a83':'#c9bfdc',dark?'#403650':'#a79abf'];
+      const medalTextColor=index<3?'#39244e':(dark?'#fff':'#51466d');
       ctx.save();
-      // Medalla de lectura inmediata: cinta, aro doble y número con contraste alto.
-      ctx.shadowColor=dark?'rgba(0,0,0,.38)':'rgba(39,28,70,.18)';
-      ctx.shadowBlur=9;ctx.shadowOffsetY=3;
-      ctx.fillStyle=topThree?medalColor:(dark?'#625779':'#d9d2e8');
-      ctx.beginPath();
-      ctx.moveTo(111,y+47);ctx.lineTo(121,y+72);ctx.lineTo(132,y+63);
-      ctx.lineTo(143,y+72);ctx.lineTo(153,y+47);ctx.closePath();ctx.fill();
+      // Podio luminoso: cintas más largas, metal degradado, doble aro y reflejo superior.
+      const ribbon=gradient(105,y+42,160,y+88,[[0,metal[0]],[.52,metal[1]],[1,metal[2]]]);
+      ctx.shadowColor=index<3?'rgba(20,10,45,.34)':'rgba(39,28,70,.18)';
+      ctx.shadowBlur=index<3?16:8;ctx.shadowOffsetY=4;
+      ctx.fillStyle=ribbon;
+      ctx.beginPath();ctx.moveTo(108,y+39);ctx.lineTo(122,y+86);ctx.lineTo(134,y+73);ctx.lineTo(146,y+86);ctx.lineTo(160,y+39);ctx.closePath();ctx.fill();
       ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-      ctx.beginPath();ctx.arc(132,y+35,29,0,Math.PI*2);
-      ctx.fillStyle=topThree?medalColor:(dark?'#51466d':'#e9e4f6');ctx.fill();
-      ctx.lineWidth=4;ctx.strokeStyle=topThree?'#9b7130':(dark?'#8879a8':'#b9aecf');ctx.stroke();
-      ctx.beginPath();ctx.arc(132,y+35,22,0,Math.PI*2);
-      ctx.lineWidth=2;ctx.strokeStyle=topThree?'rgba(255,255,255,.72)':(dark?'#b8a9d6':'#ffffff');ctx.stroke();
-      ctx.fillStyle=medalTextColor;ctx.font='900 25px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(String(index+1),132,y+35);
+      const medalGradient=gradient(104,y+4,160,y+64,[[0,metal[0]],[.34,metal[1]],[.72,metal[2]],[1,metal[1]]]);
+      ctx.beginPath();ctx.arc(134,y+34,31,0,Math.PI*2);ctx.fillStyle=medalGradient;ctx.fill();
+      ctx.lineWidth=5;ctx.strokeStyle=index<3?'rgba(255,255,255,.95)':(dark?'#a99ac5':'#fff');ctx.stroke();
+      ctx.beginPath();ctx.arc(134,y+34,24,0,Math.PI*2);ctx.lineWidth=2.5;
+      ctx.strokeStyle=index<3?'rgba(255,255,255,.78)':(dark?'#d0c4e7':'#fff');ctx.stroke();
+      ctx.beginPath();ctx.arc(134,y+34,27,Math.PI*1.08,Math.PI*1.82);ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=5;ctx.stroke();
+      ctx.fillStyle=medalTextColor;ctx.font='900 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.shadowColor='rgba(255,255,255,.55)';ctx.shadowBlur=5;ctx.fillText(String(index+1),134,y+34);
       ctx.restore();
-      const centerX=W/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#b8860b','#7d8798','#a85d32'][index]:palette.text;ctx.font='800 27px Arial';
+      const centerX=W/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#a66a00','#65758f','#a64f20'][index]:palette.text;ctx.font='800 27px Arial';
       let name=String(client.name||'Sin nombre');
       while(ctx.measureText(name).width>620 && name.length>4) name=name.slice(0,-2)+'…';
       if(includeTotals||includeArticleCount){
