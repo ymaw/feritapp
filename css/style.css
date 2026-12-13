@@ -1587,28 +1587,12 @@ header.has-back-button .session-email{
 #viewSales .weekly-summary-content .sales-client-group{width:100%;max-width:none;box-sizing:border-box;}
 #viewSales .ticket-wrap{width:100%;max-width:none;box-sizing:border-box;padding-left:16px;padding-right:16px;}
 #viewSales .weekly-summary-trigger{padding:18px 20px;}
-.ranking-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
-.ranking-actions .section-title{margin:0;}
-.ranking-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:0;border-radius:13px;background:linear-gradient(115deg,var(--primary),#7c5cff);color:#fff;font-weight:800;font-size: calc((12px) * var(--font-scale, 1));white-space:nowrap;box-shadow:0 6px 16px rgba(var(--primary-rgb),.22);cursor:pointer;}
-.ranking-share-btn span{font-size: calc((18px) * var(--font-scale, 1));line-height:1;}
-#viewRanking .rank-item{grid-template-columns:42px minmax(0,1fr) auto!important;gap:12px;padding:13px 15px;border:1px solid var(--border);border-radius:16px;background:var(--surface);}
-#viewRanking .rank-info{text-align:left;}
-#viewRanking .rank-name{text-align:left;font-size: calc((14px) * var(--font-scale, 1));}
-#viewRanking .rank-sub{font-size: calc((11px) * var(--font-scale, 1));color:var(--text-muted);}
-#viewRanking .rank-count{width:auto;min-width:94px;height:36px;padding:0 12px;border-radius:12px;white-space:nowrap;font: 800 calc((12px) * var(--font-scale, 1)) var(--display);}
-#viewRanking .rank-item.has-money{grid-template-columns:42px minmax(0,1fr) auto auto!important;}
 .receipt-preview-brand{padding-right:104px;min-height:100px;}
 .receipt-preview-ferit-logo{top:-8px;right:0;width:98px;height:98px;object-fit:contain;filter:none;}
 @media(max-width:520px){
   #viewSales .weekly-summary-card{margin-bottom:14px!important;}
   #viewSales .ticket-wrap{padding-left:12px;padding-right:12px;}
   #viewSales .weekly-summary-content{padding:10px 8px 12px;}
-  .ranking-actions{align-items:flex-start;flex-direction:column;}
-  .ranking-share-btn{width:100%;}
-  #viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) auto!important;gap:8px;padding:10px 9px;}
-  #viewRanking .rank-count{min-width:78px;height:32px;padding:0 8px;font-size: calc((11px) * var(--font-scale, 1));}
-  #viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) auto!important;}
-  #viewRanking .rank-total{grid-column:2 / -1;justify-self:end;}
   .receipt-preview-brand{padding-right:82px;min-height:84px;}
   .receipt-preview-ferit-logo{width:78px;height:78px;top:-4px;}
 }
@@ -1621,15 +1605,6 @@ header.has-back-button .session-email{
 #viewSales .weekly-summary-content .sales-client-group-trigger{flex-wrap:wrap;}
 @media(min-width:900px){#viewSales .view-hero.sales-hero .sales-summary-hero{margin-left:24px;margin-right:24px;}#viewSales .weekly-summary-card{margin-left:24px!important;margin-right:24px!important;}}
 
-/* V12.18: alineación centrada del ranking */
-#viewRanking .rank-item{align-items:center!important;}
-#viewRanking .rank-medal,#viewRanking .rank-info,#viewRanking .rank-count,#viewRanking .rank-total{align-self:center;display:flex;align-items:center;justify-content:center;text-align:center;}
-#viewRanking .rank-info{flex-direction:column;min-height:42px;}
-#viewRanking .rank-name{width:100%;text-align:center!important;justify-content:center;}
-#viewRanking .rank-sub{text-align:center;width:100%;}
-#viewRanking .rank-count{min-width:90px;min-height:36px;box-sizing:border-box;}
-#viewRanking .rank-total{text-align:center;}
-@media(max-width:520px){#viewRanking .rank-count{min-width:76px;}}
 
 header.has-back-button .header-back-btn{right:16px!important;left:auto!important;}
 header.has-back-button .brand-lockup,header.has-back-button .eyebrow,header.has-back-button h1,header.has-back-button .session-email{margin-left:0!important;margin-right:112px!important;}
@@ -4396,25 +4371,6 @@ textarea,
 }
 
 
-/* Ranking: acciones visibles y columnas estables para cantidad e importe. */
-.ranking-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px;}
-.ranking-money-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font-weight:750;text-decoration:none;transition:background .18s,border-color .18s,box-shadow .18s;}
-.ranking-money-toggle.is-active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 3px rgba(var(--primary-rgb),.16);}
-.ranking-merge-btn{min-height:40px;padding:8px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:700 calc(12px * var(--font-scale,1)) var(--body);cursor:pointer;}
-#viewRanking .rank-item{display:grid;grid-template-columns:34px minmax(0,1fr) 48px;align-items:center;gap:10px;}
-#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 48px minmax(96px,120px);}
-#viewRanking .rank-medal{width:34px;}
-#viewRanking .rank-info{min-width:0;text-align:left;}
-#viewRanking .rank-name,#viewRanking .rank-sub{text-align:left;}
-#viewRanking .rank-count{width:42px;justify-self:center;font-variant-numeric:tabular-nums;}
-#viewRanking .rank-total{width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
-@media(max-width:420px){
- #viewRanking .rank-item{grid-template-columns:30px minmax(0,1fr) 38px;gap:7px;padding:9px 8px;}
- #viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 38px minmax(82px,96px);}
- #viewRanking .rank-medal{width:30px;}
- #viewRanking .rank-count{width:34px;}
- #viewRanking .rank-total{font-size:calc(11px * var(--font-scale,1));}
-}
 
 
 /* Header simplificado: marca centrada y controles laterales, sin avatar ni subtítulos. */
@@ -4434,22 +4390,11 @@ textarea,
 
 
 /* Ajustes del ranking y gestión del historial desde Ventas. */
-.ranking-toolbar{margin:2px 0 14px;}
-#toggleRankingMoney.ranking-money-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;color:var(--text)!important;box-shadow:none!important;opacity:1!important;font-weight:800!important;}
-#toggleRankingMoney.ranking-money-toggle.is-active{background:linear-gradient(135deg,#7457f5,#9a72ff)!important;border:1px solid #b59bff!important;color:#fff!important;box-shadow:0 0 0 3px rgba(145,111,255,.24),0 5px 18px rgba(111,76,220,.28)!important;}
-#viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) 88px!important;align-items:center;}
-#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 88px!important;}
-#viewRanking .rank-metrics{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;}
-#viewRanking .rank-count{width:auto!important;min-width:54px;text-align:right!important;padding:5px 9px;border-radius:10px;background:var(--surface-2);font-variant-numeric:tabular-nums;}
-#viewRanking .rank-total{width:auto!important;text-align:right!important;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .sales-merge-client-btn{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font:700 12px var(--body);cursor:pointer;}
 .sales-merge-client-btn:disabled{opacity:.55;cursor:wait;}
 @media(max-width:520px){
  .management-search-row{flex-wrap:wrap;}
  .sales-merge-client-btn{width:100%;}
- #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 80px!important;gap:7px;}
- #viewRanking .rank-count{min-width:48px;padding:4px 7px;}
- #viewRanking .rank-total{font-size:11px;}
 }
 
 
@@ -4504,70 +4449,6 @@ textarea,
   .sales-merge-client-btn{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;margin-top:2px!important;}
 }
 
-/* Ranking: layout único y estilos aislados para las ocho medallas. */
-#viewRanking .rank-list{display:flex;flex-direction:column;gap:10px;}
-#viewRanking .rank-item{
-  display:grid!important;
-  grid-template-columns:84px minmax(0,1fr) minmax(76px,100px)!important;
-  align-items:center!important;
-  min-height:104px!important;
-  gap:12px!important;
-  padding:9px 14px!important;
-  overflow:visible!important;
-  box-sizing:border-box!important;
-}
-#viewRanking .rank-item.has-money{grid-template-columns:84px minmax(0,1fr) minmax(88px,112px)!important;}
-#viewRanking .rank-medal{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  position:relative!important;flex:0 0 84px!important;width:84px!important;height:84px!important;
-  margin:0!important;padding:0!important;overflow:visible!important;
-  border:0!important;border-radius:0!important;background:transparent!important;
-  box-shadow:none!important;color:inherit!important;text-shadow:none!important;
-}
-#viewRanking .rank-medal::before,#viewRanking .rank-medal::after{content:none!important;display:none!important;}
-#viewRanking .rank-medal-svg{display:block!important;width:84px!important;height:84px!important;max-width:none!important;overflow:visible!important;flex:none!important;}
-#viewRanking .rank-medal-ribbon{stroke:rgba(0,0,0,.18);stroke-width:.55;stroke-linejoin:round;}
-#viewRanking .rank-medal-disc{fill:var(--medal-face);stroke:var(--medal-edge);stroke-width:3;}
-#viewRanking .rank-medal-inner{fill:none;stroke:rgba(255,255,255,.72);stroke-width:1.2;}
-#viewRanking .rank-medal-laurels{fill:var(--medal-leaf);stroke:var(--medal-laurel);stroke-width:.65;stroke-linecap:round;stroke-linejoin:round;}
-#viewRanking .rank-medal-podium .rank-medal-number{fill:#17110a!important;font:900 17px var(--body);text-anchor:middle;dominant-baseline:central;}
-#viewRanking .rank-medal-rosette-svg .rank-medal-rosette{fill:#8b5cf6;stroke:#c4b5fd;stroke-width:2.8;stroke-linejoin:round;}
-#viewRanking .rank-medal-rosette-svg .rank-medal-rosette-inner{fill:none;stroke:rgba(255,255,255,.58);stroke-width:1.3;}
-#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font:900 18px var(--body);text-anchor:middle;dominant-baseline:central;}
-#viewRanking .rank-medal{--medal-ribbon-shadow:#5531a8;--medal-ribbon-highlight:#c4b5fd;--medal-ribbon-mid:#8b5cf6;--medal-laurel:#7652d8;--medal-leaf:#b19aff;--medal-face:#8b5cf6;--medal-edge:#c4b5fd;}
-#viewRanking .rank-info{
-  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-  align-self:stretch!important;justify-self:stretch!important;min-width:0!important;min-height:0!important;
-  height:100%!important;gap:4px!important;text-align:center!important;
-}
-#viewRanking .rank-name,#viewRanking .rank-name.client-name-link{
-  display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;
-  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
-  text-align:center!important;font-size:calc(14px * var(--font-scale,1));font-weight:800!important;line-height:1.25!important;
-}
-#viewRanking .rank-sub{display:block!important;width:100%!important;margin:0!important;padding:0!important;text-align:center!important;line-height:1.35!important;white-space:normal!important;}
-#viewRanking .rank-metrics{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;}
-#viewRanking .rank-count{width:auto!important;min-width:54px;text-align:right!important;padding:5px 9px;border-radius:10px;background:var(--surface-2);font-variant-numeric:tabular-nums;}
-#viewRanking .rank-total{width:auto!important;text-align:right!important;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;}
-#viewRanking .rank-top-1,#viewRanking .rank-top-2,#viewRanking .rank-top-3{position:relative;isolation:isolate;border-radius:15px;overflow:visible;background:var(--surface)!important;}
-#viewRanking .rank-top-1{border-color:#c69a36!important;box-shadow:0 0 0 1px rgba(198,154,54,.48),0 0 8px 1px rgba(198,154,54,.42)!important;}
-#viewRanking .rank-top-2{border-color:#91a2bd!important;box-shadow:0 0 0 1px rgba(145,162,189,.52),0 0 8px 1px rgba(145,162,189,.42)!important;}
-#viewRanking .rank-top-3{border-color:#bd7956!important;box-shadow:0 0 0 1px rgba(189,121,86,.48),0 0 8px 1px rgba(189,121,86,.4)!important;}
-#viewRanking .rank-top-1 .rank-name{color:#8b650f!important;}
-#viewRanking .rank-top-2 .rank-name{color:#596b83!important;}
-#viewRanking .rank-top-3 .rank-name{color:#895034!important;}
-#viewRanking .rank-top-1 .rank-medal{--medal-ribbon-shadow:#d77900;--medal-ribbon-highlight:#fff1a3;--medal-ribbon-mid:#ffc52e;--medal-laurel:#b77a12;--medal-leaf:#f0c35b;--medal-face:#f5bd32;--medal-edge:#ffe8a0;}
-#viewRanking .rank-top-2 .rank-medal{--medal-ribbon-shadow:#8299bc;--medal-ribbon-highlight:#fff;--medal-ribbon-mid:#d8e5f8;--medal-laurel:#8b9bb5;--medal-leaf:#d9e1ed;--medal-face:#cbd6e6;--medal-edge:#f5f8ff;}
-#viewRanking .rank-top-3 .rank-medal{--medal-ribbon-shadow:#a94c22;--medal-ribbon-highlight:#ffdfc1;--medal-ribbon-mid:#f09a5b;--medal-laurel:#b56b42;--medal-leaf:#e8a47a;--medal-face:#dc8750;--medal-edge:#ffd0ad;}
-@media(max-width:520px){
-  #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:72px minmax(0,1fr) minmax(62px,78px)!important;min-height:92px!important;gap:7px!important;padding:7px 8px!important;}
-  #viewRanking .rank-medal{flex-basis:72px!important;width:72px!important;height:72px!important;}
-  #viewRanking .rank-medal-svg{width:72px!important;height:72px!important;}
-  #viewRanking .rank-name{font-size:calc(13px * var(--font-scale,1));}
-  #viewRanking .rank-sub{font-size:calc(10px * var(--font-scale,1));}
-  #viewRanking .rank-count{min-width:44px;padding:4px 6px;font-size:11px;}
-  #viewRanking .rank-total{font-size:10px;}
-}
 
 /* ==========================================================
    RANKING V2 — reconstrucción visual canónica
