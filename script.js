@@ -2611,8 +2611,8 @@ document.addEventListener('DOMContentLoaded', function(){
         '<div class="rank-medal">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
         '<div class="rank-sub">'+client.count+(client.count===1?' artículo comprado':' artículos comprados')+'</div></div>'+
-        '<div class="rank-count" aria-label="'+client.count+' artículos">'+client.count+'</div>'+
-        (showRankingMoney?'<div class="rank-total">'+money(client.total)+'</div>':'')+'</div>';
+        '<div class="rank-metrics"><div class="rank-count" aria-label="'+client.count+' artículos">'+client.count+'</div>'+
+        (showRankingMoney?'<div class="rank-total">'+money(client.total)+'</div>':'')+'</div></div>';
     });
     html+='</div>';
     if(ranked.length>visible.length){
@@ -2653,8 +2653,8 @@ document.addEventListener('DOMContentLoaded', function(){
       renderTopClients();
     });
   }
-  const mergeRankingClientsBtn = document.getElementById('mergeRankingClientsBtn');
-  if(mergeRankingClientsBtn) mergeRankingClientsBtn.addEventListener('click', mergeClientsFromRanking);
+  const mergeSalesClientsBtn = document.getElementById('mergeSalesClientsBtn');
+  if(mergeSalesClientsBtn) mergeSalesClientsBtn.addEventListener('click', mergeClientsFromSales);
   const rankingSortControl=document.getElementById('rankingSortBy');
   const rankingPeriodControl=document.getElementById('rankingPeriod');
   if(rankingSortControl) rankingSortControl.addEventListener('change',function(){
@@ -3856,24 +3856,69 @@ document.addEventListener('DOMContentLoaded', function(){
     }
   }
 
-  async function mergeClientsFromRanking(){
-    const oldName = await window.FeritDialogs.prompt('¿Qué nombre querés unificar? (también se buscan ventas históricas)', '');
+  async function mergeClientsFromSales(){
+    const oldName = await window.FeritDialogs.prompt('¿Qué nombre querés buscar en todo el historial?', '');
     if(oldName === null || !oldName.trim()) return;
-    const newName = await window.FeritDialogs.prompt('¿Con qué nombre definitivo?', '');
+    const newName = await window.FeritDialogs.prompt('¿Con qué nombre definitivo querés unificarlo?', '');
     if(newName === null || !newName.trim()) return;
     const source = oldName.trim(), target = newName.trim();
-    const matches = sales.filter(function(item){
-      return String(item.cliente || '').toLocaleLowerCase('es') === source.toLocaleLowerCase('es');
-    });
-    if(!matches.length){
-      showToast('No encontramos ventas históricas con el nombre "' + source + '". Revisá cómo está escrito.');
+    if(source.toLocaleLowerCase('es') === target.toLocaleLowerCase('es')){
+      showToast('Elegí dos nombres diferentes para unificarlos.');
       return;
     }
-    const confirmed = await window.FeritDialogs.confirm(
-      '¿Unificar "' + source + '" con "' + target + '"? Se reasignarán ' + matches.length +
-      ' artículo(s) de todo el historial, incluso los ya entregados. No se borrará ninguna venta.'
+    const confirm = await window.FeritDialogs.confirm(
+      'Se buscarán todas las ventas de "' + source + '" en el historial, incluidas las entregadas, y se reasignarán a "' + target + '". No se borrará ninguna venta. ¿Continuar?'
     );
-    if(confirmed) await renameClientEntry(source, target);
+    if(!confirm) return;
+    const button = document.getElementById('mergeSalesClientsBtn');
+    if(button) button.disabled = true;
+    try{
+      // Buscar directamente en Supabase: el nombre puede no estar en la lista cargada en pantalla.
+      const lookup = await sb.from('sales').select('id').ilike('cliente', source);
+      if(lookup.error) throw lookup.error;
+      const matchedIds = (lookup.data || []).map(function(row){ return row.id; });
+      if(!matchedIds.length){
+        showToast('No encontramos ventas históricas con el nombre "' + source + '". Revisá cómo está escrito.');
+        return;
+      }
+      const update = await sb.from('sales').update({cliente:target}).ilike('cliente',source).select('id');
+      if(update.error) throw update.error;
+      if(!Array.isArray(update.data) || update.data.length !== matchedIds.length){
+        throw new Error('La cantidad de ventas actualizadas no coincide con la búsqueda histórica.');
+      }
+      const normalizedSource = source.toLocaleLowerCase('es');
+      sales.forEach(function(item){
+        if(String(item.cliente || '').toLocaleLowerCase('es') === normalizedSource) item.cliente = target;
+      });
+      const hasTarget = clients.some(function(name){return name.toLocaleLowerCase('es')===target.toLocaleLowerCase('es');});
+      const hasSource = clients.some(function(name){return name.toLocaleLowerCase('es')===normalizedSource;});
+      if(hasSource && hasTarget){
+        const removed = await sb.from('clients').delete().ilike('name',source);
+        if(removed.error) throw removed.error;
+        clients = clients.filter(function(name){return name.toLocaleLowerCase('es')!==normalizedSource;});
+      }else if(hasSource){
+        const renamed = await sb.from('clients').update({name:target}).ilike('name',source);
+        if(renamed.error) throw renamed.error;
+        clients = clients.map(function(name){return name.toLocaleLowerCase('es')===normalizedSource?target:name;});
+      }else if(!hasTarget){
+        // Ventas son la fuente del ranking; no creamos un registro de cliente artificial.
+      }
+      refreshClientsDatalist();
+      render();
+      renderTopClients();
+      showToast('Historial unificado: ' + update.data.length + ' venta(s) reasignada(s) a "' + target + '".');
+    }catch(error){
+      console.error('Error al unificar el historial de clientes:',error);
+      try{
+        const refreshed = await sb.from('sales').select('*').order('fecha',{ascending:false});
+        if(!refreshed.error) sales = (refreshed.data || []).map(mapRowToSale);
+      }catch(refreshError){}
+      render();
+      renderTopClients();
+      showToast('No se pudo completar la unificación. No se eliminaron ventas; verificá el historial e intentá nuevamente.');
+    }finally{
+      if(button) button.disabled = false;
+    }
   }
 
   async function deleteClientEntry(name){
