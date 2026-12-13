@@ -3815,8 +3815,15 @@ document.addEventListener('DOMContentLoaded', function(){
     try{
       // Primero se reasignan TODAS las ventas históricas, incluidas las entregadas.
       // No dependemos de clients[]: el cliente puede no aparecer en la lista de esta semana.
-      const salesResult = await sb.from('sales').update({ cliente: newName }).eq('cliente', oldName);
+      const expectedSalesCount = sales.filter(function(s){
+        return String(s.cliente || '').toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es');
+      }).length;
+      if(!expectedSalesCount) throw new Error('No se encontraron ventas históricas para el cliente de origen.');
+      const salesResult = await sb.from('sales').update({ cliente: newName }).eq('cliente', oldName).select('id');
       if(salesResult && salesResult.error) throw salesResult.error;
+      if(!salesResult || !Array.isArray(salesResult.data) || salesResult.data.length !== expectedSalesCount){
+        throw new Error('La cantidad de ventas reasignadas no coincide con el historial cargado.');
+      }
       sales.forEach(function(s){
         if(String(s.cliente || '').toLocaleLowerCase('es') === oldName.toLocaleLowerCase('es')) s.cliente = newName;
       });
