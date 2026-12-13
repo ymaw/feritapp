@@ -2,6 +2,68 @@ const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: '
 const dateLabel = value => value ? new Date(value).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' }) : 'sin fecha';
 const norm = value => String(value || '').toLocaleLowerCase('es-AR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
+
+function resolveSalesPeriod(question, referenceDate = new Date()) {
+  const q = norm(question);
+  const now = new Date(referenceDate);
+  const monday = date => {
+    const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    result.setDate(result.getDate() - ((result.getDay() + 6) % 7));
+    result.setHours(0, 0, 0, 0);
+    return result;
+  };
+  const range = (start, end, label) => ({ start, end, label });
+  const monthNames = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const explicitDays = q.match(/semana(?: del)?\s+(\d{1,2})\s+(?:al|a)\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  if (explicitDays) {
+    const monthName = explicitDays[3] === 'setiembre' ? 'septiembre' : explicitDays[3];
+    const month = monthNames.indexOf(monthName);
+    const year = Number(explicitDays[4]) || now.getFullYear();
+    const start = new Date(year, month, Number(explicitDays[1]));
+    const end = new Date(year, month, Number(explicitDays[2]) + 1);
+    if (end <= start) end.setMonth(end.getMonth() + 1);
+    return range(start, end, 'la semana del ' + Number(explicitDays[1]) + ' al ' + Number(explicitDays[2]) + ' de ' + monthName);
+  }
+  const weekNumber = q.match(/semana\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  if (weekNumber) {
+    const monthName = weekNumber[2] === 'setiembre' ? 'septiembre' : weekNumber[2];
+    const month = monthNames.indexOf(monthName);
+    const year = Number(weekNumber[3]) || now.getFullYear();
+    const start = monday(new Date(year, month, 1));
+    start.setDate(start.getDate() + (Number(weekNumber[1]) - 1) * 7);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    return range(start, end, 'la semana ' + weekNumber[1] + ' de ' + monthName);
+  }
+  const monthMatch = q.match(/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?\b/);
+  if (monthMatch && /venta|vendi|factur|cuant|cuanto|total|mes|mensual/.test(q)) {
+    const monthName = monthMatch[1] === 'setiembre' ? 'septiembre' : monthMatch[1];
+    const month = monthNames.indexOf(monthName);
+    let year = Number(monthMatch[2]) || now.getFullYear();
+    if (!monthMatch[2] && month > now.getMonth()) year--;
+    return range(new Date(year, month, 1), new Date(year, month + 1, 1), monthName + ' de ' + year);
+  }
+  if (/mes pasado|mes anterior|ultimo mes|el mes previo/.test(q)) {
+    return range(new Date(now.getFullYear(), now.getMonth() - 1, 1), new Date(now.getFullYear(), now.getMonth(), 1), 'el mes pasado');
+  }
+  if (/este mes|mes actual|mensual/.test(q)) {
+    return range(new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 1), 'este mes');
+  }
+  if (/semana pasada|semana anterior|ultima semana|la semana previa/.test(q)) {
+    const end = monday(now);
+    const start = new Date(end);
+    start.setDate(start.getDate() - 7);
+    return range(start, end, 'la semana pasada');
+  }
+  if (/esta semana|semana actual|semanal/.test(q)) {
+    const start = monday(now);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    return range(start, end, 'esta semana');
+  }
+  return null;
+}
+
 export function canHandleBusinessQuestion(question) {
   const q = norm(question);
   return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|que clientes|lista de clientes|historial de|compras? de|ultima compra|compro|le vendi|ventas? (esta semana|este mes|recientes|ultimas)|stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q);
