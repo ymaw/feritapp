@@ -129,16 +129,16 @@ export function answerCatalogQuestion(question, items) {
   const published = active.filter(item => item.publication_status === 'published');
   const unpublished = active.filter(item => item.publication_status === 'unpublished');
   const money = value => currency.format(Number(value) || 0);
-  const clientMatch = String(question || '').match(/(?:de|para|cliente)\\s+["“]?([^?.,]+)["”]?\\s*$/i);
+  const clientMatch = String(question || '').match(/(?:de|para|cliente)\s+["“]?([^?.,]+)["”]?\s*$/i);
   if (clientMatch && /cliente|prenda|prendas|stock|inventario|tiene|tienen/.test(q)) {
     const wanted = norm(clientMatch[1]);
     const rows = items.filter(item => norm(item.sale && item.sale.cliente) === wanted);
     if (!rows.length) return 'No encontré prendas asignadas a "' + clientMatch[1].trim() + '".';
-    return 'Prendas de ' + clientMatch[1].trim() + ':\\n' + rows.slice(0, 10).map(item =>
+    return 'Prendas de ' + clientMatch[1].trim() + ':\n' + rows.slice(0, 10).map(item =>
       '• ' + item.article + ' · ' + money(item.price) + ' · ' +
       (item.sale && item.sale.entregado ? 'Entregada' : 'Pendiente de entrega') +
       ' · ' + (item.sale && item.sale.pagado ? 'Abonada' : 'Pendiente de cobro')
-    ).join('\\n');
+    ).join('\n');
   }
   if (/archivad/.test(q)) {
     return archived.length
@@ -162,6 +162,6 @@ export function answerCatalogQuestion(question, items) {
     (item.publication_status === 'published' ? 'Publicada' : 'Sin publicar')
   );
   return active.length
-    ? 'Tu Stock tiene ' + active.length + ' prendas activas:\\n' + lines.join('\\n')
+    ? 'Tu Stock tiene ' + active.length + ' prendas activas:\n' + lines.join('\n')
     : 'Todavía no tenés prendas activas en Stock.';
 }
