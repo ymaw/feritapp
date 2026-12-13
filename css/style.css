@@ -4473,6 +4473,43 @@ textarea,
  #appRoot>header>.header-more-btn{right:12px!important;}
 }
 
+/* La marca se centra respecto del ancho total del header, incluso cuando Atrás está visible. */
+#appRoot>header>.header-home-link{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100% - 132px)!important;margin:0!important;}
+#appRoot>header>.header-home-link .brand-logo{flex:0 0 44px!important;}
+
+
+/* Corrección definitiva del eje vertical del header móvil.
+   Los selectores por ID heredados (#globalBackBtn/#headerMoreBtn) tenían más
+   especificidad que las reglas anteriores y mantenían top:29px sin centrado. */
+@media(max-width:899px){
+  #appRoot>header{position:relative!important;}
+  #appRoot>header>#globalBackBtn,
+  #appRoot>header>#headerMoreBtn{
+    top:50%!important;
+    bottom:auto!important;
+    transform:translateY(-50%)!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+  }
+  #appRoot>header>#globalBackBtn{left:16px!important;right:auto!important;}
+  #appRoot>header>#headerMoreBtn{left:auto!important;right:16px!important;}
+}
+@media(max-width:520px){
+  #appRoot>header>#globalBackBtn{left:12px!important;}
+  #appRoot>header>#headerMoreBtn{right:12px!important;}
+}
+
+
+/* V12.141: acción Unir clientes compacta y separada del buscador en mobile. */
+.management-search-row{row-gap:10px!important;}
+.sales-merge-client-btn{width:auto!important;flex:0 0 auto!important;align-self:flex-start!important;margin-top:2px!important;padding:8px 12px!important;min-height:36px!important;white-space:nowrap!important;}
+@media(max-width:520px){
+  .management-search-row{display:flex!important;align-items:center!important;column-gap:8px!important;row-gap:12px!important;}
+  .management-search-row>.search-wrap,
+  .management-search-row>.management-search-wrap{flex:1 1 100%!important;width:100%!important;}
+  .sales-merge-client-btn{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;margin-top:2px!important;}
+}
+
 /* Ranking: medalla circular limpia, laureles envolventes y dos listones. */
 #viewRanking .rank-item{grid-template-columns:76px minmax(0,1fr) 88px!important;align-items:center!important;min-height:100px!important;gap:9px!important;padding:8px 12px!important;overflow:visible!important;}
 #viewRanking .rank-item.has-money{grid-template-columns:76px minmax(0,1fr) 88px!important;}
