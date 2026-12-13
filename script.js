@@ -2672,107 +2672,81 @@ document.addEventListener('DOMContentLoaded', function(){
     const includeArticleCount=rankingSortBy==='articles';
     const dark=document.documentElement.getAttribute('data-theme')==='dark';
     const palette=dark?{
-      backgroundA:'#171326',backgroundB:'#211b35',panel:'#29223f',row:'#342c4b',rowTop:'#40345e',
-      text:'#f7f4ff',muted:'#c0b7d9',accent:'#b49aff',accentBlue:'#62c9e8',border:'#4a3e67'
+      bg1:'#171326',bg2:'#30204b',panel:'#211a32',panel2:'#302442',text:'#fffaff',
+      muted:'#c8bbdf',purple:'#a98aff',cyan:'#58d7ed',line:'rgba(255,255,255,.13)'
     }:{
-      backgroundA:'#f5f2ff',backgroundB:'#eaf7fc',panel:'#ffffff',row:'#faf9ff',rowTop:'#f1edff',
-      text:'#211b3d',muted:'#716b88',accent:'#7657ff',accentBlue:'#31b9e8',border:'#e8e2f5'
+      bg1:'#ede8ff',bg2:'#dff6ff',panel:'#ffffff',panel2:'#f7f4ff',text:'#24183d',
+      muted:'#756987',purple:'#7048f5',cyan:'#20b9df',line:'rgba(92,67,145,.15)'
     };
-    const shareRows=ranked.slice(0,8);
-    const W=1080,H=Math.max(1050,420+shareRows.length*102+300),canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+    const rows=ranked.slice(0,8),W=1080,rowH=112,top=455;
+    const H=Math.max(1120,top+rows.length*rowH+235);
+    const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
     const ctx=canvas.getContext('2d');
     if(!ctx){showToast('No se pudo preparar la imagen del ranking.');return;}
-    const roundedRect=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
-    const gradient=(x1,y1,x2,y2,stops)=>{
-      const value=ctx.createLinearGradient(x1,y1,x2,y2);
-      stops.forEach(([position,color])=>value.addColorStop(position,color));
-      return value;
-    };
-    ctx.fillStyle=gradient(0,0,W,H,[[0,palette.backgroundA],[1,palette.backgroundB]]);
-    ctx.fillRect(0,0,W,H);
-    ctx.save();ctx.globalAlpha=dark?.22:.48;ctx.fillStyle=palette.accent;
-    ctx.beginPath();ctx.arc(1010,80,230,0,Math.PI*2);ctx.fill();
-    ctx.globalAlpha=dark?.12:.32;ctx.fillStyle=palette.accentBlue;
-    ctx.beginPath();ctx.arc(40,1270,250,0,Math.PI*2);ctx.fill();ctx.restore();
-    ctx.save();ctx.shadowColor=dark?'rgba(0,0,0,.24)':'rgba(55,37,112,.10)';
-    ctx.shadowBlur=42;ctx.shadowOffsetY=16;ctx.fillStyle=palette.panel;
-    roundedRect(42,42,W-84,H-84,42);ctx.fill();ctx.restore();
-    ctx.strokeStyle=palette.border;ctx.lineWidth=2;roundedRect(42,42,W-84,H-84,42);ctx.stroke();
+    const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);};
+    const grad=(x,y,x2,y2,stops)=>{const g=ctx.createLinearGradient(x,y,x2,y2);stops.forEach(s=>g.addColorStop(s[0],s[1]));return g;};
+    const fit=(value,max,font)=>{ctx.font=font;let t=String(value||'Sin nombre');while(ctx.measureText(t).width>max&&t.length>4)t=t.slice(0,-2)+'…';return t;};
+    ctx.fillStyle=grad(0,0,W,H,[[0,palette.bg1],[.52,palette.bg2],[1,palette.bg1]]);ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalAlpha=dark?.24:.34;
+    ctx.fillStyle=palette.purple;ctx.beginPath();ctx.arc(1010,85,260,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=dark?.17:.26;ctx.fillStyle=palette.cyan;ctx.beginPath();ctx.arc(40,H-40,300,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.shadowColor='rgba(32,18,65,.22)';ctx.shadowBlur=55;ctx.shadowOffsetY=18;
+    ctx.fillStyle=palette.panel;rr(34,34,W-68,H-68,42);ctx.fill();ctx.restore();
+    ctx.strokeStyle=palette.line;ctx.lineWidth=2;rr(34,34,W-68,H-68,42);ctx.stroke();
 
-    const logo=await new Promise(resolve=>{
-      const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
-      img.src='assets/images/feritapp-icon.png';
-    });
-    if(logo){ctx.save();ctx.beginPath();ctx.arc(112,124,42,0,Math.PI*2);ctx.clip();ctx.drawImage(logo,70,82,84,84);ctx.restore();}
-    else{
-      ctx.fillStyle=gradient(70,82,154,166,[[0,palette.accent],[1,palette.accentBlue]]);
-      roundedRect(70,82,84,84,26);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 34px Arial';
-      ctx.textAlign='center';ctx.fillText('F',112,139);
-    }
-    ctx.textAlign='left';ctx.fillStyle=palette.text;ctx.font='800 38px Arial';ctx.fillText('FeritApp',178,120);
-    ctx.fillStyle=palette.muted;ctx.font='600 22px Arial';ctx.fillText('Vendé. Organizá. Crecé.',180,154);
-    ctx.fillStyle=palette.accent;ctx.font='700 17px Arial';ctx.fillText('CLIENTES QUE HACEN CRECER TU NEGOCIO',82,232);
-    ctx.fillStyle=palette.text;ctx.font='800 54px Arial';ctx.fillText('Ranking de clientes',82,300);
-    ctx.fillStyle=palette.muted;ctx.font='500 25px Arial';ctx.fillText(rankingPeriodDescription(),84,348);
-    ctx.fillStyle=gradient(82,382,W-82,382,[[0,palette.accent],[1,palette.accentBlue]]);
-    roundedRect(82,382,W-164,5,3);ctx.fill();
+    const logo=await new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src='assets/images/feritapp-icon.png';});
+    if(logo){ctx.save();ctx.beginPath();ctx.arc(112,116,42,0,Math.PI*2);ctx.clip();ctx.drawImage(logo,70,74,84,84);ctx.restore();}
+    else{ctx.fillStyle=grad(70,74,154,158,[[0,palette.purple],[1,palette.cyan]]);rr(70,74,84,84,26);ctx.fill();}
+    ctx.textAlign='left';ctx.fillStyle=palette.text;ctx.font='800 38px Arial';ctx.fillText('FeritApp',178,111);
+    ctx.fillStyle=palette.muted;ctx.font='600 21px Arial';ctx.fillText('Vendé. Organizá. Crecé.',180,145);
+    ctx.save();ctx.fillStyle=grad(82,190,470,190,[[0,palette.purple],[1,palette.cyan]]);rr(82,184,390,42,21);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font='800 17px Arial';ctx.textAlign='center';ctx.fillText('🏆  CLIENTES DESTACADOS',277,212);ctx.restore();
+    ctx.textAlign='left';ctx.fillStyle=palette.text;ctx.font='900 58px Arial';ctx.fillText('Ranking de clientes',82,302);
+    ctx.fillStyle=palette.muted;ctx.font='600 25px Arial';ctx.fillText(rankingPeriodDescription(),85,350);
+    ctx.fillStyle=grad(82,390,998,390,[[0,palette.purple],[1,palette.cyan]]);rr(82,390,916,6,3);ctx.fill();
 
-    shareRows.forEach(function(client,index){
-      const y=420+index*102,topThree=index<3;
-      const podiumFill=index===0?gradient(82,y,W-82,y+88,[[0,dark?'#594321':'#fff2c4'],[.5,dark?'#44331f':'#ffe7a0'],[1,dark?'#30253e':'#fff8e4']]):
-        index===1?gradient(82,y,W-82,y+88,[[0,dark?'#42445d':'#f5f8ff'],[.5,dark?'#34364c':'#e6edf8'],[1,dark?'#2c263f':'#ffffff']]):
-        index===2?gradient(82,y,W-82,y+88,[[0,dark?'#56352e':'#ffead9'],[.5,dark?'#442d2c':'#ffd8bd'],[1,dark?'#30253e':'#fff4eb']]):palette.row;
-      ctx.fillStyle=topThree?podiumFill:palette.row;roundedRect(82,y,W-164,88,22);ctx.fill();
-      ctx.save();if(topThree){ctx.shadowColor=['rgba(255,194,45,.32)','rgba(195,214,245,.28)','rgba(235,133,72,.28)'][index];ctx.shadowBlur=18;}
-      ctx.strokeStyle=topThree?['#f5c94e','#b9c9e2','#e79a67'][index]:palette.border;ctx.lineWidth=topThree?3:1;roundedRect(82,y,W-164,88,22);ctx.stroke();ctx.restore();
-      const metal=index===0?['#fff2a8','#ffc629','#d98700']:index===1?['#ffffff','#cbd9ed','#7489ad']:index===2?['#ffd2a1','#e87835','#9c3e19']:[dark?'#b5a6d5':'#e9e4f6',dark?'#675a83':'#c9bfdc',dark?'#403650':'#a79abf'];
-      const medalTextColor=index<3?'#39244e':(dark?'#fff':'#51466d');
+    rows.forEach((client,index)=>{
+      const y=top+index*rowH,topThree=index<3;
+      const metals=[
+        ['#fff1a3','#ffc52e','#d77900'],
+        ['#ffffff','#d8e5f8','#8299bc'],
+        ['#ffdfc1','#f09a5b','#a94c22']
+      ];
+      const colors=metals[index]||[dark?'#c4b5fd':'#8b5cf6',dark?'#22d3ee':'#06b6d4',dark?'#5531a8':'#4c2aa8'];
       ctx.save();
-      // Corona de laurel: ramas que nacen bajo la medalla y ascienden por ambos laterales.
-      const laurelGradient=gradient(98,y+18,170,y+82,[[0,metal[0]],[.48,metal[1]],[1,metal[2]]]);
-      function drawLaurelSide(side){
-        ctx.save();ctx.strokeStyle=laurelGradient;ctx.lineWidth=5;ctx.lineCap='round';
-        ctx.beginPath();
-        if(side<0){ctx.moveTo(128,y+72);ctx.bezierCurveTo(101,y+67,94,y+38,111,y+12);}
-        else{ctx.moveTo(140,y+72);ctx.bezierCurveTo(167,y+67,174,y+38,157,y+12);}
-        ctx.stroke();
-        const leaves=side<0?[[124,y+64,-.7],[113,y+53,-.9],[106,y+40,-.9],[108,y+27,-.45],[115,y+17,-.15]]:[[144,y+64,.7],[155,y+53,.9],[162,y+40,.9],[160,y+27,.45],[153,y+17,.15]];
-        ctx.fillStyle=laurelGradient;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.lineWidth=1.2;
-        leaves.forEach(([x,yy,angle])=>{ctx.save();ctx.translate(x,yy);ctx.rotate(angle);ctx.beginPath();ctx.ellipse(0,0,5,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();});
-        ctx.restore();
-      }
-      ctx.save();ctx.shadowColor=index<3?'rgba(20,10,45,.30)':'rgba(39,28,70,.14)';ctx.shadowBlur=index<3?10:5;
-      drawLaurelSide(-1);drawLaurelSide(1);ctx.restore();
-      const medalGradient=gradient(104,y+4,160,y+64,[[0,metal[0]],[.34,metal[1]],[.72,metal[2]],[1,metal[1]]]);
-      ctx.beginPath();ctx.arc(134,y+34,31,0,Math.PI*2);ctx.fillStyle=medalGradient;ctx.fill();
-      ctx.lineWidth=5;ctx.strokeStyle=index<3?'rgba(255,255,255,.95)':(dark?'#a99ac5':'#fff');ctx.stroke();
-      ctx.beginPath();ctx.arc(134,y+34,24,0,Math.PI*2);ctx.lineWidth=2.5;
-      ctx.strokeStyle=index<3?'rgba(255,255,255,.78)':(dark?'#d0c4e7':'#fff');ctx.stroke();
-      ctx.beginPath();ctx.arc(134,y+34,27,Math.PI*1.08,Math.PI*1.82);ctx.strokeStyle='rgba(255,255,255,.72)';ctx.lineWidth=5;ctx.stroke();
-      ctx.fillStyle=medalTextColor;ctx.font='900 26px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.fillText(String(index+1),134,y+34);
+      ctx.fillStyle=topThree?grad(82,y,998,y+rowH-12,[[0,index===0?(dark?'#49351f':'#fff0bd'):index===1?(dark?'#30384d':'#edf3ff'):(dark?'#49302a':'#ffeadc')],[1,palette.panel2]]):palette.panel2;
+      rr(82,y,916,rowH-12,24);ctx.fill();
+      ctx.strokeStyle=topThree?colors[1]:palette.line;ctx.lineWidth=topThree?3:1.5;rr(82,y,916,rowH-12,24);ctx.stroke();
+
+      // Medalla actual de FeritApp: círculo metálico y dos listones colgantes.
+      const cx=145,cy=y+45;
+      ctx.save();ctx.shadowColor='rgba(25,12,45,.24)';ctx.shadowBlur=13;ctx.shadowOffsetY=5;
+      ctx.fillStyle=grad(cx-22,cy+15,cx+22,cy+80,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);
+      ctx.beginPath();ctx.moveTo(cx-17,cy+20);ctx.lineTo(cx-3,cy+20);ctx.lineTo(cx-7,cy+70);ctx.lineTo(cx-19,cy+59);ctx.lineTo(cx-29,cy+70);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(cx+3,cy+20);ctx.lineTo(cx+17,cy+20);ctx.lineTo(cx+29,cy+70);ctx.lineTo(cx+18,cy+59);ctx.lineTo(cx+7,cy+70);ctx.closePath();ctx.fill();
       ctx.restore();
-      const centerX=W/2;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#a66a00','#65758f','#a64f20'][index]:palette.text;ctx.font='800 27px Arial';
-      let name=String(client.name||'Sin nombre');
-      while(ctx.measureText(name).width>620 && name.length>4) name=name.slice(0,-2)+'…';
+      ctx.save();ctx.shadowColor=topThree?'rgba(255,190,55,.34)':'rgba(40,25,70,.14)';ctx.shadowBlur=topThree?18:8;
+      ctx.fillStyle=grad(cx-30,cy-30,cx+30,cy+30,[[0,colors[0]],[.38,colors[1]],[.78,colors[2]],[1,colors[1]]]);
+      ctx.beginPath();ctx.arc(cx,cy,31,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.stroke();ctx.restore();
+      ctx.beginPath();ctx.arc(cx,cy,24,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle=index<3?'#39244e':'#fff';ctx.font='900 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy+1);
+
+      const name=fit(client.name,includeTotals||includeArticleCount?570:650,'800 29px Arial');
+      ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#b17a08','#7186a7','#b66539'][index]:palette.text;
+      ctx.font='800 29px Arial';ctx.fillText(name,215,y+43);
       if(includeTotals||includeArticleCount){
-        ctx.textAlign='center';ctx.fillText(name,centerX,y+34);ctx.fillStyle=palette.muted;ctx.font='500 18px Arial';
-        const detail=[includeArticleCount?client.count+' '+(client.count===1?'artículo':'artículos'):'',includeTotals?money(client.total)+' gastados':''].filter(Boolean).join(' · ');
-        ctx.fillText(detail,centerX,y+64);
-      }else ctx.fillText(name,centerX,y+54);
+        const detail=[includeArticleCount?client.count+' '+(client.count===1?'artículo':'artículos'):'',includeTotals?money(client.total)+' gastados':''].filter(Boolean).join('  •  ');
+        ctx.fillStyle=palette.muted;ctx.font='600 20px Arial';ctx.fillText(detail,217,y+76);
+      }
+      if(index===0||index===1||index===2){
+        const labels=['1° LUGAR','2° LUGAR','3° LUGAR'];ctx.textAlign='right';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+56);
+      }
+      ctx.restore();
     });
 
-    const footerText='Muchas gracias por la confianza!';
-    const footerY=H-126;ctx.fillStyle=palette.muted;ctx.font='600 24px Arial';
-    const textWidth=ctx.measureText(footerText).width,heartWidth=34,gap=13;
-    const left=(W-textWidth-heartWidth-gap)/2;
-    ctx.textAlign='left';ctx.fillText(footerText,left,footerY);
-    const heartX=left+textWidth+gap+heartWidth/2,heartY=footerY-8;
-    const heartGradient=gradient(heartX-18,heartY,heartX+18,heartY,[[0,'#7657ff'],[1,'#31b9e8']]);
-    ctx.save();ctx.translate(heartX,heartY);ctx.scale(1.08,1.08);ctx.beginPath();ctx.moveTo(0,12);
-    ctx.bezierCurveTo(-27,-5,-14,-22,0,-9);ctx.bezierCurveTo(14,-22,27,-5,0,12);
-    ctx.closePath();ctx.fillStyle=heartGradient;ctx.fill();ctx.restore();
-
+    const footerY=H-132;ctx.textAlign='center';ctx.fillStyle=palette.text;ctx.font='800 25px Arial';
+    ctx.fillText('¡Gracias por ser parte de este crecimiento!',W/2,footerY);
+    ctx.fillStyle=palette.muted;ctx.font='600 18px Arial';ctx.fillText('Compartido desde FeritApp',W/2,footerY+36);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     if(!blob){showToast('No se pudo generar la imagen del ranking.');return;}
     const file=new File([blob],'ranking-feritapp.png',{type:'image/png'});
