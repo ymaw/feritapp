@@ -4,7 +4,7 @@ const norm = value => String(value || '').toLocaleLowerCase('es-AR').normalize('
 
 export function canHandleBusinessQuestion(question) {
   const q = norm(question);
-  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|compras de|ventas? (esta semana|este mes|recientes|ultimas))/.test(q);
+  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|compras de|ventas? (esta semana|este mes|recientes|ultimas)|stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q);
 }
 
 export function answerBusinessQuestion(question, snapshot) {
@@ -99,4 +99,56 @@ export function answerBusinessQuestion(question, snapshot) {
       money(sum(rows.filter(item => item.pagado))) + '. Pendiente de cobro: ' + money(sum(pending)) + '.';
   }
   return 'Puedo consultar ventas, cobros pendientes, entregas y actividad de clientes. Probá preguntarme, por ejemplo: «¿Cuánto vendí este mes?» o «¿Qué entregas tengo pendientes?».';
+}
+
+
+export function canHandleCatalogQuestion(question) {
+  const q = norm(question);
+  return /(stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?)/.test(q);
+}
+
+export function answerCatalogQuestion(question, items) {
+  if (!Array.isArray(items)) return 'No pude interpretar el inventario disponible en este momento.';
+  const q = norm(question);
+  const active = items.filter(item => item.lifecycle_status === 'active');
+  const archived = items.filter(item => item.lifecycle_status === 'archived');
+  const available = active.filter(item => !item.sale);
+  const published = active.filter(item => item.publication_status === 'published');
+  const unpublished = active.filter(item => item.publication_status === 'unpublished');
+  const money = value => currency.format(Number(value) || 0);
+  const clientMatch = String(question || '').match(/(?:de|para|cliente)\\s+["“]?([^?.,]+)["”]?\\s*$/i);
+  if (clientMatch && /cliente|prenda|prendas|stock|inventario|tiene|tienen/.test(q)) {
+    const wanted = norm(clientMatch[1]);
+    const rows = items.filter(item => norm(item.sale && item.sale.cliente) === wanted);
+    if (!rows.length) return 'No encontré prendas asignadas a "' + clientMatch[1].trim() + '".';
+    return 'Prendas de ' + clientMatch[1].trim() + ':\\n' + rows.slice(0, 10).map(item =>
+      '• ' + item.article + ' · ' + money(item.price) + ' · ' +
+      (item.sale && item.sale.entregado ? 'Entregada' : 'Pendiente de entrega') +
+      ' · ' + (item.sale && item.sale.pagado ? 'Abonada' : 'Pendiente de cobro')
+    ).join('\\n');
+  }
+  if (/archivad/.test(q)) {
+    return archived.length
+      ? 'Tenés ' + archived.length + ' prendas archivadas: ' + archived.slice(0, 8).map(item => item.article).join(', ') + '.'
+      : 'No tenés prendas archivadas.';
+  }
+  if (/publicad/.test(q) && !/sin publicar|no publicad/.test(q)) {
+    return 'Tenés ' + published.length + ' prendas activas marcadas como publicadas.';
+  }
+  if (/sin publicar|no publicad/.test(q)) {
+    return 'Tenés ' + unpublished.length + ' prendas activas sin publicar.';
+  }
+  if (/disponible|stock|inventario|cuant|cantidad|cuantas|cuantos/.test(q)) {
+    return 'En Stock tenés ' + available.length + ' prendas disponibles de ' + active.length +
+      ' activas. Además, hay ' + published.length + ' publicadas, ' + unpublished.length +
+      ' sin publicar y ' + archived.length + ' archivadas.';
+  }
+  const lines = active.slice(0, 8).map(item =>
+    '• ' + item.article + ' · ' + money(item.price) + ' · ' +
+    (item.sale ? 'Asignada a ' + item.sale.cliente : 'Disponible') + ' · ' +
+    (item.publication_status === 'published' ? 'Publicada' : 'Sin publicar')
+  );
+  return active.length
+    ? 'Tu Stock tiene ' + active.length + ' prendas activas:\\n' + lines.join('\\n')
+    : 'Todavía no tenés prendas activas en Stock.';
 }
