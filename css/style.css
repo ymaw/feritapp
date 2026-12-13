@@ -4421,3 +4421,18 @@ textarea,
  #viewRanking .rank-count{width:34px;}
  #viewRanking .rank-total{font-size:calc(11px * var(--font-scale,1));}
 }
+
+
+/* Header simplificado: marca centrada y controles laterales, sin avatar ni subtítulos. */
+#appRoot>header{display:flex;align-items:center;justify-content:center;min-height:76px;padding:calc(18px + env(safe-area-inset-top)) 58px 12px;position:relative;}
+#appRoot>header .header-home-link{position:static;margin:0!important;flex:0 1 auto;justify-content:center;}
+#appRoot>header .header-internal-state{display:none!important;}
+#appRoot>header .header-back-btn{display:inline-flex;position:absolute;left:14px!important;right:auto!important;top:50%;transform:translateY(-50%);z-index:4;}
+#appRoot>header .header-more-btn{display:inline-flex!important;position:absolute;right:14px;left:auto;top:50%;transform:translateY(-50%);z-index:4;}
+#appRoot>header.has-back-button .header-home-link{margin:0!important;}
+#appRoot>header.has-back-button .header-back-btn{left:14px!important;right:auto!important;}
+@media(max-width:520px){
+ #appRoot>header{min-height:70px;padding:calc(16px + env(safe-area-inset-top)) 52px 10px;}
+ #appRoot>header .header-back-btn{left:10px!important;}
+ #appRoot>header .header-more-btn{right:10px;}
+}
