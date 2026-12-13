@@ -129,7 +129,8 @@ export function answerCatalogQuestion(question, items) {
   const published = active.filter(item => item.publication_status === 'published');
   const unpublished = active.filter(item => item.publication_status === 'unpublished');
   const money = value => currency.format(Number(value) || 0);
-  const clientMatch = String(question || '').match(/(?:de|para|cliente)\s+["“]?([^?.,]+)["”]?\s*$/i);
+  const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
+  const clientMatch = cleanQuestion.match(/(?:de|para|cliente|tiene|tienen|asignadas? a)\s+["“]?([^?.,]+)["”]?\s*$/i);
   if (clientMatch && /cliente|prenda|prendas|stock|inventario|tiene|tienen/.test(q)) {
     const wanted = norm(clientMatch[1]);
     const rows = items.filter(item => norm(item.sale && item.sale.cliente) === wanted);
