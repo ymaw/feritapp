@@ -104,10 +104,13 @@ export function answerBusinessQuestion(question, snapshot) {
       .replace(/\b(?:cuanto|cuanta|cuantos|cuantas|compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|cliente|de|para|a|la|el)\b/g,' ')
       .replace(/[^a-zñ\s]/g,' ').replace(/\s+/g,' ').trim();
     if (clientName.length >= 2) {
-      const candidates = clients.filter(name => {
-        const normalized = norm(name);
-        return normalized === clientName || normalized.includes(clientName) || clientName.includes(normalized);
-      });
+      const exactCandidates = clients.filter(name => norm(name) === clientName);
+      const candidates = exactCandidates.length
+        ? exactCandidates
+        : clients.filter(name => {
+            const normalized = norm(name);
+            return normalized.includes(clientName) || clientName.includes(normalized);
+          });
       if (candidates.length > 1) return 'Encontré más de un cliente que coincide con «' + clientName + '». Decime el nombre y apellido para consultar las compras correctas.';
       const wanted = candidates.length === 1 ? norm(candidates[0]) : clientName;
       const clientRows = all.filter(item => norm(item.cliente) === wanted || (candidates.length === 0 && norm(item.cliente).includes(wanted)));
