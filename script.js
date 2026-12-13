@@ -887,6 +887,8 @@ document.addEventListener('DOMContentLoaded', function(){
   let sales = [];
   let salesLoaded = false;
   let salesLoadError = false;
+  let clientsLoaded = false;
+  let clientsLoadError = false;
   let categories = [];
   let clients = [];
 
@@ -896,7 +898,9 @@ document.addEventListener('DOMContentLoaded', function(){
     const safeSale = function(item){
       return {
         id:item.id, fecha:item.fecha, cliente:item.cliente, articulo:item.articulo,
-        precio:item.precio, pagado:!!item.pagado, entregado:!!item.entregado
+        precio:item.precio, pagado:!!item.pagado, entregado:!!item.entregado,
+        entregado_en:item.entregado_en, semana_asignada:item.semana_asignada,
+        retira:item.retira, tercero:item.tercero, categoria:item.categoria
       };
     };
     return {
@@ -904,7 +908,9 @@ document.addEventListener('DOMContentLoaded', function(){
       error:salesLoadError,
       sales:sales.map(safeSale),
       currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
-      clients:clients.slice()
+      clients:clients.slice(),
+      clientsReady:clientsLoaded,
+      clientsError:clientsLoadError
     };
   };
   let activeClientDetailName = '';
@@ -1136,11 +1142,16 @@ document.addEventListener('DOMContentLoaded', function(){
       categories = defaults;
     }
 
+    clientsLoaded = false;
+    clientsLoadError = false;
     try{
       let clientsRes = await sb.from('clients').select('*').order('name', { ascending:true });
+      if(clientsRes.error) throw clientsRes.error;
       clients = (clientsRes.data || []).map(function(c){ return c.name; });
+      clientsLoaded = true;
     }catch(e){
       clients = [];
+      clientsLoadError = true;
     }
     refreshClientsDatalist();
 
