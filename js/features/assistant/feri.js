@@ -400,7 +400,8 @@ function initFeri() {
 
   launcher.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) input.focus();
+    // No enfocar automáticamente el campo: en móviles abrir el teclado
+    // reduce el espacio disponible y tapa el contenido de FeritApp.
   });
   panel.querySelector('.feri-close').addEventListener('click', () => { panel.hidden = true; launcher.focus(); });
   panel.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => respond(button.dataset.prompt)));
