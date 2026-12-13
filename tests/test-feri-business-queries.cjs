@@ -52,9 +52,12 @@ const sampleSales = [
   { id: 's2', fecha: '2026-12-08T12:00:00Z', cliente: 'Ana', articulo: 'Pantalón', precio: 18000, pagado: true, entregado: true },
   { id: 's3', fecha: '2026-11-15T12:00:00Z', cliente: 'Luz', articulo: 'Vestido', precio: 25000, pagado: true, entregado: true },
   { id: 's4', fecha: '2026-12-03T12:00:00Z', cliente: 'Majo', articulo: 'Campera', precio: 7000, pagado: false, entregado: true },
-  { id: 's5', fecha: '2026-10-20T12:00:00Z', cliente: 'Nati', articulo: 'Zapatos', precio: 9000, pagado: true, entregado: true }
+  { id: 's5', fecha: '2026-10-20T12:00:00Z', cliente: 'Nati', articulo: 'Zapatos', precio: 9000, pagado: true, entregado: true },
+  { id: 's6', fecha: '2026-12-02T12:00:00Z', cliente: 'Alma Victoria', articulo: 'Remera', precio: 5000, pagado: true, entregado: true },
+  { id: 's7', fecha: '2026-11-15T12:00:00Z', cliente: 'Alma Victoria', articulo: 'Vestido', precio: 12000, pagado: false, entregado: true },
+  { id: 's8', fecha: '2026-10-14T12:00:00Z', cliente: 'Alma Victoria', articulo: 'Campera', precio: 22000, pagado: true, entregado: false }
 ];
-const snapshot = { ready: true, sales: sampleSales, currentWeekSales: sampleSales, clients: ['Ana'], clientsReady: true };
+const snapshot = { ready: true, sales: sampleSales, currentWeekSales: sampleSales, clients: ['Ana', 'Alma Victoria'], clientsReady: true };
 assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas tengo en Stock?'), true);
 assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas vendí este mes?'), false, 'Las consultas de prendas vendidas deben ir al historial de ventas');
 assert.match(api.answerCatalogQuestion('¿Cuántas prendas tengo?', [
@@ -81,5 +84,11 @@ assert.match(api.answerBusinessQuestion('¿Cuánto vendí en noviembre de 2026?'
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí en octubre?', snapshot), /Tus ventas octubre de 2026:.*9\\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana del 1 al 7 de diciembre de 2026?', snapshot), /Tus ventas la semana del 1 al 7 de diciembre:.*7\\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana pasada?', snapshot), /Tus ventas la semana pasada:/);
+
+
+assert.equal(api.canHandleBusinessQuestion('¿Cuánto compró Alma Victoria la semana pasada?'), true);
+assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma Victoria la semana pasada?', snapshot), /Alma Victoria compró 1 artículo la semana pasada por .*5\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma Victoria el mes pasado?', snapshot), /Alma Victoria compró 1 artículo el mes pasado por .*12\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma la segunda semana de octubre?', snapshot), /Alma Victoria compró 1 artículo la segunda semana de octubre por .*22\\.000/);
 
 console.log('Feri business and catalog read queries: OK');
