@@ -1,3 +1,5 @@
+import { canHandleBusinessQuestion, answerBusinessQuestion, canHandleCatalogQuestion, answerCatalogQuestion } from './feri-business-queries.js';
+
 const tourGuides = {
   dashboard:{view:'dashboard',title:'Conocé Inicio',demoScenario:{id:'dashboard-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',fallbackTarget:'#viewDashboard',emptyStateText:'Todavía no hay actividad semanal para resumir. Cuando registres ventas, este espacio mostrará los importes y pendientes de la semana.',mode:'card'},
@@ -322,9 +324,35 @@ function initFeri() {
     launcher.focus();
   }
 
-  function respond(raw) {
+  async function respond(raw) {
     const question = normalize(raw);
     addMessage(raw, 'user');
+    if (canHandleCatalogQuestion(raw)) {
+      const repository = window.FeritCatalogRepository;
+      if (!repository || typeof repository.listItems !== 'function') {
+        addMessage('Estoy conectando con el catálogo. Volvé a consultarme en unos segundos.', 'assistant');
+        messages.scrollTop = messages.scrollHeight;
+        return;
+      }
+      try {
+        const items = await repository.listItems({ lifecycleStatus: 'all' });
+        addMessage(answerCatalogQuestion(raw, items), 'assistant');
+      } catch (error) {
+        addMessage(error && error.message
+          ? 'No pude consultar el Stock: ' + error.message
+          : 'No pude consultar el Stock en este momento. Revisá la conexión e intentá nuevamente.', 'assistant');
+      }
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+    if (canHandleBusinessQuestion(raw)) {
+      const snapshot = typeof window.FeritFeriBusinessSnapshot === 'function'
+        ? window.FeritFeriBusinessSnapshot()
+        : null;
+      addMessage(answerBusinessQuestion(raw, snapshot), 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
     const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
     if (topic?.tour) {
       addMessage('Elegí una sección para hacer un recorrido breve:');
@@ -368,7 +396,7 @@ function initFeri() {
       messages.scrollTop = messages.scrollHeight;
       return;
     }
-    addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
+    addMessage('Puedo guiarte por FeritApp o consultar los datos de tu negocio. Probá preguntarme «¿Cuánto vendí este mes?», «¿Qué pagos tengo pendientes?» o «¿Qué entregas faltan?»');
   }
 
   function offerWelcomePresentation(storeName = '') {

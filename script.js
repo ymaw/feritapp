@@ -883,8 +883,34 @@ document.addEventListener('DOMContentLoaded', function(){
   ========================================================= */
 
   let sales = [];
+  let salesLoaded = false;
+  let salesLoadError = false;
+  let clientsLoaded = false;
+  let clientsLoadError = false;
   let categories = [];
   let clients = [];
+
+  // Feri consulta una instantánea de los datos ya cargados por la sesión autenticada.
+  // No recibe credenciales ni ejecuta escrituras; Supabase aplica RLS en loadSales().
+  window.FeritFeriBusinessSnapshot = function(){
+    const safeSale = function(item){
+      return {
+        id:item.id, fecha:item.fecha, cliente:item.cliente, articulo:item.articulo,
+        precio:item.precio, pagado:!!item.pagado, entregado:!!item.entregado,
+        entregado_en:item.entregado_en, semana_asignada:item.semana_asignada,
+        retira:item.retira, tercero:item.tercero, categoria:item.categoria
+      };
+    };
+    return {
+      ready:salesLoaded,
+      error:salesLoadError,
+      sales:sales.map(safeSale),
+      currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
+      clients:clients.slice(),
+      clientsReady:clientsLoaded,
+      clientsError:clientsLoadError
+    };
+  };
   let activeClientDetailName = '';
   let pendingReceiptItems = [];
   let pendingReceiptClient = '';
@@ -1086,11 +1112,15 @@ document.addEventListener('DOMContentLoaded', function(){
 
   async function loadSales(){
     if(!sb) return;
+    salesLoaded = false;
+    salesLoadError = false;
     try{
       let res = await sb.from('sales').select('*').order('fecha', { ascending:false });
+      if(res.error) throw res.error;
       sales = (res.data || []).map(mapRowToSale);
     }catch(e){
       sales = [];
+      salesLoadError = true;
       showToast('No se pudieron cargar las ventas.');
     }
 
@@ -1109,11 +1139,16 @@ document.addEventListener('DOMContentLoaded', function(){
       categories = defaults;
     }
 
+    clientsLoaded = false;
+    clientsLoadError = false;
     try{
       let clientsRes = await sb.from('clients').select('*').order('name', { ascending:true });
+      if(clientsRes.error) throw clientsRes.error;
       clients = (clientsRes.data || []).map(function(c){ return c.name; });
+      clientsLoaded = true;
     }catch(e){
       clients = [];
+      clientsLoadError = true;
     }
     refreshClientsDatalist();
 
@@ -1166,6 +1201,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     render();
     resetForm();
+    salesLoaded = true;
     window.dispatchEvent(new CustomEvent('feritapp:sales-loaded'));
   }
 
