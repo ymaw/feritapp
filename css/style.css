@@ -4568,3 +4568,70 @@ textarea,
   #viewRanking .rank-count{min-width:44px;padding:4px 6px;font-size:11px;}
   #viewRanking .rank-total{font-size:10px;}
 }
+
+/* ==========================================================
+   RANKING V2 — reconstrucción visual canónica
+   ========================================================== */
+#viewRanking .ranking-hero{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 88% 12%,rgba(32,185,223,.19),transparent 38%),radial-gradient(ellipse at 12% 90%,rgba(112,72,245,.22),transparent 42%),linear-gradient(135deg,#21163d 0%,#392366 54%,#241843 100%)!important;color:#fff!important;border:1px solid rgba(196,181,253,.22);border-radius:0 0 28px 28px;box-shadow:0 14px 36px rgba(31,18,62,.16);}
+#viewRanking .ranking-hero .view-hero-kicker{color:#c4b5fd!important;letter-spacing:.2em;font-weight:850;}
+#viewRanking .ranking-hero h2{color:#fff!important;letter-spacing:-.035em;}
+#viewRanking .ranking-hero p{color:rgba(255,255,255,.76)!important;max-width:680px;}
+#viewRanking .section-block{max-width:1120px;margin-inline:auto;padding-top:28px;}
+#viewRanking .ranking-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+#viewRanking .ranking-actions .section-title{margin:0;font-size:clamp(18px,2vw,23px);font-weight:850;letter-spacing:-.025em;}
+#viewRanking .ranking-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 17px;border:0;border-radius:14px;color:#fff;background:linear-gradient(120deg,#7048f5,#20b9df);box-shadow:0 8px 20px rgba(112,72,245,.22);font-weight:800;}
+#viewRanking .ranking-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 10px;}
+#viewRanking .ranking-filter{display:grid;gap:7px;color:var(--text-muted);font-size:12px;font-weight:750;}
+#viewRanking .ranking-filter select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);padding:0 12px;font:inherit;font-size:14px;}
+#viewRanking .ranking-period-caption{margin:10px 0 8px;color:var(--text-muted);font-size:12px;font-weight:700;}
+#viewRanking .ranking-toolbar{display:flex;justify-content:flex-end;margin:0 0 14px;}
+#viewRanking .ranking-money-toggle{min-height:36px;padding:0 13px;border-radius:11px;border:1px solid rgba(112,72,245,.28);color:var(--primary);background:rgba(var(--primary-rgb),.07);font-size:12px;font-weight:800;}
+#viewRanking .rank-list{display:grid;gap:13px;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{position:relative;display:grid!important;grid-template-columns:104px minmax(0,1fr) 142px!important;align-items:center!important;gap:16px!important;min-height:124px!important;padding:14px 20px!important;overflow:hidden;border:1px solid var(--border)!important;border-radius:23px!important;background:linear-gradient(112deg,var(--surface) 0%,var(--surface-2) 100%)!important;box-shadow:0 8px 24px rgba(28,20,52,.07)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+#viewRanking .rank-item::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,#8b5cf6,#20b9df);opacity:.9;}
+#viewRanking .rank-item:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(28,20,52,.12)!important;}
+#viewRanking .rank-item.rank-top-1{border-color:rgba(198,154,54,.72)!important;box-shadow:0 0 0 1px rgba(198,154,54,.24),0 9px 28px rgba(198,154,54,.15)!important;}
+#viewRanking .rank-item.rank-top-2{border-color:rgba(145,162,189,.78)!important;box-shadow:0 0 0 1px rgba(145,162,189,.24),0 9px 28px rgba(145,162,189,.15)!important;}
+#viewRanking .rank-item.rank-top-3{border-color:rgba(189,121,86,.78)!important;box-shadow:0 0 0 1px rgba(189,121,86,.24),0 9px 28px rgba(189,121,86,.15)!important;}
+#viewRanking .rank-medal{position:relative;z-index:1;display:flex!important;align-items:center;justify-content:center;width:104px!important;height:104px!important;flex:0 0 104px!important;margin:0!important;}
+#viewRanking .rank-medal-svg{display:block!important;width:104px!important;height:104px!important;max-width:none!important;overflow:visible;filter:drop-shadow(0 5px 5px rgba(30,18,55,.22));}
+#viewRanking .rank-medal-podium .rank-medal-disc{fill:var(--medal-face);stroke:var(--medal-edge);stroke-width:3;}
+#viewRanking .rank-medal-podium .rank-medal-inner{fill:none;stroke:rgba(255,255,255,.82);stroke-width:1.5;}
+#viewRanking .rank-medal-podium .rank-medal-number{fill:#20152f!important;font-size:23px;font-weight:950;paint-order:stroke;stroke:rgba(255,255,255,.28);stroke-width:.7px;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-rosette{fill:#8b5cf6!important;stroke:#d6c7ff!important;stroke-width:2.5;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-rosette-inner{fill:#7048d9;stroke:rgba(255,255,255,.65);stroke-width:1.5;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font-size:22px;font-weight:950;}
+#viewRanking .rank-info{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:7px;min-width:0;text-align:center!important;}
+#viewRanking .rank-name{display:block;width:100%;max-width:100%;padding:0!important;border:0!important;background:transparent!important;color:var(--text)!important;font-size:clamp(16px,2vw,21px)!important;font-weight:850!important;line-height:1.22;text-align:center!important;white-space:normal;overflow-wrap:anywhere;}
+#viewRanking .rank-top-1 .rank-name{color:#9b741b!important;}
+#viewRanking .rank-top-2 .rank-name{color:#71829a!important;}
+#viewRanking .rank-top-3 .rank-name{color:#a76542!important;}
+#viewRanking .rank-sub{color:var(--text-muted)!important;font-size:12px!important;font-weight:650!important;text-align:center!important;}
+#viewRanking .rank-metrics{display:flex!important;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;min-width:0;}
+#viewRanking .rank-count{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:36px;padding:0 12px;border-radius:12px;background:rgba(var(--primary-rgb),.11);color:var(--primary);font-size:16px;font-weight:900;}
+#viewRanking .rank-total{color:var(--text);font-size:14px;font-weight:850;white-space:nowrap;}
+#viewRanking #rankingShowMoreBtn{display:flex;justify-content:center;width:100%;min-height:44px;margin:16px 0 0!important;border:1px solid rgba(var(--primary-rgb),.24);border-radius:13px;background:rgba(var(--primary-rgb),.07);color:var(--primary);font-weight:800;}
+#viewRanking .empty-inline{padding:24px;border:1px dashed var(--border);border-radius:18px;text-align:center;color:var(--text-muted);}
+@media(max-width:600px){
+#viewRanking .section-block{padding:22px 14px 0;}
+#viewRanking .ranking-actions{align-items:stretch;}
+#viewRanking .ranking-actions .section-title{width:100%;}
+#viewRanking .ranking-share-btn{width:100%;}
+#viewRanking .ranking-filters{grid-template-columns:1fr 1fr;gap:8px;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:76px minmax(0,1fr) 66px!important;min-height:94px!important;gap:8px!important;padding:9px 9px!important;border-radius:17px!important;}
+#viewRanking .rank-medal{width:76px!important;height:76px!important;flex-basis:76px!important;}
+#viewRanking .rank-medal-svg{width:76px!important;height:76px!important;}
+#viewRanking .rank-info{gap:5px;}
+#viewRanking .rank-name{font-size:13px!important;line-height:1.2;}
+#viewRanking .rank-sub{font-size:10px!important;line-height:1.25;}
+#viewRanking .rank-count{min-width:38px;min-height:30px;padding:0 7px;font-size:13px;border-radius:10px;}
+#viewRanking .rank-total{font-size:10px;}
+}
+@media(max-width:370px){
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:66px minmax(0,1fr) 58px!important;gap:6px!important;padding:8px 7px!important;}
+#viewRanking .rank-medal{width:66px!important;height:66px!important;flex-basis:66px!important;}
+#viewRanking .rank-medal-svg{width:66px!important;height:66px!important;}
+#viewRanking .rank-name{font-size:12px!important;}
+#viewRanking .rank-sub{font-size:9px!important;}
+#viewRanking .rank-count{min-width:34px;font-size:12px;}
+}
