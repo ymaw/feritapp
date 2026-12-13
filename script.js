@@ -2678,8 +2678,6 @@ document.addEventListener('DOMContentLoaded', function(){
   async function shareCustomerRanking(){
     const ranked=window.FeritRanking.getRankedClients(sales,{sortBy:rankingSortBy,period:rankingPeriod});
     if(!ranked.length){showToast('Todavía no hay ventas para compartir el ranking.');return;}
-    const includeTotals=showRankingMoney===true;
-    const includeArticleCount=rankingSortBy==='articles';
     const dark=document.documentElement.getAttribute('data-theme')==='dark';
     const palette=dark?{
       bg1:'#171326',bg2:'#30204b',panel:'#211a32',panel2:'#302442',text:'#fffaff',
@@ -2774,13 +2772,10 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
       ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;
       ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+43);
-      if(includeTotals||includeArticleCount){
-        const detail=[includeArticleCount?client.count+' '+(client.count===1?'artículo':'artículos'):'',includeTotals?money(client.total)+' gastados':''].filter(Boolean).join('  •  ');
-        ctx.fillStyle=palette.muted;ctx.font='600 20px Arial';ctx.fillText(detail,centerTextX,y+76);
-      }
-      if(index===0||index===1||index===2){
-        const labels=['1° LUGAR','2° LUGAR','3° LUGAR'];ctx.textAlign='right';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+56);
-      }
+      // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+56);
+      const labels=['1° LUGAR','2° LUGAR','3° LUGAR','4° LUGAR','5° LUGAR','6° LUGAR','7° LUGAR','8° LUGAR'];
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+56);
       ctx.restore();
     });
 
