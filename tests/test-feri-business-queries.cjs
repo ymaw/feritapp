@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -8,6 +9,12 @@ const app = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
 const feri = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'utf8');
 const queries = fs.readFileSync(path.join(root, 'js/features/assistant/feri-business-queries.js'), 'utf8');
 const schema = fs.readFileSync(path.join(root, 'supabase/migrations/20261113000000_core_schema.sql'), 'utf8');
+const catalogRepository = fs.readFileSync(path.join(root, 'js/features/catalog/catalog-repository.js'), 'utf8');
+const catalogEntry = fs.readFileSync(path.join(root, 'js/features/catalog/entry.js'), 'utf8');
+const executableQueries = queries.replace(/^export function /gm, 'function ') + '\\nthis.api = { canHandleBusinessQuestion, answerBusinessQuestion, canHandleCatalogQuestion, answerCatalogQuestion };';
+const queryContext = vm.createContext({ Intl, Date, Map });
+vm.runInContext(executableQueries, queryContext);
+const api = queryContext.api;
 
 assert.match(html, /js\/features\/assistant\/feri\.js\?v=10/);
 assert.match(feri, /import \{ canHandleBusinessQuestion, answerBusinessQuestion \}/);
@@ -17,9 +24,14 @@ assert.match(app, /window\.FeritFeriBusinessSnapshot = function\(\)/);
 assert.match(app, /salesForOperationalWeek\(sales, weekKey\(new Date\(\)\)\)/);
 assert.match(app, /ready:salesLoaded/);
 assert.match(app, /error:salesLoadError/);
+assert.match(app, /clientsReady:clientsLoaded/);
+assert.match(app, /clientsError:clientsLoadError/);
+assert.match(app, /entregado_en:item.entregado_en/);
 assert.match(app, /if\(res\.error\) throw res\.error/);
 assert.match(queries, /export function canHandleBusinessQuestion/);
 assert.match(queries, /export function answerBusinessQuestion/);
+assert.match(queries, /export function canHandleCatalogQuestion/);
+assert.match(queries, /export function answerCatalogQuestion/);
 assert.match(queries, /pendingDelivery/);
 assert.match(queries, /Pendiente de cobro/);
 assert.match(queries, /Última operación/);
