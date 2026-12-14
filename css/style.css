@@ -4454,3 +4454,29 @@ textarea,
 #viewRanking .rank-sub{font-size:9px!important;}
 #viewRanking .rank-count{min-width:34px;font-size:12px;}
 }
+
+
+/* Ranking podium refinement: violet cards with metallic emphasis only on the outline. */
+#viewRanking .rank-item.rank-top-1,
+#viewRanking .rank-item.rank-top-2,
+#viewRanking .rank-item.rank-top-3{
+  min-height:108px!important;
+  padding:8px 16px!important;
+  background:linear-gradient(112deg,#30204b 0%,#211a32 52%,#30204b 100%)!important;
+}
+#viewRanking .rank-medal{width:88px!important;height:88px!important;flex:0 0 88px!important;}
+#viewRanking .rank-medal-svg{width:88px!important;height:88px!important;}
+@media(max-width:600px){
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{min-height:84px!important;padding:6px 8px!important;}
+  #viewRanking .rank-medal{width:64px!important;height:64px!important;flex-basis:64px!important;}
+  #viewRanking .rank-medal-svg{width:64px!important;height:64px!important;}
+}
+@media(max-width:370px){
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{min-height:78px!important;padding:5px 7px!important;}
+  #viewRanking .rank-medal{width:58px!important;height:58px!important;flex-basis:58px!important;}
+  #viewRanking .rank-medal-svg{width:58px!important;height:58px!important;}
+}
