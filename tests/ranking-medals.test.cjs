@@ -14,8 +14,10 @@ test('ranking renders metallic podium medals and violet rosettes for places 4–
   assert.ok(script.includes('M42 7C47 7 49 11 53 12C59 10 64 14 63 20'));
   assert.ok(script.includes('C37 63 31 62 29 56C23 58 18 53 20 46'));
   assert.ok(script.includes('cx="42" cy="35" r="17"'));
-  assert.ok(script.includes('ctx.bezierCurveTo(47,7,49,11,53,12)'));
-  assert.ok(script.includes('ctx.bezierCurveTo(37,63,31,62,29,56)'));
+  assert.ok(script.includes('function buildRankingMedalSvg(index)'));
+  assert.ok(script.includes('function loadRankingMedalImage(index)'));
+  assert.ok(script.includes('const medal=buildRankingMedalSvg(index)'));
+  assert.ok(script.includes('ctx.drawImage(medalImage,cx-46,cy-47,92,92)'));
   assert.ok(!script.includes('for(let point=0;point<32;point++)'));
   assert.ok(script.includes('M27 47C31 53 36 55 42 55C48 55 53 53 57 47'));
   assert.ok(script.includes('Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7'));
