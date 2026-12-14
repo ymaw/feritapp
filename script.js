@@ -13,9 +13,9 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const SUPABASE_READY = SUPABASE_URL.indexOf("PEGAR_") !== 0
                      && SUPABASE_ANON_KEY.indexOf("PEGAR_") !== 0
-                     && typeof supabase !== 'undefined';
+                     && typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
 
-  const sb = SUPABASE_READY ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const sb = SUPABASE_READY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
