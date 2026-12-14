@@ -2709,7 +2709,7 @@ document.addEventListener('DOMContentLoaded', function(){
       bg1:'#ede8ff',bg2:'#dff6ff',panel:'#ffffff',panel2:'#f7f4ff',text:'#24183d',
       muted:'#756987',purple:'#7048f5',cyan:'#20b9df',line:'rgba(92,67,145,.15)'
     };
-    const rows=ranked.slice(0,8),W=1080,rowH=112,top=455;
+    const rows=ranked.slice(0,8),W=1080,rowH=94,top=455;
     const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)));
     const H=Math.max(1120,top+rows.length*rowH+235);
     const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
@@ -2745,12 +2745,12 @@ document.addEventListener('DOMContentLoaded', function(){
         ['#ffdfc1','#f09a5b','#a94c22']
       ];
       const colors=metals[index]||[dark?'#c4b5fd':'#8b5cf6',dark?'#22d3ee':'#06b6d4',dark?'#5531a8':'#4c2aa8'];
-      const rowX=82,rowY=y,rowW=916,rowHgt=rowH-12,rowRadius=24;
+      const rowX=82,rowY=y,rowW=916,rowHgt=rowH-10,rowRadius=20;
       ctx.save();
       const podiumFills=[
-        [[0,'#fff8df'],[.48,'#fff0c0'],[1,'#fffaf0']],
-        [[0,'#f8fbff'],[.48,'#e9f0fa'],[1,'#ffffff']],
-        [[0,'#fff1e7'],[.48,'#ffe0cb'],[1,'#fff8f2']]
+        [[0,palette.panel2],[.5,palette.panel],[1,palette.panel2]],
+        [[0,palette.panel2],[.5,palette.panel],[1,palette.panel2]],
+        [[0,palette.panel2],[.5,palette.panel],[1,palette.panel2]]
       ];
       const podiumStrokes=['#ffd35b','#c7d6eb','#e8a078'];
       const podiumGlows=['rgba(255,190,45,.72)','rgba(177,202,235,.78)','rgba(232,145,91,.72)'];
@@ -2772,7 +2772,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if(medalImage){
         ctx.save();
         ctx.shadowColor='rgba(30,18,55,.28)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
-        ctx.drawImage(medalImage,rowX+18,rowY+10,92,92);
+        ctx.drawImage(medalImage,rowX+22,rowY+8,76,76);
         ctx.restore();
       }
 
@@ -2781,9 +2781,9 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
       ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;
       // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+56);
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+47);
       const labels=['1° LUGAR','2° LUGAR','3° LUGAR','4° LUGAR','5° LUGAR','6° LUGAR','7° LUGAR','8° LUGAR'];
-      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+56);
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+47);
       ctx.restore();
     });
 
