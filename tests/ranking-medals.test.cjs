@@ -22,9 +22,10 @@ test('ranking uses centered shared SVG medals for podium and violet rosettes', (
 
 test('ranking share reuses the exact app medal SVG and highlights compact top-three cards', () => {
   assert.ok(script.includes('const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)))'));
-  assert.ok(script.includes('const rows=ranked.slice(0,8),W=1080,rowH=94,top=455'));
-  assert.ok(script.includes('ctx.drawImage(medalImage,rowX+22,rowY+8,76,76)'));
-  assert.ok(script.includes('const rowX=82,rowY=y,rowW=916,rowHgt=rowH-10,rowRadius=20'));
+  assert.ok(script.includes('const rowHeights=rows.map((_,index)=>index<3?82:70)'));
+  assert.ok(script.includes('const medalSize=topThree?66:54'));
+  assert.ok(script.includes('ctx.drawImage(medalImage,rowX+22,rowY+(rowHgt-medalSize)/2,medalSize,medalSize)'));
+  assert.ok(script.includes('const rowX=82,rowY=y,rowW=916,rowHgt=rowHeight,rowRadius=topThree?18:15'));
   assert.ok(script.includes('const podiumFills=['));
   assert.ok(script.includes('const podiumStrokes='));
   assert.ok(script.includes('const podiumGlows='));
