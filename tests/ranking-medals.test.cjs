@@ -40,10 +40,9 @@ test('shared ranking image draws matching metallic medals and violet rosettes', 
   assert.ok(script.includes("number:'#000'"));
   assert.ok(script.includes("number:'#fff'"));
   assert.ok(script.includes("ctx.arc(cx,cy-1,20,0,Math.PI*2)"));
-  assert.ok(script.includes('ctx.bezierCurveTo(47,7,49,11,53,12)'));
-  assert.ok(script.includes('ctx.bezierCurveTo(37,63,31,62,29,56)'));
+  assert.ok(script.includes('ctx.drawImage(medalImage,cx-46,cy-47,92,92)'));
   assert.ok(!script.includes('for(let point=0;point<32;point++)'));
-  assert.ok(script.includes("ctx.fillText(String(index+1),cx,cy-1)"));
+  assert.ok(script.includes("y=\"'+(topThree?30:35)+'\""));
 });
 
 test('podium borders retain metallic glow and customer labels stay centered', () => {
