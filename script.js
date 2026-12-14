@@ -11,32 +11,18 @@ document.addEventListener('DOMContentLoaded', function(){
   const SUPABASE_URL = "https://tzajchnflgvdbmiwfyvj.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_IZtlTCgLYAJCRuLBaDvlkQ_yhHfOIcE";
 
-  // La interfaz de acceso debe seguir respondiendo aunque el SDK de Supabase
-  // no cargue o falle durante createClient (por ejemplo, CDN/red).
-  let SUPABASE_READY = SUPABASE_URL.indexOf("PEGAR_") !== 0
-                   && SUPABASE_ANON_KEY.indexOf("PEGAR_") !== 0
-                   && typeof supabase !== 'undefined'
-                   && typeof supabase.createClient === 'function';
-  let sb = null;
-  if(SUPABASE_READY){
-    try{
-      sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true,
-          storage: window.localStorage
-        }
-      });
-      if(!sb || !sb.auth) throw new Error('Supabase Auth no está disponible.');
-    }catch(error){
-      console.error('No se pudo inicializar Supabase Auth:', error);
-      SUPABASE_READY = false;
-      sb = null;
+  const SUPABASE_READY = SUPABASE_URL.indexOf("PEGAR_") !== 0
+                     && SUPABASE_ANON_KEY.indexOf("PEGAR_") !== 0
+                     && typeof supabase !== 'undefined';
+
+  const sb = SUPABASE_READY ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: window.localStorage
     }
-  }
-
-
+  }) : null;
   let entered = false;
   document.body.classList.add('auth-locked');
 
@@ -4669,8 +4655,6 @@ document.addEventListener('DOMContentLoaded', function(){
   document.querySelectorAll('.mic-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ startDictation(btn); });
   });
-
-  /* El control de contraseña se registra antes de la inicialización principal. */
 
   /* ---------------- init ---------------- */
   /* ---------------- tema: claro / oscuro / sistema ---------------- */
