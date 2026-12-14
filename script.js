@@ -2616,7 +2616,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const medalPalette=medalTopThree?medalColors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',ribbonDark:'#5531a8'};
       const medalRibbon='<path class="rank-medal-ribbon" fill="'+medalPalette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" fill="'+medalPalette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
       const medalTopArt='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g class="rank-medal-laurels" fill="'+medalPalette.leaf+'" stroke="'+medalPalette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23M27 47C31 53 36 55 42 55C48 55 53 53 57 47"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7Zm-8 4c-1 4-4 6-8 5 1-4 4-6 8-5Zm-14-4c1 5 4 7 9 7-1-5-4-7-9-7Zm8 4c1 4 4 6 8 5-1-4-4-6-8-5Z"/></g>';
-      const rosetteArt='<path class="rank-medal-rosette" d="M42 7C46 7 48 11 52 12C56 10 61 12 62 17C67 18 70 22 68 27C72 31 72 36 68 40C70 45 67 50 62 51C61 56 56 59 52 57C48 61 43 62 39 58C34 61 29 59 28 54C23 53 20 49 22 44C18 40 18 35 22 31C20 26 23 21 28 20C29 15 34 12 38 14C40 10 41 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="34" r="17"/>';
+      const rosetteArt='<path class="rank-medal-rosette" d="M42 7C47 7 49 11 53 12C59 10 64 14 63 20C70 22 71 28 67 33C72 38 70 44 64 46C66 53 61 58 55 56C53 62 47 63 42 59C37 63 31 62 29 56C23 58 18 53 20 46C14 44 12 38 17 33C13 28 14 22 21 20C20 14 25 10 31 12C35 11 37 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="35" r="17"/>';
       const medal='<svg class="rank-medal-svg'+(medalTopThree?' rank-medal-podium':' rank-medal-rosette-svg')+'" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-5 -3) scale(1.12)">'+medalRibbon+(medalTopThree?medalTopArt:rosetteArt)+'<text class="rank-medal-number" text-anchor="middle" dominant-baseline="middle" x="42" y="'+(medalTopThree?30:34)+'">'+(index+1)+'</text></g></svg>';
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
@@ -2754,15 +2754,25 @@ document.addEventListener('DOMContentLoaded', function(){
           }
         }
       }else{
-        ctx.fillStyle=grad(cx-23,cy-22,cx+23,cy+22,[[0,'#c4b5fd'],[.5,medal.face],[1,'#5531a8']]);
-        ctx.beginPath();
-        for(let point=0;point<32;point++){
-          const angle=-Math.PI/2+point*Math.PI/16,r=point%2===0?25:21;
-          const px=cx+Math.cos(angle)*r,py=cy-1+Math.sin(angle)*r;
-          if(point===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
-        }
+        ctx.save();
+        ctx.translate(cx,cy-1);ctx.scale(.82,.82);ctx.translate(-42,-35);
+        ctx.fillStyle=grad(14,7,70,63,[[0,'#c4b5fd'],[.5,medal.face],[1,'#5531a8']]);
+        ctx.beginPath();ctx.moveTo(42,7);
+        ctx.bezierCurveTo(47,7,49,11,53,12);
+        ctx.bezierCurveTo(59,10,64,14,63,20);
+        ctx.bezierCurveTo(70,22,71,28,67,33);
+        ctx.bezierCurveTo(72,38,70,44,64,46);
+        ctx.bezierCurveTo(66,53,61,58,55,56);
+        ctx.bezierCurveTo(53,62,47,63,42,59);
+        ctx.bezierCurveTo(37,63,31,62,29,56);
+        ctx.bezierCurveTo(23,58,18,53,20,46);
+        ctx.bezierCurveTo(14,44,12,38,17,33);
+        ctx.bezierCurveTo(13,28,14,22,21,20);
+        ctx.bezierCurveTo(20,14,25,10,31,12);
+        ctx.bezierCurveTo(35,11,37,7,42,7);
         ctx.closePath();ctx.fill();ctx.strokeStyle=medal.edge;ctx.lineWidth=2.5;ctx.stroke();
-        ctx.beginPath();ctx.arc(cx,cy-1,16.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.2;ctx.stroke();
+        ctx.beginPath();ctx.arc(42,35,16.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.2;ctx.stroke();
+        ctx.restore();
       }
       ctx.fillStyle=medal.number;ctx.font='900 23px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy-1);
       ctx.restore();
