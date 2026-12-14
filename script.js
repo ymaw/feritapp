@@ -2593,6 +2593,29 @@ document.addEventListener('DOMContentLoaded', function(){
     return 'Año '+year;
   }
 
+  function buildRankingMedalSvg(index){
+    const topThree=index<3;
+    const colors=[
+      {face:'#f5bd32',edge:'#ffe8a0',leaf:'#f0c35b',ribbon:'#ffc52e',ribbonDark:'#d77900',number:'#000'},
+      {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',ribbonDark:'#8299bc',number:'#000'},
+      {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',ribbonDark:'#a94c22',number:'#000'}
+    ];
+    const palette=topThree?colors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',ribbonDark:'#5531a8',number:'#fff'};
+    const ribbon='<path fill="'+palette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path fill="'+palette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
+    const podium='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g fill="'+palette.leaf+'" stroke="'+palette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23M27 47C31 53 36 55 42 55C48 55 53 53 57 47"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7Zm-8 4c-1 4-4 6-8 5 1-4 4-6 8-5Zm-14-4c1 5 4 7 9 7-1-5-4-7-9-7Zm8 4c1 4 4 6 8 5-1-4-4-6-8-5Z"/></g>';
+    const rosette='<path class="rank-medal-rosette" d="M42 7C47 7 49 11 53 12C59 10 64 14 63 20C70 22 71 28 67 33C72 38 70 44 64 46C66 53 61 58 55 56C53 62 47 63 42 59C37 63 31 62 29 56C23 58 18 53 20 46C14 44 12 38 17 33C13 28 14 22 21 20C20 14 25 10 31 12C35 11 37 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="35" r="17"/>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'"><style>.rank-medal-disc{fill:'+palette.face+';stroke:'+palette.edge+';stroke-width:3}.rank-medal-inner{fill:none;stroke:rgba(255,255,255,.82);stroke-width:1.5}.rank-medal-rosette{fill:#8b5cf6;stroke:#d6c7ff;stroke-width:2.5}.rank-medal-rosette-inner{fill:#7048d9;stroke:rgba(255,255,255,.65);stroke-width:1.5}.rank-medal-number{fill:'+palette.number+';font:950 22px Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}</style><g transform="translate(-5 -3) scale(1.12)">'+ribbon+(topThree?podium:rosette)+'<text class="rank-medal-number" x="42" y="'+(topThree?30:35)+'">'+(index+1)+'</text></g></svg>';
+  }
+
+  function loadRankingMedalImage(index){
+    return new Promise(resolve=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>resolve(null);
+      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(buildRankingMedalSvg(index));
+    });
+  }
+
   function renderTopClients(){
     const wrap=document.getElementById('topClients');
     if(!wrap) return;
@@ -2617,7 +2640,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const medalRibbon='<path class="rank-medal-ribbon" fill="'+medalPalette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" fill="'+medalPalette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
       const medalTopArt='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g class="rank-medal-laurels" fill="'+medalPalette.leaf+'" stroke="'+medalPalette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23M27 47C31 53 36 55 42 55C48 55 53 53 57 47"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7Zm-8 4c-1 4-4 6-8 5 1-4 4-6 8-5Zm-14-4c1 5 4 7 9 7-1-5-4-7-9-7Zm8 4c1 4 4 6 8 5-1-4-4-6-8-5Z"/></g>';
       const rosetteArt='<path class="rank-medal-rosette" d="M42 7C47 7 49 11 53 12C59 10 64 14 63 20C70 22 71 28 67 33C72 38 70 44 64 46C66 53 61 58 55 56C53 62 47 63 42 59C37 63 31 62 29 56C23 58 18 53 20 46C14 44 12 38 17 33C13 28 14 22 21 20C20 14 25 10 31 12C35 11 37 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="35" r="17"/>';
-      const medal='<svg class="rank-medal-svg'+(medalTopThree?' rank-medal-podium':' rank-medal-rosette-svg')+'" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-5 -3) scale(1.12)">'+medalRibbon+(medalTopThree?medalTopArt:rosetteArt)+'<text class="rank-medal-number" text-anchor="middle" dominant-baseline="middle" x="42" y="'+(medalTopThree?30:34)+'">'+(index+1)+'</text></g></svg>';
+      const medal=buildRankingMedalSvg(index);
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2687,6 +2710,7 @@ document.addEventListener('DOMContentLoaded', function(){
       muted:'#756987',purple:'#7048f5',cyan:'#20b9df',line:'rgba(92,67,145,.15)'
     };
     const rows=ranked.slice(0,8),W=1080,rowH=112,top=455;
+    const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)));
     const H=Math.max(1120,top+rows.length*rowH+235);
     const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
     const ctx=canvas.getContext('2d');
@@ -2723,59 +2747,34 @@ document.addEventListener('DOMContentLoaded', function(){
       const colors=metals[index]||[dark?'#c4b5fd':'#8b5cf6',dark?'#22d3ee':'#06b6d4',dark?'#5531a8':'#4c2aa8'];
       const rowX=82,rowY=y,rowW=916,rowHgt=rowH-12,rowRadius=24;
       ctx.save();
-      ctx.fillStyle=palette.panel2;rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.fill();
-      const borderColors=['#c69a36','#91a2bd','#bd7956'];
-      ctx.strokeStyle=topThree?borderColors[index]:palette.line;
-      ctx.lineWidth=topThree?2.2:1.5;
-      if(topThree){ctx.shadowColor=['rgba(198,154,54,.52)','rgba(145,162,189,.54)','rgba(189,121,86,.5)'][index];ctx.shadowBlur=8;}
-      rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.stroke();
+      const podiumFills=[
+        [[0,'#fff8df'],[.48,'#fff0c0'],[1,'#fffaf0']],
+        [[0,'#f8fbff'],[.48,'#e9f0fa'],[1,'#ffffff']],
+        [[0,'#fff1e7'],[.48,'#ffe0cb'],[1,'#fff8f2']]
+      ];
+      const podiumStrokes=['#ffd35b','#c7d6eb','#e8a078'];
+      const podiumGlows=['rgba(255,190,45,.72)','rgba(177,202,235,.78)','rgba(232,145,91,.72)'];
+      ctx.shadowColor=topThree?podiumGlows[index]:'rgba(32,18,65,.08)';
+      ctx.shadowBlur=topThree?22:0;ctx.shadowOffsetY=topThree?2:0;
+      ctx.fillStyle=topThree?grad(rowX,rowY,rowX+rowW,rowY+rowHgt,podiumFills[index]):palette.panel2;
+      rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.fill();
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      ctx.strokeStyle=topThree?podiumStrokes[index]:palette.line;
+      ctx.lineWidth=topThree?3:1.5;rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.stroke();
+      if(topThree){
+        ctx.strokeStyle=index===0?'rgba(255,255,255,.95)':index===1?'rgba(255,255,255,.98)':'rgba(255,246,238,.98)';
+        ctx.lineWidth=1;rr(rowX+4,rowY+4,rowW-8,rowHgt-8,Math.max(8,rowRadius-4));ctx.stroke();
+      }
       ctx.restore();
 
-      // Medallas del ranking: podio metálico con laureles; puestos 4–8 en roseta violeta.
-      const cx=145,cy=y+43;
-      const medalColors=[
-        {face:'#f5bd32',edge:'#ffe8a0',leaf:'#f0c35b',ribbon:'#ffc52e',dark:'#d77900',number:'#000'},
-        {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',dark:'#8299bc',number:'#000'},
-        {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',dark:'#a94c22',number:'#000'}
-      ];
-      const medal=index<3?medalColors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',dark:'#5531a8',number:'#fff'};
-      ctx.save();
-      ctx.fillStyle=grad(cx-12,cy+16,cx+12,cy+72,[[0,medal.dark],[1,medal.ribbon]]);
-      for(const dx of [-6,7]){ctx.beginPath();ctx.moveTo(cx+dx-4,cy+16);ctx.lineTo(cx+dx+4,cy+16);ctx.lineTo(cx+dx+4,cy+48);ctx.lineTo(cx+dx,cy+44);ctx.lineTo(cx+dx-4,cy+48);ctx.closePath();ctx.fill();}
-      if(index<3){
-        ctx.fillStyle=grad(cx-20,cy-21,cx+20,cy+20,[[0,medal.edge],[.5,medal.face],[1,medal.dark]]);
-        ctx.beginPath();ctx.arc(cx,cy-1,20,0,Math.PI*2);ctx.fill();ctx.strokeStyle=medal.edge;ctx.lineWidth=3;ctx.stroke();
-        ctx.beginPath();ctx.arc(cx,cy-1,14.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=1.2;ctx.stroke();
-        ctx.strokeStyle=medal.dark;ctx.fillStyle=medal.leaf;ctx.lineWidth=1.6;ctx.lineCap='round';
-        for(const side of [-1,1]){
-          ctx.beginPath();ctx.moveTo(cx-side*11,cy+19);ctx.bezierCurveTo(cx-side*26,cy+14,cx-side*30,cy+1,cx-side*25,cy-17);ctx.stroke();
-          for(const p of [[-15,16,-21,14,-25,10,-25,5,-20,7,-16,11],[-18,11,-24,9,-26,5,-25,0,-20,3,-18,7],[-20,6,-26,4,-27,0,-25,-5,-20,-2,-19,2],[-20,1,-25,-1,-24,-5,-20,-9,-17,-5,-18,-1],[-12,18,-16,20,-20,19,-22,15,-17,14,-13,16],[-7,21,-10,25,-15,25,-18,21,-13,19,-9,20]]){
-            ctx.beginPath();ctx.moveTo(cx+side*p[0],cy+p[1]);ctx.bezierCurveTo(cx+side*p[2],cy+p[3],cx+side*p[4],cy+p[5],cx+side*p[6],cy+p[7]);ctx.bezierCurveTo(cx+side*p[8],cy+p[9],cx+side*p[10],cy+p[11],cx+side*p[0],cy+p[1]);ctx.closePath();ctx.fill();
-          }
-        }
-      }else{
+      // La imagen usa exactamente el mismo SVG que el ranking de la app.
+      const medalImage=medalImages[index];
+      if(medalImage){
         ctx.save();
-        ctx.translate(cx,cy-1);ctx.scale(.82,.82);ctx.translate(-42,-35);
-        ctx.fillStyle=grad(14,7,70,63,[[0,'#c4b5fd'],[.5,medal.face],[1,'#5531a8']]);
-        ctx.beginPath();ctx.moveTo(42,7);
-        ctx.bezierCurveTo(47,7,49,11,53,12);
-        ctx.bezierCurveTo(59,10,64,14,63,20);
-        ctx.bezierCurveTo(70,22,71,28,67,33);
-        ctx.bezierCurveTo(72,38,70,44,64,46);
-        ctx.bezierCurveTo(66,53,61,58,55,56);
-        ctx.bezierCurveTo(53,62,47,63,42,59);
-        ctx.bezierCurveTo(37,63,31,62,29,56);
-        ctx.bezierCurveTo(23,58,18,53,20,46);
-        ctx.bezierCurveTo(14,44,12,38,17,33);
-        ctx.bezierCurveTo(13,28,14,22,21,20);
-        ctx.bezierCurveTo(20,14,25,10,31,12);
-        ctx.bezierCurveTo(35,11,37,7,42,7);
-        ctx.closePath();ctx.fill();ctx.strokeStyle=medal.edge;ctx.lineWidth=2.5;ctx.stroke();
-        ctx.beginPath();ctx.arc(42,35,16.5,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=1.2;ctx.stroke();
+        ctx.shadowColor='rgba(30,18,55,.28)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
+        ctx.drawImage(medalImage,cx-46,cy-47,92,92);
         ctx.restore();
       }
-      ctx.fillStyle=medal.number;ctx.font='900 23px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy-1);
-      ctx.restore();
 
       const name=fit(client.name,620,'800 29px Arial');
       const centerTextX=590;
