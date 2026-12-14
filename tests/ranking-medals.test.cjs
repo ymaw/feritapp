@@ -11,7 +11,12 @@ test('ranking renders metallic podium medals and violet rosettes for places 4–
   assert.ok(script.includes('rank-medal-podium'));
   assert.ok(script.includes('rank-medal-rosette-svg'));
   assert.ok(script.includes('text-anchor="middle" dominant-baseline="middle" x="42" y="\'+(medalTopThree?30:34)+\'"'));
-  assert.ok(script.includes('M42 7C46 7 48 11 52 12'));
+  assert.ok(script.includes('M42 7C47 7 49 11 53 12C59 10 64 14 63 20'));
+  assert.ok(script.includes('C37 63 31 62 29 56C23 58 18 53 20 46'));
+  assert.ok(script.includes('cx="42" cy="35" r="17"'));
+  assert.ok(script.includes('ctx.bezierCurveTo(47,7,49,11,53,12)'));
+  assert.ok(script.includes('ctx.bezierCurveTo(37,63,31,62,29,56)'));
+  assert.ok(!script.includes('for(let point=0;point<32;point++)'));
   assert.ok(script.includes('M27 47C31 53 36 55 42 55C48 55 53 53 57 47'));
   assert.ok(script.includes('Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7'));
   assert.ok(script.includes('[-7,21,-10,25,-15,25,-18,21,-13,19,-9,20]'));
@@ -33,7 +38,9 @@ test('shared ranking image draws matching metallic medals and violet rosettes', 
   assert.ok(script.includes("number:'#000'"));
   assert.ok(script.includes("number:'#fff'"));
   assert.ok(script.includes("ctx.arc(cx,cy-1,20,0,Math.PI*2)"));
-  assert.ok(script.includes('for(let point=0;point<32;point++)'));
+  assert.ok(script.includes('ctx.bezierCurveTo(47,7,49,11,53,12)'));
+  assert.ok(script.includes('ctx.bezierCurveTo(37,63,31,62,29,56)'));
+  assert.ok(!script.includes('for(let point=0;point<32;point++)'));
   assert.ok(script.includes("ctx.fillText(String(index+1),cx,cy-1)"));
 });
 
