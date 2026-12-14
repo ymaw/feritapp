@@ -20,12 +20,15 @@ test('ranking uses centered shared SVG medals for podium and violet rosettes', (
   assert.ok(css.includes('.rank-medal-podium .rank-medal-number{fill:#000!important'));
 });
 
-test('ranking share reuses the exact app medal SVG and highlights top three cards', () => {
+test('ranking share reuses the exact app medal SVG and highlights compact top-three cards', () => {
   assert.ok(script.includes('const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)))'));
-  assert.ok(script.includes('ctx.drawImage(medalImage,cx-46,cy-47,92,92)'));
+  assert.ok(script.includes('const rows=ranked.slice(0,8),W=1080,rowH=94,top=455'));
+  assert.ok(script.includes('ctx.drawImage(medalImage,rowX+22,rowY+8,76,76)'));
+  assert.ok(script.includes('const rowX=82,rowY=y,rowW=916,rowHgt=rowH-10,rowRadius=20'));
   assert.ok(script.includes('const podiumFills=['));
   assert.ok(script.includes('const podiumStrokes='));
   assert.ok(script.includes('const podiumGlows='));
+  assert.ok(!script.includes('ctx.drawImage(medalImage,cx-46,cy-47,92,92)'));
 });
 
 test('shared ranking image only exposes place and customer name', () => {
