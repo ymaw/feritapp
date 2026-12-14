@@ -4419,7 +4419,7 @@ textarea,
 #viewRanking .rank-medal-podium .rank-medal-number{fill:#000!important;font-size:23px;font-weight:950;paint-order:stroke;stroke:rgba(255,255,255,.28);stroke-width:.7px;}
 #viewRanking .rank-medal-rosette-svg .rank-medal-rosette{fill:#8b5cf6!important;stroke:#d6c7ff!important;stroke-width:2.5;}
 #viewRanking .rank-medal-rosette-svg .rank-medal-rosette-inner{fill:#7048d9;stroke:rgba(255,255,255,.65);stroke-width:1.5;}
-#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font-size:22px;font-weight:950;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font-size:22px;font-weight:950;text-anchor:middle;dominant-baseline:middle;}
 #viewRanking .rank-info{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:7px;min-width:0;text-align:center!important;}
 #viewRanking .rank-name{display:block;width:100%;max-width:100%;padding:0!important;border:0!important;background:transparent!important;color:var(--text)!important;font-size:clamp(16px,2vw,21px)!important;font-weight:850!important;line-height:1.22;text-align:center!important;white-space:normal;overflow-wrap:anywhere;}
 #viewRanking .rank-top-1 .rank-name{color:#9b741b!important;}
