@@ -4480,3 +4480,7 @@ textarea,
   #viewRanking .rank-medal{width:58px!important;height:58px!important;flex-basis:58px!important;}
   #viewRanking .rank-medal-svg{width:58px!important;height:58px!important;}
 }
+
+#viewRanking .rank-item.rank-top-1 .rank-name{color:#f5d77b!important;}
+#viewRanking .rank-item.rank-top-2 .rank-name{color:#d7e2f5!important;}
+#viewRanking .rank-item.rank-top-3 .rank-name{color:#f2b58e!important;}
