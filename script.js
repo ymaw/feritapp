@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function(){
+function initializeFeritApp(){
   "use strict";
 
   /* =========================================================
@@ -4834,4 +4834,12 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('installBannerBtn').style.display = 'none';
     showInstallBanner();
   }
-});
+}
+
+// La inicialización también debe ejecutarse si el archivo se carga después
+// de DOMContentLoaded (por caché, carga diferida o navegación embebida).
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', initializeFeritApp, { once: true });
+}else{
+  initializeFeritApp();
+}
