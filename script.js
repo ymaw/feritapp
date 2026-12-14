@@ -2709,9 +2709,9 @@ document.addEventListener('DOMContentLoaded', function(){
       bg1:'#ede8ff',bg2:'#dff6ff',panel:'#ffffff',panel2:'#f7f4ff',text:'#24183d',
       muted:'#756987',purple:'#7048f5',cyan:'#20b9df',line:'rgba(92,67,145,.15)'
     };
-    const rows=ranked.slice(0,8),W=1080,rowH=94,top=455;
+    const rows=ranked.slice(0,8),W=1080,top=455;\n    const rowHeights=rows.map((_,index)=>index<3?82:70);\n    const totalRowsHeight=rowHeights.reduce((sum,height)=>sum+height,0)+Math.max(0,rows.length-1)*10;
     const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)));
-    const H=Math.max(1120,top+rows.length*rowH+235);
+    const H=Math.max(1120,top+totalRowsHeight+235);
     const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
     const ctx=canvas.getContext('2d');
     if(!ctx){showToast('No se pudo preparar la imagen del ranking.');return;}
@@ -2738,14 +2738,14 @@ document.addEventListener('DOMContentLoaded', function(){
     ctx.fillStyle=grad(82,390,998,390,[[0,palette.purple],[1,palette.cyan]]);rr(82,390,916,6,3);ctx.fill();
 
     rows.forEach((client,index)=>{
-      const y=top+index*rowH,topThree=index<3;
+      const y=top+rowHeights.slice(0,index).reduce((sum,height)=>sum+height+10,0),topThree=index<3,rowHeight=rowHeights[index];
       const metals=[
         ['#fff1a3','#ffc52e','#d77900'],
         ['#ffffff','#d8e5f8','#8299bc'],
         ['#ffdfc1','#f09a5b','#a94c22']
       ];
       const colors=metals[index]||[dark?'#c4b5fd':'#8b5cf6',dark?'#22d3ee':'#06b6d4',dark?'#5531a8':'#4c2aa8'];
-      const rowX=82,rowY=y,rowW=916,rowHgt=rowH-10,rowRadius=20;
+      const rowX=82,rowY=y,rowW=916,rowHgt=rowHeight,rowRadius=topThree?18:15;
       ctx.save();
       const podiumFills=[
         [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']],
@@ -2772,7 +2772,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if(medalImage){
         ctx.save();
         ctx.shadowColor='rgba(30,18,55,.28)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
-        ctx.drawImage(medalImage,rowX+22,rowY+8,76,76);
+        const medalSize=topThree?66:54;\n        ctx.drawImage(medalImage,rowX+22,rowY+(rowHgt-medalSize)/2,medalSize,medalSize);
         ctx.restore();
       }
 
@@ -2781,9 +2781,9 @@ document.addEventListener('DOMContentLoaded', function(){
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
       ctx.fillStyle=topThree?['#f5d77b','#d7e2f5','#f2b58e'][index]:palette.text;
       // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+47);
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+rowHgt/2);
       const labels=['1° LUGAR','2° LUGAR','3° LUGAR','4° LUGAR','5° LUGAR','6° LUGAR','7° LUGAR','8° LUGAR'];
-      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+47);
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+rowHgt/2);
       ctx.restore();
     });
 
