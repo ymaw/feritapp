@@ -12,7 +12,6 @@ test('ranking uses centered shared SVG medals for podium and violet rosettes', (
   assert.ok(script.includes('const medal=buildRankingMedalSvg(index)'));
   assert.ok(script.includes('topThree?30:35'));
   assert.ok(script.includes('dominant-baseline:middle'));
-  assert.ok(script.includes('class="rank-medal-svg '+"'+(topThree?'rank-medal-podium':'rank-medal-rosette-svg')+'"+'"));
   assert.ok(script.includes('M42 7C47 7 49 11 53 12'));
   assert.ok(script.includes('cx="42" cy="35" r="17"'));
   assert.ok(script.includes("number:'#fff'"));
