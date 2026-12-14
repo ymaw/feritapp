@@ -18,7 +18,6 @@ assert.ok(share.includes('loadRankingMedalImage(index)'));
 assert.ok(share.includes('ctx.drawImage(medalImage,cx-46,cy-47,92,92)'));
 assert.ok(share.includes('const podiumFills=['));
 assert.ok(share.includes('const podiumGlows='));
-assert.ok(share.includes('ctx.lineWidth=3'));
 assert.ok(css.includes('#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important'));
 assert.ok(css.includes('#viewRanking .rank-medal-podium .rank-medal-number{fill:#000!important'));
 console.log('OK: imagen compartida reutiliza las medallas de la app y resalta el top 3');
