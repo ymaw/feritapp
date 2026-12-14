@@ -12,6 +12,9 @@ test('ranking renders metallic podium medals and violet rosettes for places 4–
   assert.ok(script.includes('rank-medal-rosette-svg'));
   assert.ok(script.includes('text-anchor="middle" dominant-baseline="middle" x="42" y="\'+(medalTopThree?30:34)+\'"'));
   assert.ok(script.includes('M42 7C46 7 48 11 52 12'));
+  assert.ok(script.includes('M27 47C31 53 36 55 42 55C48 55 53 53 57 47'));
+  assert.ok(script.includes('Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7'));
+  assert.ok(script.includes('[-7,21,-10,25,-15,25,-18,21,-13,19,-9,20]'));
   assert.ok(script.includes("ribbon:'#ffc52e'"));
   assert.ok(script.includes("ribbon:'#d8e5f8'"));
   assert.ok(script.includes("ribbon:'#f09a5b'"));
