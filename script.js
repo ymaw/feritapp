@@ -2748,9 +2748,9 @@ document.addEventListener('DOMContentLoaded', function(){
       const rowX=82,rowY=y,rowW=916,rowHgt=rowH-10,rowRadius=20;
       ctx.save();
       const podiumFills=[
-        [[0,palette.panel2],[.5,palette.panel],[1,palette.panel2]],
-        [[0,palette.panel2],[.5,palette.panel],[1,palette.panel2]],
-        [[0,palette.panel2],[.5,palette.panel],[1,palette.panel2]]
+        [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']],
+        [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']],
+        [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']]
       ];
       const podiumStrokes=['#ffd35b','#c7d6eb','#e8a078'];
       const podiumGlows=['rgba(255,190,45,.72)','rgba(177,202,235,.78)','rgba(232,145,91,.72)'];
@@ -2779,7 +2779,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const name=fit(client.name,620,'800 29px Arial');
       const centerTextX=590;
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
-      ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;
+      ctx.fillStyle=topThree?['#f5d77b','#d7e2f5','#f2b58e'][index]:palette.text;
       // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+47);
       const labels=['1° LUGAR','2° LUGAR','3° LUGAR','4° LUGAR','5° LUGAR','6° LUGAR','7° LUGAR','8° LUGAR'];
