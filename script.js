@@ -2772,7 +2772,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if(medalImage){
         ctx.save();
         ctx.shadowColor='rgba(30,18,55,.28)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
-        ctx.drawImage(medalImage,cx-46,cy-47,92,92);
+        ctx.drawImage(medalImage,rowX+18,rowY+10,92,92);
         ctx.restore();
       }
 
@@ -2808,7 +2808,12 @@ document.addEventListener('DOMContentLoaded', function(){
     showToast('Ranking descargado como imagen para compartir en tus redes.');
   }
   const shareRankingBtn=document.getElementById('shareRankingBtn');
-  if(shareRankingBtn) shareRankingBtn.addEventListener('click',shareCustomerRanking);
+  if(shareRankingBtn) shareRankingBtn.addEventListener('click',function(){
+    shareCustomerRanking().catch(function(error){
+      console.error('No se pudo compartir el ranking:',error);
+      showToast('No se pudo generar la imagen del ranking. Intentá nuevamente.');
+    });
+  });
 
   function weekStats(items){
     let total=0, cobrado=0, pendiente=0;
