@@ -2709,7 +2709,9 @@ document.addEventListener('DOMContentLoaded', function(){
       bg1:'#ede8ff',bg2:'#dff6ff',panel:'#ffffff',panel2:'#f7f4ff',text:'#24183d',
       muted:'#756987',purple:'#7048f5',cyan:'#20b9df',line:'rgba(92,67,145,.15)'
     };
-    const rows=ranked.slice(0,8),W=1080,top=455;\n    const rowHeights=rows.map((_,index)=>index<3?82:70);\n    const totalRowsHeight=rowHeights.reduce((sum,height)=>sum+height,0)+Math.max(0,rows.length-1)*10;
+    const rows=ranked.slice(0,8),W=1080,top=455;
+    const rowHeights=rows.map((_,index)=>index<3?82:70);
+    const totalRowsHeight=rowHeights.reduce((sum,height)=>sum+height,0)+Math.max(0,rows.length-1)*10;
     const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)));
     const H=Math.max(1120,top+totalRowsHeight+235);
     const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
@@ -2772,7 +2774,8 @@ document.addEventListener('DOMContentLoaded', function(){
       if(medalImage){
         ctx.save();
         ctx.shadowColor='rgba(30,18,55,.28)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
-        const medalSize=topThree?66:54;\n        ctx.drawImage(medalImage,rowX+22,rowY+(rowHgt-medalSize)/2,medalSize,medalSize);
+        const medalSize=topThree?66:54;
+        ctx.drawImage(medalImage,rowX+22,rowY+(rowHgt-medalSize)/2,medalSize,medalSize);
         ctx.restore();
       }
 
