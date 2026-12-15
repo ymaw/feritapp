@@ -1,3 +1,4 @@
+document.addEventListener('DOMContentLoaded', function(){
   "use strict";
 
   /* =========================================================
@@ -12,9 +13,9 @@
 
   const SUPABASE_READY = SUPABASE_URL.indexOf("PEGAR_") !== 0
                      && SUPABASE_ANON_KEY.indexOf("PEGAR_") !== 0
-                     && typeof window.supabase !== 'undefined' && typeof window.supabase.createClient === 'function';
+                     && typeof supabase !== 'undefined';
 
-  const sb = SUPABASE_READY ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const sb = SUPABASE_READY ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
@@ -4833,5 +4834,5 @@
     document.getElementById('installBannerBtn').style.display = 'none';
     showInstallBanner();
   }
-}
+});
 
