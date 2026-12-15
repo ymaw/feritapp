@@ -2780,7 +2780,7 @@ document.addEventListener('DOMContentLoaded', function(){
       }
 
       const name=fit(client.name,620,'800 29px Arial');
-      const centerTextX=590;
+      const centerTextX=W/2;
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
       ctx.fillStyle=topThree?['#f5d77b','#d7e2f5','#f2b58e'][index]:palette.text;
       // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
