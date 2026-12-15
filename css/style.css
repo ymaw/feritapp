@@ -4553,3 +4553,73 @@ textarea,
   #viewRanking .rank-item.rank-top-2 .rank-medal-svg,
   #viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:46px!important;height:46px!important;}
 }
+
+
+/* Ranking: mayor densidad y centrado geométrico del contenido. */
+#viewRanking .rank-list{gap:6px!important;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{
+  grid-template-columns:76px minmax(0,1fr) 76px!important;
+  min-height:58px!important;
+  gap:8px!important;
+  padding:4px 10px!important;
+  border-radius:14px!important;
+}
+#viewRanking .rank-medal{width:48px!important;height:48px!important;flex-basis:48px!important;}
+#viewRanking .rank-medal-svg{width:48px!important;height:48px!important;}
+#viewRanking .rank-info{
+  width:100%!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  text-align:center!important;gap:2px!important;
+}
+#viewRanking .rank-name,#viewRanking .rank-sub{
+  width:100%!important;text-align:center!important;
+  justify-content:center!important;margin-inline:auto!important;
+}
+#viewRanking .rank-name{font-size:14px!important;line-height:1.12!important;}
+#viewRanking .rank-sub{font-size:9px!important;line-height:1.12!important;}
+#viewRanking .rank-metrics{
+  width:100%!important;min-width:0!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+}
+#viewRanking .rank-count{min-width:34px!important;min-height:23px!important;padding:0 6px!important;font-size:11px!important;}
+#viewRanking .rank-total{max-width:100%;font-size:9px!important;white-space:normal!important;text-align:center!important;line-height:1.1!important;}
+#viewRanking .rank-item.rank-top-1,
+#viewRanking .rank-item.rank-top-2,
+#viewRanking .rank-item.rank-top-3{
+  grid-template-columns:82px minmax(0,1fr) 82px!important;
+  min-height:68px!important;padding:5px 11px!important;
+}
+#viewRanking .rank-item.rank-top-1 .rank-medal,
+#viewRanking .rank-item.rank-top-2 .rank-medal,
+#viewRanking .rank-item.rank-top-3 .rank-medal{width:56px!important;height:56px!important;flex-basis:56px!important;}
+#viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+#viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+#viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:56px!important;height:56px!important;}
+#viewRanking .rank-item.rank-top-1 .rank-name,
+#viewRanking .rank-item.rank-top-2 .rank-name,
+#viewRanking .rank-item.rank-top-3 .rank-name{font-size:15px!important;}
+@media(max-width:600px){
+  #viewRanking .rank-item,#viewRanking .rank-item.has-money{
+    grid-template-columns:58px minmax(0,1fr) 58px!important;
+    min-height:52px!important;padding:3px 6px!important;gap:5px!important;
+  }
+  #viewRanking .rank-medal{width:40px!important;height:40px!important;flex-basis:40px!important;}
+  #viewRanking .rank-medal-svg{width:40px!important;height:40px!important;}
+  #viewRanking .rank-name{font-size:12px!important;}
+  #viewRanking .rank-sub{font-size:8px!important;}
+  #viewRanking .rank-count{min-width:30px!important;min-height:21px!important;font-size:10px!important;}
+  #viewRanking .rank-total{font-size:8px!important;}
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{
+    grid-template-columns:64px minmax(0,1fr) 64px!important;
+    min-height:60px!important;padding:4px 7px!important;
+  }
+  #viewRanking .rank-item.rank-top-1 .rank-medal,
+  #viewRanking .rank-item.rank-top-2 .rank-medal,
+  #viewRanking .rank-item.rank-top-3 .rank-medal{width:46px!important;height:46px!important;flex-basis:46px!important;}
+  #viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:46px!important;height:46px!important;}
+}
