@@ -153,6 +153,19 @@ async function openAppWithPersistedSession(page) {
   await expect.poll(() => page.evaluate(() => window.__authMockGetSessionCalls)).toBe(1);
 }
 
+test('password visibility control works independently of authentication setup', async ({ page }) => {
+  await openUnauthenticatedApp(page);
+  const password = page.locator('#gatePin');
+  const toggle = page.locator('.pw-toggle-btn[data-target="gatePin"]');
+  await expect(password).toHaveAttribute('type', 'password');
+  await toggle.click();
+  await expect(password).toHaveAttribute('type', 'text');
+  await expect(toggle).toHaveAttribute('aria-label', 'Ocultar contraseña');
+  await toggle.click();
+  await expect(password).toHaveAttribute('type', 'password');
+  await expect(toggle).toHaveAttribute('aria-label', 'Mostrar contraseña');
+});
+
 test('login rejects invalid email without contacting authentication service', async ({ page }) => {
   await openUnauthenticatedApp(page);
   await expect(page.locator('#rememberSession')).not.toBeChecked();

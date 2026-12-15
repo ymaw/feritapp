@@ -45,9 +45,15 @@ async function openAuthenticatedApp(page, themeChoice = 'light', salesFixtures =
         }
       })
     };
+    // Keep the deterministic test double available even if the CDN script
+    // initializes its UMD global after document-start init scripts.
+    window.__feritappQaSupabase = window.supabase;
   }, salesFixtures);
   await page.route('https://cdn.jsdelivr.net/**', route =>
-    route.fulfill({ contentType: 'application/javascript', body: '' })
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.supabase = window.__feritappQaSupabase || window.supabase;'
+    })
   );
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.route('https://fonts.gstatic.com/**', route => route.abort());

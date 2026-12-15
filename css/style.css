@@ -237,15 +237,6 @@ h1{
 
 /* ---------- ranking de clientes ---------- */
 .rank-list{ display:flex; flex-direction:column; gap:8px; }
-.rank-item{
-  display:flex; align-items:center; gap:12px;
-  background:var(--table-bg); border:1px solid var(--table-border); border-radius:12px; padding:12px 14px;
-}
-.rank-medal{ font-size: calc((19px) * var(--font-scale, 1)); width:26px; text-align:center; flex-shrink:0; font-family:var(--mono); color:var(--text-muted); }
-.rank-info{ flex:1; min-width:0; text-align:center; }
-.rank-name{ font-size: calc((14px) * var(--font-scale, 1)); font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.rank-sub{ font-family:var(--mono); font-size: calc((11px) * var(--font-scale, 1)); color:var(--text-muted); margin-top:2px; }
-.rank-total{ font-family:var(--mono); font-size: calc((14px) * var(--font-scale, 1)); font-weight:700; color:var(--primary-soft); white-space:nowrap; flex-shrink:0; }
 
 /* ---------- repeatable item rows (nueva venta) ---------- */
 .new-cat-row{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
@@ -1097,30 +1088,6 @@ input:focus,.settings-select:focus,.settings-textarea:focus{
 #viewClients .client-edit-btn,#viewClients .client-del-btn{width:46px;border-radius:13px;}
 
 /* Ranking */
-#viewRanking .section-block{padding-top:24px;}
-#viewRanking .reset-link{
-  min-height:40px;background:var(--surface);box-shadow:0 3px 10px rgba(15,23,42,.025);
-}
-#viewRanking .rank-list{
-  display:flex;flex-direction:column;gap:9px;
-  padding:4px 0;
-}
-#viewRanking .rank-item{
-  display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px;
-  min-height:68px;padding:10px 13px;border:1px solid var(--table-border);border-radius:16px;
-  background:var(--surface);box-shadow:0 4px 14px rgba(15,23,42,.035);
-  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
-}
-#viewRanking .rank-item:hover{transform:translateY(-1px);border-color:rgba(var(--primary-rgb),.3);box-shadow:0 8px 20px rgba(var(--primary-rgb),.07);}
-#viewRanking .rank-medal{
-  width:38px;height:38px;display:grid;place-items:center;border-radius:12px;
-  background:var(--surface-2);font-size: calc((18px) * var(--font-scale, 1));font-family:var(--mono);font-weight:800;color:var(--primary-soft);
-}
-#viewRanking .rank-info{min-width:0;}
-#viewRanking .rank-name{font-size: calc((14px) * var(--font-scale, 1));font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);}
-#viewRanking .rank-sub{margin-top:3px;font-size: calc((11px) * var(--font-scale, 1));color:var(--text-muted);}
-#viewRanking .rank-total{font-family:var(--mono);font-size: calc((13px) * var(--font-scale, 1));font-weight:750;color:var(--primary-soft);white-space:nowrap;}
-#viewRanking #rankingShowMoreBtn{margin-top:10px!important;width:100%;justify-content:center;}
 
 @media (min-width:900px){
   .view-hero{margin-left:30px;margin-right:30px;max-width:1120px;padding:25px 26px;}
@@ -1140,8 +1107,6 @@ input:focus,.settings-select:focus,.settings-textarea:focus{
 @media (max-width:360px){
   .view-hero{padding:17px 16px;}
   .view-hero h2{font-size: calc((20px) * var(--font-scale, 1));}
-  #viewRanking .rank-item{grid-template-columns:38px minmax(0,1fr) auto;gap:9px;padding:9px 10px;}
-  #viewRanking .rank-medal{width:34px;height:34px;}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -1438,18 +1403,8 @@ header{position:relative;}
 .menu-dropdown .menu-item:hover,.menu-dropdown .menu-item:focus-visible{background:var(--surface-2);outline:2px solid rgba(var(--primary-rgb),.16);}
 .menu-dropdown .menu-item-danger .menu-item-icon{color:var(--danger);background:rgba(var(--warning-rgb),.1);border-color:rgba(var(--warning-rgb),.2);}
 .menu-dropdown .menu-item-danger:hover{color:var(--danger);}
-#viewRanking .rank-item{grid-template-columns:42px minmax(0,1fr) 38px auto;gap:10px;}
-#viewRanking .rank-info{text-align:center;align-self:center;}
-#viewRanking .rank-name{display:block;width:100%;text-align:center;}
-#viewRanking .rank-sub{text-align:center;line-height:1.35;}
-#viewRanking .rank-count{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(var(--primary-rgb),.10);color:var(--primary-soft);font: 800 calc((13px) * var(--font-scale, 1)) var(--mono);justify-self:center;}
-#viewRanking .rank-item.has-money{grid-template-columns:42px minmax(0,1fr) 38px auto;}
 @media(max-width:420px){
   .menu-dropdown{min-width:min(280px,calc(100vw - 24px));}
-  #viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) 32px auto;gap:7px;padding:9px 8px;}
-  #viewRanking .rank-medal{width:32px;height:32px;border-radius:10px;font-size: calc((16px) * var(--font-scale, 1));}
-  #viewRanking .rank-count{width:30px;height:30px;border-radius:10px;font-size: calc((12px) * var(--font-scale, 1));}
-  #viewRanking .rank-total{font-size: calc((11px) * var(--font-scale, 1));}
 }
 
 /* V12.9 — menú Más compacto: una sola línea por opción, sin subtítulos multilínea */
@@ -1587,28 +1542,12 @@ header.has-back-button .session-email{
 #viewSales .weekly-summary-content .sales-client-group{width:100%;max-width:none;box-sizing:border-box;}
 #viewSales .ticket-wrap{width:100%;max-width:none;box-sizing:border-box;padding-left:16px;padding-right:16px;}
 #viewSales .weekly-summary-trigger{padding:18px 20px;}
-.ranking-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;}
-.ranking-actions .section-title{margin:0;}
-.ranking-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:0;border-radius:13px;background:linear-gradient(115deg,var(--primary),#7c5cff);color:#fff;font-weight:800;font-size: calc((12px) * var(--font-scale, 1));white-space:nowrap;box-shadow:0 6px 16px rgba(var(--primary-rgb),.22);cursor:pointer;}
-.ranking-share-btn span{font-size: calc((18px) * var(--font-scale, 1));line-height:1;}
-#viewRanking .rank-item{grid-template-columns:42px minmax(0,1fr) auto!important;gap:12px;padding:13px 15px;border:1px solid var(--border);border-radius:16px;background:var(--surface);}
-#viewRanking .rank-info{text-align:left;}
-#viewRanking .rank-name{text-align:left;font-size: calc((14px) * var(--font-scale, 1));}
-#viewRanking .rank-sub{font-size: calc((11px) * var(--font-scale, 1));color:var(--text-muted);}
-#viewRanking .rank-count{width:auto;min-width:94px;height:36px;padding:0 12px;border-radius:12px;white-space:nowrap;font: 800 calc((12px) * var(--font-scale, 1)) var(--display);}
-#viewRanking .rank-item.has-money{grid-template-columns:42px minmax(0,1fr) auto auto!important;}
 .receipt-preview-brand{padding-right:104px;min-height:100px;}
 .receipt-preview-ferit-logo{top:-8px;right:0;width:98px;height:98px;object-fit:contain;filter:none;}
 @media(max-width:520px){
   #viewSales .weekly-summary-card{margin-bottom:14px!important;}
   #viewSales .ticket-wrap{padding-left:12px;padding-right:12px;}
   #viewSales .weekly-summary-content{padding:10px 8px 12px;}
-  .ranking-actions{align-items:flex-start;flex-direction:column;}
-  .ranking-share-btn{width:100%;}
-  #viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) auto!important;gap:8px;padding:10px 9px;}
-  #viewRanking .rank-count{min-width:78px;height:32px;padding:0 8px;font-size: calc((11px) * var(--font-scale, 1));}
-  #viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) auto!important;}
-  #viewRanking .rank-total{grid-column:2 / -1;justify-self:end;}
   .receipt-preview-brand{padding-right:82px;min-height:84px;}
   .receipt-preview-ferit-logo{width:78px;height:78px;top:-4px;}
 }
@@ -1621,15 +1560,6 @@ header.has-back-button .session-email{
 #viewSales .weekly-summary-content .sales-client-group-trigger{flex-wrap:wrap;}
 @media(min-width:900px){#viewSales .view-hero.sales-hero .sales-summary-hero{margin-left:24px;margin-right:24px;}#viewSales .weekly-summary-card{margin-left:24px!important;margin-right:24px!important;}}
 
-/* V12.18: alineación centrada del ranking */
-#viewRanking .rank-item{align-items:center!important;}
-#viewRanking .rank-medal,#viewRanking .rank-info,#viewRanking .rank-count,#viewRanking .rank-total{align-self:center;display:flex;align-items:center;justify-content:center;text-align:center;}
-#viewRanking .rank-info{flex-direction:column;min-height:42px;}
-#viewRanking .rank-name{width:100%;text-align:center!important;justify-content:center;}
-#viewRanking .rank-sub{text-align:center;width:100%;}
-#viewRanking .rank-count{min-width:90px;min-height:36px;box-sizing:border-box;}
-#viewRanking .rank-total{text-align:center;}
-@media(max-width:520px){#viewRanking .rank-count{min-width:76px;}}
 
 header.has-back-button .header-back-btn{right:16px!important;left:auto!important;}
 header.has-back-button .brand-lockup,header.has-back-button .eyebrow,header.has-back-button h1,header.has-back-button .session-email{margin-left:0!important;margin-right:112px!important;}
@@ -2008,23 +1938,6 @@ header.has-back-button .session-email { margin-left: 0 !important; margin-right:
 .dashboard-history-section { max-width: 1180px; margin-left: auto; margin-right: auto; }
 
 /* Hero de Ventas: compacto y con el mismo tratamiento visual que Ranking */
-#viewSales .view-hero.sales-hero.ranking-hero {
-  display: block !important;
-  box-sizing: border-box !important;
-  width: auto;
-  max-width: none;
-  margin: 18px 16px 14px;
-  padding: 17px 18px !important;
-  border: 1px solid rgba(var(--primary-rgb),.22) !important;
-  border-radius: 18px !important;
-  background: linear-gradient(135deg,rgba(var(--primary-rgb),.13),var(--surface) 72%) !important;
-  box-shadow: 0 8px 22px rgba(15,23,42,.055) !important;
-  overflow: hidden !important;
-}
-#viewSales .view-hero.sales-hero.ranking-hero::after { display: block !important; }
-#viewSales .view-hero.sales-hero.ranking-hero .view-hero-kicker { margin-bottom: 5px !important; font-size: calc((10px) * var(--font-scale, 1)) !important; font-weight: 800 !important; letter-spacing: .13em !important; }
-#viewSales .view-hero.sales-hero.ranking-hero h2 { margin: 0 0 5px !important; font-size: calc((clamp(18px,2.4vw,23px)) * var(--font-scale, 1)) !important; line-height: 1.2 !important; }
-#viewSales .view-hero.sales-hero.ranking-hero p { max-width: 62ch !important; margin: 0 !important; font-size: calc((12px) * var(--font-scale, 1)) !important; line-height: 1.45 !important; }
 #viewSales .management-expanded-layout .sales-group-item { grid-template-columns: minmax(0,1fr) auto !important; }
 #viewSales .management-expanded-layout .sales-group-item-main { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; }
 #viewSales .management-expanded-layout .sales-group-item-main strong { flex: 1 1 auto !important; }
@@ -2049,7 +1962,6 @@ header.has-back-button .session-email { margin-left: 0 !important; margin-right:
   #weeksContainer .week-items .sales-group-item-main strong { font-size: calc((12px) * var(--font-scale, 1)); }
   #weeksContainer .week-items .sales-group-item-main small { font-size: calc((10px) * var(--font-scale, 1)); }
   #weeksContainer .week-items .sales-group-item-side > strong { font-size: calc((11px) * var(--font-scale, 1)); }
-  #viewSales .view-hero.sales-hero.ranking-hero { margin: 18px 12px 14px !important; padding: 14px 14px !important; }
   #viewSales .sales-group-statuses { gap: 4px !important; }
   #viewSales .sales-group-statuses .delivery-status { padding: 4px 6px !important; font-size: calc((9px) * var(--font-scale, 1)) !important; }
   #viewSales .sales-group-chevron { flex-basis: 20px; width: 20px; }
@@ -2066,7 +1978,6 @@ header.has-back-button .session-email { margin-left: 0 !important; margin-right:
 .field-spaced-top { margin-top: 12px; }
 .logout-all-btn { background: var(--paper-3); border: 1px solid var(--rose); color: var(--rose); }
 .danger-zone-description { margin: 6px 0 14px; }
-.ranking-money-toggle { margin-bottom: 12px; }
 .sale-items-label { margin: 0; }
 
 
@@ -4359,12 +4270,6 @@ textarea,
 }
 
 
-/* Ranking en pantalla: nombres y artículos alineados a la izquierda; la imagen compartida se dibuja por separado. */
-#viewRanking .rank-info{align-items:flex-start!important;text-align:left!important;}
-#viewRanking .rank-name{justify-content:flex-start!important;text-align:left!important;}
-#viewRanking .rank-sub{text-align:left!important;}
-
-
 /* Gestión de categorías: edición y eliminación desde el mismo lugar de creación. */
 .category-manager{display:grid;gap:7px;margin:12px 0 4px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);}
 .category-manager-title{margin:0 0 2px;color:var(--text);font-size:12px;font-weight:750;}
@@ -4402,25 +4307,6 @@ textarea,
 }
 
 
-/* Ranking: acciones visibles y columnas estables para cantidad e importe. */
-.ranking-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px;}
-.ranking-money-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font-weight:750;text-decoration:none;transition:background .18s,border-color .18s,box-shadow .18s;}
-.ranking-money-toggle.is-active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 3px rgba(var(--primary-rgb),.16);}
-.ranking-merge-btn{min-height:40px;padding:8px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:700 calc(12px * var(--font-scale,1)) var(--body);cursor:pointer;}
-#viewRanking .rank-item{display:grid;grid-template-columns:34px minmax(0,1fr) 48px;align-items:center;gap:10px;}
-#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 48px minmax(96px,120px);}
-#viewRanking .rank-medal{width:34px;}
-#viewRanking .rank-info{min-width:0;text-align:left;}
-#viewRanking .rank-name,#viewRanking .rank-sub{text-align:left;}
-#viewRanking .rank-count{width:42px;justify-self:center;font-variant-numeric:tabular-nums;}
-#viewRanking .rank-total{width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
-@media(max-width:420px){
- #viewRanking .rank-item{grid-template-columns:30px minmax(0,1fr) 38px;gap:7px;padding:9px 8px;}
- #viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 38px minmax(82px,96px);}
- #viewRanking .rank-medal{width:30px;}
- #viewRanking .rank-count{width:34px;}
- #viewRanking .rank-total{font-size:calc(11px * var(--font-scale,1));}
-}
 
 
 /* Header simplificado: marca centrada y controles laterales, sin avatar ni subtítulos. */
@@ -4440,22 +4326,11 @@ textarea,
 
 
 /* Ajustes del ranking y gestión del historial desde Ventas. */
-.ranking-toolbar{margin:2px 0 14px;}
-#toggleRankingMoney.ranking-money-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;color:var(--text)!important;box-shadow:none!important;opacity:1!important;font-weight:800!important;}
-#toggleRankingMoney.ranking-money-toggle.is-active{background:linear-gradient(135deg,#7457f5,#9a72ff)!important;border:1px solid #b59bff!important;color:#fff!important;box-shadow:0 0 0 3px rgba(145,111,255,.24),0 5px 18px rgba(111,76,220,.28)!important;}
-#viewRanking .rank-item{grid-template-columns:34px minmax(0,1fr) 88px!important;align-items:center;}
-#viewRanking .rank-item.has-money{grid-template-columns:34px minmax(0,1fr) 88px!important;}
-#viewRanking .rank-metrics{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:4px;min-width:0;}
-#viewRanking .rank-count{width:auto!important;min-width:54px;text-align:right!important;padding:5px 9px;border-radius:10px;background:var(--surface-2);font-variant-numeric:tabular-nums;}
-#viewRanking .rank-total{width:auto!important;text-align:right!important;font-size:12px;font-weight:750;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .sales-merge-client-btn{flex:0 0 auto;min-height:42px;padding:9px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);color:var(--text);font:700 12px var(--body);cursor:pointer;}
 .sales-merge-client-btn:disabled{opacity:.55;cursor:wait;}
 @media(max-width:520px){
  .management-search-row{flex-wrap:wrap;}
  .sales-merge-client-btn{width:100%;}
- #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:30px minmax(0,1fr) 80px!important;gap:7px;}
- #viewRanking .rank-count{min-width:48px;padding:4px 7px;}
- #viewRanking .rank-total{font-size:11px;}
 }
 
 
@@ -4472,26 +4347,6 @@ textarea,
  #appRoot>header>.header-back-btn{left:12px!important;}
  #appRoot>header>.header-more-btn{right:12px!important;}
 }
-
-/* Podio del ranking: medallas metálicas luminosas, listones largos y top 3 vibrante. */
-#viewRanking .rank-item{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s,transform .2s;}
-#viewRanking .rank-medal{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex:0 0 38px;width:38px;height:38px;margin:0 2px 0 0;border-radius:50%;font:900 15px/1 var(--display);color:#fff!important;text-shadow:0 1px 2px rgba(35,20,55,.55);background:linear-gradient(145deg,#b9a9d5,#77658f 55%,#493c61);border:2px solid rgba(255,255,255,.8);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 3px 9px rgba(0,0,0,.24);}
-#viewRanking .rank-medal:before{content:"";position:absolute;z-index:-2;left:5px;right:5px;top:23px;height:27px;clip-path:polygon(0 0,100% 0,78% 100%,50% 72%,22% 100%);background:linear-gradient(90deg,#74658d,#b6a5d3,#625278);filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));}
-#viewRanking .rank-medal:after{content:"";position:absolute;inset:4px 7px auto;height:9px;border-radius:50%;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.88),rgba(255,255,255,.08));filter:blur(1px);}
-#viewRanking .rank-top-1{background:linear-gradient(110deg,rgba(255,197,54,.19),rgba(255,225,132,.08) 55%,var(--table-bg))!important;border-color:#e9b83f!important;box-shadow:0 0 0 1px rgba(255,203,69,.22),0 0 22px rgba(255,190,38,.16),inset 0 0 22px rgba(255,209,88,.07);}
-#viewRanking .rank-top-1 .rank-medal{background:linear-gradient(145deg,#fff6b5 0%,#ffd23e 34%,#e88a00 72%,#fff0a0 100%);border-color:#fff4b2;box-shadow:inset 0 0 0 2px rgba(255,255,255,.48),0 0 8px rgba(255,209,64,.9),0 0 20px rgba(255,177,0,.48);}
-#viewRanking .rank-top-1 .rank-medal:before{background:linear-gradient(90deg,#b96b00,#ffe58a 48%,#d17a00);}
-#viewRanking .rank-top-2{background:linear-gradient(110deg,rgba(188,211,246,.18),rgba(220,232,255,.07) 55%,var(--table-bg))!important;border-color:#b9cce9!important;box-shadow:0 0 0 1px rgba(205,223,255,.2),0 0 20px rgba(179,207,255,.13),inset 0 0 20px rgba(213,228,255,.06);}
-#viewRanking .rank-top-2 .rank-medal{background:linear-gradient(145deg,#fff 0%,#dce9fa 32%,#879fbe 72%,#f7fbff 100%);border-color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.56),0 0 8px rgba(209,226,255,.86),0 0 18px rgba(170,199,242,.4);}
-#viewRanking .rank-top-2 .rank-medal:before{background:linear-gradient(90deg,#7186a8,#edf5ff 48%,#8398b8);}
-#viewRanking .rank-top-3{background:linear-gradient(110deg,rgba(229,135,82,.19),rgba(255,191,142,.07) 55%,var(--table-bg))!important;border-color:#d98b5d!important;box-shadow:0 0 0 1px rgba(239,155,104,.18),0 0 20px rgba(226,125,68,.14),inset 0 0 20px rgba(255,179,126,.06);}
-#viewRanking .rank-top-3 .rank-medal{background:linear-gradient(145deg,#ffe0b8 0%,#f39a55 35%,#a94d22 72%,#ffd1a5 100%);border-color:#ffe0c2;box-shadow:inset 0 0 0 2px rgba(255,255,255,.46),0 0 8px rgba(244,160,98,.82),0 0 18px rgba(220,108,54,.4);}
-#viewRanking .rank-top-3 .rank-medal:before{background:linear-gradient(90deg,#9c421e,#ffc08c 48%,#a94d22);}
-#viewRanking .rank-top-1 .rank-name{color:#ffd76b!important;}
-#viewRanking .rank-top-2 .rank-name{color:#d5e4ff!important;}
-#viewRanking .rank-top-3 .rank-name{color:#ffbd91!important;}
-@media(max-width:520px){#viewRanking .rank-medal{flex-basis:34px;width:34px;height:34px;font-size:14px;}#viewRanking .rank-medal:before{top:21px;height:24px;}}
-
 
 /* La marca se centra respecto del ancho total del header, incluso cuando Atrás está visible. */
 #appRoot>header>.header-home-link{position:absolute!important;left:50%!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100% - 132px)!important;margin:0!important;}
@@ -4530,23 +4385,241 @@ textarea,
   .sales-merge-client-btn{width:auto!important;max-width:max-content!important;flex:0 0 auto!important;margin-top:2px!important;}
 }
 
-/* Medallas del ranking: listones clásicos debajo de cada medalla. */
-#viewRanking .rank-medal{
-  z-index:0!important;overflow:visible!important;color:#fff!important;
-  --ribbon-shadow:var(--primary);--ribbon-hi:var(--primary-soft);--ribbon-mid:var(--secondary);
-  text-shadow:0 1px 2px rgba(35,20,55,.35)!important;font-weight:950!important;isolation:isolate!important;
+
+/* ==========================================================
+   RANKING V2 — reconstrucción visual canónica
+   ========================================================== */
+#viewRanking .ranking-hero{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 88% 12%,rgba(32,185,223,.19),transparent 38%),radial-gradient(ellipse at 12% 90%,rgba(112,72,245,.22),transparent 42%),linear-gradient(135deg,#21163d 0%,#392366 54%,#241843 100%)!important;color:#fff!important;border:1px solid rgba(196,181,253,.22);border-radius:0 0 28px 28px;box-shadow:0 14px 36px rgba(31,18,62,.16);}
+#viewRanking .ranking-hero .view-hero-kicker{color:#c4b5fd!important;letter-spacing:.2em;font-weight:850;}
+#viewRanking .ranking-hero h2{color:#fff!important;letter-spacing:-.035em;}
+#viewRanking .ranking-hero p{color:rgba(255,255,255,.76)!important;max-width:680px;}
+#viewRanking .section-block{max-width:1120px;margin-inline:auto;padding-top:28px;}
+#viewRanking .ranking-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+#viewRanking .ranking-actions .section-title{margin:0;font-size:clamp(18px,2vw,23px);font-weight:850;letter-spacing:-.025em;}
+#viewRanking .ranking-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 17px;border:0;border-radius:14px;color:#fff;background:linear-gradient(120deg,#7048f5,#20b9df);box-shadow:0 8px 20px rgba(112,72,245,.22);font-weight:800;}
+#viewRanking .ranking-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 10px;}
+#viewRanking .ranking-filter{display:grid;gap:7px;color:var(--text-muted);font-size:12px;font-weight:750;}
+#viewRanking .ranking-filter select{width:100%;min-height:44px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--text);padding:0 12px;font:inherit;font-size:14px;}
+#viewRanking .ranking-period-caption{margin:10px 0 8px;color:var(--text-muted);font-size:12px;font-weight:700;}
+#viewRanking .ranking-toolbar{display:flex;justify-content:flex-end;margin:0 0 14px;}
+#viewRanking .ranking-money-toggle{min-height:36px;padding:0 13px;border-radius:11px;border:1px solid rgba(112,72,245,.28);color:var(--primary);background:rgba(var(--primary-rgb),.07);font-size:12px;font-weight:800;}
+#viewRanking .rank-list{display:grid;gap:13px;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{position:relative;display:grid!important;grid-template-columns:104px minmax(0,1fr) 142px!important;align-items:center!important;gap:16px!important;min-height:124px!important;padding:14px 20px!important;overflow:hidden;border:1px solid var(--border)!important;border-radius:23px!important;background:linear-gradient(112deg,var(--surface) 0%,var(--surface-2) 100%)!important;box-shadow:0 8px 24px rgba(28,20,52,.07)!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+#viewRanking .rank-item::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,#8b5cf6,#20b9df);opacity:.9;}
+#viewRanking .rank-item:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(28,20,52,.12)!important;}
+#viewRanking .rank-item.rank-top-1{border:1px solid rgba(255,211,91,.96)!important;box-shadow:0 0 0 1px rgba(255,211,91,.62),0 0 10px 2px rgba(255,195,55,.48),0 0 26px 5px rgba(255,184,35,.28),0 12px 32px rgba(180,125,18,.22),inset 0 1px 0 rgba(255,248,210,.95),inset 0 0 22px rgba(255,205,75,.13)!important;}
+#viewRanking .rank-item.rank-top-2{border:1px solid rgba(224,235,250,.98)!important;box-shadow:0 0 0 1px rgba(194,211,235,.72),0 0 10px 2px rgba(195,215,244,.48),0 0 25px 5px rgba(169,194,226,.28),0 12px 32px rgba(93,116,151,.2),inset 0 1px 0 rgba(255,255,255,.98),inset 0 0 22px rgba(206,224,247,.17)!important;}
+#viewRanking .rank-item.rank-top-3{border:1px solid rgba(255,190,148,.98)!important;box-shadow:0 0 0 1px rgba(232,150,104,.68),0 0 10px 2px rgba(235,147,96,.48),0 0 25px 5px rgba(211,119,69,.28),0 12px 32px rgba(145,76,42,.2),inset 0 1px 0 rgba(255,238,220,.98),inset 0 0 22px rgba(238,160,112,.16)!important;}
+#viewRanking .rank-medal{position:relative;z-index:1;display:flex!important;align-items:center;justify-content:center;width:104px!important;height:104px!important;flex:0 0 104px!important;margin:0!important;}
+#viewRanking .rank-medal-svg{display:block!important;width:104px!important;height:104px!important;max-width:none!important;overflow:visible;filter:drop-shadow(0 5px 5px rgba(30,18,55,.22));}
+#viewRanking .rank-top-1 .rank-medal-podium .rank-medal-disc{fill:#f5bd32;stroke:#ffe8a0;stroke-width:3;}
+#viewRanking .rank-top-2 .rank-medal-podium .rank-medal-disc{fill:#cbd6e6;stroke:#f5f8ff;stroke-width:3;}
+#viewRanking .rank-top-3 .rank-medal-podium .rank-medal-disc{fill:#dc8750;stroke:#ffd0ad;stroke-width:3;}
+#viewRanking .rank-medal-podium .rank-medal-inner{fill:none;stroke:rgba(255,255,255,.82);stroke-width:1.5;}
+#viewRanking .rank-medal-podium .rank-medal-number{fill:#000!important;font-size:23px;font-weight:950;paint-order:stroke;stroke:rgba(255,255,255,.28);stroke-width:.7px;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-rosette{fill:#8b5cf6!important;stroke:#d6c7ff!important;stroke-width:2.5;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-rosette-inner{fill:#7048d9;stroke:rgba(255,255,255,.65);stroke-width:1.5;}
+#viewRanking .rank-medal-rosette-svg .rank-medal-number{fill:#fff!important;font-size:22px;font-weight:950;text-anchor:middle;dominant-baseline:middle;}
+#viewRanking .rank-info{display:flex!important;flex-direction:column;align-items:center!important;justify-content:center!important;gap:7px;min-width:0;text-align:center!important;}
+#viewRanking .rank-name{display:block;width:100%;max-width:100%;padding:0!important;border:0!important;background:transparent!important;color:var(--text)!important;font-size:clamp(16px,2vw,21px)!important;font-weight:850!important;line-height:1.22;text-align:center!important;white-space:normal;overflow-wrap:anywhere;}
+#viewRanking .rank-top-1 .rank-name{color:#9b741b!important;}
+#viewRanking .rank-top-2 .rank-name{color:#71829a!important;}
+#viewRanking .rank-top-3 .rank-name{color:#a76542!important;}
+#viewRanking .rank-sub{color:var(--text-muted)!important;font-size:12px!important;font-weight:650!important;text-align:center!important;}
+#viewRanking .rank-metrics{display:flex!important;flex-direction:column;align-items:flex-end;justify-content:center;gap:7px;min-width:0;}
+#viewRanking .rank-count{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:36px;padding:0 12px;border-radius:12px;background:rgba(var(--primary-rgb),.11);color:var(--primary);font-size:16px;font-weight:900;}
+#viewRanking .rank-total{color:var(--text);font-size:14px;font-weight:850;white-space:nowrap;}
+#viewRanking #rankingShowMoreBtn{display:flex;justify-content:center;width:100%;min-height:44px;margin:16px 0 0!important;border:1px solid rgba(var(--primary-rgb),.24);border-radius:13px;background:rgba(var(--primary-rgb),.07);color:var(--primary);font-weight:800;}
+
+@media(max-width:600px){
+#viewRanking .section-block{padding:22px 14px 0;}
+#viewRanking .ranking-actions{align-items:stretch;}
+#viewRanking .ranking-actions .section-title{width:100%;}
+#viewRanking .ranking-share-btn{width:100%;}
+#viewRanking .ranking-filters{grid-template-columns:1fr 1fr;gap:8px;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:76px minmax(0,1fr) 66px!important;min-height:94px!important;gap:8px!important;padding:9px 9px!important;border-radius:17px!important;}
+#viewRanking .rank-medal{width:76px!important;height:76px!important;flex-basis:76px!important;}
+#viewRanking .rank-medal-svg{width:76px!important;height:76px!important;}
+#viewRanking .rank-info{gap:5px;}
+#viewRanking .rank-name{font-size:13px!important;line-height:1.2;}
+#viewRanking .rank-sub{font-size:10px!important;line-height:1.25;}
+#viewRanking .rank-count{min-width:38px;min-height:30px;padding:0 7px;font-size:13px;border-radius:10px;}
+#viewRanking .rank-total{font-size:10px;}
 }
-#viewRanking .rank-medal:before,
-#viewRanking .rank-medal:after{
-  content:""!important;position:absolute!important;z-index:-1!important;
-  top:calc(100% - 5px)!important;width:10px!important;height:31px!important;
-  border:0!important;border-radius:0!important;
-  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)!important;
-  filter:drop-shadow(0 1px 1px rgba(0,0,0,.22))!important;
-  background:linear-gradient(90deg,var(--ribbon-shadow,#95620d) 0%,var(--ribbon-hi,#ffe08a) 48%,var(--ribbon-mid,#c88a18) 100%)!important;
+@media(max-width:370px){
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:66px minmax(0,1fr) 58px!important;gap:6px!important;padding:8px 7px!important;}
+#viewRanking .rank-medal{width:66px!important;height:66px!important;flex-basis:66px!important;}
+#viewRanking .rank-medal-svg{width:66px!important;height:66px!important;}
+#viewRanking .rank-name{font-size:12px!important;}
+#viewRanking .rank-sub{font-size:9px!important;}
+#viewRanking .rank-count{min-width:34px;font-size:12px;}
 }
-#viewRanking .rank-medal:before{left:calc(50% - 9px)!important;transform:rotate(9deg)!important;transform-origin:top center!important;}
-#viewRanking .rank-medal:after{left:calc(50% - 1px)!important;transform:rotate(-9deg)!important;transform-origin:top center!important;}
-#viewRanking .rank-top-1 .rank-medal{--ribbon-hi:#ffe08a;--ribbon-mid:#d99a20;--ribbon-shadow:#95620d;color:#513000!important;}
-#viewRanking .rank-top-2 .rank-medal{--ribbon-hi:#fff;--ribbon-mid:#a9bdd8;--ribbon-shadow:#637b9b;color:#34445e!important;}
-#viewRanking .rank-top-3 .rank-medal{--ribbon-hi:#ffd4a8;--ribbon-mid:#c87845;--ribbon-shadow:#87401f;color:#5d2b16!important;}
+
+
+/* Ranking podium refinement: violet cards with metallic emphasis only on the outline. */
+#viewRanking .rank-item.rank-top-1,
+#viewRanking .rank-item.rank-top-2,
+#viewRanking .rank-item.rank-top-3{
+  min-height:108px!important;
+  padding:8px 16px!important;
+  background:linear-gradient(112deg,#30204b 0%,#211a32 52%,#30204b 100%)!important;
+}
+#viewRanking .rank-medal{width:88px!important;height:88px!important;flex:0 0 88px!important;}
+#viewRanking .rank-medal-svg{width:88px!important;height:88px!important;}
+@media(max-width:600px){
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{min-height:84px!important;padding:6px 8px!important;}
+  #viewRanking .rank-medal{width:64px!important;height:64px!important;flex-basis:64px!important;}
+  #viewRanking .rank-medal-svg{width:64px!important;height:64px!important;}
+}
+@media(max-width:370px){
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{min-height:78px!important;padding:5px 7px!important;}
+  #viewRanking .rank-medal{width:58px!important;height:58px!important;flex-basis:58px!important;}
+  #viewRanking .rank-medal-svg{width:58px!important;height:58px!important;}
+}
+
+#viewRanking .rank-item.rank-top-1 .rank-name{color:#f5d77b!important;}
+#viewRanking .rank-item.rank-top-2 .rank-name{color:#d7e2f5!important;}
+#viewRanking .rank-item.rank-top-3 .rank-name{color:#f2b58e!important;}
+
+/* Ranking: tarjetas compactas con jerarquía sutil para el podio. */
+#viewRanking .rank-list{gap:8px!important;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{
+  grid-template-columns:60px minmax(0,1fr) 112px!important;
+  min-height:72px!important;
+  gap:10px!important;
+  padding:6px 12px!important;
+  border-radius:16px!important;
+}
+#viewRanking .rank-medal{width:58px!important;height:58px!important;flex:0 0 58px!important;}
+#viewRanking .rank-medal-svg{width:58px!important;height:58px!important;}
+#viewRanking .rank-info{gap:3px!important;}
+#viewRanking .rank-name{font-size:15px!important;line-height:1.15!important;}
+#viewRanking .rank-sub{font-size:10px!important;line-height:1.15!important;}
+#viewRanking .rank-metrics{gap:3px!important;}
+#viewRanking .rank-count{min-height:27px!important;padding:0 8px!important;font-size:13px!important;border-radius:9px!important;}
+#viewRanking .rank-total{font-size:11px!important;}
+#viewRanking .rank-item.rank-top-1,
+#viewRanking .rank-item.rank-top-2,
+#viewRanking .rank-item.rank-top-3{
+  grid-template-columns:68px minmax(0,1fr) 116px!important;
+  min-height:82px!important;
+  padding:7px 13px!important;
+}
+#viewRanking .rank-item.rank-top-1 .rank-medal,
+#viewRanking .rank-item.rank-top-2 .rank-medal,
+#viewRanking .rank-item.rank-top-3 .rank-medal{width:66px!important;height:66px!important;flex-basis:66px!important;}
+#viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+#viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+#viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:66px!important;height:66px!important;}
+@media(max-width:600px){
+  #viewRanking .rank-item,#viewRanking .rank-item.has-money{
+    grid-template-columns:48px minmax(0,1fr) 76px!important;
+    min-height:60px!important;padding:5px 7px!important;gap:6px!important;border-radius:13px!important;
+  }
+  #viewRanking .rank-medal{width:46px!important;height:46px!important;flex-basis:46px!important;}
+  #viewRanking .rank-medal-svg{width:46px!important;height:46px!important;}
+  #viewRanking .rank-name{font-size:12px!important;}
+  #viewRanking .rank-sub{font-size:9px!important;}
+  #viewRanking .rank-count{min-height:24px!important;min-width:34px!important;font-size:11px!important;padding:0 6px!important;}
+  #viewRanking .rank-total{font-size:9px!important;}
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{
+    grid-template-columns:54px minmax(0,1fr) 80px!important;
+    min-height:68px!important;padding:5px 8px!important;
+  }
+  #viewRanking .rank-item.rank-top-1 .rank-medal,
+  #viewRanking .rank-item.rank-top-2 .rank-medal,
+  #viewRanking .rank-item.rank-top-3 .rank-medal{width:52px!important;height:52px!important;flex-basis:52px!important;}
+  #viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:52px!important;height:52px!important;}
+}
+@media(max-width:370px){
+  #viewRanking .rank-item,#viewRanking .rank-item.has-money{grid-template-columns:42px minmax(0,1fr) 68px!important;min-height:56px!important;padding:4px 6px!important;}
+  #viewRanking .rank-medal{width:40px!important;height:40px!important;flex-basis:40px!important;}
+  #viewRanking .rank-medal-svg{width:40px!important;height:40px!important;}
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{grid-template-columns:48px minmax(0,1fr) 72px!important;min-height:62px!important;}
+  #viewRanking .rank-item.rank-top-1 .rank-medal,
+  #viewRanking .rank-item.rank-top-2 .rank-medal,
+  #viewRanking .rank-item.rank-top-3 .rank-medal{width:46px!important;height:46px!important;flex-basis:46px!important;}
+  #viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:46px!important;height:46px!important;}
+}
+
+
+/* Ranking: mayor densidad y centrado geométrico del contenido. */
+#viewRanking .rank-list{gap:6px!important;}
+#viewRanking .rank-item,#viewRanking .rank-item.has-money{
+  grid-template-columns:76px minmax(0,1fr) 76px!important;
+  min-height:58px!important;
+  gap:8px!important;
+  padding:4px 10px!important;
+  border-radius:14px!important;
+}
+#viewRanking .rank-medal{width:48px!important;height:48px!important;flex-basis:48px!important;}
+#viewRanking .rank-medal-svg{width:48px!important;height:48px!important;}
+#viewRanking .rank-info{
+  width:100%!important;min-width:0!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  text-align:center!important;gap:2px!important;
+}
+#viewRanking .rank-name,#viewRanking .rank-sub{
+  width:100%!important;text-align:center!important;
+  justify-content:center!important;margin-inline:auto!important;
+}
+#viewRanking .rank-name{font-size:14px!important;line-height:1.12!important;}
+#viewRanking .rank-sub{font-size:9px!important;line-height:1.12!important;}
+#viewRanking .rank-metrics{
+  width:100%!important;min-width:0!important;
+  align-items:center!important;justify-content:center!important;gap:2px!important;
+}
+#viewRanking .rank-count{min-width:34px!important;min-height:23px!important;padding:0 6px!important;font-size:11px!important;}
+#viewRanking .rank-total{max-width:100%;font-size:9px!important;white-space:normal!important;text-align:center!important;line-height:1.1!important;}
+#viewRanking .rank-item.rank-top-1,
+#viewRanking .rank-item.rank-top-2,
+#viewRanking .rank-item.rank-top-3{
+  grid-template-columns:82px minmax(0,1fr) 82px!important;
+  min-height:68px!important;padding:5px 11px!important;
+}
+#viewRanking .rank-item.rank-top-1 .rank-medal,
+#viewRanking .rank-item.rank-top-2 .rank-medal,
+#viewRanking .rank-item.rank-top-3 .rank-medal{width:56px!important;height:56px!important;flex-basis:56px!important;}
+#viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+#viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+#viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:56px!important;height:56px!important;}
+#viewRanking .rank-item.rank-top-1 .rank-name,
+#viewRanking .rank-item.rank-top-2 .rank-name,
+#viewRanking .rank-item.rank-top-3 .rank-name{font-size:15px!important;}
+@media(max-width:600px){
+  #viewRanking .rank-item,#viewRanking .rank-item.has-money{
+    grid-template-columns:58px minmax(0,1fr) 58px!important;
+    min-height:52px!important;padding:3px 6px!important;gap:5px!important;
+  }
+  #viewRanking .rank-medal{width:40px!important;height:40px!important;flex-basis:40px!important;}
+  #viewRanking .rank-medal-svg{width:40px!important;height:40px!important;}
+  #viewRanking .rank-name{font-size:12px!important;}
+  #viewRanking .rank-sub{font-size:8px!important;}
+  #viewRanking .rank-count{min-width:30px!important;min-height:21px!important;font-size:10px!important;}
+  #viewRanking .rank-total{font-size:8px!important;}
+  #viewRanking .rank-item.rank-top-1,
+  #viewRanking .rank-item.rank-top-2,
+  #viewRanking .rank-item.rank-top-3{
+    grid-template-columns:64px minmax(0,1fr) 64px!important;
+    min-height:60px!important;padding:4px 7px!important;
+  }
+  #viewRanking .rank-item.rank-top-1 .rank-medal,
+  #viewRanking .rank-item.rank-top-2 .rank-medal,
+  #viewRanking .rank-item.rank-top-3 .rank-medal{width:46px!important;height:46px!important;flex-basis:46px!important;}
+  #viewRanking .rank-item.rank-top-1 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-2 .rank-medal-svg,
+  #viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:46px!important;height:46px!important;}
+}

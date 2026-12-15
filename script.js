@@ -2593,6 +2593,29 @@ document.addEventListener('DOMContentLoaded', function(){
     return 'Año '+year;
   }
 
+  function buildRankingMedalSvg(index){
+    const topThree=index<3;
+    const colors=[
+      {face:'#f5bd32',edge:'#ffe8a0',leaf:'#f0c35b',ribbon:'#ffc52e',ribbonDark:'#d77900',number:'#000'},
+      {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',ribbonDark:'#8299bc',number:'#000'},
+      {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',ribbonDark:'#a94c22',number:'#000'}
+    ];
+    const palette=topThree?colors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',ribbonDark:'#5531a8',number:'#fff'};
+    const ribbon='<path fill="'+palette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path fill="'+palette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
+    const podium='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g fill="'+palette.leaf+'" stroke="'+palette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23M27 47C31 53 36 55 42 55C48 55 53 53 57 47"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7Zm-8 4c-1 4-4 6-8 5 1-4 4-6 8-5Zm-14-4c1 5 4 7 9 7-1-5-4-7-9-7Zm8 4c1 4 4 6 8 5-1-4-4-6-8-5Z"/></g>';
+    const rosette='<path class="rank-medal-rosette" d="M42 7C47 7 49 11 53 12C59 10 64 14 63 20C70 22 71 28 67 33C72 38 70 44 64 46C66 53 61 58 55 56C53 62 47 63 42 59C37 63 31 62 29 56C23 58 18 53 20 46C14 44 12 38 17 33C13 28 14 22 21 20C20 14 25 10 31 12C35 11 37 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="35" r="17"/>';
+    return '<svg class="rank-medal-svg '+(topThree?'rank-medal-podium':'rank-medal-rosette-svg')+'" xmlns="http://www.w3.org/2000/svg" width="104" height="104" viewBox="0 0 84 84" role="img" aria-label="Puesto '+(index+1)+'"><style>.rank-medal-disc{fill:'+palette.face+';stroke:'+palette.edge+';stroke-width:3}.rank-medal-inner{fill:none;stroke:rgba(255,255,255,.82);stroke-width:1.5}.rank-medal-rosette{fill:#8b5cf6;stroke:#d6c7ff;stroke-width:2.5}.rank-medal-rosette-inner{fill:#7048d9;stroke:rgba(255,255,255,.65);stroke-width:1.5}.rank-medal-number{fill:'+palette.number+';font:950 22px Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}</style><g transform="translate(-5 -3) scale(1.12)">'+ribbon+(topThree?podium:rosette)+'<text class="rank-medal-number" x="42" y="'+(topThree?30:35)+'">'+(index+1)+'</text></g></svg>';
+  }
+
+  function loadRankingMedalImage(index){
+    return new Promise(resolve=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>resolve(null);
+      image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(buildRankingMedalSvg(index));
+    });
+  }
+
   function renderTopClients(){
     const wrap=document.getElementById('topClients');
     if(!wrap) return;
@@ -2607,7 +2630,17 @@ document.addEventListener('DOMContentLoaded', function(){
     let html='<div class="rank-list">';
     visible.forEach(function(client,index){
       const podium=index<3?' rank-top-'+(index+1):'';
-      const medal=index<3?String(index+1):('#'+(index+1));
+      const medalTopThree=index<3;
+      const medalColors=[
+        {face:'#f5bd32',edge:'#ffe8a0',leaf:'#f0c35b',ribbon:'#ffc52e',ribbonDark:'#d77900'},
+        {face:'#cbd6e6',edge:'#f5f8ff',leaf:'#d9e1ed',ribbon:'#d8e5f8',ribbonDark:'#8299bc'},
+        {face:'#dc8750',edge:'#ffd0ad',leaf:'#e8a47a',ribbon:'#f09a5b',ribbonDark:'#a94c22'}
+      ];
+      const medalPalette=medalTopThree?medalColors[index]:{face:'#8b5cf6',edge:'#c4b5fd',leaf:'#a78bfa',ribbon:'#8b5cf6',ribbonDark:'#5531a8'};
+      const medalRibbon='<path class="rank-medal-ribbon" fill="'+medalPalette.ribbonDark+'" d="M31 48h9v28l-4.5-4-4.5 4z"/><path class="rank-medal-ribbon" fill="'+medalPalette.ribbon+'" d="M44 48h9v28l-4.5-4-4.5 4z"/>';
+      const medalTopArt='<circle class="rank-medal-disc" cx="42" cy="30" r="19"/><circle class="rank-medal-inner" cx="42" cy="30" r="14.5"/><g class="rank-medal-laurels" fill="'+medalPalette.leaf+'" stroke="'+medalPalette.ribbonDark+'" stroke-width=".55"><path d="M27 48C17 43 14 34 19 23M57 48C67 43 70 34 65 23M27 47C31 53 36 55 42 55C48 55 53 53 57 47"/><path d="M24 43c-6-1-9-5-9-10 6 1 9 5 9 10Zm-3-8c-6-2-8-6-7-11 6 2 8 6 7 11Zm-1-8c-5-3-6-7-4-11 5 3 6 7 4 11Zm7 24c-6 0-10-3-11-8 6 0 10 3 11 8Zm-3-17c-5-3-6-7-4-11 5 3 6 7 4 11Zm33 9c6-1 9-5 9-10-6 1-9 5-9 10Zm3-8c6-2 8-6 7-11-6 2-8 6-7 11Zm1-8c5-3 6-7 4-11-5 3-6 7-4 11Zm-7 24c6 0 10-3 11-8-6 0-10 3-11 8Zm3-17c5-3 6-7 4-11-5 3-6 7-4 11Zm-4 21c-1 5-4 7-9 7 1-5 4-7 9-7Zm-8 4c-1 4-4 6-8 5 1-4 4-6 8-5Zm-14-4c1 5 4 7 9 7-1-5-4-7-9-7Zm8 4c1 4 4 6 8 5-1-4-4-6-8-5Z"/></g>';
+      const rosetteArt='<path class="rank-medal-rosette" d="M42 7C47 7 49 11 53 12C59 10 64 14 63 20C70 22 71 28 67 33C72 38 70 44 64 46C66 53 61 58 55 56C53 62 47 63 42 59C37 63 31 62 29 56C23 58 18 53 20 46C14 44 12 38 17 33C13 28 14 22 21 20C20 14 25 10 31 12C35 11 37 7 42 7Z"/><circle class="rank-medal-rosette-inner" cx="42" cy="35" r="17"/>';
+      const medal=buildRankingMedalSvg(index);
       html+='<div class="rank-item'+podium+(showRankingMoney?' has-money':'')+'">'+
         '<div class="rank-medal" aria-label="Puesto '+(index+1)+'">'+medal+'</div><div class="rank-info">'+
         '<button type="button" class="rank-name client-name-link" data-client-link="'+escapeHtml(client.name)+'">'+escapeHtml(client.name)+'</button>'+
@@ -2668,8 +2701,6 @@ document.addEventListener('DOMContentLoaded', function(){
   async function shareCustomerRanking(){
     const ranked=window.FeritRanking.getRankedClients(sales,{sortBy:rankingSortBy,period:rankingPeriod});
     if(!ranked.length){showToast('Todavía no hay ventas para compartir el ranking.');return;}
-    const includeTotals=showRankingMoney===true;
-    const includeArticleCount=rankingSortBy==='articles';
     const dark=document.documentElement.getAttribute('data-theme')==='dark';
     const palette=dark?{
       bg1:'#171326',bg2:'#30204b',panel:'#211a32',panel2:'#302442',text:'#fffaff',
@@ -2678,8 +2709,11 @@ document.addEventListener('DOMContentLoaded', function(){
       bg1:'#ede8ff',bg2:'#dff6ff',panel:'#ffffff',panel2:'#f7f4ff',text:'#24183d',
       muted:'#756987',purple:'#7048f5',cyan:'#20b9df',line:'rgba(92,67,145,.15)'
     };
-    const rows=ranked.slice(0,8),W=1080,rowH=112,top=455;
-    const H=Math.max(1120,top+rows.length*rowH+235);
+    const rows=ranked.slice(0,8),W=1080,top=455;
+    const rowHeights=rows.map((_,index)=>index<3?82:70);
+    const totalRowsHeight=rowHeights.reduce((sum,height)=>sum+height,0)+Math.max(0,rows.length-1)*10;
+    const medalImages=await Promise.all(rows.map((_,index)=>loadRankingMedalImage(index)));
+    const H=Math.max(1120,top+totalRowsHeight+235);
     const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
     const ctx=canvas.getContext('2d');
     if(!ctx){showToast('No se pudo preparar la imagen del ranking.');return;}
@@ -2706,41 +2740,53 @@ document.addEventListener('DOMContentLoaded', function(){
     ctx.fillStyle=grad(82,390,998,390,[[0,palette.purple],[1,palette.cyan]]);rr(82,390,916,6,3);ctx.fill();
 
     rows.forEach((client,index)=>{
-      const y=top+index*rowH,topThree=index<3;
+      const y=top+rowHeights.slice(0,index).reduce((sum,height)=>sum+height+10,0),topThree=index<3,rowHeight=rowHeights[index];
       const metals=[
         ['#fff1a3','#ffc52e','#d77900'],
         ['#ffffff','#d8e5f8','#8299bc'],
         ['#ffdfc1','#f09a5b','#a94c22']
       ];
       const colors=metals[index]||[dark?'#c4b5fd':'#8b5cf6',dark?'#22d3ee':'#06b6d4',dark?'#5531a8':'#4c2aa8'];
+      const rowX=82,rowY=y,rowW=916,rowHgt=rowHeight,rowRadius=topThree?18:15;
       ctx.save();
-      ctx.fillStyle=topThree?grad(82,y,998,y+rowH-12,[[0,index===0?(dark?'#49351f':'#fff0bd'):index===1?(dark?'#30384d':'#edf3ff'):(dark?'#49302a':'#ffeadc')],[1,palette.panel2]]):palette.panel2;
-      rr(82,y,916,rowH-12,24);ctx.fill();
-      ctx.strokeStyle=topThree?colors[1]:palette.line;ctx.lineWidth=topThree?3:1.5;rr(82,y,916,rowH-12,24);ctx.stroke();
-
-      // Medalla actual de FeritApp: círculo metálico y dos listones colgantes.
-      const cx=145,cy=y+45;
-      ctx.save();ctx.shadowColor='rgba(25,12,45,.24)';ctx.shadowBlur=13;ctx.shadowOffsetY=5;
-      ctx.fillStyle=grad(cx-22,cy+15,cx+22,cy+80,[[0,colors[0]],[.5,colors[1]],[1,colors[2]]]);
-      ctx.beginPath();ctx.moveTo(cx-17,cy+20);ctx.lineTo(cx-3,cy+20);ctx.lineTo(cx-7,cy+70);ctx.lineTo(cx-19,cy+59);ctx.lineTo(cx-29,cy+70);ctx.closePath();ctx.fill();
-      ctx.beginPath();ctx.moveTo(cx+3,cy+20);ctx.lineTo(cx+17,cy+20);ctx.lineTo(cx+29,cy+70);ctx.lineTo(cx+18,cy+59);ctx.lineTo(cx+7,cy+70);ctx.closePath();ctx.fill();
+      const podiumFills=[
+        [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']],
+        [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']],
+        [[0,'#30204b'],[.5,'#211a32'],[1,'#30204b']]
+      ];
+      const podiumStrokes=['#ffd35b','#c7d6eb','#e8a078'];
+      const podiumGlows=['rgba(255,190,45,.72)','rgba(177,202,235,.78)','rgba(232,145,91,.72)'];
+      ctx.shadowColor=topThree?podiumGlows[index]:'rgba(32,18,65,.08)';
+      ctx.shadowBlur=topThree?22:0;ctx.shadowOffsetY=topThree?2:0;
+      ctx.fillStyle=topThree?grad(rowX,rowY,rowX+rowW,rowY+rowHgt,podiumFills[index]):palette.panel2;
+      rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.fill();
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      ctx.strokeStyle=topThree?podiumStrokes[index]:palette.line;
+      ctx.lineWidth=topThree?3:1.5;rr(rowX,rowY,rowW,rowHgt,rowRadius);ctx.stroke();
+      if(topThree){
+        ctx.strokeStyle=index===0?'rgba(255,255,255,.95)':index===1?'rgba(255,255,255,.98)':'rgba(255,246,238,.98)';
+        ctx.lineWidth=1;rr(rowX+4,rowY+4,rowW-8,rowHgt-8,Math.max(8,rowRadius-4));ctx.stroke();
+      }
       ctx.restore();
-      ctx.save();ctx.shadowColor=topThree?'rgba(255,190,55,.34)':'rgba(40,25,70,.14)';ctx.shadowBlur=topThree?18:8;
-      ctx.fillStyle=grad(cx-30,cy-30,cx+30,cy+30,[[0,colors[0]],[.38,colors[1]],[.78,colors[2]],[1,colors[1]]]);
-      ctx.beginPath();ctx.arc(cx,cy,31,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.stroke();ctx.restore();
-      ctx.beginPath();ctx.arc(cx,cy,24,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.58)';ctx.lineWidth=2;ctx.stroke();
-      ctx.fillStyle=index<3?'#39244e':'#fff';ctx.font='900 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(index+1),cx,cy+1);
 
-      const name=fit(client.name,includeTotals||includeArticleCount?570:650,'800 29px Arial');
-      ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=topThree?['#b17a08','#7186a7','#b66539'][index]:palette.text;
-      ctx.font='800 29px Arial';ctx.fillText(name,215,y+43);
-      if(includeTotals||includeArticleCount){
-        const detail=[includeArticleCount?client.count+' '+(client.count===1?'artículo':'artículos'):'',includeTotals?money(client.total)+' gastados':''].filter(Boolean).join('  •  ');
-        ctx.fillStyle=palette.muted;ctx.font='600 20px Arial';ctx.fillText(detail,217,y+76);
+      // La imagen usa exactamente el mismo SVG que el ranking de la app.
+      const medalImage=medalImages[index];
+      if(medalImage){
+        ctx.save();
+        ctx.shadowColor='rgba(30,18,55,.28)';ctx.shadowBlur=7;ctx.shadowOffsetY=3;
+        const medalSize=topThree?66:54;
+        ctx.drawImage(medalImage,rowX+22,rowY+(rowHgt-medalSize)/2,medalSize,medalSize);
+        ctx.restore();
       }
-      if(index===0||index===1||index===2){
-        const labels=['1° LUGAR','2° LUGAR','3° LUGAR'];ctx.textAlign='right';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+56);
-      }
+
+      const name=fit(client.name,620,'800 29px Arial');
+      const centerTextX=W/2;
+      ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      ctx.fillStyle=topThree?['#f5d77b','#d7e2f5','#f2b58e'][index]:palette.text;
+      // La imagen compartida es pública: solo revela puesto y nombre, nunca métricas ni importes.
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=topThree?['#8b650f','#596b83','#895034'][index]:palette.text;ctx.font='800 29px Arial';ctx.fillText(name,centerTextX,y+rowHgt/2);
+      const labels=['1° LUGAR','2° LUGAR','3° LUGAR','4° LUGAR','5° LUGAR','6° LUGAR','7° LUGAR','8° LUGAR'];
+      ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillStyle=palette.muted;ctx.font='800 14px Arial';ctx.fillText(labels[index],965,y+rowHgt/2);
       ctx.restore();
     });
 
@@ -2765,7 +2811,12 @@ document.addEventListener('DOMContentLoaded', function(){
     showToast('Ranking descargado como imagen para compartir en tus redes.');
   }
   const shareRankingBtn=document.getElementById('shareRankingBtn');
-  if(shareRankingBtn) shareRankingBtn.addEventListener('click',shareCustomerRanking);
+  if(shareRankingBtn) shareRankingBtn.addEventListener('click',function(){
+    shareCustomerRanking().catch(function(error){
+      console.error('No se pudo compartir el ranking:',error);
+      showToast('No se pudo generar la imagen del ranking. Intentá nuevamente.');
+    });
+  });
 
   function weekStats(items){
     let total=0, cobrado=0, pendiente=0;
@@ -4608,19 +4659,6 @@ document.addEventListener('DOMContentLoaded', function(){
     btn.addEventListener('click', function(){ startDictation(btn); });
   });
 
-  /* ---------------- mostrar / ocultar contraseña ---------------- */
-  document.querySelectorAll('.pw-toggle-btn').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      let input = document.getElementById(btn.getAttribute('data-target'));
-      if(!input) return;
-      let showing = input.type === 'text';
-      input.type = showing ? 'password' : 'text';
-      btn.innerHTML = showing ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A11 11 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.9M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.4"/></svg>';
-      btn.classList.toggle('showing', !showing);
-      btn.setAttribute('aria-label', showing ? 'Mostrar contraseña' : 'Ocultar contraseña');
-    });
-  });
-
   /* ---------------- init ---------------- */
   /* ---------------- tema: claro / oscuro / sistema ---------------- */
   const THEME_KEY = 'feritapp-theme';
@@ -4800,3 +4838,4 @@ document.addEventListener('DOMContentLoaded', function(){
     showInstallBanner();
   }
 });
+
