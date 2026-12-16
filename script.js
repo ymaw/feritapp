@@ -3600,7 +3600,9 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!targetWeekKey || !visibleKeys.has(targetWeekKey)) return;
     const items = sales.filter(function(x){
       if(!x || !x.fecha || (x.cliente||'').trim() !== name) return false;
-      return operationalWeekKey(x) === targetWeekKey;
+      const date=parseDeliveryDate(x.fecha);
+      if(workPeriodMode==='weekly') return !!date && weekKey(date)===targetWeekKey;
+      return operationalWeekKey(x)===targetWeekKey;
     });
     if(!items.length) return;
     if(items.every(function(x){return !!x.entregado === desired;})) return;
