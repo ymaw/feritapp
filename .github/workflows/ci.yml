@@ -167,10 +167,13 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/catalog_supabase_baseline.sql
-      - name: Apply reproducible core schema
+      - name: Apply reproducible core schema and work period preference
         env:
           PGPASSWORD: postgres
-        run: psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261113000000_core_schema.sql
+        run: |
+          psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261113000000_core_schema.sql
+          psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261216090000_add_business_work_period.sql
+          psql -h localhost -p 5432 -U postgres -d feritapp_catalog_test -v ON_ERROR_STOP=1 -f supabase/tests/business_work_period_migration_verification.sql
       - name: Apply Catalog migration
         env:
           PGPASSWORD: postgres
