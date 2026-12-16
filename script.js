@@ -1121,17 +1121,28 @@ document.addEventListener('DOMContentLoaded', function(){
     refreshClientsDatalist();
 
     try{
-      let settingsRes = await sb.from('user_settings').select('week_start_day, work_period_mode, pending_work_period_mode, work_period_mode_effective_on, notify_enabled, notify_days_overdue, receipt_message, store_name, avatar_url').maybeSingle();
+      let settingsRes = await sb.from('user_settings').select('week_start_day, notify_enabled, notify_days_overdue, receipt_message, store_name, avatar_url').maybeSingle();
       if(settingsRes.data){
         weekStartDay = settingsRes.data.week_start_day;
-        workPeriodMode = ['weekly','biweekly','monthly'].includes(settingsRes.data.work_period_mode) ? settingsRes.data.work_period_mode : 'weekly';
-        pendingWorkPeriodMode = ['weekly','biweekly','monthly'].includes(settingsRes.data.pending_work_period_mode) ? settingsRes.data.pending_work_period_mode : null;
-        workPeriodModeEffectiveOn = settingsRes.data.work_period_mode_effective_on || null;
         notifyEnabled = settingsRes.data.notify_enabled !== false;
         notifyDaysOverdue = settingsRes.data.notify_days_overdue || 4;
         if(settingsRes.data.receipt_message){ receiptMessage = settingsRes.data.receipt_message; }
         storeName = settingsRes.data.store_name || '';
         avatarUrl = settingsRes.data.avatar_url || '';
+        // La preferencia nueva se carga aparte para que una migración pendiente
+        // nunca impida recuperar el resto de la configuración existente.
+        try{
+          const periodSettings=await sb.from('user_settings').select('work_period_mode,pending_work_period_mode,work_period_mode_effective_on').maybeSingle();
+          if(periodSettings.error) throw periodSettings.error;
+          if(periodSettings.data){
+            workPeriodMode=['weekly','biweekly','monthly'].includes(periodSettings.data.work_period_mode)?periodSettings.data.work_period_mode:'weekly';
+            pendingWorkPeriodMode=['weekly','biweekly','monthly'].includes(periodSettings.data.pending_work_period_mode)?periodSettings.data.pending_work_period_mode:null;
+            workPeriodModeEffectiveOn=periodSettings.data.work_period_mode_effective_on||null;
+          }
+        }catch(periodSettingsError){
+          workPeriodMode='weekly';pendingWorkPeriodMode=null;workPeriodModeEffectiveOn=null;
+          console.warn('La preferencia de período todavía no está disponible:',periodSettingsError);
+        }
       }else{
         await sb.from('user_settings').insert([{}]); // usa los valores por defecto (lunes)
         weekStartDay = 1;
