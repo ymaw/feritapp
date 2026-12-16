@@ -1890,11 +1890,40 @@ document.addEventListener('DOMContentLoaded', function(){
     }catch(e){ /* no crítico */ }
   }
 
+  function syncWorkPeriodSettings(){
+    const field=document.getElementById('weekStartSettingField');
+    if(field) field.hidden=workPeriodMode!=='weekly';
+    const title=document.querySelector('#settingsPanelWeek .section-title');
+    if(title) title.textContent='Período de trabajo';
+  }
+  const workPeriodModeSelect=document.getElementById('workPeriodModeSelect');
+  if(workPeriodModeSelect){
+    workPeriodModeSelect.addEventListener('change',async function(){
+      const next=this.value;
+      if(!['weekly','biweekly','monthly'].includes(next)){this.value=workPeriodMode;return;}
+      const previous=workPeriodMode;
+      workPeriodMode=next;
+      this.disabled=true;
+      try{
+        const result=await sb.from('user_settings').upsert({work_period_mode:next},{onConflict:'user_id'});
+        if(result.error) throw result.error;
+        syncWorkPeriodSettings();
+        render();
+        showToast('Período de trabajo actualizado');
+      }catch(error){
+        workPeriodMode=previous;
+        this.value=previous;
+        syncWorkPeriodSettings();
+        showToast('No se pudo guardar el período de trabajo.');
+      }finally{this.disabled=false;}
+    });
+  }
   document.getElementById('weekStartSelect').addEventListener('change', async function(){
     let val = parseInt(this.value, 10);
     weekStartDay = val;
     try{
-      await sb.from('user_settings').upsert({ week_start_day: val }, { onConflict: 'user_id' });
+      const result=await sb.from('user_settings').upsert({ week_start_day: val }, { onConflict: 'user_id' });
+      if(result.error) throw result.error;
       showToast('Configuración guardada');
     }catch(e){
       showToast('No se pudo guardar la configuración.');
@@ -3362,7 +3391,7 @@ document.addEventListener('DOMContentLoaded', function(){
   let managementFilter = 'all';
   function renderManagementList(){
     const search = (document.getElementById('managementSearch')?.value || '').trim().toLowerCase();
-    const thisWeek = weekKey(new Date());
+    const thisWeek = businessPeriodKey(new Date());
     const current = salesForOperationalWeek(sales, thisWeek);
     const summary = current.reduce(function(acc, item){
       const price = Number(item.precio) || 0;
@@ -3406,77 +3435,65 @@ document.addEventListener('DOMContentLoaded', function(){
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
-  // Entregadas: solo siguen visibles durante la semana en que se registró
-  // entregado_en. Pendientes: permanecen visibles dentro de la ventana móvil de 3 semanas.
+  // Entregadas: solo siguen visibles durante el período en que se marcaron.
+  // Pendientes: permanecen visibles dentro de una ventana móvil de tres períodos.
   function isDeliveryItemVisible(item, visibleKeys, currentKey){
     if(!item || !item.fecha) return false;
-    const itemWeekKey=operationalWeekKey(item);
-    if(!itemWeekKey || !visibleKeys.has(itemWeekKey)) return false;
+    const itemPeriodKey=operationalWeekKey(item);
+    if(!itemPeriodKey || !visibleKeys.has(itemPeriodKey)) return false;
     if(!item.entregado) return true;
-    // Una venta entregada solo permanece visible si pertenece operativamente
-    // a la semana actual Y fue marcada como entregada durante esa misma semana.
-    // Evita que ventas de semanas anteriores reaparezcan si entregado_en se
-    // actualizó accidentalmente al cambiar el estado de todo el cliente.
-    if(itemWeekKey!==currentKey) return false;
+    if(itemPeriodKey!==currentKey) return false;
     const deliveredAt=parseDeliveryDate(item.entregado_en);
-    return !!deliveredAt && weekKey(deliveredAt)===currentKey;
+    return !!deliveredAt && businessPeriodKey(deliveredAt)===currentKey;
   }
 
   function renderDeliveriesView(){
-    const search = (document.getElementById('managementSearch')?.value || '').trim().toLowerCase();
-    const currentKey = weekKey(new Date());
-    const previousKey = previousWeekKey();
-    const twoWeeksAgoDate = startOfWeek(new Date());
-    twoWeeksAgoDate.setDate(twoWeeksAgoDate.getDate() - 14);
-    const twoWeeksAgoKey = weekKey(twoWeeksAgoDate);
-    const visibleKeysArray = [currentKey, previousKey, twoWeeksAgoKey].filter(Boolean);
-    const visibleKeys = new Set(visibleKeysArray);
-    const weekLabel = function(key){
-      if(key===currentKey) return 'Semana actual';
-      if(key===previousKey) return 'Semana anterior';
-      return 'Hace 2 semanas';
-    };
-    const items = sales.filter(function(item){
-      if(!isDeliveryItemVisible(item, visibleKeys, currentKey)) return false;
-      const hay = ((item.cliente||'')+' '+(item.articulo||'')+' '+(item.categoria||'')).toLowerCase();
+    const search=(document.getElementById('managementSearch')?.value||'').trim().toLowerCase();
+    const currentKey=businessPeriodKey(new Date());
+    const previousKey=previousBusinessPeriodKey();
+    const twoPeriodsAgoKey=previousBusinessPeriodKey(new Date(),2);
+    const visibleKeysArray=[currentKey,previousKey,twoPeriodsAgoKey].filter(Boolean);
+    const visibleKeys=new Set(visibleKeysArray);
+    const periodLabel=function(key){return businessPeriodRelativeLabel(key,currentKey,previousKey);};
+    const items=sales.filter(function(item){
+      if(!isDeliveryItemVisible(item,visibleKeys,currentKey)) return false;
+      const hay=((item.cliente||'')+' '+(item.articulo||'')+' '+(item.categoria||'')).toLowerCase();
       return hay.includes(search);
     });
-    // Un cliente aparece una sola vez; sus ventas se agrupan por semana.
-    // Las entregadas solo cuentan durante la semana configurada en que se marcaron.
-    const clients = {};
+    const clients={};
     items.forEach(function(item){
-      const name = (item.cliente || 'Sin nombre').trim();
-      const itemWeekKey = operationalWeekKey(item);
-      if(!clients[name]) clients[name] = {name:name, weeks:{}, total:0};
-      const client = clients[name];
-      if(!client.weeks[itemWeekKey]) client.weeks[itemWeekKey] = {weekKey:itemWeekKey,items:[],total:0,pendingPayment:0,delivered:true};
-      const group = client.weeks[itemWeekKey];
-      const price = Number(item.precio)||0;
-      group.items.push(item);
-      group.total += price;
-      client.total += price;
-      if(!item.pagado) group.pendingPayment += price;
-      if(!item.entregado) group.delivered = false;
-    });
-    const clientGroups = Object.keys(clients).map(function(name){
+      const name=(item.cliente||'Sin nombre').trim();
+      const itemPeriodKey=operationalWeekKey(item);
+      if(!clients[name]) clients[name]={name:name,periods:{},total:0};
       const client=clients[name];
-      client.weekGroups=Object.keys(client.weeks).map(function(key){return client.weeks[key];}).sort(function(a,b){return b.weekKey.localeCompare(a.weekKey);});
+      if(!client.periods[itemPeriodKey]) client.periods[itemPeriodKey]={periodKey:itemPeriodKey,items:[],total:0,pendingPayment:0,delivered:true};
+      const group=client.periods[itemPeriodKey];
+      const price=Number(item.precio)||0;
+      group.items.push(item);group.total+=price;client.total+=price;
+      if(!item.pagado) group.pendingPayment+=price;
+      if(!item.entregado) group.delivered=false;
+    });
+    const clientGroups=Object.keys(clients).map(function(name){
+      const client=clients[name];
+      client.periodGroups=Object.keys(client.periods).map(function(key){return client.periods[key];}).sort(function(a,b){return b.periodKey.localeCompare(a.periodKey);});
       return client;
     }).sort(function(a,b){return a.name.localeCompare(b.name,'es');});
-    const wrap = document.getElementById('deliveriesList');
+    const wrap=document.getElementById('deliveriesList');
     if(!wrap) return;
-    wrap.innerHTML = clientGroups.length ? clientGroups.map(function(client, clientIndex){
-      const weeksPanelId='delivery-client-weeks-'+clientIndex;
-      const weekRows=client.weekGroups.map(function(group){
-        const label=weekLabel(group.weekKey);
-        return '<section class="delivery-week-row '+(group.weekKey===currentKey?'is-current-week':'is-previous-week')+'">'+
-          '<div class="delivery-week-summary"><span class="delivery-week-label">'+escapeHtml(label)+'</span><small>'+escapeHtml(formatRange(group.weekKey))+' · '+group.items.length+' '+(group.items.length===1?'artículo':'artículos')+' · '+money(group.total)+'</small></div></section>';
+    wrap.innerHTML=clientGroups.length?clientGroups.map(function(client,clientIndex){
+      const periodsPanelId='delivery-client-periods-'+clientIndex;
+      const periodRows=client.periodGroups.map(function(group){
+        const label=periodLabel(group.periodKey);
+        const modeLabel=workPeriodMode==='weekly'?'semana':workPeriodMode==='biweekly'?'quincena':'mes';
+        return '<section class="delivery-week-row '+(group.periodKey===currentKey?'is-current-week':'is-previous-week')+'">'+
+          '<div class="delivery-week-summary"><span class="delivery-week-label">'+escapeHtml(label)+'</span><small>'+escapeHtml(formatRange(group.periodKey))+' · '+group.items.length+' '+(group.items.length===1?'artículo':'artículos')+' · '+money(group.total)+'</small></div></section>';
       }).join('');
-      const clientItems=client.weekGroups.reduce(function(all,group){return all.concat(group.items);},[]);
-      const delivered=clientItems.length>0 && clientItems.every(function(item){return !!item.entregado;});
+      const clientItems=client.periodGroups.reduce(function(all,group){return all.concat(group.items);},[]);
+      const delivered=clientItems.length>0&&clientItems.every(function(item){return !!item.entregado;});
       const statusButton='<button type="button" class="delivery-client-status '+(delivered?'is-delivered':'is-pending')+'" data-set-delivery-client="'+escapeHtml(client.name)+'" data-next-delivery="'+(delivered?'pending':'delivered')+'" aria-label="Cambiar estado de entrega de '+escapeHtml(client.name)+' a '+(delivered?'Por Entregar':'Entregado')+'">'+(delivered?'Entregado':'Por Entregar')+'</button>';
-      return '<article class="delivery-client-card"><div class="delivery-client-header"><button type="button" class="delivery-client-trigger" data-toggle-delivery-card="'+weeksPanelId+'" aria-expanded="false" aria-controls="'+weeksPanelId+'"><span class="client-avatar">'+escapeHtml((client.name.charAt(0)||'C').toUpperCase())+'</span><span class="delivery-client-heading-copy"><strong>'+escapeHtml(client.name)+'</strong><small>'+client.weekGroups.length+' '+(client.weekGroups.length===1?'semana visible':'semanas visibles')+' · '+money(client.total)+'</small></span></button>'+statusButton+'<button type="button" class="delivery-client-chevron-toggle" data-toggle-delivery-card="'+weeksPanelId+'" aria-label="Expandir o contraer semanas de '+escapeHtml(client.name)+'" aria-expanded="false" aria-controls="'+weeksPanelId+'">⌄</button></div><div class="delivery-client-weeks" id="'+weeksPanelId+'" hidden>'+weekRows+'</div></article>';
-    }).join('') : '<div class="empty-inline">No hay entregas pendientes ni entregas realizadas durante esta semana para este filtro.</div>';
+      const periodWord=workPeriodMode==='weekly'?'semana':workPeriodMode==='biweekly'?'quincena':'mes';
+      return '<article class="delivery-client-card"><div class="delivery-client-header"><button type="button" class="delivery-client-trigger" data-toggle-delivery-card="'+periodsPanelId+'" aria-expanded="false" aria-controls="'+periodsPanelId+'"><span class="client-avatar">'+escapeHtml((client.name.charAt(0)||'C').toUpperCase())+'</span><span class="delivery-client-heading-copy"><strong>'+escapeHtml(client.name)+'</strong><small>'+client.periodGroups.length+' '+(client.periodGroups.length===1?periodWord+' visible':periodWord+'s visibles')+' · '+money(client.total)+'</small></span></button>'+statusButton+'<button type="button" class="delivery-client-chevron-toggle" data-toggle-delivery-card="'+periodsPanelId+'" aria-label="Expandir o contraer períodos de '+escapeHtml(client.name)+'" aria-expanded="false" aria-controls="'+periodsPanelId+'">⌄</button></div><div class="delivery-client-weeks" id="'+periodsPanelId+'" hidden>'+periodRows+'</div></article>';
+    }).join(''):'<div class="empty-inline">No hay entregas pendientes ni entregas realizadas durante los últimos períodos para este filtro.</div>';
     bindTableEvents(wrap);
   }
   async function setDeliveryForVisibleClient(name, desired){
