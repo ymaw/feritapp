@@ -194,7 +194,7 @@
 <div class="section-block weekly-summary-section">
 <div class="dashboard-history-card weekly-summary-card">
 <button aria-controls="weeklySummaryContent" aria-expanded="false" class="weekly-summary-heading" id="weeklySummaryToggle" type="button">
-<span class="dashboard-toggle-main weekly-summary-main"><span class="dashboard-history-icon" aria-hidden="true">▧</span><span class="dashboard-heading-divider" aria-hidden="true"></span><span class="weekly-summary-heading-copy dashboard-toggle-copy"><span class="section-title">Resumen Semanal</span><span class="dashboard-history-subtitle" id="weeklySummaryMeta">Ventas de la semana anterior</span></span></span>
+<span class="dashboard-toggle-main weekly-summary-main"><span class="dashboard-history-icon" aria-hidden="true">▧</span><span class="dashboard-heading-divider" aria-hidden="true"></span><span class="weekly-summary-heading-copy dashboard-toggle-copy"><span class="section-title" id="workPeriodSummaryTitle">Resumen Semanal</span><span class="dashboard-history-subtitle" id="weeklySummaryMeta">Ventas del período anterior</span></span></span>
 <span aria-hidden="true" class="weekly-summary-chevron">⌄</span>
 </button>
 <div class="weekly-summary-content" hidden="" id="weeklySummaryContent"></div>
@@ -203,7 +203,7 @@
 <div class="section-block dashboard-history-section">
 <div class="dashboard-history-card dashboard-collapsible-card">
 <button class="dashboard-section-toggle" type="button" data-dashboard-toggle aria-controls="weeksContainer" aria-expanded="false">
-<span class="dashboard-toggle-main"><span class="dashboard-history-icon" aria-hidden="true">▦</span><span class="dashboard-heading-divider" aria-hidden="true"></span><span class="dashboard-toggle-copy"><span class="section-title">Historial semanal</span><span class="dashboard-history-subtitle">Consultá los artículos y totales de las últimas tres semanas.</span></span></span>
+<span class="dashboard-toggle-main"><span class="dashboard-history-icon" aria-hidden="true">▦</span><span class="dashboard-heading-divider" aria-hidden="true"></span><span class="dashboard-toggle-copy"><span class="section-title" id="workPeriodHistoryTitle">Historial semanal</span><span class="dashboard-history-subtitle" id="workPeriodHistoryDescription">Consultá los artículos y totales de las últimas tres semanas.</span></span></span>
 <span class="dashboard-toggle-chevron" aria-hidden="true">⌄</span>
 </button>
 <div class="dashboard-collapsible-content weeks" id="weeksContainer" hidden></div>
@@ -510,7 +510,7 @@
 <div class="section-block">
 <div class="management-stat-grid">
 <article class="management-stat"><span>Total de clientes</span><strong id="managementClientCount">0</strong></article>
-<article class="management-stat"><span>Ventas esta semana</span><strong id="managementWeekTotal">$0</strong></article>
+<article class="management-stat"><span id="managementPeriodSalesLabel">Ventas esta semana</span><strong id="managementWeekTotal">$0</strong></article>
 <article class="management-stat"><span>Por cobrar</span><strong id="managementOwedTotal">$0</strong></article>
 </div>
 <div class="management-search-row"><div class="input-row"><input autocomplete="off" id="managementSearch" aria-label="Buscar cliente o artículo" placeholder="Buscar cliente o artículo…" type="search"/><button aria-label="Dictar búsqueda" class="mic-btn" data-mode="text" data-target="managementSearch" type="button"><svg aria-hidden="true" class="mic-icon" focusable="false" viewbox="0 0 24 24"><rect height="11" rx="3" width="6" x="9" y="3.5"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"></path></svg></button></div><button class="sales-merge-client-btn" id="mergeSalesClientsBtn" type="button">⇄ Unir clientes</button></div>
