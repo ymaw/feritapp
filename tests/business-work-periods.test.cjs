@@ -31,7 +31,7 @@ const context = vm.createContext({Date, Intl, Set, Number, String, Math});
 vm.runInContext('let weekStartDay=1; let workPeriodMode="weekly";'+parseDate+
   script.slice(helperStart,helperEnd)+
   script.slice(deliveryStart,deliveryEnd)+
-  '\\nthis.api={businessPeriodRange,businessPeriodKey,previousBusinessPeriodKey,formatRange,operationalWeekKey,salesForOperationalWeek,isDeliveryItemVisible};', context);
+  '\nthis.api={businessPeriodRange,businessPeriodKey,previousBusinessPeriodKey,formatRange,operationalWeekKey,salesForOperationalWeek,isDeliveryItemVisible};', context);
 const api = context.api;
 const localDate = (year,month,day)=>new Date(year,month-1,day);
 
