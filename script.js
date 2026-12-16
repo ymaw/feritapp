@@ -2377,7 +2377,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function groupByWeek(useOperationalAssignment){
     let groups = {};
     sales.forEach(function(s){
-      let k = useOperationalAssignment ? operationalWeekKey(s) : businessPeriodKey(parseDeliveryDate(s.fecha));
+      let k = useOperationalAssignment ? operationalWeekKey(s) : weekKey(parseDeliveryDate(s.fecha));
       if(!k) return;
       if(!groups[k]) groups[k] = [];
       groups[k].push(s);
@@ -3548,8 +3548,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!targetWeekKey || !visibleKeys.has(targetWeekKey)) return;
     const items = sales.filter(function(x){
       if(!x || !x.fecha || (x.cliente||'').trim() !== name) return false;
-      const date = parseDeliveryDate(x.fecha);
-      return !!date && businessPeriodKey(date) === targetWeekKey;
+      return operationalWeekKey(x) === targetWeekKey;
     });
     if(!items.length) return;
     if(items.every(function(x){return !!x.entregado === desired;})) return;
