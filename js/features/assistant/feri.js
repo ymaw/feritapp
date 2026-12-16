@@ -37,6 +37,8 @@ const tourGuides = {
 const workflowGuides = {
   welcome:{view:'dashboard',title:'Tu primer recorrido por FeritApp',demoScenario:{id:'first-login-tour',when:'temporary-examples-only',persistence:'none'},steps:[
     {view:'dashboard',title:'Este es tu Inicio',text:'Acá vas a encontrar un resumen de la actividad de tu tienda y los temas que necesitan tu atención.',target:'#currentTicket',fallbackTarget:'#viewDashboard',mode:'card'},
+    {view:'settings',title:'Elegí tu período de trabajo',text:'Antes de empezar, podés definir cada cuánto querés organizar tu actividad. Esta configuración se comparte entre Ventas y Entregas. Te muestro dónde ajustarla.',target:'[data-settings="week"]',mode:'card',nextAction:'openWorkPeriodSettings'},
+    {view:'settings',title:'Así funciona cada período',text:'Semanal: agrupa por semanas y respeta el día de inicio configurado. Quincenal: del 1 al 15 y del 16 al último día del mes. Mensual: del primer al último día del mes. Ventas y Entregas usan la misma modalidad; tus registros históricos y sus fechas originales se conservan. Si cambiás la modalidad más adelante, el cambio comienza en el próximo límite del período actual.',target:'#workPeriodModeSelect',fallbackTarget:'#settingsPanelWeek',mode:'card'},
     {view:'sales',title:'Tus ventas',text:'En Ventas consultás operaciones, clientes, artículos, cobros y lo que queda pendiente. El ejemplo está marcado como ficticio y solo existe durante este recorrido.',target:'#currentWeekTable',mode:'group'},
     {view:'deliveries',title:'Tus entregas',text:'En Entregas seguís qué artículos debe retirar cada cliente, organizados por semana. Este ejemplo también es temporal y no crea una venta ni una entrega real.',target:'#deliveriesList',mode:'group'},
     {view:'catalog',title:'Tus prendas',text:'En Prendas preparás publicaciones, administrás el Stock y consultás lo que archivaste.',target:'.catalog-tabs',fallbackTarget:'#viewCatalog',mode:'group'},
@@ -420,6 +422,10 @@ function initFeri() {
     if (currentStep?.nextAction === 'openSaleSheet') {
       const sheet = document.getElementById('sheet');
       if (!sheet?.classList.contains('open')) document.getElementById('openSheet')?.click();
+    }
+    if (currentStep?.nextAction === 'openWorkPeriodSettings') {
+      const periodSettings = document.querySelector('[data-settings="week"]');
+      if (periodSettings) periodSettings.click();
     }
     if (currentStep?.nextAction === 'openNoteEditor') {
       const editor = document.getElementById('notesEditor');

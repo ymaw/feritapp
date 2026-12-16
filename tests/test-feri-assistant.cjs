@@ -9,7 +9,7 @@ const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'ut
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
 assert.ok(html.includes('css/feri-assistant.css?v=17'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=9'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=10'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /Gatito Feri/);
 assert.match(js, /feri-mascot/);
@@ -171,6 +171,14 @@ assert.match(js, /Soy Feri, la asistente de FeritApp/);
 assert.match(js, /Sí, conocer FeritApp/);
 assert.match(js, /startTour\('welcome'\)/);
 assert.match(js, /welcome:\{view:'dashboard'/);
+assert.match(js, /title:'Elegí tu período de trabajo'/);
+assert.match(js, /nextAction:'openWorkPeriodSettings'/);
+assert.match(js, /title:'Así funciona cada período'/);
+assert.match(js, /Semanal: agrupa por semanas/);
+assert.match(js, /Quincenal: del 1 al 15/);
+assert.match(js, /Mensual: del primer al último día del mes/);
+assert.match(js, /target:'#workPeriodModeSelect'/);
+assert.match(js, /currentStep\?\.nextAction === 'openWorkPeriodSettings'/);
 assert.match(js, /view:'sales',title:'Tus ventas'/);
 assert.match(js, /view:'deliveries',title:'Tus entregas'/);
 assert.match(js, /data-feri-demo-only/);
