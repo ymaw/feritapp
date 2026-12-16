@@ -892,6 +892,7 @@ document.addEventListener('DOMContentLoaded', function(){
   let pendingReceiptForceThankYou = false;
   const PAID_RECEIPT_THANK_YOU = 'Muchas Gracias por tu compra!, espero que lo disfrutes! ❤️';
   let weekStartDay = 1; // 0=domingo .. 6=sábado. Por defecto: lunes.
+  let workPeriodMode = 'weekly'; // weekly | biweekly | monthly
   let notifyEnabled = true;
   let notifyDaysOverdue = 4;
   let receiptMessage = '¡Gracias por tu compra! Te esperamos pronto de nuevo.';
@@ -1118,9 +1119,10 @@ document.addEventListener('DOMContentLoaded', function(){
     refreshClientsDatalist();
 
     try{
-      let settingsRes = await sb.from('user_settings').select('week_start_day, notify_enabled, notify_days_overdue, receipt_message, store_name, avatar_url').maybeSingle();
+      let settingsRes = await sb.from('user_settings').select('week_start_day, work_period_mode, notify_enabled, notify_days_overdue, receipt_message, store_name, avatar_url').maybeSingle();
       if(settingsRes.data){
         weekStartDay = settingsRes.data.week_start_day;
+        workPeriodMode = ['weekly','biweekly','monthly'].includes(settingsRes.data.work_period_mode) ? settingsRes.data.work_period_mode : 'weekly';
         notifyEnabled = settingsRes.data.notify_enabled !== false;
         notifyDaysOverdue = settingsRes.data.notify_days_overdue || 4;
         if(settingsRes.data.receipt_message){ receiptMessage = settingsRes.data.receipt_message; }
@@ -1132,6 +1134,7 @@ document.addEventListener('DOMContentLoaded', function(){
       }
     }catch(e){
       weekStartDay = 1;
+      workPeriodMode = 'weekly';
     }
     try{
       const navigationRes = await sb.from('user_settings').select('navigation_slots').maybeSingle();
@@ -1153,6 +1156,9 @@ document.addEventListener('DOMContentLoaded', function(){
     fillNavigationSelectors();
     let weekStartSelect = document.getElementById('weekStartSelect');
     if(weekStartSelect){ weekStartSelect.value = String(weekStartDay); }
+    const workPeriodSelect = document.getElementById('workPeriodModeSelect');
+    if(workPeriodSelect) workPeriodSelect.value = workPeriodMode;
+    syncWorkPeriodSettings();
     let receiptMessageInput = document.getElementById('receiptMessageInput');
     if(receiptMessageInput){ receiptMessageInput.value = receiptMessage; }
     let profileStoreNameInput = document.getElementById('profileStoreName');
@@ -2194,45 +2200,111 @@ document.addEventListener('DOMContentLoaded', function(){
     });
   }
 
-  /* ---------------- date / week helpers ---------------- */
+  /* ---------------- date / business-period helpers ---------------- */
   function startOfWeek(d){
     let date = new Date(d);
-    let day = date.getDay(); // 0 sun .. 6 sat
-    let diff = (day - weekStartDay + 7) % 7; // días desde el inicio de semana elegido
+    let day = date.getDay();
+    let diff = (day - weekStartDay + 7) % 7;
     date.setDate(date.getDate() - diff);
     date.setHours(0,0,0,0);
     return date;
   }
   function weekKey(d){
-    let s = startOfWeek(d);
-    return s.getFullYear() + "-" + String(s.getMonth()+1).padStart(2,'0') + "-" + String(s.getDate()).padStart(2,'0');
+    let start = startOfWeek(d);
+    return start.getFullYear() + "-" + String(start.getMonth()+1).padStart(2,'0') + "-" + String(start.getDate()).padStart(2,'0');
   }
   function previousWeekKey(referenceDate){
     const previousStart = startOfWeek(referenceDate || new Date());
     previousStart.setDate(previousStart.getDate() - 7);
     return weekKey(previousStart);
   }
-  // La fecha real de la venta nunca se modifica al reasignarla operativamente.
-  // La asignación solo cambia la semana en las vistas operativas (Resumen/Entregas).
+  function dateKey(date){
+    return date.getFullYear() + "-" + String(date.getMonth()+1).padStart(2,'0') + "-" + String(date.getDate()).padStart(2,'0');
+  }
+  function businessPeriodRange(value, mode){
+    const date = new Date(value);
+    date.setHours(0,0,0,0);
+    const selectedMode = mode || workPeriodMode;
+    let start, end;
+    if(selectedMode === 'weekly'){
+      start = startOfWeek(date);
+      end = new Date(start); end.setDate(end.getDate()+7);
+    }else if(selectedMode === 'biweekly'){
+      start = new Date(date.getFullYear(),date.getMonth(),date.getDate() <= 15 ? 1 : 16);
+      end = start.getDate() === 1 ? new Date(date.getFullYear(),date.getMonth(),16) : new Date(date.getFullYear(),date.getMonth()+1,1);
+    }else{
+      start = new Date(date.getFullYear(),date.getMonth(),1);
+      end = new Date(date.getFullYear(),date.getMonth()+1,1);
+    }
+    return {start:start,end:end};
+  }
+  function businessPeriodKey(value, mode){
+    const range = businessPeriodRange(value,mode);
+    return dateKey(range.start);
+  }
+  function businessPeriodRangeFromKey(key, mode){
+    const parts=String(key||'').split('-').map(Number);
+    if(parts.length!==3 || !parts.every(Number.isFinite)) return null;
+    const anchor=new Date(parts[0],parts[1]-1,parts[2]);
+    return businessPeriodRange(anchor,mode);
+  }
+  function previousBusinessPeriodKey(referenceDate, offset){
+    const range=businessPeriodRange(referenceDate || new Date());
+    const previousEnd=new Date(range.start);
+    previousEnd.setDate(previousEnd.getDate()-1);
+    const steps=Math.max(1,Number(offset)||1);
+    let cursor=previousEnd;
+    for(let i=1;i<steps;i++){
+      const prior=businessPeriodRange(cursor);
+      cursor=new Date(prior.start);cursor.setDate(cursor.getDate()-1);
+    }
+    return businessPeriodKey(cursor);
+  }
+  function businessPeriodLabel(key){
+    const range=businessPeriodRangeFromKey(key);
+    if(!range) return '';
+    const start=range.start;
+    const last=new Date(range.end);last.setDate(last.getDate()-1);
+    if(workPeriodMode==='weekly'){
+      return 'Semana del ' + start.getDate() + ' ' + MESES[start.getMonth()] + ' al ' + last.getDate() + ' ' + MESES[last.getMonth()];
+    }
+    if(workPeriodMode==='biweekly'){
+      return start.getDate() + ' al ' + last.getDate() + ' de ' + MESES_LARGO[start.getMonth()] + ' ' + start.getFullYear();
+    }
+    return MESES_LARGO[start.getMonth()] + ' ' + start.getFullYear();
+  }
+  function businessPeriodRelativeLabel(key, currentKey, previousKey){
+    if(key===currentKey) return workPeriodMode==='weekly'?'Semana actual':workPeriodMode==='biweekly'?'Quincena actual':'Mes actual';
+    if(key===previousKey) return workPeriodMode==='weekly'?'Semana anterior':workPeriodMode==='biweekly'?'Quincena anterior':'Mes anterior';
+    return workPeriodMode==='weekly'?'Hace 2 semanas':workPeriodMode==='biweekly'?'Hace 2 quincenas':'Hace 2 meses';
+  }
+  // La fecha real de venta se conserva. Esta fecha opcional solo determina
+  // en qué período operativo se muestra el registro.
   function operationalWeekKey(item){
     if(!item) return null;
     if(item.semana_asignada){
       const assignedDate=parseDeliveryDate(item.semana_asignada);
-      if(assignedDate) return weekKey(assignedDate);
+      if(assignedDate) return businessPeriodKey(assignedDate);
     }
     const saleDate=parseDeliveryDate(item.fecha);
-    return saleDate ? weekKey(saleDate) : null;
+    return saleDate ? businessPeriodKey(saleDate) : null;
   }
   function salesForOperationalWeek(items, key){
     return (items || []).filter(function(item){ return operationalWeekKey(item)===key; });
   }
-  // Selección por fecha real: se conserva para comprobantes e historial cronológico.
   function salesForWeek(items, key){
     return (items || []).filter(function(item){
       if(!item || !item.fecha) return false;
-      const date = parseDeliveryDate(item.fecha);
-      return !!date && weekKey(date) === key;
+      const date=parseDeliveryDate(item.fecha);
+      return !!date && businessPeriodKey(date)===key;
     });
+  }
+  function formatRange(key){
+    const range=businessPeriodRangeFromKey(key);
+    if(!range) return '';
+    const last=new Date(range.end);last.setDate(last.getDate()-1);
+    if(workPeriodMode==='monthly') return MESES_LARGO[range.start.getMonth()] + ' ' + range.start.getFullYear();
+    return range.start.getDate() + ' ' + MESES[range.start.getMonth()] + ' – ' + last.getDate() + ' ' + MESES[last.getMonth()];
   }
   const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
   const MESES_LARGO = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -2258,7 +2330,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function groupByWeek(useOperationalAssignment){
     let groups = {};
     sales.forEach(function(s){
-      let k = useOperationalAssignment ? operationalWeekKey(s) : weekKey(parseDeliveryDate(s.fecha));
+      let k = useOperationalAssignment ? operationalWeekKey(s) : businessPeriodKey(parseDeliveryDate(s.fecha));
       if(!k) return;
       if(!groups[k]) groups[k] = [];
       groups[k].push(s);
