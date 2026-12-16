@@ -1687,8 +1687,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const clientItems = sales.filter(function(item){
       return !!item && String(item.cliente || '').trim().toLocaleLowerCase('es') === normalizedClientName && !!parseDeliveryDate(item.fecha);
     });
-    const currentKey = weekKey(new Date());
-    const previousKey = previousWeekKey(new Date());
+    const currentKey = businessPeriodKey(new Date());
+    const previousKey = previousBusinessPeriodKey(new Date());
     const currentWeekItems = salesForWeek(clientItems, currentKey);
     const previousWeekItems = salesForWeek(clientItems, previousKey);
     const isPaid = function(item){ return !!item.pagado; };
@@ -2547,7 +2547,7 @@ document.addEventListener('DOMContentLoaded', function(){
       return;
     }
 
-    let thisWeekKey = weekKey(new Date());
+    let thisWeekKey = businessPeriodKey(new Date());
     let wStats = {};
     keys.forEach(function(k){ wStats[k] = weekStats(groups[k]); });
     // La comparación principal mide importe vendido; el conteo de artículos queda en la tabla.
@@ -2931,8 +2931,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
   async function moveWeeklySummaryClientToCurrentWeek(name){
     const clientName=(name || '').trim();
-    const currentKey=weekKey(new Date());
-    const previousKey=previousWeekKey();
+    const currentKey=businessPeriodKey(new Date());
+    const previousKey=previousBusinessPeriodKey();
     const items=salesForOperationalWeek(sales,previousKey).filter(function(item){
       return (item.cliente || 'Sin nombre').trim()===clientName;
     });
@@ -2951,7 +2951,7 @@ document.addEventListener('DOMContentLoaded', function(){
       updates.forEach(function(update){update.item.semana_asignada=update.newAssignment;});
       render();
       if(currentView==='deliveries') renderDeliveriesView();
-      showToast('Cliente movido a la semana actual');
+      showToast('Cliente movido al período actual');
     }catch(error){
       // Revertir únicamente la asignación realizada en esta operación, nunca la fecha real.
       for(let i=completed.length-1;i>=0;i--){
@@ -3159,7 +3159,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const showPaymentControl = isManagement || isWeeklySummary;
     const showItemActions = !readOnly && !isManagement;
     // Se calcula una sola vez por render, no una vez por cliente/artículo.
-    const previousKey = isWeeklySummary ? previousWeekKey() : null;
+    const previousKey = isWeeklySummary ? previousBusinessPeriodKey() : null;
     const groups = {};
     items.forEach(function(item){ const key = (item.cliente || 'Sin nombre').trim(); (groups[key] ||= []).push(item); });
     let html = '<div class="sales-client-groups">';
@@ -3277,7 +3277,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const action=document.createElement('button');
       action.type='button';
       action.className='weekly-summary-move-current';
-      action.textContent='Mover a Semana Actual';
+      action.textContent='Mover al período actual';
       action.addEventListener('click',function(event){
         event.preventDefault(); event.stopPropagation();
         closeWeeklySummaryMenus();
@@ -3342,9 +3342,9 @@ document.addEventListener('DOMContentLoaded', function(){
     root.querySelectorAll('[data-set-payment]').forEach(function(btn){ btn.addEventListener('click', async function(){
       const name=btn.getAttribute('data-set-payment');
       const expandedNames=Array.from(root.querySelectorAll('.sales-client-group')).filter(function(card){const panel=card.querySelector('.sales-client-group-content');return panel && !panel.hidden;}).map(function(card){const title=card.querySelector('.sales-client-group-copy strong');return title?title.textContent.trim():'';});
-      const targetWeekKey = root.id === 'weeklySummaryContent' ? previousWeekKey() : weekKey(new Date());
+      const targetWeekKey = root.id === 'weeklySummaryContent' ? previousBusinessPeriodKey() : businessPeriodKey(new Date());
       const group=salesForWeek(sales,targetWeekKey).filter(function(x){return (x.cliente||'Sin nombre').trim()===name;});
-      if(!group.length) { showToast('No se encontraron ventas de este cliente en esa semana.'); return; }
+      if(!group.length) { showToast('No se encontraron ventas de este cliente en ese período.'); return; }
       const next=!group.every(function(x){return !!x.pagado;}); const ids=group.map(function(x){return x.id;});
       try {
         const result=await sb.from('sales').update({pagado:next}).in('id',ids); if(result && result.error) throw result.error;
@@ -3497,11 +3497,9 @@ document.addEventListener('DOMContentLoaded', function(){
     bindTableEvents(wrap);
   }
   async function setDeliveryForVisibleClient(name, desired){
-    const currentKey=weekKey(new Date());
-    const previousKey=previousWeekKey();
-    const twoWeeksAgoDate=startOfWeek(new Date());
-    twoWeeksAgoDate.setDate(twoWeeksAgoDate.getDate()-14);
-    const twoWeeksAgoKey=weekKey(twoWeeksAgoDate);
+    const currentKey=businessPeriodKey(new Date());
+    const previousKey=previousBusinessPeriodKey();
+    const twoWeeksAgoKey=previousBusinessPeriodKey(new Date(),2);
     const visibleKeys=new Set([currentKey,previousKey,twoWeeksAgoKey].filter(Boolean));
     const items=sales.filter(function(item){
       if((item.cliente||'Sin nombre').trim()!==name) return false;
@@ -3525,17 +3523,15 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   async function setDeliveryForClient(name, desired, targetWeekKey){
-    const currentKey = weekKey(new Date());
-    const previousKey = previousWeekKey();
-    const twoWeeksAgoDate = startOfWeek(new Date());
-    twoWeeksAgoDate.setDate(twoWeeksAgoDate.getDate() - 14);
-    const twoWeeksAgoKey = weekKey(twoWeeksAgoDate);
+    const currentKey = businessPeriodKey(new Date());
+    const previousKey = previousBusinessPeriodKey();
+    const twoWeeksAgoKey = previousBusinessPeriodKey(new Date(),2);
     const visibleKeys = new Set([currentKey, previousKey, twoWeeksAgoKey].filter(Boolean));
     if(!targetWeekKey || !visibleKeys.has(targetWeekKey)) return;
     const items = sales.filter(function(x){
       if(!x || !x.fecha || (x.cliente||'').trim() !== name) return false;
       const date = parseDeliveryDate(x.fecha);
-      return !!date && weekKey(date) === targetWeekKey;
+      return !!date && businessPeriodKey(date) === targetWeekKey;
     });
     if(!items.length) return;
     if(items.every(function(x){return !!x.entregado === desired;})) return;
@@ -3551,8 +3547,8 @@ document.addEventListener('DOMContentLoaded', function(){
     }catch(e){ showToast('No se pudo guardar el estado. Verificá que la migración de Entregas esté aplicada.'); }
   }
   async function toggleDeliveryForClient(name, scope){
-    const currentKey=weekKey(new Date());
-    const items=(scope==='all' ? sales : salesForWeek(sales,currentKey)).filter(function(x){return (x.cliente||'').trim()===name;}); if(!items.length){showToast('No hay artículos de este cliente en la semana actual.');return;}
+    const currentKey=businessPeriodKey(new Date());
+    const items=(scope==='all' ? sales : salesForWeek(sales,currentKey)).filter(function(x){return (x.cliente||'').trim()===name;}); if(!items.length){showToast('No hay artículos de este cliente en el período actual.');return;}
     const next=!items.every(function(x){return !!x.entregado;});
     try{
       const ids=items.map(function(x){return x.id;});
@@ -3570,7 +3566,7 @@ document.addEventListener('DOMContentLoaded', function(){
     setTimeout(function(){ const field=document.getElementById('fCliente'); if(field){field.value=name;field.dispatchEvent(new Event('input',{bubbles:true}));} },80);
   }
   function openClientSalesEditor(name){
-    const clientItems = salesForWeek(sales, weekKey(new Date())).filter(function(x){return (x.cliente||'Sin nombre').trim()===name;}).sort(function(a,b){return new Date(a.fecha)-new Date(b.fecha);});
+    const clientItems = salesForWeek(sales, businessPeriodKey(new Date())).filter(function(x){return (x.cliente||'Sin nombre').trim()===name;}).sort(function(a,b){return new Date(a.fecha)-new Date(b.fecha);});
     if(!clientItems.length){ openNewSaleForClient(name); return; }
     editingClientSalesIds = clientItems.map(function(x){return x.id;});
     editingSaleId = null;
@@ -3645,7 +3641,7 @@ document.addEventListener('DOMContentLoaded', function(){
   function render(){
     let groups = groupByWeek(true);
     let keys = Object.keys(groups).sort().reverse();
-    let currentKey = weekKey(new Date());
+    let currentKey = businessPeriodKey(new Date());
 
     /* current week: table of articles (shown above the summary) — editable */
     let curItems = (groups[currentKey] || []).slice().sort(function(a,b){ return new Date(b.fecha)-new Date(a.fecha); });
@@ -3667,7 +3663,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     /* Resumen Semanal: la última semana cerrada, colapsada por defecto. */
     // La semana inmediatamente anterior ya se muestra en Resumen Semanal.
-    const summaryWeekKey = previousWeekKey();
+    const summaryWeekKey = previousBusinessPeriodKey();
     let pastKeys = keys.filter(function(k){ return k !== currentKey && k !== summaryWeekKey; });
     let summaryContent = document.getElementById('weeklySummaryContent');
     let summaryMeta = document.getElementById('weeklySummaryMeta');
@@ -3676,7 +3672,7 @@ document.addEventListener('DOMContentLoaded', function(){
       // Mantener el estado de apertura al volver a renderizar (por ejemplo,
       // después de marcar una entrega desde la pantalla Entregas).
       const summaryWasExpanded = !summaryContent.hidden;
-      const lastClosedKey = previousWeekKey();
+      const lastClosedKey = previousBusinessPeriodKey();
       const lastClosedItems = (groups[lastClosedKey] || []).slice().sort(function(a,b){return new Date(b.fecha)-new Date(a.fecha);});
       if(lastClosedItems.length){
         const lastStats = weekStats(lastClosedItems);
@@ -3710,7 +3706,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let html = '';
     pastKeys.slice(0,3).forEach(function(k, historyIndex){
       let st = weekStats(groups[k]);
-      let label = "Semana del " + formatRange(k);
+      let label = businessPeriodLabel(k);
       html += '<button type="button" class="week-toggle '+(historyIndex===0?'week-latest':'')+'" data-week="' + k + '" aria-controls="wk-' + k + '" aria-expanded="false">' +
                 '<span><span class="lbl">' + label + '</span><br><span class="sub">' + st.count + ' art. · ' + money(st.total) + '</span></span>' +
                 '<span class="chev">▾</span>' +
@@ -3756,7 +3752,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let query = input.value.trim().toLowerCase();
     if(!query){ wrap.innerHTML = ''; return; }
 
-    let thisWeekKey = weekKey(new Date());
+    let thisWeekKey = businessPeriodKey(new Date());
     let matches = salesForOperationalWeek(sales, thisWeekKey).filter(function(s){
       return (s.cliente || '').toLowerCase().indexOf(query) !== -1;
     });
@@ -3905,7 +3901,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!panel) return;
     if(!name){ panel.hidden = true; panel.innerHTML=''; return; }
     // La ficha de cliente muestra únicamente compras de la semana configurada como actual.
-    let thisWeekKey = weekKey(new Date());
+    let thisWeekKey = businessPeriodKey(new Date());
     let items = salesForOperationalWeek(sales, thisWeekKey).filter(function(s){
       return (s.cliente || '') === name;
     }).sort(function(a,b){ return new Date(b.fecha)-new Date(a.fecha); });
