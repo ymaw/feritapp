@@ -1687,7 +1687,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
   function getReceiptSelectionForClient(clientName){
     // El comprobante usa la fecha real de venta. El estado de pago se evalúa
-    // por semana completa, igual que el indicador semanal de Ventas.
+    // por período completo, igual que el indicador de Ventas.
     const normalizedClientName = String(clientName || '').trim().toLocaleLowerCase('es');
     if(!normalizedClientName) return { items: [], isAbonado: false };
 
@@ -1696,18 +1696,18 @@ document.addEventListener('DOMContentLoaded', function(){
     });
     const currentKey = businessPeriodKey(new Date());
     const previousKey = previousBusinessPeriodKey(new Date());
-    const currentWeekItems = salesForWeek(clientItems, currentKey);
-    const previousWeekItems = salesForWeek(clientItems, previousKey);
+    const currentPeriodItems = salesForWeek(clientItems, currentKey);
+    const previousPeriodItems = salesForWeek(clientItems, previousKey);
     const isPaid = function(item){ return !!item.pagado; };
-    const weekIsAbonado = function(items){ return items.length > 0 && items.every(isPaid); };
+    const periodIsAbonado = function(items){ return items.length > 0 && items.every(isPaid); };
 
-    // Regla de negocio: si la semana anterior figura Abonado, se excluye
-    // completa. Si figura Pendiente de Pago, se incluye esa semana completa.
-    const previousWeekIsAbonado = weekIsAbonado(previousWeekItems);
-    const eligibleItems = currentWeekItems.concat(previousWeekItems.length && !previousWeekIsAbonado ? previousWeekItems : []).slice().sort(function(a,b){
+    // Regla de negocio: si el período anterior figura Abonado, se excluye
+    // completo. Si figura Pendiente de Pago, se incluye ese período completo.
+    const previousPeriodIsAbonado = periodIsAbonado(previousPeriodItems);
+    const eligibleItems = currentPeriodItems.concat(previousPeriodItems.length && !previousPeriodIsAbonado ? previousPeriodItems : []).slice().sort(function(a,b){
       return parseDeliveryDate(a.fecha) - parseDeliveryDate(b.fecha);
     });
-    const isAbonado = weekIsAbonado(currentWeekItems);
+    const isAbonado = periodIsAbonado(currentPeriodItems);
     return { items: eligibleItems, isAbonado: isAbonado };
   }
 
@@ -1717,7 +1717,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const receiptSelection = getReceiptSelectionForClient(clientName);
     const eligibleItems = receiptSelection.items;
     if(!eligibleItems.length){
-      showToast(receiptSelection.isAbonado ? 'No hay artículos de esta semana para compartir.' : 'Este cliente no tiene artículos de las últimas dos semanas.');
+      showToast(receiptSelection.isAbonado ? 'No hay artículos de '+currentPeriodPhrase()+' para compartir.' : 'Este cliente no tiene artículos de los últimos dos períodos.');
       return;
     }
     pendingReceiptItems = eligibleItems;
