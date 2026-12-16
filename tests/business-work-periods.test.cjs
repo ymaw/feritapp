@@ -36,18 +36,17 @@ const api = context.api;
 const localDate = (year,month,day)=>new Date(year,month-1,day);
 
 assert.equal(api.businessPeriodKey(localDate(2026,12,15)), '2026-12-14', 'weekly mode retains Monday week start');
-context.workPeriodMode = 'weekly';
-context.weekStartDay = 0;
+vm.runInContext('workPeriodMode="weekly"; weekStartDay=0;', context);
 assert.equal(api.businessPeriodKey(localDate(2026,12,15)), '2026-12-13', 'weekly mode retains configurable week start');
 
-context.workPeriodMode = 'biweekly';
+vm.runInContext('workPeriodMode="biweekly";', context);
 assert.equal(api.businessPeriodKey(localDate(2026,12,15)), '2026-12-01', 'day 15 belongs to first half');
 assert.equal(api.businessPeriodKey(localDate(2026,12,16)), '2026-12-16', 'day 16 begins second half');
 assert.equal(api.businessPeriodKey(localDate(2026,12,31)), '2026-12-16', 'second half ends on calendar month end');
 assert.equal(api.previousBusinessPeriodKey(localDate(2026,12,20)), '2026-12-01', 'previous biweekly period');
 assert.equal(api.previousBusinessPeriodKey(localDate(2026,12,20),2), '2026-11-16', 'two periods back across month boundary');
 
-context.workPeriodMode = 'monthly';
+vm.runInContext('workPeriodMode="monthly";', context);
 assert.equal(api.businessPeriodKey(localDate(2026,12,15)), '2026-12-01', 'monthly mode starts on first day');
 assert.equal(api.previousBusinessPeriodKey(localDate(2026,12,15)), '2026-11-01', 'previous month');
 assert.equal(api.previousBusinessPeriodKey(localDate(2026,1,15)), '2025-12-01', 'previous month crosses year boundary');
