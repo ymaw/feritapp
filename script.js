@@ -1895,6 +1895,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(field) field.hidden=workPeriodMode!=='weekly';
     const title=document.querySelector('#settingsPanelWeek .section-title');
     if(title) title.textContent='Período de trabajo';
+    syncWorkPeriodLabels();
   }
   const workPeriodModeSelect=document.getElementById('workPeriodModeSelect');
   if(workPeriodModeSelect){
@@ -1908,6 +1909,7 @@ document.addEventListener('DOMContentLoaded', function(){
         const result=await sb.from('user_settings').upsert({work_period_mode:next},{onConflict:'user_id'});
         if(result.error) throw result.error;
         syncWorkPeriodSettings();
+        syncWorkPeriodLabels();
         render();
         showToast('Período de trabajo actualizado');
       }catch(error){
@@ -2306,6 +2308,22 @@ document.addEventListener('DOMContentLoaded', function(){
     if(key===currentKey) return workPeriodMode==='weekly'?'Semana actual':workPeriodMode==='biweekly'?'Quincena actual':'Mes actual';
     if(key===previousKey) return workPeriodMode==='weekly'?'Semana anterior':workPeriodMode==='biweekly'?'Quincena anterior':'Mes anterior';
     return workPeriodMode==='weekly'?'Hace 2 semanas':workPeriodMode==='biweekly'?'Hace 2 quincenas':'Hace 2 meses';
+  }
+  function currentPeriodPhrase(){return workPeriodMode==='weekly'?'esta semana':workPeriodMode==='biweekly'?'esta quincena':'este mes';}
+  function previousPeriodPhrase(){return workPeriodMode==='weekly'?'la semana anterior':workPeriodMode==='biweekly'?'la quincena anterior':'el mes anterior';}
+  function periodUnit(){return workPeriodMode==='weekly'?'semana':workPeriodMode==='biweekly'?'quincena':'mes';}
+  function periodUnitPlural(){return workPeriodMode==='weekly'?'semanas':workPeriodMode==='biweekly'?'quincenas':'meses';}
+  function syncWorkPeriodLabels(){
+    const summaryTitle=document.getElementById('workPeriodSummaryTitle');
+    if(summaryTitle) summaryTitle.textContent=workPeriodMode==='weekly'?'Resumen Semanal':workPeriodMode==='biweekly'?'Resumen Quincenal':'Resumen Mensual';
+    const historyTitle=document.getElementById('workPeriodHistoryTitle');
+    if(historyTitle) historyTitle.textContent='Historial '+(workPeriodMode==='weekly'?'semanal':workPeriodMode==='biweekly'?'quincenal':'mensual');
+    const historyDescription=document.getElementById('workPeriodHistoryDescription');
+    if(historyDescription) historyDescription.textContent='Consultá los artículos y totales de los últimos tres '+periodUnitPlural()+'.';
+    const managementLabel=document.getElementById('managementPeriodSalesLabel');
+    if(managementLabel) managementLabel.textContent='Ventas '+currentPeriodPhrase();
+    const clientSearch=document.getElementById('clientSearch');
+    if(clientSearch){clientSearch.setAttribute('aria-label','Buscar clientes de '+currentPeriodPhrase());clientSearch.placeholder='Buscar cliente ('+currentPeriodPhrase()+')…';}
   }
   // La fecha real de venta se conserva. Esta fecha opcional solo determina
   // en qué período operativo se muestra el registro.
@@ -2936,7 +2954,7 @@ document.addEventListener('DOMContentLoaded', function(){
     const items=salesForOperationalWeek(sales,previousKey).filter(function(item){
       return (item.cliente || 'Sin nombre').trim()===clientName;
     });
-    if(!items.length){showToast('No hay ventas de este cliente en la semana anterior.');return;}
+    if(!items.length){showToast('No hay ventas de este cliente en '+previousPeriodPhrase()+'.');return;}
     const updates=items.map(function(item){return {item:item,oldAssignment:item.semana_asignada || null};});
     const completed=[];
     try{
@@ -2957,7 +2975,7 @@ document.addEventListener('DOMContentLoaded', function(){
       for(let i=completed.length-1;i>=0;i--){
         try{await sb.from('sales').update({semana_asignada:completed[i].oldAssignment}).eq('id',completed[i].id);}catch(rollbackError){}
       }
-      console.error('No se pudo mover el cliente a la semana actual:',error);
+      console.error('No se pudo mover el cliente al período actual:',error);
       showToast('No se pudo mover. Verificá la migración de Supabase.');
       try{await loadSales();render();}catch(refreshError){}
     }
@@ -2991,7 +3009,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let unpaidTotal = unpaid.reduce(function(sum,s){ return sum + (Number(s.precio)||0); },0);
 
     if(unpaid.length === 0 && items.length === 0){
-      wrap.innerHTML = '<div class="dashboard-task is-clear"><div class="dashboard-task-icon">✨</div><div class="dashboard-task-copy"><div class="dashboard-task-title">Todo listo por ahora</div><div class="dashboard-task-sub">Todavía no hay ventas esta semana. Podés empezar registrando una nueva venta.</div><button type="button" class="dashboard-task-action" data-dashboard-action="new-sale">+ Registrar primera venta</button></div></div>';
+      wrap.innerHTML = '<div class="dashboard-task is-clear"><div class="dashboard-task-icon">✨</div><div class="dashboard-task-copy"><div class="dashboard-task-title">Todo listo por ahora</div><div class="dashboard-task-sub">Todavía no hay ventas '+currentPeriodPhrase()+'. Podés empezar registrando una nueva venta.</div><button type="button" class="dashboard-task-action" data-dashboard-action="new-sale">+ Registrar primera venta</button></div></div>';
       bindDashboardTaskActions(wrap);
       return;
     }
@@ -3016,7 +3034,7 @@ document.addEventListener('DOMContentLoaded', function(){
       if(unpaidClients.length > 5){ html += '<div class="dashboard-detail-more">+' + (unpaidClients.length-5) + ' clientes más</div>'; }
       html += '<button type="button" class="dashboard-task-action" data-dashboard-action="payments">Ver todas las ventas pendientes →</button></div></article>';
     }else{
-      html += '<article class="dashboard-task is-clear"><div class="dashboard-task-icon">✓</div><div class="dashboard-task-copy"><div class="dashboard-task-title">No hay pagos pendientes</div><div class="dashboard-task-sub">Todas las ventas de esta semana figuran como pagadas.</div></div></article>';
+      html += '<article class="dashboard-task is-clear"><div class="dashboard-task-icon">✓</div><div class="dashboard-task-copy"><div class="dashboard-task-title">No hay pagos pendientes</div><div class="dashboard-task-sub">Todas las ventas de '+currentPeriodPhrase()+' figuran como pagadas.</div></div></article>';
     }
 
     if(deliveryPeople.length){
@@ -3484,15 +3502,15 @@ document.addEventListener('DOMContentLoaded', function(){
       const periodsPanelId='delivery-client-periods-'+clientIndex;
       const periodRows=client.periodGroups.map(function(group){
         const label=periodLabel(group.periodKey);
-        const modeLabel=workPeriodMode==='weekly'?'semana':workPeriodMode==='biweekly'?'quincena':'mes';
         return '<section class="delivery-week-row '+(group.periodKey===currentKey?'is-current-week':'is-previous-week')+'">'+
           '<div class="delivery-week-summary"><span class="delivery-week-label">'+escapeHtml(label)+'</span><small>'+escapeHtml(formatRange(group.periodKey))+' · '+group.items.length+' '+(group.items.length===1?'artículo':'artículos')+' · '+money(group.total)+'</small></div></section>';
       }).join('');
       const clientItems=client.periodGroups.reduce(function(all,group){return all.concat(group.items);},[]);
       const delivered=clientItems.length>0&&clientItems.every(function(item){return !!item.entregado;});
       const statusButton='<button type="button" class="delivery-client-status '+(delivered?'is-delivered':'is-pending')+'" data-set-delivery-client="'+escapeHtml(client.name)+'" data-next-delivery="'+(delivered?'pending':'delivered')+'" aria-label="Cambiar estado de entrega de '+escapeHtml(client.name)+' a '+(delivered?'Por Entregar':'Entregado')+'">'+(delivered?'Entregado':'Por Entregar')+'</button>';
-      const periodWord=workPeriodMode==='weekly'?'semana':workPeriodMode==='biweekly'?'quincena':'mes';
-      return '<article class="delivery-client-card"><div class="delivery-client-header"><button type="button" class="delivery-client-trigger" data-toggle-delivery-card="'+periodsPanelId+'" aria-expanded="false" aria-controls="'+periodsPanelId+'"><span class="client-avatar">'+escapeHtml((client.name.charAt(0)||'C').toUpperCase())+'</span><span class="delivery-client-heading-copy"><strong>'+escapeHtml(client.name)+'</strong><small>'+client.periodGroups.length+' '+(client.periodGroups.length===1?periodWord+' visible':periodWord+'s visibles')+' · '+money(client.total)+'</small></span></button>'+statusButton+'<button type="button" class="delivery-client-chevron-toggle" data-toggle-delivery-card="'+periodsPanelId+'" aria-label="Expandir o contraer períodos de '+escapeHtml(client.name)+'" aria-expanded="false" aria-controls="'+periodsPanelId+'">⌄</button></div><div class="delivery-client-weeks" id="'+periodsPanelId+'" hidden>'+periodRows+'</div></article>';
+      const periodWord=periodUnit();
+      const periodWordPlural=periodUnitPlural();
+      return '<article class="delivery-client-card"><div class="delivery-client-header"><button type="button" class="delivery-client-trigger" data-toggle-delivery-card="'+periodsPanelId+'" aria-expanded="false" aria-controls="'+periodsPanelId+'"><span class="client-avatar">'+escapeHtml((client.name.charAt(0)||'C').toUpperCase())+'</span><span class="delivery-client-heading-copy"><strong>'+escapeHtml(client.name)+'</strong><small>'+client.periodGroups.length+' '+(client.periodGroups.length===1?periodWord+' visible':periodWordPlural+' visibles')+' · '+money(client.total)+'</small></span></button>'+statusButton+'<button type="button" class="delivery-client-chevron-toggle" data-toggle-delivery-card="'+periodsPanelId+'" aria-label="Expandir o contraer períodos de '+escapeHtml(client.name)+'" aria-expanded="false" aria-controls="'+periodsPanelId+'">⌄</button></div><div class="delivery-client-weeks" id="'+periodsPanelId+'" hidden>'+periodRows+'</div></article>';
     }).join(''):'<div class="empty-inline">No hay entregas pendientes ni entregas realizadas durante los últimos períodos para este filtro.</div>';
     bindTableEvents(wrap);
   }
@@ -3595,7 +3613,7 @@ document.addEventListener('DOMContentLoaded', function(){
     if(!wrap) return;
 
     if(!items.length){
-      wrap.innerHTML = '<div class="empty-inline">Sin entregas esta semana.</div>';
+      wrap.innerHTML = '<div class="empty-inline">Sin entregas para los períodos visibles.</div>';
       return;
     }
 
@@ -3642,18 +3660,19 @@ document.addEventListener('DOMContentLoaded', function(){
     let groups = groupByWeek(true);
     let keys = Object.keys(groups).sort().reverse();
     let currentKey = businessPeriodKey(new Date());
+    syncWorkPeriodLabels();
 
-    /* current week: table of articles (shown above the summary) — editable */
+    /* current period: table of articles (shown above the summary) — editable */
     let curItems = (groups[currentKey] || []).slice().sort(function(a,b){ return new Date(b.fecha)-new Date(a.fecha); });
     renderManagementList();
     renderDeliveriesView();
     let deliveryWrap = document.getElementById('deliveryListWrap'); if(deliveryWrap) deliveryWrap.style.display = 'none';
 
-    /* current week: summary ticket, below the table */
+    /* current period: summary ticket, below the table */
     let curStats = weekStats(curItems);
     renderDashboardTasks(curItems);
     document.getElementById('currentTicket').innerHTML =
-      '<div class="summary-heading"><div><p class="stat-cards-label">Resumen de la semana</p><p class="summary-period">' + formatRange(currentKey) + '</p></div></div>' +
+      '<div class="summary-heading"><div><p class="stat-cards-label">Resumen '+(workPeriodMode==='weekly'?'de la semana':workPeriodMode==='biweekly'?'de la quincena':'del mes')+'</p><p class="summary-period">' + formatRange(currentKey) + '</p></div></div>' +
       '<div class="stat-cards">' +
         '<div class="stat-card primary"><span class="stat-card-icon">💰</span><span class="stat-card-label">Total vendido</span><span class="stat-card-value">' + money(curStats.total) + '</span></div>' +
         '<div class="stat-card success"><span class="stat-card-icon">✅</span><span class="stat-card-label">Cobrado</span><span class="stat-card-value">' + money(curStats.cobrado) + '</span></div>' +
@@ -3661,8 +3680,7 @@ document.addEventListener('DOMContentLoaded', function(){
         '<div class="stat-card"><span class="stat-card-icon">🧾</span><span class="stat-card-label">Artículos</span><span class="stat-card-value">' + curStats.count + '</span></div>' +
       '</div>';
 
-    /* Resumen Semanal: la última semana cerrada, colapsada por defecto. */
-    // La semana inmediatamente anterior ya se muestra en Resumen Semanal.
+    /* Resumen del período anterior, colapsado por defecto. */
     const summaryWeekKey = previousBusinessPeriodKey();
     let pastKeys = keys.filter(function(k){ return k !== currentKey && k !== summaryWeekKey; });
     let summaryContent = document.getElementById('weeklySummaryContent');
@@ -3684,8 +3702,8 @@ document.addEventListener('DOMContentLoaded', function(){
         summaryToggle.classList.toggle('expanded',summaryWasExpanded);
         summaryToggle.onclick = function(){ const opening=summaryContent.hidden; summaryContent.hidden=!opening; summaryToggle.setAttribute('aria-expanded',String(opening)); summaryToggle.classList.toggle('expanded',opening); };
       }else{
-        if(summaryMeta) summaryMeta.textContent = 'No hay ventas registradas en la semana anterior';
-        summaryContent.innerHTML = '<div class="empty-inline">El Resumen Semanal muestra únicamente las ventas de la semana inmediatamente anterior.</div>';
+        if(summaryMeta) summaryMeta.textContent = 'No hay ventas registradas en '+previousPeriodPhrase();
+        summaryContent.innerHTML = '<div class="empty-inline">El resumen muestra únicamente las ventas de '+previousPeriodPhrase()+'.</div>';
         summaryContent.hidden = !summaryWasExpanded;
         summaryToggle.setAttribute('aria-expanded',String(summaryWasExpanded));
         summaryToggle.classList.toggle('expanded',summaryWasExpanded);
@@ -3695,7 +3713,7 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     let container = document.getElementById('weeksContainer');
     if(pastKeys.length === 0){
-      container.innerHTML = '<div class="empty"><b>Sin historial todavía</b>Las semanas anteriores van a aparecer acá.</div>';
+      container.innerHTML = '<div class="empty"><b>Sin historial todavía</b>Los períodos anteriores van a aparecer acá.</div>';
       renderPeriodComparison();
       renderTopCategoryChart();
       renderTopClients();
@@ -3758,7 +3776,7 @@ document.addEventListener('DOMContentLoaded', function(){
     });
 
     if(matches.length === 0){
-      wrap.innerHTML = '<div class="empty-inline">Sin ventas de esta semana para ese nombre.</div>';
+      wrap.innerHTML = '<div class="empty-inline">Sin ventas de '+currentPeriodPhrase()+' para ese nombre.</div>';
       return;
     }
 
@@ -3766,7 +3784,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let owedClass = st.pendiente > 0 ? '' : 'zero';
     let realName = matches[0].cliente; // nombre real tal como se cargó, no lo que se tipeó buscando
     let summaryHtml = '<div class="client-summary">' +
-      '<div><div class="name">' + escapeHtml(query) + '</div><div class="owed-label">Debe abonar esta semana</div></div>' +
+      '<div><div class="name">' + escapeHtml(query) + '</div><div class="owed-label">Debe abonar '+currentPeriodPhrase()+'</div></div>' +
       '<div class="owed-value ' + owedClass + '">' + money(st.pendiente) + '</div>' +
     '</div>';
 
@@ -3911,9 +3929,9 @@ document.addEventListener('DOMContentLoaded', function(){
       let date = s.fecha ? new Date(s.fecha).toLocaleDateString('es-AR',{day:'2-digit',month:'short',year:'numeric'}) : '';
       return '<div class="client-purchase-row"><div class="client-purchase-main"><strong>' + escapeHtml(s.articulo || 'Artículo') + '</strong><small>' + escapeHtml(date) + '</small></div><span class="client-purchase-price">' + money(s.precio) + '</span></div>';
     }).join('');
-    panel.innerHTML = '<div class="client-detail-head"><div><p class="view-hero-kicker">DETALLE DEL CLIENTE</p><h3>' + escapeHtml(name) + '</h3><p class="client-detail-sub">' + items.length + ' artículos esta semana</p></div><button type="button" class="client-detail-close" data-close-client-detail aria-label="Cerrar detalle">×</button></div>' +
-      '<div class="client-detail-total"><span>Total de compras de esta semana</span><strong>' + money(total) + '</strong></div>' +
-      '<div class="client-purchase-list">' + (rows || '<div class="empty-inline">Este cliente no tiene compras registradas en la semana actual.</div>') + '</div>' +
+    panel.innerHTML = '<div class="client-detail-head"><div><p class="view-hero-kicker">DETALLE DEL CLIENTE</p><h3>' + escapeHtml(name) + '</h3><p class="client-detail-sub">' + items.length + ' artículos '+currentPeriodPhrase()+'</p></div><button type="button" class="client-detail-close" data-close-client-detail aria-label="Cerrar detalle">×</button></div>' +
+      '<div class="client-detail-total"><span>Total de compras '+currentPeriodPhrase()+'</span><strong>' + money(total) + '</strong></div>' +
+      '<div class="client-purchase-list">' + (rows || '<div class="empty-inline">Este cliente no tiene compras registradas en el período actual.</div>') + '</div>' +
       '<div class="client-detail-actions"><button type="button" class="copy-client-name-btn" data-open-messenger="' + escapeHtml(name) + '"><svg viewBox="0 0 24 24" aria-hidden="true" class="messenger-brand-icon"><path d="M12 2C6.25 2 2 6.13 2 11.45c0 2.98 1.42 5.57 3.65 7.28.19.15.31.4.32.65l.06 2.02c.02.32.35.53.64.41l2.25-.99c.19-.08.39-.1.59-.04.79.22 1.63.34 2.49.34 5.75 0 10-4.13 10-9.45S17.75 2 12 2Zm1.02 12.72-2.55-2.72a.8.8 0 0 0-.96-.15l-3.05 1.63c-.32.17-.66-.2-.44-.49l3.25-4.34a1.2 1.2 0 0 1 1.83-.13l2.55 2.72a.8.8 0 0 0 .96.15l3.05-1.63c.32-.17.66.2.44.49l-3.25 4.34a1.2 1.2 0 0 1-1.83.13Z"/></svg> Abrir Messenger</button><button type="button" class="share-client-btn" data-share-client="' + escapeHtml(name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg> Compartir comprobante</button></div>';
     const clientRow=document.querySelector('#clientsFullList [data-client-name=\"'+CSS.escape(name)+'\"]')?.closest('.client-row');
     if(clientRow && panel.parentElement !== clientRow) clientRow.insertAdjacentElement('afterend', panel);
