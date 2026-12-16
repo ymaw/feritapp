@@ -1142,7 +1142,7 @@ document.addEventListener('DOMContentLoaded', function(){
       pendingWorkPeriodMode = null;
       workPeriodModeEffectiveOn = null;
     }
-    await applyPendingWorkPeriodIfDue();
+    try{await applyPendingWorkPeriodIfDue();}catch(periodError){console.error('No se pudo aplicar el período programado:',periodError);}
     try{
       const navigationRes = await sb.from('user_settings').select('navigation_slots').maybeSingle();
       const savedSlots = navigationRes.data && navigationRes.data.navigation_slots;
