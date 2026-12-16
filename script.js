@@ -893,6 +893,8 @@ document.addEventListener('DOMContentLoaded', function(){
   const PAID_RECEIPT_THANK_YOU = 'Muchas Gracias por tu compra!, espero que lo disfrutes! ❤️';
   let weekStartDay = 1; // 0=domingo .. 6=sábado. Por defecto: lunes.
   let workPeriodMode = 'weekly'; // weekly | biweekly | monthly
+  let pendingWorkPeriodMode = null;
+  let workPeriodModeEffectiveOn = null;
   let notifyEnabled = true;
   let notifyDaysOverdue = 4;
   let receiptMessage = '¡Gracias por tu compra! Te esperamos pronto de nuevo.';
@@ -1119,10 +1121,12 @@ document.addEventListener('DOMContentLoaded', function(){
     refreshClientsDatalist();
 
     try{
-      let settingsRes = await sb.from('user_settings').select('week_start_day, work_period_mode, notify_enabled, notify_days_overdue, receipt_message, store_name, avatar_url').maybeSingle();
+      let settingsRes = await sb.from('user_settings').select('week_start_day, work_period_mode, pending_work_period_mode, work_period_mode_effective_on, notify_enabled, notify_days_overdue, receipt_message, store_name, avatar_url').maybeSingle();
       if(settingsRes.data){
         weekStartDay = settingsRes.data.week_start_day;
         workPeriodMode = ['weekly','biweekly','monthly'].includes(settingsRes.data.work_period_mode) ? settingsRes.data.work_period_mode : 'weekly';
+        pendingWorkPeriodMode = ['weekly','biweekly','monthly'].includes(settingsRes.data.pending_work_period_mode) ? settingsRes.data.pending_work_period_mode : null;
+        workPeriodModeEffectiveOn = settingsRes.data.work_period_mode_effective_on || null;
         notifyEnabled = settingsRes.data.notify_enabled !== false;
         notifyDaysOverdue = settingsRes.data.notify_days_overdue || 4;
         if(settingsRes.data.receipt_message){ receiptMessage = settingsRes.data.receipt_message; }
@@ -1135,7 +1139,10 @@ document.addEventListener('DOMContentLoaded', function(){
     }catch(e){
       weekStartDay = 1;
       workPeriodMode = 'weekly';
+      pendingWorkPeriodMode = null;
+      workPeriodModeEffectiveOn = null;
     }
+    await applyPendingWorkPeriodIfDue();
     try{
       const navigationRes = await sb.from('user_settings').select('navigation_slots').maybeSingle();
       const savedSlots = navigationRes.data && navigationRes.data.navigation_slots;
@@ -1157,7 +1164,7 @@ document.addEventListener('DOMContentLoaded', function(){
     let weekStartSelect = document.getElementById('weekStartSelect');
     if(weekStartSelect){ weekStartSelect.value = String(weekStartDay); }
     const workPeriodSelect = document.getElementById('workPeriodModeSelect');
-    if(workPeriodSelect) workPeriodSelect.value = workPeriodMode;
+    if(workPeriodSelect) workPeriodSelect.value = pendingWorkPeriodMode || workPeriodMode;
     syncWorkPeriodSettings();
     let receiptMessageInput = document.getElementById('receiptMessageInput');
     if(receiptMessageInput){ receiptMessageInput.value = receiptMessage; }
@@ -1895,28 +1902,62 @@ document.addEventListener('DOMContentLoaded', function(){
     if(field) field.hidden=workPeriodMode!=='weekly';
     const title=document.querySelector('#settingsPanelWeek .section-title');
     if(title) title.textContent='Período de trabajo';
+    const select=document.getElementById('workPeriodModeSelect');
+    if(select) select.value=pendingWorkPeriodMode || workPeriodMode;
+    const status=document.getElementById('workPeriodModeStatus');
+    if(status){
+      if(pendingWorkPeriodMode && workPeriodModeEffectiveOn){
+        const effective=parseDeliveryDate(workPeriodModeEffectiveOn);
+        status.textContent='El cambio a '+(pendingWorkPeriodMode==='weekly'?'semanal':pendingWorkPeriodMode==='biweekly'?'quincenal':'mensual')+' se aplicará el '+(effective?effective.toLocaleDateString('es-AR'):'próximo período')+'. Hasta entonces se mantiene el período actual.';
+        status.hidden=false;
+      }else{status.textContent='';status.hidden=true;}
+    }
     syncWorkPeriodLabels();
   }
+  async function applyPendingWorkPeriodIfDue(){
+    if(!pendingWorkPeriodMode || !workPeriodModeEffectiveOn) return false;
+    if(dateKey(new Date()) < String(workPeriodModeEffectiveOn)) return false;
+    const next=pendingWorkPeriodMode;
+    const result=await sb.from('user_settings').upsert({work_period_mode:next,pending_work_period_mode:null,work_period_mode_effective_on:null},{onConflict:'user_id'});
+    if(result.error) throw result.error;
+    workPeriodMode=next;
+    pendingWorkPeriodMode=null;
+    workPeriodModeEffectiveOn=null;
+    syncWorkPeriodSettings();
+    return true;
+  }
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible') applyPendingWorkPeriodIfDue().then(function(changed){if(changed)render();}).catch(function(error){console.error('No se pudo aplicar el período programado:',error);});
+  });
+  window.addEventListener('focus',function(){
+    applyPendingWorkPeriodIfDue().then(function(changed){if(changed)render();}).catch(function(error){console.error('No se pudo aplicar el período programado:',error);});
+  });
   const workPeriodModeSelect=document.getElementById('workPeriodModeSelect');
   if(workPeriodModeSelect){
     workPeriodModeSelect.addEventListener('change',async function(){
       const next=this.value;
-      if(!['weekly','biweekly','monthly'].includes(next)){this.value=workPeriodMode;return;}
-      const previous=workPeriodMode;
-      workPeriodMode=next;
+      if(!['weekly','biweekly','monthly'].includes(next)){this.value=pendingWorkPeriodMode||workPeriodMode;return;}
       this.disabled=true;
       try{
-        const result=await sb.from('user_settings').upsert({work_period_mode:next},{onConflict:'user_id'});
-        if(result.error) throw result.error;
-        syncWorkPeriodSettings();
-        syncWorkPeriodLabels();
-        render();
-        showToast('Período de trabajo actualizado');
+        if(next===workPeriodMode){
+          const cleared=await sb.from('user_settings').upsert({pending_work_period_mode:null,work_period_mode_effective_on:null},{onConflict:'user_id'});
+          if(cleared.error) throw cleared.error;
+          pendingWorkPeriodMode=null;workPeriodModeEffectiveOn=null;
+          syncWorkPeriodSettings();
+          showToast('Se mantiene el período actual');
+        }else{
+          const effectiveOn=dateKey(businessPeriodRange(new Date(),next).end);
+          const scheduled=await sb.from('user_settings').upsert({pending_work_period_mode:next,work_period_mode_effective_on:effectiveOn},{onConflict:'user_id'});
+          if(scheduled.error) throw scheduled.error;
+          pendingWorkPeriodMode=next;workPeriodModeEffectiveOn=effectiveOn;
+          syncWorkPeriodSettings();
+          const effectiveDate=parseDeliveryDate(effectiveOn);
+          showToast('El cambio se aplicará el '+(effectiveDate?effectiveDate.toLocaleDateString('es-AR'):effectiveOn));
+        }
       }catch(error){
-        workPeriodMode=previous;
-        this.value=previous;
+        this.value=pendingWorkPeriodMode||workPeriodMode;
         syncWorkPeriodSettings();
-        showToast('No se pudo guardar el período de trabajo.');
+        showToast('No se pudo guardar el cambio de período.');
       }finally{this.disabled=false;}
     });
   }
