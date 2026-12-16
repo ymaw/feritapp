@@ -50,6 +50,10 @@ vm.runInContext('workPeriodMode="monthly";', context);
 assert.equal(api.businessPeriodKey(localDate(2026,12,15)), '2026-12-01', 'monthly mode starts on first day');
 assert.equal(api.previousBusinessPeriodKey(localDate(2026,12,15)), '2026-11-01', 'previous month');
 assert.equal(api.previousBusinessPeriodKey(localDate(2026,1,15)), '2025-12-01', 'previous month crosses year boundary');
+assert.equal(api.businessPeriodRange(localDate(2026,12,15),'monthly').end.getTime(),localDate(2027,1,1).getTime(),'monthly selection activates at next month boundary');
+assert.equal(api.businessPeriodRange(localDate(2026,12,15),'biweekly').end.getTime(),localDate(2026,12,16).getTime(),'biweekly selection activates at next half-month boundary');
+vm.runInContext('weekStartDay=1;',context);
+assert.equal(api.businessPeriodRange(localDate(2026,12,15),'weekly').end.getTime(),localDate(2026,12,21).getTime(),'weekly selection activates at configured next week boundary');
 
 const assigned = {fecha:'2026-10-28T12:00:00',semana_asignada:'2026-12-01'};
 assert.equal(api.operationalWeekKey(assigned), '2026-12-01', 'manual operational assignment is preserved in selected mode');
@@ -65,6 +69,13 @@ assert.equal(api.isDeliveryItemVisible(pendingOld,visible,current),true,'pending
 assert.equal(api.isDeliveryItemVisible(deliveredCurrent,visible,current),true,'delivery completed in current period remains visible');
 assert.equal(api.isDeliveryItemVisible(deliveredPrevious,visible,current),false,'completed previous-period delivery is hidden');
 assert.equal(api.isDeliveryItemVisible(wrongDeliveryDate,visible,current),false,'delivered timestamp must belong to current period');
+
+vm.runInContext('workPeriodMode="weekly"; weekStartDay=1;',context);
+const weeklyCurrent='2026-12-14';
+const weeklyVisible=new Set([weeklyCurrent,'2026-12-07','2026-11-30']);
+assert.equal(api.isDeliveryItemVisible({fecha:'2026-11-30T12:00:00',entregado:false},weeklyVisible,weeklyCurrent),true,'weekly pending visibility remains three weeks');
+assert.equal(api.isDeliveryItemVisible({fecha:'2026-12-14T12:00:00',entregado:true,entregado_en:'2026-12-16T12:00:00'},weeklyVisible,weeklyCurrent),true,'weekly completed delivery remains visible in its week');
+assert.equal(api.isDeliveryItemVisible({fecha:'2026-12-07T12:00:00',entregado:true,entregado_en:'2026-12-09T12:00:00'},weeklyVisible,weeklyCurrent),false,'weekly completed previous-period delivery remains hidden');
 
 assert.match(html,/id="workPeriodModeSelect"/);
 assert.match(html,/value="weekly">Semana/);
