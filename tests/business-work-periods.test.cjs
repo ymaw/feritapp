@@ -86,7 +86,7 @@ assert.match(script,/pending_work_period_mode/);
 assert.match(script,/El cambio se aplicará el/);
 assert.match(migration,/default 'weekly'/);
 assert.match(migration,/work_period_mode_effective_on/);
-assert.match(migration,/pending_work_period_mode in \\('weekly','biweekly','monthly'\\)/);
+assert.ok(migration.includes("pending_work_period_mode in ('weekly','biweekly','monthly')"));
 assert.match(migration,/semana_asignada/);
 
 console.log('Business work periods: weekly compatibility, biweekly/monthly boundaries, deferred activation and delivery visibility OK');
