@@ -142,7 +142,7 @@ export function answerBusinessQuestion(question, snapshot) {
     let clientName = q
       .replace(/^[¿¡\s]+/, '')
       .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|que|mostrame|decime|quiero saber)\s+)+/,'')
-      .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
+      .replace(/^(?:compro|compr[oó]|compra|compras|vendi|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
       .replace(/\b(?:la\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
       .replace(/\b(?:semana\s+pasada|semana\s+anterior|ultima\s+semana|esta\s+semana|semana\s+actual)\b/g,'')
