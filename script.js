@@ -908,6 +908,8 @@ document.addEventListener('DOMContentLoaded', function(){
       error:salesLoadError,
       sales:sales.map(safeSale),
       currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
+      previousWeekSales:salesForOperationalWeek(sales, previousWeekKey(new Date())).map(safeSale),
+      weekStartDay:weekStartDay,
       clients:clients.slice(),
       clientsReady:clientsLoaded,
       clientsError:clientsLoadError
