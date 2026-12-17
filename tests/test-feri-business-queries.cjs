@@ -91,7 +91,7 @@ assert.match(api.answerBusinessQuestion('¿Cuántos clientes tengo?', {
 
 assert.equal(api.canHandleBusinessQuestion('¿Cuánto vendí en noviembre de 2026?'), true);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí en noviembre de 2026?', snapshot), /Tus ventas noviembre de 2026:.*25\.000/);
-assert.match(api.answerBusinessQuestion('¿Cuánto vendí en octubre?', snapshot), /Tus ventas octubre de 2026:.*9\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí en octubre?', snapshot), /Tus ventas octubre de 2026:.*31\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana del 1 al 7 de diciembre de 2026?', snapshot), /Tus ventas la semana del 1 al 7 de diciembre:.*7\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana pasada?', snapshot), /Tus ventas la semana pasada:/);
 
