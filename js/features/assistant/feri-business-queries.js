@@ -148,7 +148,7 @@ export function answerBusinessQuestion(question, snapshot) {
       .replace(/^(?:compro|compr[oó]|compra|compras|vendi|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
       .replace(/\b(?:la\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
-      .replace(/\b(?:semana\s+pasada|semana\s+anterior|ultima\s+semana|esta\s+semana|semana\s+actual)\b/g,'')
+      .replace(/\b(?:la\s+)?(?:semana\s+pasada|semana\s+anterior|ultima\s+semana|esta\s+semana|semana\s+actual)\b/g,'')
       .replace(/\b(?:el\s+)?(?:mes\s+pasado|mes\s+anterior|ultimo\s+mes|este\s+mes|mes\s+actual)\b/g,'')
       .replace(/\b(?:semana\s+\d{1,2}\s+de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
       .replace(/\b(?:del?\s+)?\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
