@@ -139,7 +139,7 @@ export function answerBusinessQuestion(question, snapshot) {
   const clientIntent = explicitClientIntent || (!!requestedPeriod && (hasKnownClient || hasFuzzyClient));
   if (clientIntent) {
     let clientName = q
-      .replace(/^[¿¡\\s]+/, '')
+      .replace(/^[¿¡\s]+/, '')
       .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|que|mostrame|decime|quiero saber)\s+)+/,'')
       .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
