@@ -30,12 +30,13 @@ const suggestClientNames = (query, names) => {
 };
 
 
-function resolveSalesPeriod(question, referenceDate = new Date()) {
+function resolveSalesPeriod(question, referenceDate = new Date(), weekStartDay = 1) {
   const q = norm(question);
   const now = new Date(referenceDate);
-  const monday = date => {
+  const weekStart = date => {
     const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    result.setDate(result.getDate() - ((result.getDay() + 6) % 7));
+    const offset = (result.getDay() - weekStartDay + 7) % 7;
+    result.setDate(result.getDate() - offset);
     result.setHours(0, 0, 0, 0);
     return result;
   };
@@ -83,13 +84,13 @@ function resolveSalesPeriod(question, referenceDate = new Date()) {
     return range(new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 1), 'este mes');
   }
   if (/semana pasada|semana anterior|ultima semana|la semana previa/.test(q)) {
-    const end = monday(now);
+    const end = weekStart(now);
     const start = new Date(end);
     start.setDate(start.getDate() - 7);
     return range(start, end, 'la semana pasada');
   }
   if (/esta semana|semana actual|semanal/.test(q)) {
-    const start = monday(now);
+    const start = weekStart(now);
     const end = new Date(start);
     end.setDate(end.getDate() + 7);
     return range(start, end, 'esta semana');
@@ -108,13 +109,16 @@ export function answerBusinessQuestion(question, snapshot) {
   const q = norm(question);
   const all = Array.isArray(snapshot?.sales) ? snapshot.sales : [];
   const currentWeek = Array.isArray(snapshot?.currentWeekSales) ? snapshot.currentWeekSales : [];
+  const previousWeek = Array.isArray(snapshot?.previousWeekSales) ? snapshot.previousWeekSales : [];
   const clients = Array.isArray(snapshot?.clients) ? snapshot.clients : [];
   const money = value => currency.format(Number(value) || 0);
   const sum = items => items.reduce((total, item) => total + (Number(item.precio) || 0), 0);
   const unpaid = items => items.filter(item => !item.pagado);
   const pendingDelivery = items => items.filter(item => !item.entregado);
 
-  const requestedPeriod = resolveSalesPeriod(question);
+  const currentWeekIntent = /esta semana|semana actual|semanal/.test(q);
+  const previousWeekIntent = /semana pasada|semana anterior|ultima semana|la semana previa/.test(q);
+  const requestedPeriod = resolveSalesPeriod(question, snapshot?.referenceDate || new Date(), Number.isInteger(snapshot?.weekStartDay) ? snapshot.weekStartDay : 1);
 
   const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
   const clientIntent = /(?:compro|compra|compras|vendio|vendio|le vendi|historial|debe|cliente)/.test(q) && /cuant|comp|vend|historial|debe|cliente/.test(q);
@@ -146,10 +150,14 @@ export function answerBusinessQuestion(question, snapshot) {
       }
       const wanted = candidates.length === 1 ? norm(candidates[0]) : clientName;
       const clientRows = all.filter(item => norm(item.cliente) === wanted || (candidates.length === 0 && norm(item.cliente).includes(wanted)));
-      const rows = requestedPeriod ? clientRows.filter(item => {
-        const date = new Date(item.fecha);
-        return !Number.isNaN(date.getTime()) && date >= requestedPeriod.start && date < requestedPeriod.end;
-      }) : clientRows;
+      const selectedWeek = currentWeekIntent ? currentWeek : previousWeekIntent ? previousWeek : null;
+      const selectedIds = selectedWeek ? new Set(selectedWeek.map(item => item.id)) : null;
+      const rows = selectedIds
+        ? clientRows.filter(item => selectedIds.has(item.id))
+        : requestedPeriod ? clientRows.filter(item => {
+            const date = new Date(item.fecha);
+            return !Number.isNaN(date.getTime()) && date >= requestedPeriod.start && date < requestedPeriod.end;
+          }) : clientRows;
       if (rows.length) {
         const pending = unpaid(rows);
         const latest = rows.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha));
@@ -208,12 +216,16 @@ export function answerBusinessQuestion(question, snapshot) {
   }
 
   const period = requestedPeriod || resolveSalesPeriod(question);
-  const rows = period
-    ? all.filter(item => {
-        const date = new Date(item.fecha);
-        return !Number.isNaN(date.getTime()) && date >= period.start && date < period.end;
-      })
-    : all;
+  const rows = currentWeekIntent
+    ? currentWeek
+    : previousWeekIntent && previousWeek.length
+      ? previousWeek
+      : period
+        ? all.filter(item => {
+            const date = new Date(item.fecha);
+            return !Number.isNaN(date.getTime()) && date >= period.start && date < period.end;
+          })
+        : all;
   const label = period ? period.label : 'en todo el historial';
   if (/ultima|ultimas|reciente|recientes/.test(q)) {
     const latest = all.slice().sort((a,b) => new Date(b.fecha)-new Date(a.fecha)).slice(0, 5);
