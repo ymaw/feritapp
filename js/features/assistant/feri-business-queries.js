@@ -123,6 +123,7 @@ export function answerBusinessQuestion(question, snapshot) {
   const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
   const periodlessQuestion = q
     .replace(/[¿?¡!.,]/g, ' ')
+    .replace(/^\s+|\s+$/g, '')
     .replace(/\b(?:la\s+)?(?:semana pasada|semana anterior|ultima semana|la semana previa)\b/g, '')
     .replace(/\b(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '')
     .replace(/\b(?:el\s+)?(?:mes pasado|mes anterior|ultimo mes|este mes|mes actual)\b/g, '')
