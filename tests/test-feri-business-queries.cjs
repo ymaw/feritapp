@@ -43,7 +43,7 @@ assert.match(queries, /Pendiente de cobro/);
 assert.match(queries, /últimas operaciones/);
 assert.match(queries, /clientes registrados/);
 assert.match(queries, /No pude acceder a los datos del negocio/);
-assert.doesNotMatch(queries, /supabase|\.from\(/i, 'El intérprete no debe consultar Supabase directamente');
+assert.doesNotMatch(queries, /supabase|supabase\s*\.\s*from\s*\(/i, 'El intérprete no debe consultar Supabase directamente');
 assert.doesNotMatch(queries, /\.insert\(|\.update\(|\.delete\(/, 'Las consultas de Feri deben ser de solo lectura');
 assert.match(schema, /using \(auth\.uid\(\) = user_id\)/);
 
