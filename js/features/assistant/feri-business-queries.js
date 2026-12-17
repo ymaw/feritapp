@@ -122,10 +122,12 @@ export function answerBusinessQuestion(question, snapshot) {
 
   const cleanQuestion = String(question || '').replace(/[?!.]+$/g, '').trim();
   const periodlessQuestion = q
+    .replace(/[¿?¡!.,]/g, ' ')
     .replace(/\b(?:la\s+)?(?:semana pasada|semana anterior|ultima semana|la semana previa)\b/g, '')
     .replace(/\b(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '')
     .replace(/\b(?:el\s+)?(?:mes pasado|mes anterior|ultimo mes|este mes|mes actual)\b/g, '')
     .replace(/\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
+    .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|que|mostrame|decime|quiero saber|vendi|vendio|compro|compra|compras|total|facture|facturacion|ventas?)\s+)+/g, '')
     .replace(/\s+/g, ' ').trim();
   const hasKnownClient = periodlessQuestion.length >= 3 && clients.some(name => {
     const normalized = norm(name);
@@ -137,6 +139,7 @@ export function answerBusinessQuestion(question, snapshot) {
   const clientIntent = explicitClientIntent || (!!requestedPeriod && (hasKnownClient || hasFuzzyClient));
   if (clientIntent) {
     let clientName = q
+      .replace(/^[¿¡\\s]+/, '')
       .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|que|mostrame|decime|quiero saber)\s+)+/,'')
       .replace(/^(?:compro|compr[oó]|compra|compras|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
