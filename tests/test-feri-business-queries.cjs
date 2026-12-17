@@ -40,7 +40,7 @@ assert.match(queries, /export function canHandleCatalogQuestion/);
 assert.match(queries, /export function answerCatalogQuestion/);
 assert.match(queries, /pendingDelivery/);
 assert.match(queries, /Pendiente de cobro/);
-assert.match(queries, /Última operación/);
+assert.match(queries, /últimas operaciones/);
 assert.match(queries, /clientes registrados/);
 assert.match(queries, /No pude acceder a los datos del negocio/);
 assert.doesNotMatch(queries, /supabase|\.from\(/i, 'El intérprete no debe consultar Supabase directamente');
