@@ -335,7 +335,7 @@ function initFeri() {
       return;
     }
 
-    if (/^(ayuda|ayudame|ayúdame|necesito ayuda|faq|preguntas frecuentes|como funciona feritapp|cómo funciona feritapp)$/.test(question) || /\\b(?:ayuda|faq|preguntas frecuentes)\\b/.test(question)) {
+    if (/^(ayuda|ayudame|ayúdame|necesito ayuda|faq|preguntas frecuentes|como funciona feritapp|cómo funciona feritapp)$/.test(question) || /\b(?:ayuda|faq|preguntas frecuentes)\b/.test(question)) {
       addMessage('¡Claro! 😊 Puedo ayudarte a conocer FeritApp, resolver dudas habituales o guiarte paso a paso. ¿Qué necesitás?', 'assistant');
       const choices = document.createElement('div');
       choices.className = 'feri-tour-choices feri-smart-suggestions';
