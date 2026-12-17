@@ -126,6 +126,7 @@ export function answerBusinessQuestion(question, snapshot) {
     .replace(/^\s+|\s+$/g, '')
     .replace(/\b(?:la\s+)?(?:semana pasada|semana anterior|ultima semana|la semana previa|esta semana|semana actual)\b/g, '')
     .replace(/\b(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '')
+    .replace(/\bsemana(?: del)?\s+\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
     .replace(/\b(?:el\s+)?(?:mes pasado|mes anterior|ultimo mes|este mes|mes actual)\b/g, '')
     .replace(/\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
     .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|articulos?|que articulos|que cosas|que|mostrame|decime|quiero saber|vendi|vendio|compro|compra|compras|total|facture|facturacion|ventas?)\s+)+/g, '')
