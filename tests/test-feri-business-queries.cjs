@@ -80,6 +80,7 @@ assert.match(api.answerCatalogQuestion('¿Qué prendas tiene Ana?', [
 assert.equal(api.canHandleBusinessQuestion('Quiero ver el historial de Ana'), true);
 assert.equal(api.canHandleBusinessQuestion('¿Cuánto vendí esta semana?'), true, 'La pregunta de ventas de la semana debe activar la consulta comercial');
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí esta semana?', snapshot), /Tus ventas esta semana:.*30\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuántos artículos vendí esta semana?', snapshot), /Registraste 2 artículos vendidos esta semana/);
 assert.match(api.answerBusinessQuestion('¿Cuánto debe Ana?', snapshot), /Pendiente de cobro/);
 assert.match(api.answerBusinessQuestion('¿Cuánto debe Ana?', snapshot), /Historial reciente/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí este mes?', { ready: true, error: true, sales: [], currentWeekSales: [], clients: [] }), /No pude acceder a los datos/);
