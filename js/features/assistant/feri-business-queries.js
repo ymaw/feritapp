@@ -185,7 +185,7 @@ export function answerBusinessQuestion(question, snapshot) {
         const label = requestedPeriod ? ' ' + requestedPeriod.label : ' en todo el historial';
         return (candidates[0] || clientName) + ' compró ' + rows.length + (rows.length === 1 ? ' artículo' : ' artículos') +
           label + ' por ' + money(sum(rows)) + '. Cobrado: ' + money(sum(rows.filter(item => item.pagado))) +
-          '. Pendiente de cobro: ' + money(sum(pending)) + '.\nDetalle:\n' + history.join('\n');
+          '. Pendiente de cobro: ' + money(sum(pending)) + '.\nHistorial reciente:\n' + history.join('\n');
       }
       return 'No encontré compras de «' + (candidates[0] || clientName) + '»' +
         (requestedPeriod ? ' en ' + requestedPeriod.label : '') + '. Podés probar con otro período o revisar su historial en Clientes.';
