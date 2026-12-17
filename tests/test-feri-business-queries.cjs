@@ -18,7 +18,7 @@ const queryContext = vm.createContext({ Intl, Date, Map });
 vm.runInContext(executableQueries, queryContext);
 const api = queryContext.api;
 
-assert.match(html, /js\/features\/assistant\/feri\.js\?v=11/);
+assert.match(html, /js\/features\/assistant\/feri\.js\?v=13/);
 assert.match(feri, /import \{ canHandleBusinessQuestion, answerBusinessQuestion, canHandleCatalogQuestion, answerCatalogQuestion \}/);
 assert.match(feri, /async function respond\(raw\)/);
 assert.match(feri, /window\.FeritFeriBusinessSnapshot\(\)/);
@@ -88,7 +88,7 @@ assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana pasada?', sn
 
 assert.equal(api.canHandleBusinessQuestion('¿Cuánto compró Alma Victoria la semana pasada?'), true);
 assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma Vicotria la semana pasada?', snapshot), /No encontré un cliente con el nombre exacto.*Alma Victoria/);
-assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma la semana pasada?', { ...snapshot, clients: ['Alma Victoria', 'Alma García'] }), /¿A cuál te referís\?[\\s\\S]*Alma Victoria[\\s\\S]*Alma García/);
+assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma la semana pasada?', { ...snapshot, clients: ['Alma Victoria', 'Alma García'] }), /¿A cuál te referís\?[\s\S]*Alma Victoria[\s\S]*Alma García/);
 assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma Victoria la semana pasada?', snapshot), /Alma Victoria compró 1 artículo la semana pasada por .*5\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma Victoria el mes pasado?', snapshot), /Alma Victoria compró 1 artículo el mes pasado por .*12\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto compró Alma la segunda semana de octubre?', snapshot), /Alma Victoria compró 1 artículo la segunda semana de octubre por .*22\.000/);
