@@ -135,7 +135,9 @@ export function answerBusinessQuestion(question, snapshot) {
     return normalized === periodlessQuestion || normalized.includes(periodlessQuestion) || periodlessQuestion.includes(normalized);
   });
   const hasFuzzyClient = periodlessQuestion.length >= 3 && suggestClientNames(periodlessQuestion, clients).length > 0;
-  const explicitClientIntent = /(?:compro|compra|compras|vendio|le vendi|historial|debe|cliente)/.test(q)
+  const clientListIntent = /(?:cuantos|cuantas|lista de clientes|clientes registrados|clientes tengo|que clientes)/.test(q);
+  const explicitClientIntent = !clientListIntent
+    && /(?:compro|compra|compras|vendio|le vendi|historial|debe|cliente)/.test(q)
     && /cuant|comp|vend|historial|debe|cliente/.test(q);
   const clientIntent = explicitClientIntent || (!!requestedPeriod && (hasKnownClient || hasFuzzyClient));
   if (clientIntent) {
