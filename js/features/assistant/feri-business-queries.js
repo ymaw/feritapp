@@ -251,7 +251,7 @@ export function answerBusinessQuestion(question, snapshot) {
       money(item.precio) + ' · ' + dateLabel(item.fecha)
     ).join('\n');
   }
-  if (/cuant|cantidad|numero|número/.test(q)) {
+  if (/cantidad|numero|número|cuantos|cuantas/.test(q)) {
     return 'Registraste ' + rows.length + (rows.length === 1 ? ' artículo vendido' : ' artículos vendidos') +
       ' ' + label + ', por un total de ' + money(sum(rows)) + '.';
   }
