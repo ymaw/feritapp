@@ -57,7 +57,16 @@ const sampleSales = [
   { id: 's7', fecha: '2026-11-15T12:00:00Z', cliente: 'Alma Victoria', articulo: 'Vestido', precio: 12000, pagado: false, entregado: true },
   { id: 's8', fecha: '2026-10-14T12:00:00Z', cliente: 'Alma Victoria', articulo: 'Campera', precio: 22000, pagado: true, entregado: false }
 ];
-const snapshot = { ready: true, sales: sampleSales, currentWeekSales: sampleSales, clients: ['Ana', 'Alma Victoria'], clientsReady: true };
+const snapshot = {
+  ready: true,
+  sales: sampleSales,
+  currentWeekSales: sampleSales.filter(item => item.fecha >= '2026-12-07' && item.fecha < '2026-12-14'),
+  previousWeekSales: sampleSales.filter(item => item.fecha >= '2026-11-30' && item.fecha < '2026-12-07'),
+  weekStartDay: 1,
+  referenceDate: new Date('2026-12-13T12:00:00Z'),
+  clients: ['Ana', 'Alma Victoria'],
+  clientsReady: true
+};
 assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas tengo en Stock?'), true);
 assert.equal(api.canHandleCatalogQuestion('¿Cuántas prendas vendí este mes?'), false, 'Las consultas de prendas vendidas deben ir al historial de ventas');
 assert.match(api.answerCatalogQuestion('¿Cuántas prendas tengo?', [
