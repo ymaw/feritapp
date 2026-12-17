@@ -124,7 +124,7 @@ export function answerBusinessQuestion(question, snapshot) {
   const periodlessQuestion = q
     .replace(/[¿?¡!.,]/g, ' ')
     .replace(/^\s+|\s+$/g, '')
-    .replace(/\b(?:la\s+)?(?:semana pasada|semana anterior|ultima semana|la semana previa)\b/g, '')
+    .replace(/\b(?:la\s+)?(?:semana pasada|semana anterior|ultima semana|la semana previa|esta semana|semana actual)\b/g, '')
     .replace(/\b(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '')
     .replace(/\b(?:el\s+)?(?:mes pasado|mes anterior|ultimo mes|este mes|mes actual)\b/g, '')
     .replace(/\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
@@ -141,7 +141,7 @@ export function answerBusinessQuestion(question, snapshot) {
   if (clientIntent) {
     let clientName = q
       .replace(/^[¿¡\s]+/, '')
-      .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|que articulos|que cosas|que|mostrame|decime|quiero saber)\s+)+/,'')
+      .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|articulos?|que articulos|que cosas|que|mostrame|decime|quiero saber)\s+)+/,'')
       .replace(/^(?:compro|compr[oó]|compra|compras|vendi|vendio|vendio|le vendi|historial|debe)\s+(?:a\s+)?/,'');
     clientName = clientName
       .replace(/\b(?:la\s+)?(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
