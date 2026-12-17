@@ -21,7 +21,7 @@ const suggestClientNames = (query, names) => {
   if (!needle || needle.length < 3) return [];
   return names.map(name => {
     const full = norm(name);
-    const parts = full.split(/\\s+/);
+    const parts = full.split(/\s+/);
     const distance = Math.min(editDistance(needle, full), ...parts.map(part => editDistance(needle, part)));
     return { name, distance };
   }).filter(item => item.distance <= (needle.length <= 5 ? 2 : 3))
@@ -139,10 +139,10 @@ export function answerBusinessQuestion(question, snapshot) {
             const normalized = norm(name);
             return normalized.includes(clientName) || clientName.includes(normalized);
           });
-      if (candidates.length > 1) return 'Encontré más de un cliente que coincide con «' + clientName + '». ¿A cuál te referís?\\n' + candidates.slice(0, 3).map((name, index) => (index + 1) + '. ' + name).join('\\n') + '\\nDecime el nombre completo para consultar las compras correctas.';
+      if (candidates.length > 1) return 'Encontré más de un cliente que coincide con «' + clientName + '». ¿A cuál te referís?\n' + candidates.slice(0, 3).map((name, index) => (index + 1) + '. ' + name).join('\n') + '\nDecime el nombre completo para consultar las compras correctas.';
       if (!candidates.length) {
         const suggestions = suggestClientNames(clientName, clients);
-        if (suggestions.length) return 'No encontré un cliente con el nombre exacto «' + clientName + '». ¿Quizás te referís a alguno de estos?\\n' + suggestions.map((name, index) => (index + 1) + '. ' + name).join('\\n') + '\\nDecime cuál es y mantengo el período de tu consulta.';
+        if (suggestions.length) return 'No encontré un cliente con el nombre exacto «' + clientName + '». ¿Quizás te referís a alguno de estos?\n' + suggestions.map((name, index) => (index + 1) + '. ' + name).join('\n') + '\nDecime cuál es y mantengo el período de tu consulta.';
       }
       const wanted = candidates.length === 1 ? norm(candidates[0]) : clientName;
       const clientRows = all.filter(item => norm(item.cliente) === wanted || (candidates.length === 0 && norm(item.cliente).includes(wanted)));
