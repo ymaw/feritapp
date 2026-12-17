@@ -60,11 +60,11 @@ function resolveSalesPeriod(question, referenceDate = new Date()) {
     const month = monthNames.indexOf(monthName);
     const year = Number((ordinalMatch || weekNumber)[3]) || now.getFullYear();
     const index = ordinalMatch ? ordinalWeeks[ordinalMatch[1]] : Number(weekNumber[1]);
-    const firstMonday = monday(new Date(year, month, 1));
-    const start = new Date(firstMonday);
-    start.setDate(start.getDate() + (index - 1) * 7);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const startDay = Math.min((index - 1) * 7 + 1, daysInMonth + 1);
+    const endDay = Math.min(startDay + 7, daysInMonth + 1);
+    const start = new Date(year, month, startDay);
+    const end = new Date(year, month, endDay);
     const label = ordinalMatch ? 'la ' + ordinalMatch[1] + ' semana de ' + monthName : 'la semana ' + index + ' de ' + monthName;
     return range(start, end, label);
   }
