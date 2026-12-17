@@ -192,4 +192,5 @@ assert.match(html, /data-help-tour="sales"/);
 assert.ok(script.includes("help:{label:'Ayuda',icon:'?',view:'help'}"));
 assert.match(js, /Abrir Ayuda y preguntas frecuentes/);
 assert.match(js, /Problemas frecuentes/);
+assert.match(js, /\\b\(\?:ayuda\|faq\|preguntas frecuentes\)\\b/);
 assert.match(js, /data-help-tour/);
