@@ -4623,3 +4623,21 @@ textarea,
   #viewRanking .rank-item.rank-top-2 .rank-medal-svg,
   #viewRanking .rank-item.rank-top-3 .rank-medal-svg{width:46px!important;height:46px!important;}
 }
+
+
+/* Fix mobile: el menú inferior no debe competir con el cierre de Nueva Venta. */
+@media (max-width: 899px) {
+  body:has(#sheet.open) #bottomNav {
+    display: none !important;
+  }
+  #sheet.new-sale-mode.open {
+    z-index: 40 !important;
+  }
+  #sheet.new-sale-mode.open .sheet-save-bar {
+    position: sticky !important;
+    bottom: 0 !important;
+    z-index: 8 !important;
+    background: var(--surface) !important;
+    padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  }
+}
