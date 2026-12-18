@@ -197,7 +197,9 @@ export function answerBusinessQuestion(question, snapshot) {
   }
 
   if (/entrega|entregar|retiro|retirar/.test(q)) {
-    const items = pendingDelivery(all);
+    // La consulta usa exactamente el conjunto que la vista Entregas considera visible.
+    const deliveryRows = Array.isArray(snapshot?.deliveryItems) ? snapshot.deliveryItems : [];
+    const items = pendingDelivery(deliveryRows);
     if (!items.length) return 'No hay entregas pendientes registradas. ¡Está todo al día!';
     const grouped = new Map();
     items.forEach(item => {
