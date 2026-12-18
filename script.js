@@ -895,6 +895,15 @@ document.addEventListener('DOMContentLoaded', function(){
   // Feri consulta una instantánea de los datos ya cargados por la sesión autenticada.
   // No recibe credenciales ni ejecuta escrituras; Supabase aplica RLS en loadSales().
   window.FeritFeriBusinessSnapshot = function(){
+    // Compartir con Feri el mismo alcance temporal y operativo de la vista Entregas.
+    const deliveryCurrentKey = weekKey(new Date());
+    const deliveryPreviousKey = previousWeekKey(new Date());
+    const deliveryTwoWeeksAgo = startOfWeek(new Date());
+    deliveryTwoWeeksAgo.setDate(deliveryTwoWeeksAgo.getDate() - 14);
+    const deliveryVisibleKeys = new Set([deliveryCurrentKey, deliveryPreviousKey, weekKey(deliveryTwoWeeksAgo)]);
+    const deliveryItems = sales.filter(function(item){
+      return isDeliveryItemVisible(item, deliveryVisibleKeys, deliveryCurrentKey);
+    });
     const safeSale = function(item){
       return {
         id:item.id, fecha:item.fecha, cliente:item.cliente, articulo:item.articulo,
@@ -907,6 +916,7 @@ document.addEventListener('DOMContentLoaded', function(){
       ready:salesLoaded,
       error:salesLoadError,
       sales:sales.map(safeSale),
+      deliveryItems:deliveryItems.map(safeSale),
       currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
       previousWeekSales:salesForOperationalWeek(sales, previousWeekKey(new Date())).map(safeSale),
       weekStartDay:weekStartDay,
