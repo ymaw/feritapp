@@ -224,7 +224,6 @@ export function initCatalogView() {
       control.placeholder = '$ 0';
       control.setAttribute('aria-label', 'Precio en pesos');
     }
-    if (name === 'category' || name === 'article') control.required = true;
     wrapper.append(label, control);
     return wrapper;
   }
@@ -360,8 +359,8 @@ export function initCatalogView() {
       save.textContent = 'Guardando…';
       try {
         await repository.updateItem(item.id, {
-          category: item.sale ? item.category : formData.get('category'),
-          article: item.sale ? item.article : formData.get('article'),
+          category: item.sale ? item.category : (formData.get('category') || 'Otros'),
+          article: item.sale ? item.article : (formData.get('article') || 'Prenda'),
           price,
           brand: formData.get('brand'),
           size: formData.get('size'),
