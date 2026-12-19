@@ -128,8 +128,8 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /script\.js\?v=12\.162-auth-bootstrap-fix/);
   assert.match(html, /publisher\/entry\.js\?v=16/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
-  assert.match(entry, /catalog-view\.js\?v=16/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=41/);
+  assert.match(entry, /catalog-view\.js\?v=17/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=42/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
