@@ -140,6 +140,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
   // Las pruebas históricas pueden seguir ejercitando el editor interno; la interfaz real
   // lo mantiene oculto y existe un E2E dedicado para verificar ese estado.
   if (exposeInternalsForTests) {
+    await page.locator('#viewPublisher .publisher-data-editor').evaluate(element => { element.hidden = false; });
     await page.addStyleTag({ content: `
       #viewPublisher .publisher-transcript-panel {
         position: static !important; width: auto !important; height: auto !important;
