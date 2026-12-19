@@ -199,64 +199,17 @@ test('edits in the publication preview synchronize immediately with structured S
   });
 });
 
-test('publisher stages garments with separate photo previews, removes safely and shares all files', async ({ page }) => {
+test('publisher handles one garment per publication and has no multi-garment queue', async ({ page }) => {
   await openAuthenticatedApp(page);
-  const image = {
-    name: 'capri.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64')
-  };
-
-  await page.locator('#publisherCategory').selectOption({ label: 'Pantalones' });
-  await page.locator('#publisherGarmentName').fill('Capri negro');
-  await page.locator('#publisherBrand').fill('Ossira');
-  await page.locator('#publisherWaist').fill('42');
-  await expect(page.locator('#viewPublisher .publisher-photo-tools')).toBeVisible();
-  await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
-  await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
-  await expect(page.locator('#publisherPhotoStatus')).toHaveText('2 foto(s) cargada(s) correctamente para esta prenda.');
-  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
-  await page.getByRole('button', { name: 'Fotografía anterior' }).click();
-  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('1 / 2');
-  await page.getByRole('button', { name: 'Fotografía siguiente' }).click();
-  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
-  await page.locator('#publisherAddGarment').click();
-
-  await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(1);
-  await expect(page.locator('#publisherQueuedGarments img')).toHaveCount(1);
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(1);
-  await expect(page.locator('#publisherMeasurements')).toBeHidden();
-
+  await expect(page.locator('#publisherAddGarment')).toHaveCount(0);
+  await expect(page.locator('#publisherQueuedGarments')).toHaveCount(0);
   await page.locator('#publisherCategory').selectOption({ label: 'Remeras' });
-  await page.locator('#publisherGarmentName').fill('Remera modal');
-  await page.locator('#publisherPhoto').setInputFiles({ ...image, name: 'remera.png' });
-  await page.locator('#publisherAddGarment').click();
-  await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(2);
-  await expect(page.locator('#publisherQueuedGarments img')).toHaveCount(2);
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(2);
-
+  await page.locator('#publisherGarmentName').fill('Remera individual');
+  await page.locator('#publisherPrice').fill('12000');
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Capri negro[\s\S]*Remera modal/);
-  await page.locator('#publisherShare').click();
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(3);
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Capri negro');
-  await expect(page.locator('#publisherFeedback')).toContainText('junto con el texto de la publicación');
-
-  await page.locator('#publisherQueuedGarments .publisher-queued-item').first().getByRole('button', { name: /Quitar Capri negro/ }).click();
-  await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(1);
-  await expect(page.locator('#publisherQueuedGarments img')).toHaveCount(1);
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(1);
-
-  await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Remera modal/);
-  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Capri negro/);
-
-  await page.locator('#publisherShare').click();
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(1);
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Remera modal');
-  await expect(page.locator('#publisherFeedback')).toContainText('junto con el texto de la publicación');
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Remera individual/);
+  await expect(page.locator('#publisherPostText')).not.toHaveValue(/PRENDA 1/);
 });
-
 
 test('mobile preview stays inline below the editor without opening a modal', async ({ page }) => {
   await openAuthenticatedApp(page);
