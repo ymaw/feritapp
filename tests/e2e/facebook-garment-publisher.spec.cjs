@@ -173,7 +173,7 @@ test('stopping voice dictation interprets automatically and updates the visible 
   await expect(page.locator('#publisherDictationStatus')).toContainText('Interpretación lista');
 });
 
-test('edits in the publication preview update the structured garment saved to Stock', async ({ page }) => {
+test('edits in the publication preview synchronize immediately with structured Stock data', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.evaluate(() => {
     window.__savedGarmentPayload = null;
@@ -207,7 +207,7 @@ test('publisher stages garments with separate photo previews, removes safely and
   await page.locator('#publisherGarmentName').fill('Capri negro');
   await page.locator('#publisherBrand').fill('Ossira');
   await page.locator('#publisherWaist').fill('42');
-  await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
+  await expect(page.locator('#viewPublisher .publisher-photo-tools')).toBeVisible();\n  await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
   await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
   await expect(page.locator('#publisherPhotoStatus')).toHaveText('2 foto(s) cargada(s) correctamente para esta prenda.');
   await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
