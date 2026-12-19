@@ -851,3 +851,41 @@ test('publisher recognizes garment diminutives and shoe measurements', async ({ 
   await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
   await expect(page.locator('#publisherPostText')).toHaveValue(/Suela: 25 cm/);
 })
+
+
+test('required garment fields are identified and save guides the user to each missing field', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.locator('#publisherSaveToCatalog').click();
+
+  await expect(page.locator('#publisherFeedback')).toContainText('Categoría');
+  await expect(page.locator('#publisherCategoryTrigger')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherCategory').locator('xpath=..')).toHaveClass(/has-validation-error/);
+
+  await page.locator('#publisherCategory').selectOption({ label: 'Vestidos' });
+  await expect(page.locator('#publisherCategoryTrigger')).not.toHaveAttribute('aria-invalid', 'true');
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect(page.locator('#publisherFeedback')).toContainText('Prenda / artículo');
+  await expect(page.locator('#publisherGarmentName')).toHaveAttribute('aria-invalid', 'true');
+
+  await page.locator('#publisherGarmentName').fill('Vestido de prueba');
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect(page.locator('#publisherFeedback')).toContainText('Precio');
+  await expect(page.locator('#publisherPrice')).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('mobile category picker uses FeritApp overlay without moving the page or opening the keyboard', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#publisherCategoryTrigger').scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.locator('#publisherCategoryTrigger').click();
+  await expect(page.locator('#publisherCategoryMenu')).toBeVisible();
+  await expect(page.locator('#publisherCategorySearch')).not.toBeFocused();
+  await expect(page.locator('#publisherCategory')).toBeHidden();
+  await expect.poll(() => page.locator('#publisherCategoryMenu').evaluate(element => getComputedStyle(element).position)).toBe('fixed');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  await expect(page.locator('#publisherCategoryOptions .publisher-category-option')).toHaveCount(12);
+  await page.locator('#publisherCategoryOptions').getByRole('option', { name: 'Vestidos' }).click();
+  await expect(page.locator('#publisherCategoryTrigger')).toContainText('Vestidos');
+  await expect(page.locator('#publisherCategoryMenu')).toBeHidden();
+});
