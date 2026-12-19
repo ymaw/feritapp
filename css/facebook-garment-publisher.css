@@ -2830,3 +2830,48 @@ body.catalog-image-viewer-open {
   outline: 2px solid var(--primary-soft);
   outline-offset: 2px;
 }
+
+
+/* Publicador: datos estructurados internos y controles fotográficos compactos. */
+#viewPublisher .publisher-data-editor[hidden] {
+  display: none !important;
+}
+#viewPublisher .publisher-photo-field {
+  margin: 8px 0 10px !important;
+  padding: 0 !important;
+}
+#viewPublisher .publisher-photo-field > label {
+  display: none !important;
+}
+#viewPublisher .publisher-photo-upload {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+#viewPublisher .publisher-photo-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+#viewPublisher .publisher-photo-action {
+  flex: 1 1 120px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 6px 11px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+}
+#viewPublisher .publisher-photo-hint {
+  display: none !important;
+}
+#viewPublisher .publisher-photo-status {
+  margin: 4px 0 0 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
