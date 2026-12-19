@@ -741,8 +741,7 @@ export function initCatalogView() {
   });
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
-      setTab('active');
-  root.dataset.catalogViewInitState = 'initialized';
+      setTab('publisher');
       const panel = document.getElementById('viewPublisher');
       if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -1136,5 +1135,6 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-changed', function() {
     if (repository) loadItems();
   });
-  setTab('publisher');
+  setTab('active');
+  root.dataset.catalogViewInitState = 'initialized';
 }
