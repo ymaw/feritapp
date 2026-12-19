@@ -81,6 +81,12 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /feritapp:sales-loaded/);
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
+  assert.match(view, /async function shareCatalogItem\(item\)/);
+  assert.match(view, /navigator\.share\(shareData\)/);
+  assert.match(view, /Elegí Facebook para publicar la prenda/);
+  assert.match(view, /fetch\(photos\[index\]\.signed_url\)/);
+  assert.match(view, /Marcar publicada/);
+
   assert.match(view, /formData\.get\('measurement:' \+ key\)/);
   assert.match(view, /heading\.textContent = item\.article/);
   assert.match(view, /catalog-item-summary/);
@@ -113,7 +119,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /script\.js\?v=12\.162-auth-bootstrap-fix/);
   assert.match(html, /publisher\/entry\.js\?v=16/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
-  assert.match(entry, /catalog-view\.js\?v=15/);
+  assert.match(entry, /catalog-view\.js\?v=16/);
   assert.match(html, /facebook-garment-publisher\.css\?v=38/);
 });
 
