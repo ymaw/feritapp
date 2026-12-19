@@ -184,7 +184,11 @@ test('edits in the publication preview synchronize immediately with structured S
     };
   });
   const preview = page.locator('#publisherPostTextPreview');
-  await preview.fill('Vestido azul\nMarca: Nueva\nTalle: L\n💰 Precio: $15.000');
+  await preview.fill('✨ Vestido azul\nMarca: Nueva\nTalle: L\n💰 Precio: $15.000');
+  await expect(page.locator('#publisherGarmentName')).toHaveValue('Vestido azul');
+  await expect(page.locator('#publisherBrand')).toHaveValue('Nueva');
+  await expect(page.locator('#publisherSize')).toHaveValue('L');
+  await expect(page.locator('#publisherPrice')).toHaveValue('15000');
   await page.locator('#publisherSaveToCatalog').click();
   await expect.poll(() => page.evaluate(() => window.__savedGarmentPayload)).toMatchObject({
     category: 'Vestidos',
@@ -207,7 +211,7 @@ test('publisher stages garments with separate photo previews, removes safely and
   await page.locator('#publisherGarmentName').fill('Capri negro');
   await page.locator('#publisherBrand').fill('Ossira');
   await page.locator('#publisherWaist').fill('42');
-  await expect(page.locator('#viewPublisher .publisher-photo-tools')).toBeVisible();\n  await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
+  await expect(page.locator('#viewPublisher .publisher-photo-tools')).toBeVisible();\n  await expect(page.locator('#viewPublisher .publisher-photo-tools')).toBeVisible();\n  await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
   await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
   await expect(page.locator('#publisherPhotoStatus')).toHaveText('2 foto(s) cargada(s) correctamente para esta prenda.');
   await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
