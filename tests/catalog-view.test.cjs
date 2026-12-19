@@ -357,7 +357,7 @@ test('Publisher persists every selected photo when saving a garment to Stock', (
 test('Stock action labels and measurement values remain readable in narrow cards', () => {
   const view = read('js/features/catalog/catalog-view.js');
   const css = read('css/facebook-garment-publisher.css');
-  assert.match(view, /\? 'Sin publicar' : 'Publicar'/);
+  assert.match(view, /\? 'Marcar sin publicar' : 'Marcar publicada'/);
   assert.match(view, /assignmentBlocked \? 'No disponible' : \(sale \? 'Cliente' : 'Cliente'\)/);
   assert.match(css, /white-space:nowrap!important/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
