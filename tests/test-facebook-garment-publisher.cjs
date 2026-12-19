@@ -110,8 +110,8 @@ assert.match(moduleSource, /event\.key !== 'Tab'/);
 assert.match(moduleSource, /event\.shiftKey/);
 assert.match(moduleSource, /previewReturnFocus/);
 
-assert.match(moduleSource, /import \\{ parseGarmentDictation \\} from '\\.\\/dictation-parser\\.js'/);
-assert.match(moduleSource, /parseGarmentDictation\\(transcript\\)/);
+assert.ok(moduleSource.includes("import { parseGarmentDictation } from './dictation-parser.js';"));
+assert.match(moduleSource, /parseGarmentDictation\(transcript\)/);
 assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Interpretación lista/);
 assert.match(html, /id="publisherCategory" class="publisher-category-select"/);
 assert.match(html, /Categoría \(opcional\)/);
