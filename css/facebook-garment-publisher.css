@@ -2877,11 +2877,57 @@ body.catalog-image-viewer-open {
 }
 
 #viewCatalog .catalog-item-quick-actions .catalog-action-share-quick {
-  border-color: #1877f2 !important;
-  background: #1877f2 !important;
-  color: #fff !important;
-  font-family: Arial, Helvetica, sans-serif !important;
-  font-size: 19px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 29px !important;
+  min-height: 29px !important;
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--primary-soft) 42%, var(--border)) !important;
+  background: color-mix(in srgb, var(--primary-soft) 10%, var(--surface)) !important;
+  color: var(--primary-soft) !important;
+  font-family: var(--body) !important;
+  font-size: 17px !important;
   font-weight: 800 !important;
   line-height: 1 !important;
+}
+
+
+/* Fotografías compactas dentro de la vista previa, sin ocupar el formulario. */
+#viewPublisher .publisher-photo-tools {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-upload {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-actions {
+  width: auto !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-action {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 29px !important;
+  height: 29px !important;
+  padding: 4px 9px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status {
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status:empty { display:none !important; }
+@media(max-width:380px) {
+  #viewPublisher .publisher-photo-tools { gap: 5px !important; }
+  #viewPublisher .publisher-photo-tools .publisher-photo-action { padding-inline: 7px !important; font-size: 10px !important; }
 }
