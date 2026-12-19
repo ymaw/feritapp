@@ -817,10 +817,401 @@ export function initGarmentPublisher({ showToast }) {
   postText.addEventListener('input',function(){postText.dataset.userEdited='true';});
   if (postTextPreview) {
     postTextPreview.addEventListener('input', function() {
-      postText.value = postTextPreview.textContent.replace(/\\r/g, '').trimEnd();
+      const previewText = String(postTextPreview.innerText || postTextPreview.textContent || '').replace(/\\r/g, '').trimEnd();
+      postText.value = previewText;
       postText.dataset.userEdited = 'true';
-      transcriptField.value = postText.value.replace(/[✨💰🛍️]/gu, ' ').replace(/^[^\\p{L}\\p{N}]+/u, '');
-      interpretTranscript({ forceReplace: true });
+
+      // La vista previa es el texto final de la publicación. Convertimos sus
+      // líneas etiquetadas a campos estructurados sin depender del flujo de dictado.
+      const lines = previewText.split(/\\n+/).map(function(line) { return line.trim(); }).filter(Boolean);
+      const cleanLine = function(line) {
+        return String(line || '').replace(/^[^\\p{L}\\p{N}$]+/u, '').trim();
+      };
+      const title = cleanLine(lines[0] || '');
+      const titleData = parseGarmentDictation(title);
+      const parsed = parseGarmentDictation(lines.map(cleanLine).join(', '));
+      const readLabel = function(label) {
+        const expression = new RegExp('^' + label + '\\s*:\\s*(.*)
+
+  let previewReturnFocus = null;
+  function getPreviewFocusableElements() {
+    return Array.from(previewModal.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter(function(element) {
+      return !element.hidden && element.getAttribute('aria-hidden') !== 'true' &&
+        element.getClientRects().length > 0;
+    });
+  }
+  function openMobilePreview() {
+    if (window.matchMedia('(min-width: 900px)').matches) return;
+    // El disparador es el punto de retorno estable, incluso si el navegador no enfocó el botón al abrir.
+    previewReturnFocus = openPreview;
+    previewModal.hidden = false;
+    previewModalContent.appendChild(previewCard);
+    closePreview.focus();
+  }
+  function closeMobilePreview() {
+    if (previewModal.hidden) return;
+    previewModal.hidden = true;
+    publisherLayout.appendChild(previewCard);
+    const target = previewReturnFocus && previewReturnFocus.isConnected ? previewReturnFocus : openPreview;
+    previewReturnFocus = null;
+    if (target.isConnected && !target.disabled) target.focus({ preventScroll: true });
+  }
+  openPreview.addEventListener('click', openMobilePreview);
+  closePreview.addEventListener('click', closeMobilePreview);
+  previewModal.querySelector('[data-publisher-preview-close]').addEventListener('click', closeMobilePreview);
+  previewModal.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMobilePreview();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = getPreviewFocusableElements();
+    if (!focusable.length) {
+      event.preventDefault();
+      closePreview.focus();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !previewModal.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !previewModal.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+  renderPreviewPhotos();
+  refreshLivePreview();
+
+
+  let pendingCatalogItemId = null;
+  let pendingCatalogPayload = null;
+  let pendingCatalogPhotos = [];
+  let pendingCatalogPhotoIndex = 0;
+  let pendingCatalogCreated = false;
+  function setPublisherFeedback(message, state) {
+    if (!feedback) return;
+    feedback.textContent = message || '';
+    feedback.classList.remove('is-saving', 'is-success', 'is-error');
+    if (state) feedback.classList.add('is-' + state);
+    feedback.setAttribute('role', state === 'error' ? 'alert' : 'status');
+  }
+
+  const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
+  if (saveToCatalogButton) {
+    saveToCatalogButton.addEventListener('click', async function() {
+      const data = collectData();
+      const clientName = readValue('publisherClientName');
+      const rawPrice = String(data.price || '').replace(/[^0-9]/g, '');
+      const price = rawPrice ? Number(rawPrice) : NaN;
+      if (!pendingCatalogItemId) {
+        const invalidPrice = !rawPrice || !Number.isSafeInteger(price) || price < 0;
+        document.querySelectorAll('#viewPublisher .publisher-field-required').forEach(function(field) {
+          field.classList.remove('has-validation-error');
+          const control = field.querySelector('input,select,button');
+          if (control) control.removeAttribute('aria-invalid');
+        });
+        if (invalidPrice) {
+          setPublisherFeedback(
+            rawPrice
+              ? 'El precio ingresado no es válido. Revisá el importe e intentá nuevamente.'
+              : 'No se puede guardar la prenda: falta ingresar el precio.',
+            'error'
+          );
+          return;
+        }
+      }
+      const repository = window.FeritCatalogRepository;
+      if (!repository) {
+        setPublisherFeedback('No se puede guardar todavía. Iniciá sesión y esperá a que Prendas esté disponible.', 'error');
+        return;
+      }
+      const measurements = {};
+      data.measurements.forEach(function(measurement) {
+        if (!measurement.value) return;
+        const keys = {
+          'Cintura':'waist', 'Tiro':'front_rise', 'Cadera':'hip',
+          'Largo':'length', 'Bota':'boot', 'Sisa':'armhole',
+          'Alto':'height', 'Hombros':'shoulders', 'Suela':'sole'
+        };
+        measurements[keys[measurement.label] || measurement.label] = measurement.value;
+      });
+      saveToCatalogButton.disabled = true;
+      saveToCatalogButton.classList.add('is-saving');
+      saveToCatalogButton.setAttribute('aria-busy', 'true');
+      saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentando…' : 'Guardando prenda…';
+      setPublisherFeedback('Estamos guardando la prenda y sus fotografías. Esto puede tardar unos segundos.', 'saving');
+      let photoPreviewWarning = false;
+      try {
+        if (!pendingCatalogItemId) {
+          pendingCatalogItemId = crypto.randomUUID();
+          pendingCatalogPayload = {
+            id: pendingCatalogItemId,
+            category: data.category || 'Otros',
+            article: data.garmentName || 'Prenda',
+            price: price,
+            brand: data.brand,
+            size: data.size,
+            observations: data.observations,
+            measurements: measurements
+          };
+          pendingCatalogPhotos = selectedPhotos.slice();
+          pendingCatalogPhotoIndex = 0;
+        }
+        if (!pendingCatalogCreated) {
+          await repository.createItem(pendingCatalogPayload);
+          pendingCatalogCreated = true;
+        }
+        while (pendingCatalogPhotoIndex < pendingCatalogPhotos.length) {
+          const uploadedPhoto = await repository.uploadPhoto(
+            pendingCatalogItemId,
+            pendingCatalogPhotos[pendingCatalogPhotoIndex],
+            pendingCatalogPhotoIndex
+          );
+          photoPreviewWarning = photoPreviewWarning || Boolean(uploadedPhoto && uploadedPhoto.preview_error);
+          pendingCatalogPhotoIndex += 1;
+        }
+        if (clientName) {
+          await repository.assignItem(pendingCatalogItemId, clientName);
+          window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
+        }
+        const savedId = pendingCatalogItemId;
+        pendingCatalogItemId = null;
+        pendingCatalogPayload = null;
+        pendingCatalogPhotos = [];
+        pendingCatalogPhotoIndex = 0;
+        pendingCatalogCreated = false;
+        resetCurrentGarment();
+        const clientField = document.getElementById('publisherClientName');
+        if (clientField) clientField.value = '';
+        refreshLivePreview();
+        window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedId } }));
+        setPublisherFeedback(photoPreviewWarning
+          ? '¡Prenda guardada! Se guardó' + (clientName ? ' y se asignó a ' + clientName : ' en Stock') + ', pero no pudo generarse la vista previa temporal. Podés revisarla en Stock.'
+          : '¡Prenda guardada correctamente!' + (clientName ? ' Asignada a ' + clientName + '.' : ' Ya está disponible en Stock.'), 'success');
+      } catch (error) {
+        setPublisherFeedback(pendingCatalogCreated
+          ? 'La prenda se creó, pero falta completar un paso del guardado. Podés reintentar sin generar duplicados. ' +
+            (error && error.message ? error.message : '')
+          : 'No se pudo guardar la prenda. Conservamos tus datos y fotografías para que puedas volver a intentarlo. ' +
+            (error && error.message ? error.message : ''), 'error');
+      } finally {
+        saveToCatalogButton.disabled = false;
+        saveToCatalogButton.classList.remove('is-saving');
+        saveToCatalogButton.removeAttribute('aria-busy');
+        saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentar guardado' : 'Guardar prenda';
+      }
+    });
+  }
+
+  document.getElementById('publisherGenerate').addEventListener('click', function() {
+    const currentData = collectData();
+    if (!hasCurrentGarment(currentData)) {
+      feedback.textContent = 'Completá los datos de la prenda antes de restaurar el texto sugerido.';
+      return;
+    }
+    postText.value = buildGarmentPost(currentData);
+    delete postText.dataset.userEdited;
+    if (postTextPreview) postTextPreview.textContent = postText.value;
+    feedback.textContent = 'Texto sugerido actualizado. Podés revisarlo y editarlo antes de compartir.';
+  });
+
+  function clearCurrentPhotoPreview() {
+    previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
+    previewUrl = null;
+    selectedPhotos = [];
+    previewUrls = [];
+    selectedPhoto = null;
+    currentPhotoIndex = 0;
+    renderPreviewPhotos();
+    updatePhotoStatus();
+  }
+
+  function updatePhotoStatus(message) {
+    if (!photoStatus) return;
+    photoStatus.textContent = message || (selectedPhotos.length
+      ? selectedPhotos.length + ' foto(s) cargada(s) correctamente para esta prenda.'
+      : 'Todavía no cargaste fotos para esta prenda.');
+    photoStatus.classList.toggle('has-photos', selectedPhotos.length > 0);
+  }
+
+  function handleSelectedPhoto(file, sourceInput) {
+    if (!file) return false;
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) {
+      sourceInput.value = '';
+      feedback.textContent = 'Se omitió una imagen con formato no compatible. Elegí JPG, PNG o WebP.';
+      return false;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      sourceInput.value = '';
+      feedback.textContent = 'Se omitió una imagen que supera el límite de 12 MB.';
+      return false;
+    }
+    selectedPhotos.push(file);
+    previewUrls.push(URL.createObjectURL(file));
+    selectedPhoto = selectedPhotos[0] || null;
+    previewUrl = previewUrls[0] || null;
+    currentPhotoIndex = previewUrls.length - 1;
+    photoInput.value = '';
+    cameraInput.value = '';
+    renderPreviewPhotos();
+    refreshLivePreview();
+    updatePhotoStatus();
+    feedback.textContent = selectedPhotos.length + ' fotografía(s) lista(s) para adjuntar a esta prenda.';
+    return true;
+  }
+
+  photoInput.addEventListener('change', function() {
+    const files = Array.from(photoInput.files || []);
+    let added = 0;
+    files.forEach(function(file) { if (handleSelectedPhoto(file, photoInput)) added += 1; });
+    if (files.length && added < files.length) {
+      updatePhotoStatus(added + ' de ' + files.length + ' foto(s) cargada(s) correctamente. Se omitieron ' + (files.length - added) + ' archivo(s) no compatible(s) o demasiado grandes.');
+    }
+  });
+  cameraInput.addEventListener('change', function() {
+    handleSelectedPhoto(cameraInput.files && cameraInput.files[0], cameraInput);
+  });
+
+  document.getElementById('publisherCopy').addEventListener('click', async function() {
+    const text = postText.value.trim();
+    if (!text) {
+      feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = 'Texto copiado. Ya podés pegarlo en Facebook.';
+    } catch (error) {
+      postText.focus();
+      postText.select();
+      const copied = document.execCommand && document.execCommand('copy');
+      feedback.textContent = copied ? 'Texto copiado. Ya podés pegarlo en Facebook.' : 'No se pudo copiar automáticamente. Seleccioná el texto y copialo.';
+    }
+  });
+
+  document.getElementById('publisherShare').addEventListener('click', async function() {
+    const text = postText.value.trim();
+    if (!text) {
+      feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
+      return;
+    }
+    const photos = selectedPhotos.slice();
+    try {
+      if (photos.length && navigator.share) {
+        const combinedShare = { title: 'Publicación de prendas', text: text, files: photos };
+        const supportsCombinedShare = navigator.canShare && navigator.canShare(combinedShare);
+        const shareData = supportsCombinedShare
+          ? combinedShare
+          : (navigator.canShare && navigator.canShare({ files: photos })
+            ? { title: 'Publicación de prendas', files: photos }
+            : null);
+        if (shareData) {
+          if (!supportsCombinedShare) {
+            try { await navigator.clipboard.writeText(text); } catch (error) {
+              postText.focus(); postText.select();
+              if (document.execCommand) document.execCommand('copy');
+            }
+          }
+          await navigator.share(shareData);
+          feedback.textContent = supportsCombinedShare
+            ? 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s) junto con el texto de la publicación.'
+            : 'Se abrió el menú para compartir ' + photos.length + ' fotografía(s). El texto quedó copiado para pegarlo en Facebook.';
+          return;
+        }
+      }
+      if (!photos.length && navigator.share) {
+        await navigator.share({ title: 'Publicación de prendas', text: text });
+        feedback.textContent = 'Se abrió el menú para compartir el texto.';
+        return;
+      }
+    } catch (error) {
+      if (error && error.name === 'AbortError') return;
+      feedback.textContent = 'No se pudo abrir el menú para compartir. Usá las opciones de copia y descarga.';
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (error) {
+      postText.focus();
+      postText.select();
+      if (document.execCommand) document.execCommand('copy');
+    }
+    if (photos.length) {
+      photos.forEach(function(photo, index) {
+        const url = URL.createObjectURL(photo);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = photo.name || ('foto-prenda-' + (index + 1));
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(function() { URL.revokeObjectURL(url); }, 1500 + index * 250);
+      });
+      feedback.textContent = 'Texto copiado y ' + photos.length + ' fotografía(s) descargada(s). Adjuntalas en Facebook.';
+    } else {
+      feedback.textContent = 'Texto copiado. Pegalo en Facebook.';
+    }
+  });
+
+  window.addEventListener('beforeunload', function() {
+    previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
+  });
+}
+, 'i');
+        const line = lines.map(cleanLine).find(function(value) { return expression.test(value); });
+        return line ? line.replace(expression, '$1').trim() : '';
+      };
+      const brand = readLabel('Marca');
+      const size = readLabel('Talle');
+      const rawPrice = readLabel('Precio').replace(/[^0-9]/g, '');
+      const observations = lines.slice(1).map(cleanLine).filter(function(line) {
+        return !/^(?:marca|talle|precio|medidas?)\\s*:/i.test(line) &&
+          !/^(?:cintura|tiro|tiro delantero|cadera|largo|bota|sisa|alto|altura|hombros?|suela)\\s*:/i.test(line);
+      }).join(' ').trim();
+
+      const categoryField = document.getElementById('publisherCategory');
+      const setField = function(id, value) {
+        const field = document.getElementById(id);
+        if (!field) return;
+        field.value = value || '';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      if (categoryField) {
+        const categoryValue = titleData.category || '';
+        const option = Array.from(categoryField.options).find(function(item) {
+          return item.value.toLocaleLowerCase('es') === categoryValue.toLocaleLowerCase('es');
+        });
+        categoryField.value = option ? option.value : '';
+        categoryField.dispatchEvent(new Event('input', { bubbles: true }));
+        categoryField.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      setField('publisherGarmentName', titleData.garmentName || title);
+      setField('publisherBrand', brand);
+      setField('publisherSize', size);
+      setField('publisherPrice', rawPrice);
+      setField('publisherObservations', observations);
+
+      dictationRequestsMeasurements = Boolean(parsed.useMeasurementTemplate);
+      const measurementFields = {
+        waist: 'publisherWaist', rise: 'publisherRise', hip: 'publisherHip',
+        length: 'publisherLength', boot: 'publisherBoot', sisa: 'publisherSisa',
+        height: 'publisherHeight', shoulders: 'publisherShoulders', sole: 'publisherSole'
+      };
+      Object.keys(measurementFields).forEach(function(key) {
+        setField(measurementFields[key], parsed[key] || '');
+      });
+      updateCategoryTemplate();
+      refreshLivePreview();
+      transcriptField.value = previewText;
+      updateDictationControls();
+      dictationStatus.textContent = 'Los datos de la vista previa se actualizaron para guardar la prenda.';
     });
   }
 
