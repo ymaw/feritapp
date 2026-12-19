@@ -1080,6 +1080,25 @@ export function initGarmentPublisher({ showToast }) {
     });
   }
 
+  document.getElementById('publisherGenerate').addEventListener('click', function() {
+    const currentData = collectData();
+    const items = queuedGarments.slice();
+    if (hasCurrentGarment(currentData)) {
+      items.push({ data: currentData, photo: selectedPhoto });
+    }
+    if (items.length === 0) {
+      feedback.textContent = 'Agregá al menos una prenda antes de restaurar el texto sugerido.';
+      return;
+    }
+    postText.value = items.map(function(item, index) {
+      const heading = items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '';
+      return heading + buildGarmentPost(item.data);
+    }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
+    delete postText.dataset.userEdited;
+    if (postTextPreview) postTextPreview.textContent = postText.value;
+    feedback.textContent = 'Texto sugerido actualizado. Podés revisarlo y editarlo antes de compartir.';
+  });
+
   function clearCurrentPhotoPreview() {
     previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
     previewUrl = null;
