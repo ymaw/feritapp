@@ -777,11 +777,8 @@ export function initGarmentPublisher({ showToast }) {
   function refreshLivePreview() {
     const current = collectData();
     const hasItem = hasCurrentGarment(current);
-    if (items.length && !postText.dataset.userEdited) {
-      postText.value = items.map(function(item,index) {
-        return (items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '') + buildGarmentPost(item.data);
-      }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
-    } else if (!items.length && !postText.dataset.userEdited) postText.value = '';
+    if (hasItem && !postText.dataset.userEdited) postText.value = buildGarmentPost(current);
+    else if (!hasItem && !postText.dataset.userEdited) postText.value = '';
     if (postTextPreview) {
       const previewText = postText.value.trim() || 'La descripción de la publicación aparecerá acá.';
       if (postTextPreview.textContent !== previewText) postTextPreview.textContent = previewText;
