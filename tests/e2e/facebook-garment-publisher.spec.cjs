@@ -173,6 +173,28 @@ test('stopping voice dictation interprets automatically and updates the visible 
   await expect(page.locator('#publisherDictationStatus')).toContainText('Interpretación lista');
 });
 
+test('edits in the publication preview update the structured garment saved to Stock', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    window.__savedGarmentPayload = null;
+    window.FeritCatalogRepository = {
+      createItem: async payload => { window.__savedGarmentPayload = payload; },
+      uploadPhoto: async () => ({ preview_error: false }),
+      assignItem: async () => ({})
+    };
+  });
+  const preview = page.locator('#publisherPostTextPreview');
+  await preview.fill('Vestido azul\nMarca: Nueva\nTalle: L\n💰 Precio: $15.000');
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect.poll(() => page.evaluate(() => window.__savedGarmentPayload)).toMatchObject({
+    category: 'Vestidos',
+    article: 'Vestido azul',
+    brand: 'Nueva',
+    size: 'L',
+    price: 15000
+  });
+});
+
 test('publisher stages garments with separate photo previews, removes safely and shares all files', async ({ page }) => {
   await openAuthenticatedApp(page);
   const image = {
