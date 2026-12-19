@@ -2636,3 +2636,75 @@ body.catalog-image-viewer-open {
     gap:3px 10px!important;padding:9px 10px!important;
   }
 }
+
+
+/* Campos obligatorios y selector de categorías FeritApp (incluido mobile). */
+#viewPublisher .publisher-field-required>label{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+#viewPublisher .publisher-required-indicator{
+  flex:0 0 auto;color:var(--primary-soft);font-size:10px;font-weight:800;
+  letter-spacing:.045em;text-transform:uppercase;
+}
+#viewPublisher .publisher-required-hint{
+  display:block;margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.4;
+}
+#viewPublisher .publisher-field-required.has-validation-error input,
+#viewPublisher .publisher-field-required.has-validation-error select,
+#viewPublisher .publisher-field-required.has-validation-error .publisher-category-trigger{
+  border-color:#d94b61!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,#d94b61 18%,transparent)!important;
+}
+#viewPublisher .publisher-field-required.has-validation-error>label{
+  color:#d94b61;
+}
+#viewPublisher .publisher-category-picker{position:relative;width:100%;min-width:0;}
+#viewPublisher .publisher-category-native{
+  position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important;
+}
+#viewPublisher .publisher-category-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--surface-2);color:var(--text);
+  font:inherit;font-weight:650;text-align:left;cursor:pointer;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+#viewPublisher .publisher-category-trigger:focus-visible{
+  outline:none;border-color:var(--primary-soft);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-soft) 20%,transparent);
+}
+#viewPublisher .publisher-category-trigger.has-value{border-color:color-mix(in srgb,var(--primary-soft) 55%,var(--border));}
+#viewPublisher .publisher-category-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#viewPublisher .publisher-category-chevron{flex:0 0 auto;color:var(--primary-soft);font-size:20px;line-height:1;transition:transform .18s ease;}
+#viewPublisher .publisher-category-picker.is-open .publisher-category-chevron{transform:rotate(180deg);}
+.publisher-category-menu[hidden]{display:none!important;}
+.publisher-category-menu{
+  z-index:14000;display:flex;flex-direction:column;gap:9px;box-sizing:border-box;
+  padding:10px;border:1px solid color-mix(in srgb,var(--primary-soft) 45%,var(--border));
+  border-radius:14px;background:var(--surface-2);color:var(--text);
+  box-shadow:0 16px 44px rgba(15,10,35,.24);overscroll-behavior:contain;
+}
+.publisher-category-search{
+  flex:0 0 auto;width:100%;min-height:42px;box-sizing:border-box;padding:9px 12px;
+  border:1px solid var(--border);border-radius:10px;background:var(--surface);
+  color:var(--text);font:inherit;outline:none;
+}
+.publisher-category-search:focus{border-color:var(--primary-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-soft) 16%,transparent);}
+.publisher-category-options{display:grid;gap:4px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;}
+.publisher-category-option{
+  display:block;width:100%;min-height:42px;padding:10px 12px;border:0;border-radius:9px;
+  background:transparent;color:var(--text);font:inherit;font-weight:600;text-align:left;cursor:pointer;
+}
+.publisher-category-option:hover,.publisher-category-option:focus-visible{
+  outline:none;background:color-mix(in srgb,var(--primary-soft) 12%,var(--surface));
+}
+.publisher-category-option.is-selected{
+  background:color-mix(in srgb,var(--primary-soft) 18%,var(--surface));
+  color:var(--primary-soft);font-weight:800;
+}
+@media(max-width:899px){
+  .publisher-category-menu{padding:9px;border-radius:13px;box-shadow:0 12px 34px rgba(15,10,35,.3);}
+  .publisher-category-option{min-height:46px;padding:12px;}
+}
