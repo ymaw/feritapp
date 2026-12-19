@@ -85,9 +85,9 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /async function completeCatalogShare\(item, prepared\)/);
   assert.match(view, /const sharePromise = navigator\.share\(shareData\)/);
   assert.match(view, /catalog-action-share-quick/);
-  assert.match(view, /quickActions\\.appendChild\\(shareAction\\)/);
-  assert.match(view, /Compartir ' \\+ \\(item\\.article \\|\\| 'prenda'\\) \\+ ' en Facebook/);
-  assert.match(view, /preparedShare = await prepareCatalogShare\\(item\\)/);
+  assert.match(view, /quickActions\.appendChild\(shareAction\)/);
+  assert.match(view, /Compartir ' \+ \(item\.article \|\| 'prenda'\) \+ ' en Facebook/);
+  assert.match(view, /preparedShare = await prepareCatalogShare\(item\)/);
   assert.match(view, /const facebookWindow = window.open\\('https:\\/\\/www\\.facebook\\.com\\//);
   assert.match(view, /Elegí Facebook para publicar la prenda/);
   assert.match(view, /fetch\(photos\[index\]\.signed_url\)/);
