@@ -890,19 +890,9 @@ export function initGarmentPublisher({ showToast }) {
     postTextPreview.addEventListener('input', function() {
       postText.value = postTextPreview.textContent.replace(/\\r/g, '').trimEnd();
       postText.dataset.userEdited = 'true';
+      transcriptField.value = postText.value.replace(/[✨💰🛍️]/gu, ' ').replace(/^[^\\p{L}\\p{N}]+/u, '');
+      interpretTranscript({ forceReplace: true });
     });
-  }
-  // La vista previa editable es la única fuente visible de correcciones.
-  // Antes de persistir, volver a interpretar ese texto para que los cambios
-  // reconocibles actualicen también los campos estructurados del catálogo.
-  function applyPreviewEditsToGarmentData() {
-    if (!postTextPreview || !postTextPreview.isContentEditable) return;
-    const editedText = postTextPreview.textContent.replace(/\\r/g, '').trim();
-    if (!editedText) return;
-    postText.value = editedText;
-    postText.dataset.userEdited = 'true';
-    transcriptField.value = editedText.replace(/[✨💰🛍️]/gu, ' ').replace(/^[^\\p{L}\\p{N}]+/u, '');
-    interpretTranscript({ forceReplace: true });
   }
 
   let previewReturnFocus = null;
@@ -977,7 +967,6 @@ export function initGarmentPublisher({ showToast }) {
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
-      applyPreviewEditsToGarmentData();
       const data = collectData();
       const clientName = readValue('publisherClientName');
       const rawPrice = String(data.price || '').replace(/[^0-9]/g, '');
