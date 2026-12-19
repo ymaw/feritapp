@@ -97,7 +97,7 @@ assert.match(html, /id="publisherAudioVisualizer"/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /Pausa breve detectada\. Retomando la escucha/);
 assert.match(moduleSource, /function renderPreviewPhotos\(\)/);
-assert.match(moduleSource, /remove\.addEventListener\('click',[\s\S]*?renderPreviewPhotos\(\);[\s\S]*?refreshLivePreview\(\);/);
+assert.match(moduleSource, /removePhoto\.addEventListener\('click',[\s\S]*?group\.removeAt\(group\.index\); renderPreviewPhotos\(\); refreshLivePreview\(\);/);
 assert.match(moduleSource, /photos\.forEach/);
 assert.match(css, /publisher-photo-preview\.is-gallery/);
 assert.match(html, /id="publisherOpenPreview"/);
