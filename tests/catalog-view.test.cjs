@@ -416,3 +416,11 @@ test('Stock photo field does not repeat explanatory legend', () => {
   assert.doesNotMatch(source, /Se agregan a las fotografías existentes/);
   assert.match(source, /photoField\.append\(photoLabel, photoPicker\)/);
 });
+
+
+test('Stock Facebook quick action follows FeritApp theme and adjacent quick-action height', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /catalog-action-share-quick[\\s\\S]*?height: 29px !important/);
+  assert.match(css, /catalog-action-share-quick[\\s\\S]*?background: color-mix\\(in srgb, var\\(--primary-soft\\) 10%, var\\(--surface\\)\\)/);
+  assert.doesNotMatch(css, /catalog-action-share-quick[\\s\\S]*?#1877f2/);
+});
