@@ -619,17 +619,17 @@ export function initCatalogView() {
       }
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
+        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
           const prompt = nextStatus === 'published'
-            ? '¿Confirmás que esta prenda ya fue publicada en Facebook? Compartir desde el Publicador no cambia este estado.'
-            : '¿Querés corregir el estado y marcar esta prenda como sin publicar?';
-          if (!await confirmCatalogAction('Confirmar publicación', prompt, nextStatus === 'published' ? 'Confirmar publicación' : 'Marcar sin publicar')) return;
+            ? 'Confirmá solamente si ya terminaste de publicar esta prenda en Facebook.'
+            : '¿Querés marcar esta prenda como sin publicar?';
+          if (!await confirmCatalogAction('Confirmar publicación', prompt, nextStatus === 'published' ? 'Sí, ya la publiqué' : 'Marcar sin publicar')) return;
           await runItemAction(
             function() { return repository.setPublicationStatus(item.id, nextStatus); },
-            nextStatus === 'published' ? 'Publicación confirmada.' : 'Estado actualizado a Sin publicar.'
+            nextStatus === 'published' ? 'Prenda marcada como publicada.' : 'Estado actualizado a Sin publicar.'
           );
         }
       ));
