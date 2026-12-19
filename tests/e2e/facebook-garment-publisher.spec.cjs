@@ -112,7 +112,16 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     ].join('\\n'));
   }
   await expect(page.locator('#appRoot')).toBeVisible();
-  try {\n    await expect(page.locator('#viewCatalog')).toHaveAttribute('data-catalog-view-init-state', 'initialized');\n  } catch (error) {\n    const catalogRuntime = await page.evaluate(() => ({\n      readyState: document.readyState,\n      catalogElements: ['viewCatalog', 'catalogItems', 'catalogFeedback', 'catalogListTitle', 'catalogListDescription'].map(id => ({ id, exists: Boolean(document.getElementById(id)) })),\n      catalogScripts: Array.from(document.scripts).filter(script => script.src.includes('/catalog/')).map(script => script.src)\n    })).catch(e => ({ evaluationError: e.message }));\n    throw new Error([error.message, 'Catalog diagnostics: ' + JSON.stringify({ catalogRuntime, ...publisherDiagnostics })].join('\\n'));\n  }
+  try {
+    await expect(page.locator('#viewCatalog')).toHaveAttribute('data-catalog-view-init-state', 'initialized');
+  } catch (error) {
+    const catalogRuntime = await page.evaluate(() => ({
+      readyState: document.readyState,
+      catalogElements: ['viewCatalog', 'catalogItems', 'catalogFeedback', 'catalogListTitle', 'catalogListDescription'].map(id => ({ id, exists: Boolean(document.getElementById(id)) })),
+      catalogScripts: Array.from(document.scripts).filter(script => script.src.includes('/catalog/')).map(script => script.src)
+    })).catch(e => ({ evaluationError: e.message }));
+    throw new Error([error.message, 'Catalog diagnostics: ' + JSON.stringify({ catalogRuntime, ...publisherDiagnostics })].join('\\n'));
+  }
   await page.locator('[data-view="catalog"]:visible').first().click();
   await expect(page.locator('#viewCatalog')).toBeVisible();
   const publisherTab = page.locator('#viewCatalog [data-catalog-tab="publisher"]:visible');
