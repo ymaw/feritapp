@@ -725,14 +725,14 @@ export function initCatalogView() {
       quickActions.className = 'catalog-item-quick-actions';
       if (activeTab === 'active') {
         let preparedShare = null;
-        const shareAction = createAction('↗', 'secondary-btn catalog-action-share-quick', async function() {
+        const shareAction = createAction('f', 'secondary-btn catalog-action-share-quick', async function() {
           if (preparedShare) {
             const prepared = preparedShare;
             preparedShare = null;
             shareAction.disabled = true;
             shareAction.textContent = '…';
             try { await completeCatalogShare(item, prepared); }
-            finally { shareAction.disabled = false; shareAction.textContent = '↗'; }
+            finally { shareAction.disabled = false; shareAction.textContent = 'f'; }
             return;
           }
 
@@ -741,7 +741,7 @@ export function initCatalogView() {
             shareAction.disabled = true;
             shareAction.textContent = '…';
             try { await completeCatalogShare(item, { text: buildCatalogShareText(item), files: [] }); }
-            finally { shareAction.disabled = false; shareAction.textContent = '↗'; }
+            finally { shareAction.disabled = false; shareAction.textContent = 'f'; }
             return;
           }
 
@@ -753,7 +753,7 @@ export function initCatalogView() {
             setFeedback('Las fotografías están listas. Tocá el botón de compartir nuevamente para abrir el menú.', false);
           } catch (error) {
             setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
-            shareAction.textContent = '↗';
+            shareAction.textContent = 'f';
           } finally {
             shareAction.disabled = false;
           }
