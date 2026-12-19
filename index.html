@@ -630,11 +630,11 @@
         <div class="publisher-collapsible-content">
       <div class="publisher-fields-grid">
         <div class="field publisher-client-field"><label for="publisherClientName">Asignar a un cliente (opcional)</label><input id="publisherClientName" list="clientsDatalist" type="text" placeholder="Dejar vacío para guardar en Stock"/></div>
-        <div class="field"><label for="publisherCategory">Categoría</label><select id="publisherCategory" class="publisher-category-select"><option value="">Seleccioná una categoría</option><option>Pantalones</option><option>Capris</option><option>Polleras</option><option>Vestidos</option><option>Camisas</option><option>Remeras</option><option>Musculosas</option><option>Accesorios</option><option>Zapatos</option><option>Zapatillas</option><option>Otros</option></select></div>
-        <div class="field"><label for="publisherGarmentName">Prenda / artículo</label><input id="publisherGarmentName" maxlength="100" placeholder="Ej.: Capri de gabardina"/></div>
+        <div class="field publisher-field-required"><label for="publisherCategory">Categoría <span class="publisher-required-indicator">Obligatorio</span></label><select id="publisherCategory" class="publisher-category-select" required aria-required="true"><option value="">Seleccioná una categoría</option><option>Pantalones</option><option>Capris</option><option>Polleras</option><option>Vestidos</option><option>Camisas</option><option>Remeras</option><option>Musculosas</option><option>Accesorios</option><option>Zapatos</option><option>Zapatillas</option><option>Otros</option></select><small class="publisher-required-hint">Elegí el tipo de prenda.</small></div>
+        <div class="field publisher-field-required"><label for="publisherGarmentName">Prenda / artículo <span class="publisher-required-indicator">Obligatorio</span></label><input id="publisherGarmentName" maxlength="100" placeholder="Ej.: Capri de gabardina" required aria-required="true"/><small class="publisher-required-hint">Ingresá un nombre para identificarla.</small></div>
         <div class="field"><label for="publisherBrand">Marca</label><input id="publisherBrand" maxlength="80" placeholder="Ej.: Ossira"/></div>
         <div class="field"><label for="publisherSize">Talle</label><input id="publisherSize" maxlength="40" placeholder="Ej.: M, 40, único"/></div>
-        <div class="field"><label for="publisherPrice">Precio (ARS)</label><input id="publisherPrice" inputmode="numeric" maxlength="12" placeholder="Ej.: 7000"/></div>
+        <div class="field publisher-field-required"><label for="publisherPrice">Precio (ARS) <span class="publisher-required-indicator">Obligatorio</span></label><input id="publisherPrice" inputmode="numeric" maxlength="12" placeholder="Ej.: 7000" required aria-required="true"/><small class="publisher-required-hint">Ingresá el precio en pesos, sin puntos ni símbolos.</small></div>
         <!-- Fotografía trasladada debajo de observaciones. -->
       </div>
       <details class="publisher-measurements-disclosure" id="publisherMeasurementsDisclosure" hidden>
@@ -822,7 +822,7 @@
 <script src="js/ui/app-dialogs.js?v=1"></script>
   <script src="js/ui/password-visibility.js?v=3"></script>
   <script src="script.js?v=12.162-auth-bootstrap-fix"></script>
-<script type="module" src="js/features/publisher/entry.js?v=14"></script>
+<script type="module" src="js/features/publisher/entry.js?v=15"></script>
 <script type="module" src="js/features/catalog/entry.js?v=9"></script>
 <script type="module" src="js/features/assistant/feri.js?v=9"></script>
 </body>
