@@ -112,6 +112,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     ].join('\\n'));
   }
   await expect(page.locator('#appRoot')).toBeVisible();
+  await expect(page.locator('#viewCatalog')).toHaveAttribute('data-catalog-view-init-state', 'initialized');
   await page.locator('[data-view="catalog"]:visible').first().click();
   await expect(page.locator('#viewCatalog')).toBeVisible();
   const publisherTab = page.locator('#viewCatalog [data-catalog-tab="publisher"]:visible');
