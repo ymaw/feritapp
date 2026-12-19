@@ -2708,3 +2708,23 @@ body.catalog-image-viewer-open {
   .publisher-category-menu{padding:9px;border-radius:13px;box-shadow:0 12px 34px rgba(15,10,35,.3);}
   .publisher-category-option{min-height:46px;padding:12px;}
 }
+
+
+/* Estados de guardado: feedback claro, breve y alineado a la identidad FeritApp. */
+#viewPublisher .publisher-feedback{
+  display:flex;align-items:flex-start;gap:8px;min-height:0;padding:0;
+  border-radius:11px;line-height:1.45;transition:background-color .18s ease,color .18s ease,padding .18s ease;
+}
+#viewPublisher .publisher-feedback.is-saving,
+#viewPublisher .publisher-feedback.is-success,
+#viewPublisher .publisher-feedback.is-error{margin-top:12px;padding:11px 13px;}
+#viewPublisher .publisher-feedback.is-saving{color:var(--primary-soft);background:color-mix(in srgb,var(--primary-soft) 10%,var(--surface));}
+#viewPublisher .publisher-feedback.is-success{color:var(--primary-soft);background:color-mix(in srgb,var(--primary-soft) 13%,var(--surface));font-weight:650;}
+#viewPublisher .publisher-feedback.is-error{color:#c7475a;background:color-mix(in srgb,#d94b61 9%,var(--surface));}
+#viewPublisher .publisher-feedback.is-saving::before{content:"";flex:0 0 14px;width:14px;height:14px;margin-top:1px;border:2px solid color-mix(in srgb,var(--primary-soft) 28%,transparent);border-top-color:var(--primary-soft);border-radius:50%;animation:publisher-save-spin .75s linear infinite;}
+#viewPublisher .publisher-feedback.is-success::before{content:"✓";flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:var(--primary-soft);color:#fff;font-size:12px;font-weight:800;}
+#viewPublisher .publisher-feedback.is-error::before{content:"!";flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,#d94b61 16%,transparent);font-size:12px;font-weight:800;}
+#viewPublisher #publisherSaveToCatalog.is-saving{opacity:.82;cursor:wait;}
+#viewPublisher #publisherSaveToCatalog:disabled{pointer-events:none;}
+@keyframes publisher-save-spin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){#viewPublisher .publisher-feedback.is-saving::before{animation:none;border-top-color:color-mix(in srgb,var(--primary-soft) 55%,transparent);}}
