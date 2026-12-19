@@ -940,10 +940,12 @@ test('Stock prepares photos first and opens the native share menu on the next us
   await page.locator('#viewCatalog [data-catalog-tab="active"]:visible').click();
   const card = page.locator('#catalogItems .catalog-item-card');
   await expect(card).toHaveCount(1);
-  const share = card.getByRole('button', { name: 'Compartir en Facebook' });
+  const share = card.getByRole('button', { name: 'Compartir Vestido de prueba en Facebook' });
+  await expect(card.locator('.catalog-item-details')).toBeHidden();
+  await expect(share).toBeVisible();
   await share.click();
 
-  await expect(share).toHaveText('Compartir ahora');
+  await expect(share).toHaveText('✓');
   expect(await page.evaluate(() => window.__sharePayload)).toBeNull();
   expect(await page.evaluate(() => window.__qaStockItem.publication_status)).toBe('unpublished');
 
@@ -952,4 +954,5 @@ test('Stock prepares photos first and opens the native share menu on the next us
   await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Vestido de prueba');
   await expect(page.locator('#catalogFeedback')).toContainText('Elegí Facebook para publicar la prenda');
   expect(await page.evaluate(() => window.__qaStockItem.publication_status)).toBe('unpublished');
+  await expect(card.locator('.catalog-item-details')).toBeHidden();
 });
