@@ -138,8 +138,13 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
   await expect(publisherTab).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#viewPublisher')).toBeVisible();
   if (expandPublisherForm) {
-    const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible').first();
-    if (!(await formDetails.evaluate(element => element.open))) await formDetails.locator(':scope > summary').click();
+    // El editor de datos es interno y comienza oculto; las pruebas que necesitan
+    // ejercitar sus campos lo habilitan explícitamente sin simular un clic invisible.
+    const formDetails = page.locator('#viewPublisher details.publisher-data-editor');
+    await formDetails.evaluate(element => {
+      element.hidden = false;
+      element.open = true;
+    });
   }
   if (expandPublisherPreview) {
     const previewDetails = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
