@@ -2820,3 +2820,8 @@ body.catalog-image-viewer-open {
 #viewPublisher .publisher-dictation-caption {
   display: none;
 }
+
+#viewPublisher .publisher-post-preview:focus-visible {
+  outline: 2px solid var(--primary-soft);
+  outline-offset: 2px;
+}
