@@ -849,7 +849,8 @@ export function initGarmentPublisher({ showToast }) {
     const field = document.getElementById(id);
     if (!field) return;
     const clearValidation = function() {
-      const container = field.closest('.field');
+      const validationControl = id === 'publisherCategory' ? document.getElementById('publisherCategoryTrigger') : field;
+      const container = validationControl && validationControl.closest('.field');
       if (container) container.classList.remove('has-validation-error');
       field.removeAttribute('aria-invalid');
       const trigger = id === 'publisherCategory' ? document.getElementById('publisherCategoryTrigger') : null;
@@ -965,10 +966,10 @@ export function initGarmentPublisher({ showToast }) {
         const invalidPrice = rawPrice && (!Number.isSafeInteger(price) || price < 0);
         if (missing.length || invalidPrice) {
           const firstInvalid = missing[0] || requiredFields[2];
-          const fieldElement = document.getElementById(firstInvalid.id);
+          const fieldElement = document.getElementById(firstInvalid.focusId || firstInvalid.id);
           const fieldContainer = fieldElement && fieldElement.closest('.field');
           if (fieldContainer) fieldContainer.classList.add('has-validation-error');
-          const focusElement = document.getElementById(firstInvalid.focusId || firstInvalid.id);
+          const focusElement = fieldElement;
           if (focusElement) {
             focusElement.setAttribute('aria-invalid', 'true');
             fieldContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
