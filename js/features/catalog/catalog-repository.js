@@ -407,7 +407,9 @@ export function createCatalogRepository(client, options) {
     return runCleanupWorker();
   }
 
-  return Object.freeze({
+  // El repositorio conserva una API de métodos reemplazables para facilitar
+  // pruebas de integración aisladas sin alterar la instancia de Supabase.
+  return {
     createItem,
     updateItem,
     setPublicationStatus,
@@ -420,7 +422,7 @@ export function createCatalogRepository(client, options) {
     unassignItem,
     deleteItem,
     processPendingPhotoCleanup: runCleanupWorker
-  });
+  };
 }
 
 export const CATALOG_PHOTO_BUCKET = BUCKET;
