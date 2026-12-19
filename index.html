@@ -670,12 +670,12 @@
       <summary class="publisher-card-heading publisher-dashboard-summary weekly-summary-heading"><span class="dashboard-toggle-main"><span class="dashboard-history-icon" aria-hidden="true">▧</span><span class="dashboard-toggle-copy"><span class="section-title" id="publisherPreviewTitle">Vista Previa</span><span class="publisher-muted">Revisá la imagen y el texto antes de compartir.</span></span></span><span class="weekly-summary-chevron" aria-hidden="true">⌄</span></summary>
       <div class="publisher-collapsible-content">
       <div class="publisher-photo-preview" id="publisherPhotoPreview"><span>La fotografía seleccionada aparecerá acá</span></div>
-      <label for="publisherPostText">Texto para Facebook</label>
-      <textarea id="publisherPostText" class="publisher-post-text" rows="5" placeholder="La plantilla generada aparecerá acá. También podés escribir o editar directamente." spellcheck="true"></textarea>
+      <label class="publisher-post-text-storage" for="publisherPostText">Texto para Facebook</label>
+      <textarea id="publisherPostText" class="publisher-post-text publisher-post-text-storage" rows="5" aria-label="Texto de la publicación que se copiará o compartirá" spellcheck="true"></textarea>
       <div class="publisher-actions publisher-share-actions">
         <button class="save-btn" id="publisherSaveToCatalog" type="button">Guardar prenda</button>
         <button class="save-btn" id="publisherCopy" type="button">Copiar texto</button>
-        <button class="save-btn" id="publisherShare" type="button">Compartir publicación</button>
+        <button class="save-btn" id="publisherShare" type="button">Compartir</button>
       </div>
       <p class="publisher-muted" id="publisherShareHelp">Si no podés compartir texto y foto juntos, copiá el texto y adjuntá la imagen en Facebook.</p>
       <p class="publisher-feedback" id="publisherFeedback" role="status" aria-live="polite"></p>
