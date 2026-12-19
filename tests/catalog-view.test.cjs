@@ -46,10 +46,10 @@ test('Publisher keeps structured data collapsed and reviews the automatically in
   const publisher = read('js/features/publisher/garment-publisher.js');
   const cards = [...html.matchAll(/<details class="publisher-collapsible[^"]*"[^>]*>/g)].map(match => match[0]);
   assert.equal(cards.length, 2);
-  assert.ok(cards.some(card => card.includes('publisher-data-editor') && !/\\sopen(?:\\s|>)/.test(card)));
-  assert.ok(cards.some(card => /\\sopen(?:\\s|>)/.test(card)));
+  assert.ok(cards.some(card => card.includes('publisher-data-editor') && !/\sopen(?:\s|>)/.test(card)));
+  assert.ok(cards.some(card => /\sopen(?:\s|>)/.test(card)));
   assert.match(html, /id="publisherPostTextPreview"[^>]*contenteditable="true"/);
-  assert.match(publisher, /const interpreted = interpretTranscript\\(\\)/);
+  assert.match(publisher, /const interpreted = interpretTranscript\(\)/);
   assert.doesNotMatch(publisher, /formDetails\\.scrollIntoView/);
 });
 
