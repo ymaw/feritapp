@@ -199,6 +199,40 @@ test('edits in the publication preview synchronize immediately with structured S
   });
 });
 
+test('publisher only requires a valid price and saves without category, article, brand or measurements', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    window.__savedGarmentPayload = null;
+    window.FeritCatalogRepository.createItem = async payload => {
+      window.__savedGarmentPayload = payload;
+      return payload;
+    };
+    window.FeritCatalogRepository.uploadPhoto = async () => ({ preview_error: false });
+    window.FeritCatalogRepository.assignItem = async () => ({});
+  });
+  await page.locator('#publisherPrice').fill('15000');
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect.poll(() => page.evaluate(() => window.__savedGarmentPayload)).toMatchObject({
+    category: 'Otros',
+    article: 'Prenda',
+    price: 15000,
+    brand: null,
+    measurements: {}
+  });
+});
+
+test('publisher blocks saving without price and shows a discreet visible explanation', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    window.__saveAttempted = false;
+    window.FeritCatalogRepository.createItem = async () => { window.__saveAttempted = true; };
+  });
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect(page.locator('#publisherFeedback')).toContainText('falta ingresar el precio');
+  await expect(page.locator('#publisherFeedback')).toHaveClass(/is-error/);
+  expect(await page.evaluate(() => window.__saveAttempted)).toBe(false);
+});
+
 test('publisher handles one garment per publication and has no multi-garment queue', async ({ page }) => {
   await openAuthenticatedApp(page);
   await expect(page.locator('#publisherAddGarment')).toHaveCount(0);
