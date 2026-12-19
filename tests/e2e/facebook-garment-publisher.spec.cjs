@@ -69,7 +69,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
   await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.route('https://fonts.gstatic.com/**', route => route.abort());
-  const publisherDiagnostics = { pageErrors: [], consoleErrors: [], failedRequests: [], moduleResponses: [] };
+  const publisherDiagnostics = { pageErrors: [], consoleErrors: [], failedRequests: [], moduleResponses: [], catalogModuleResponses: [] };
   page.on('pageerror', error => publisherDiagnostics.pageErrors.push(error.stack || error.message));
   page.on('console', message => {
     if (message.type() === 'error') publisherDiagnostics.consoleErrors.push(message.text());
@@ -112,7 +112,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     ].join('\\n'));
   }
   await expect(page.locator('#appRoot')).toBeVisible();
-  await expect(page.locator('#viewCatalog')).toHaveAttribute('data-catalog-view-init-state', 'initialized');
+  try {\n    await expect(page.locator('#viewCatalog')).toHaveAttribute('data-catalog-view-init-state', 'initialized');\n  } catch (error) {\n    const catalogRuntime = await page.evaluate(() => ({\n      readyState: document.readyState,\n      catalogElements: ['viewCatalog', 'catalogItems', 'catalogFeedback', 'catalogListTitle', 'catalogListDescription'].map(id => ({ id, exists: Boolean(document.getElementById(id)) })),\n      catalogScripts: Array.from(document.scripts).filter(script => script.src.includes('/catalog/')).map(script => script.src)\n    })).catch(e => ({ evaluationError: e.message }));\n    throw new Error([error.message, 'Catalog diagnostics: ' + JSON.stringify({ catalogRuntime, ...publisherDiagnostics })].join('\\n'));\n  }
   await page.locator('[data-view="catalog"]:visible').first().click();
   await expect(page.locator('#viewCatalog')).toBeVisible();
   const publisherTab = page.locator('#viewCatalog [data-catalog-tab="publisher"]:visible');
