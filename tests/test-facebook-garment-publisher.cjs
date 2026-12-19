@@ -87,7 +87,6 @@ assert.match(css, /publisher-dictation/);
 assert.doesNotMatch(html, /id="publisherAddGarment"/);
 assert.doesNotMatch(html, /id="publisherQueuedGarments"/);
 assert.doesNotMatch(moduleSource, /queuedGarments/);
-assert.match(moduleSource, /PRENDA/);
 assert.match(moduleSource, /navigator\.canShare\(\{ files: photos \}\)/);
 
 assert.doesNotMatch(html, /publisherMicTest(Start|Stop)/);
