@@ -162,6 +162,10 @@ export function initGarmentPublisher({ showToast }) {
     categoryMenu.style.maxHeight = menuHeight + 'px';
   }
 
+  let categoryScrollPosition = null;
+  categoryTrigger.addEventListener('pointerdown', function() {
+    categoryScrollPosition = { left: window.scrollX, top: window.scrollY };
+  }, { passive: true });
   categoryTrigger.addEventListener('click', function() {
     const opening = categoryMenu.hidden;
     if (!opening) { closePublisherCategory(); return; }
@@ -173,8 +177,13 @@ export function initGarmentPublisher({ showToast }) {
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
     positionPublisherCategoryMenu();
-    // En mobile no enfocamos la búsqueda al abrir: así no aparece el teclado
-    // virtual ni se modifica el viewport/scroll antes de que el usuario lo pida.
+    // Algunos motores desplazan la página al dar foco al botón antes del click.
+    // Restauramos la posición capturada al iniciar el toque, sin abrir el teclado.
+    if (!window.matchMedia('(min-width: 900px)').matches && categoryScrollPosition) {
+      const position = categoryScrollPosition;
+      window.requestAnimationFrame(function() { window.scrollTo(position.left, position.top); });
+    }
+    categoryScrollPosition = null;
     if (window.matchMedia('(min-width: 900px)').matches) {
       categorySearch.focus({ preventScroll: true });
     }
