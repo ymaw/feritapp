@@ -2795,12 +2795,19 @@ body.catalog-image-viewer-open {
 
 /* Publicador compacto: los datos estructurados y la transcripción quedan internos.
    La revisión del contenido se concentra en la vista previa visible. */
-#viewPublisher .publisher-transcript-panel,
-#viewPublisher [aria-labelledby="publisherFormTitle"] > details > summary,
-#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-fields-grid,
-#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-measurements-disclosure,
-#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-observations-field {
-  display: none !important;
+#viewPublisher .publisher-transcript-panel {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  max-height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 #viewPublisher .publisher-post-preview {
   margin: 12px 0 14px;
