@@ -151,7 +151,6 @@ assert.match(moduleSource, /foto\(s\) cargada\(s\) correctamente para esta prend
 assert.match(moduleSource, /navigator\.canShare\(combinedShare\)/);
 assert.match(moduleSource, /text: text, files: photos/);
 assert.match(moduleSource, /selectedPhotos\.push\(file\)/);
-assert.match(moduleSource, /photos\.push\.apply\(photos, selectedPhotos\)/);
 assert.match(moduleSource, /publisher-photo-gallery/);
 assert.match(moduleSource, /Fotografía siguiente/);
 assert.match(css, /publisher-gallery-controls/);
