@@ -426,6 +426,7 @@ export function initCatalogView() {
     close.focus();
   }
 
+
   function buildCatalogShareText(item) {
     const lines = ['✨ ' + (item.article || item.category || 'Prenda')];
     if (item.brand) lines.push('Marca: ' + item.brand);
@@ -618,17 +619,17 @@ export function initCatalogView() {
       }
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
+        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
           const prompt = nextStatus === 'published'
-            ? 'Confirmá solamente si ya terminaste de publicar esta prenda en Facebook.'
-            : '¿Querés marcar esta prenda como sin publicar?';
-          if (!await confirmCatalogAction('Actualizar estado', prompt, nextStatus === 'published' ? 'Sí, ya la publiqué' : 'Marcar sin publicar')) return;
+            ? '¿Confirmás que esta prenda ya fue publicada en Facebook? Compartir desde el Publicador no cambia este estado.'
+            : '¿Querés corregir el estado y marcar esta prenda como sin publicar?';
+          if (!await confirmCatalogAction('Confirmar publicación', prompt, nextStatus === 'published' ? 'Confirmar publicación' : 'Marcar sin publicar')) return;
           await runItemAction(
             function() { return repository.setPublicationStatus(item.id, nextStatus); },
-            nextStatus === 'published' ? 'Prenda marcada como publicada.' : 'Estado actualizado a Sin publicar.'
+            nextStatus === 'published' ? 'Publicación confirmada.' : 'Estado actualizado a Sin publicar.'
           );
         }
       ));
@@ -730,15 +731,13 @@ export function initCatalogView() {
     }
   }
 
-  // Vincula cada pestaña directamente para que la navegación no dependa
-  // de la propagación del click a través del contenedor.
-  root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
-    button.addEventListener('click', function(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      setTab(button.getAttribute('data-catalog-tab'));
-    });
-  });
+  root.addEventListener('click', function(event) {
+    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+    const button = target && target.closest('[data-catalog-tab]');
+    if (!button || !root.contains(button)) return;
+    event.preventDefault(); event.stopPropagation();
+    setTab(button.getAttribute('data-catalog-tab'));
+  }, true);
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
       setTab('publisher');
@@ -767,7 +766,7 @@ export function initCatalogView() {
 }
  + Number(item.price).toLocaleString('es-AR'));
     }
-    return lines.join('\\n');
+    return lines.join('\n');
   }
 
   async function shareCatalogItem(item) {
@@ -1105,13 +1104,13 @@ export function initCatalogView() {
     }
   }
 
-  root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
-    button.addEventListener('click', function(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      setTab(button.getAttribute('data-catalog-tab'));
-    });
-  });
+  root.addEventListener('click', function(event) {
+    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+    const button = target && target.closest('[data-catalog-tab]');
+    if (!button || !root.contains(button)) return;
+    event.preventDefault(); event.stopPropagation();
+    setTab(button.getAttribute('data-catalog-tab'));
+  }, true);
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
       setTab('publisher');
@@ -1135,6 +1134,5 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-changed', function() {
     if (repository) loadItems();
   });
-  setTab('active');
-  root.dataset.catalogViewInitState = 'initialized';
+  setTab('publisher');
 }
