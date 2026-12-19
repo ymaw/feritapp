@@ -906,3 +906,49 @@ test('mobile category picker uses FeritApp overlay without moving the page or op
   await expect(page.locator('#publisherCategoryTrigger')).toContainText('Vestidos');
   await expect(page.locator('#publisherCategoryMenu')).toBeHidden();
 });
+
+test('Stock prepares photos first and opens the native share menu on the next user tap', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.route('https://storage.test/**', route => route.fulfill({
+    status: 200,
+    contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64')
+  }));
+
+  await page.evaluate(() => {
+    const item = {
+      id: 'stock-share-item',
+      category: 'Vestidos',
+      article: 'Vestido de prueba',
+      price: 35000,
+      brand: 'Ossira',
+      size: 'M',
+      observations: 'En excelente estado',
+      measurements: {},
+      publication_status: 'unpublished',
+      photos: [{ signed_url: 'https://storage.test/vestido.png' }],
+      sale: null
+    };
+    window.__qaStockItem = item;
+    window.FeritCatalogRepository.listItems = async ({ lifecycleStatus }) => lifecycleStatus === 'active' ? [item] : [];
+    window.FeritCatalogRepository.setPublicationStatus = async () => {
+      throw new Error('Compartir no debe modificar el estado de publicación.');
+    };
+  });
+
+  await page.locator('#viewCatalog [data-catalog-tab="active"]:visible').click();
+  const card = page.locator('#catalogItems .catalog-item-card');
+  await expect(card).toHaveCount(1);
+  const share = card.getByRole('button', { name: 'Compartir en Facebook' });
+  await share.click();
+
+  await expect(share).toHaveText('Compartir ahora');
+  expect(await page.evaluate(() => window.__sharePayload)).toBeNull();
+  expect(await page.evaluate(() => window.__qaStockItem.publication_status)).toBe('unpublished');
+
+  await share.click();
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Vestido de prueba');
+  await expect(page.locator('#catalogFeedback')).toContainText('Elegí Facebook para publicar la prenda');
+  expect(await page.evaluate(() => window.__qaStockItem.publication_status)).toBe('unpublished');
+});
