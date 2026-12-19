@@ -1026,9 +1026,9 @@ export function initGarmentPublisher({ showToast }) {
             category: data.category || 'Otros',
             article: data.garmentName || 'Prenda',
             price: price,
-            brand: data.brand,
-            size: data.size,
-            observations: data.observations,
+            brand: data.brand || null,
+            size: data.size || null,
+            observations: data.observations || null,
             measurements: measurements
           };
           pendingCatalogPhotos = selectedPhotos.slice();
