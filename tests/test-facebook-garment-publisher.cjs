@@ -202,7 +202,7 @@ assert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);
 assert.match(parserSource, /suela/);
 assert.match(moduleSource, /label: 'Tiro'/);
 assert.match(css, /max-height:220px/);
-assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Editar datos \(opcional\)/);
+assert.match(html, /class="publisher-collapsible publisher-data-editor" hidden/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Vista Previa/);
 assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
 assert.match(css, /publisher-photo-upload/);
@@ -216,7 +216,7 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=40/);
+assert.match(html, /facebook-garment-publisher\.css\?v=42/);
 
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
@@ -242,3 +242,7 @@ const visibilityHandler = moduleSource.match(/document\.addEventListener\('visib
 assert.ok(visibilityHandler, 'Debe existir el manejador de visibilidad del dictado.');
 assert.doesNotMatch(visibilityHandler[1], /abortDictationForLifecycle/);
 assert.doesNotMatch(audioModule, /visibilitychange', function\(\) \{[\s\S]*?stop\(\)/);
+
+assert.match(moduleSource, /function applyPreviewEditsToGarmentData\(\)/);
+assert.match(moduleSource, /interpretTranscript\(\{ forceReplace: true \}\)/);
+assert.match(moduleSource, /applyPreviewEditsToGarmentData\(\);\s*const data = collectData\(\)/);
