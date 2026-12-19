@@ -113,7 +113,11 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
   }
   await expect(page.locator('#appRoot')).toBeVisible();
   await page.locator('[data-view="catalog"]:visible').first().click();
-  await page.locator('#viewCatalog [data-catalog-tab="publisher"]').click();
+  await expect(page.locator('#viewCatalog')).toBeVisible();
+  const publisherTab = page.locator('#viewCatalog [data-catalog-tab="publisher"]:visible');
+  await expect(publisherTab).toBeVisible();
+  await publisherTab.click();
+  await expect(publisherTab).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#viewPublisher')).toBeVisible();
   if (expandPublisherForm) {
     const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible').first();
