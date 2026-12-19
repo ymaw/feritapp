@@ -2728,3 +2728,66 @@ body.catalog-image-viewer-open {
 #viewPublisher #publisherSaveToCatalog:disabled{pointer-events:none;}
 @keyframes publisher-save-spin{to{transform:rotate(360deg);}}
 @media(prefers-reduced-motion:reduce){#viewPublisher .publisher-feedback.is-saving::before{animation:none;border-top-color:color-mix(in srgb,var(--primary-soft) 55%,transparent);}}
+
+
+/* Ajustes de interfaz solicitados: acciones pequeñas y texto de publicación no visible. */
+#viewPublisher .publisher-share-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center;
+  gap: 7px !important;
+  width: 100%;
+}
+#viewPublisher .publisher-share-actions > button {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 6px 7px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+#viewPublisher .publisher-post-text-storage {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  max-height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--primary-soft) 36%, var(--border)) !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--primary-soft) 8%, var(--surface)) !important;
+  color: var(--primary-soft) !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+@media (max-width: 520px) {
+  #viewPublisher .publisher-share-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #viewPublisher .publisher-share-actions > button { min-height: 36px !important; height: 36px !important; padding: 5px 4px !important; font-size: 10px !important; }
+}
