@@ -84,9 +84,9 @@ assert.match(moduleSource, /Interpretar y completar campos/);
 assert.match(html, /Dictá la prenda y revisá los datos sugeridos/i);
 assert.match(css, /publisher-dictation/);
 
-assert.match(html, /id="publisherAddGarment"/);
-assert.match(html, /id="publisherQueuedGarments"/);
-assert.match(moduleSource, /queuedGarments\.push/);
+assert.doesNotMatch(html, /id="publisherAddGarment"/);
+assert.doesNotMatch(html, /id="publisherQueuedGarments"/);
+assert.doesNotMatch(moduleSource, /queuedGarments/);
 assert.match(moduleSource, /PRENDA/);
 assert.match(moduleSource, /navigator\.canShare\(\{ files: photos \}\)/);
 
