@@ -211,8 +211,6 @@ export function initGarmentPublisher({ showToast }) {
   let selectedPhoto = null;
   let previewUrls = [];
   let previewUrl = null;
-  const queuedGarments = [];
-  const queuedList = document.getElementById('publisherQueuedGarments');
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const dictationStart = document.getElementById('publisherDictationStart');
   const dictationStop = document.getElementById('publisherDictationStop');
@@ -614,41 +612,6 @@ export function initGarmentPublisher({ showToast }) {
 
   updateDictationControls();
 
-  function renderQueuedGarments() {
-    if (!queuedList) return;
-    queuedList.replaceChildren();
-    queuedGarments.forEach(function(item, index) {
-      const row = document.createElement('div');
-      row.className = 'publisher-queued-item';
-      if (item.previewUrls && item.previewUrls.length) {
-        const thumbnail = document.createElement('img');
-        thumbnail.className = 'publisher-queued-photo';
-        thumbnail.src = item.previewUrls[0];
-        thumbnail.alt = 'Foto de ' + (item.data.garmentName || item.data.category || 'prenda');
-        row.appendChild(thumbnail);
-      }
-      const description = document.createElement('span');
-      description.className = 'publisher-queued-description';
-      description.textContent = (index + 1) + '. ' + (item.data.garmentName || item.data.category || 'Prenda') +
-        (item.data.brand ? ' · ' + item.data.brand : '') + (item.photos && item.photos.length ? ' · ' + item.photos.length + ' foto(s)' : ' · Sin fotos');
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'secondary-btn';
-      remove.textContent = 'Quitar';
-      remove.setAttribute('aria-label', 'Quitar ' + (item.data.garmentName || 'prenda ' + (index + 1)));
-      remove.addEventListener('click', function() {
-        const removed = queuedGarments.splice(index, 1)[0];
-        (removed && removed.previewUrls || []).forEach(function(url) { URL.revokeObjectURL(url); });
-        renderQueuedGarments();
-        renderPreviewPhotos();
-        refreshLivePreview();
-      });
-      row.append(description, remove);
-      queuedList.appendChild(row);
-    });
-    queuedList.hidden = queuedGarments.length === 0;
-  }
-
   function hasCurrentGarment(data) {
     return Boolean(data.garmentName || data.category || data.brand || data.size || data.observations ||
       data.price || data.measurements.some(function(item) { return item.value; }) || selectedPhotos.length > 0);
@@ -675,29 +638,6 @@ export function initGarmentPublisher({ showToast }) {
     updateCategoryTemplate();
     updateDictationControls();
   }
-
-  document.getElementById('publisherAddGarment').addEventListener('click', function() {
-    if (isDictating) {
-      dictationStop.click();
-      feedback.textContent = 'El dictado se está deteniendo. Revisá la transcripción y volvé a agregar la prenda.';
-      return;
-    }
-    const data = collectData();
-    if (!hasCurrentGarment(data)) {
-      feedback.textContent = 'Completá al menos un dato o seleccioná una fotografía antes de agregar la prenda.';
-      return;
-    }
-    queuedGarments.push({ data: data, photos: selectedPhotos.slice(), previewUrls: previewUrls.slice(), activePhotoIndex: 0 });
-    selectedPhotos = [];
-    previewUrls = [];
-    selectedPhoto = null;
-    previewUrl = null;
-    renderQueuedGarments();
-    resetCurrentGarment();
-    renderPreviewPhotos();
-    refreshLivePreview();
-    feedback.textContent = 'Prenda agregada a la publicación. Podés cargar otra o generar el post con todas.';
-  });
 
   function updateCategoryTemplate() {
     const normalizedCategory = normalizeCategory(category.value);
@@ -762,17 +702,7 @@ export function initGarmentPublisher({ showToast }) {
   const closePreview = document.getElementById('publisherClosePreview');
   function renderPreviewPhotos() {
     photoPreview.replaceChildren();
-    const groups = queuedGarments.filter(function(item) { return item.previewUrls && item.previewUrls.length; }).map(function(item) { return {
-      urls: item.previewUrls, index: item.activePhotoIndex || 0,
-      alt: 'Fotografía de ' + (item.data.garmentName || item.data.category || 'prenda'),
-      setIndex: function(value) { item.activePhotoIndex = value; },
-      removeAt: function(value) {
-        item.photos.splice(value, 1);
-        const removedUrl = item.previewUrls.splice(value, 1)[0];
-        if (removedUrl) URL.revokeObjectURL(removedUrl);
-        item.activePhotoIndex = Math.min(item.activePhotoIndex || 0, Math.max(0, item.previewUrls.length - 1));
-      }
-    }; });
+    const groups = [];
     if (selectedPhotos.length) groups.push({
       urls: previewUrls, index: currentPhotoIndex, alt: 'Fotografía de la prenda actual',
       setIndex: function(value) { currentPhotoIndex = value; },
@@ -845,9 +775,8 @@ export function initGarmentPublisher({ showToast }) {
   let currentPhotoIndex = 0;
 
   function refreshLivePreview() {
-    const items = queuedGarments.slice();
     const current = collectData();
-    if (hasCurrentGarment(current)) items.push({ data: current, photos: selectedPhotos.slice() });
+    const hasItem = hasCurrentGarment(current);
     if (items.length && !postText.dataset.userEdited) {
       postText.value = items.map(function(item,index) {
         return (items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '') + buildGarmentPost(item.data);
@@ -1082,18 +1011,11 @@ export function initGarmentPublisher({ showToast }) {
 
   document.getElementById('publisherGenerate').addEventListener('click', function() {
     const currentData = collectData();
-    const items = queuedGarments.slice();
-    if (hasCurrentGarment(currentData)) {
-      items.push({ data: currentData, photo: selectedPhoto });
-    }
-    if (items.length === 0) {
-      feedback.textContent = 'Agregá al menos una prenda antes de restaurar el texto sugerido.';
+    if (!hasCurrentGarment(currentData)) {
+      feedback.textContent = 'Completá los datos de la prenda antes de restaurar el texto sugerido.';
       return;
     }
-    postText.value = items.map(function(item, index) {
-      const heading = items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '';
-      return heading + buildGarmentPost(item.data);
-    }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
+    postText.value = buildGarmentPost(currentData);
     delete postText.dataset.userEdited;
     if (postTextPreview) postTextPreview.textContent = postText.value;
     feedback.textContent = 'Texto sugerido actualizado. Podés revisarlo y editarlo antes de compartir.';
@@ -1179,8 +1101,7 @@ export function initGarmentPublisher({ showToast }) {
       feedback.textContent = 'Primero generá o escribí el texto de la publicación.';
       return;
     }
-    const photos = queuedGarments.reduce(function(all, item) { return all.concat(item.photos || []); }, []);
-    photos.push.apply(photos, selectedPhotos);
+    const photos = selectedPhotos.slice();
     try {
       if (photos.length && navigator.share) {
         const combinedShare = { title: 'Publicación de prendas', text: text, files: photos };
@@ -1240,8 +1161,5 @@ export function initGarmentPublisher({ showToast }) {
 
   window.addEventListener('beforeunload', function() {
     previewUrls.forEach(function(url) { URL.revokeObjectURL(url); });
-    queuedGarments.forEach(function(item) {
-      (item.previewUrls || []).forEach(function(url) { URL.revokeObjectURL(url); });
-    });
   });
 }
