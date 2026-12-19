@@ -817,7 +817,7 @@ export function initGarmentPublisher({ showToast }) {
   postText.addEventListener('input',function(){postText.dataset.userEdited='true';});
   if (postTextPreview) {
     postTextPreview.addEventListener('input', function() {
-      const previewText = String(postTextPreview.innerText || postTextPreview.textContent || '').replace(/\\r/g, '').trimEnd();
+      const previewText = String(postTextPreview.innerText || postTextPreview.textContent || '').replace(/\r/g, '').trimEnd();
       postText.value = previewText;
       postText.dataset.userEdited = 'true';
 
@@ -831,7 +831,57 @@ export function initGarmentPublisher({ showToast }) {
       const titleData = parseGarmentDictation(title);
       const parsed = parseGarmentDictation(lines.map(cleanLine).join(', '));
       const readLabel = function(label) {
-        const expression = new RegExp('^' + label + '\\s*:\\s*(.*)
+        const expression = new RegExp('^' + label + '\\s*:\\s*(.*)$', 'i');
+        const line = lines.map(cleanLine).find(function(value) { return expression.test(value); });
+        return line ? line.replace(expression, '$1').trim() : '';
+      };
+      const brand = readLabel('Marca');
+      const size = readLabel('Talle');
+      const rawPrice = readLabel('Precio').replace(/[^0-9]/g, '');
+      const observations = lines.slice(1).map(cleanLine).filter(function(line) {
+        return !/^(?:marca|talle|precio|medidas?)\s*:/i.test(line) &&
+          !/^(?:cintura|tiro|tiro delantero|cadera|largo|bota|sisa|alto|altura|hombros?|suela)\s*:/i.test(line);
+      }).join(' ').trim();
+
+      const categoryField = document.getElementById('publisherCategory');
+      const setField = function(id, value) {
+        const field = document.getElementById(id);
+        if (!field) return;
+        field.value = value || '';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      if (categoryField) {
+        const categoryValue = titleData.category || '';
+        const option = Array.from(categoryField.options).find(function(item) {
+          return item.value.toLocaleLowerCase('es') === categoryValue.toLocaleLowerCase('es');
+        });
+        categoryField.value = option ? option.value : '';
+        categoryField.dispatchEvent(new Event('input', { bubbles: true }));
+        categoryField.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      setField('publisherGarmentName', titleData.garmentName || title);
+      setField('publisherBrand', brand);
+      setField('publisherSize', size);
+      setField('publisherPrice', rawPrice);
+      setField('publisherObservations', observations);
+
+      dictationRequestsMeasurements = Boolean(parsed.useMeasurementTemplate);
+      const measurementFields = {
+        waist: 'publisherWaist', rise: 'publisherRise', hip: 'publisherHip',
+        length: 'publisherLength', boot: 'publisherBoot', sisa: 'publisherSisa',
+        height: 'publisherHeight', shoulders: 'publisherShoulders', sole: 'publisherSole'
+      };
+      Object.keys(measurementFields).forEach(function(key) {
+        setField(measurementFields[key], parsed[key] || '');
+      });
+      updateCategoryTemplate();
+      refreshLivePreview();
+      transcriptField.value = previewText;
+      updateDictationControls();
+      dictationStatus.textContent = 'Los datos de la vista previa se actualizaron para guardar la prenda.';
+    });
+  }
 
   let previewReturnFocus = null;
   function getPreviewFocusableElements() {
