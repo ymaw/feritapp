@@ -438,48 +438,56 @@ export function initCatalogView() {
     return lines.join('\n');
   }
 
-  async function shareCatalogItem(item) {
-    try {
-      const text = buildCatalogShareText(item);
-      const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
-      const files = [];
-      for (let index = 0; index < photos.length; index += 1) {
-        const response = await fetch(photos[index].signed_url);
-        if (!response.ok) throw new Error('No se pudo preparar la fotografía ' + (index + 1) + ' para compartir.');
-        const blob = await response.blob();
-        const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-        files.push(new File([blob], 'feritapp-' + (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (index + 1) + '.' + extension, { type: blob.type || 'image/jpeg' }));
-      }
-      if (navigator.share) {
-        const shareData = files.length ? { title: item.article || 'Prenda de FeritApp', text, files } : { title: item.article || 'Prenda de FeritApp', text };
-        if (!navigator.canShare || navigator.canShare(shareData)) {
-          await navigator.share(shareData);
-          setFeedback('Se abrió el menú para compartir. Elegí Facebook para publicar la prenda.', false);
-          return;
-        }
-      }
-      try { await navigator.clipboard.writeText(text); }
-      catch (error) {
-        const temporary = document.createElement('textarea');
-        temporary.value = text; temporary.setAttribute('readonly', '');
-        temporary.style.position = 'fixed'; temporary.style.opacity = '0';
-        document.body.appendChild(temporary); temporary.select(); document.execCommand('copy'); temporary.remove();
-      }
-      files.forEach(function(file, index) {
-        const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
-        link.href = url; link.download = file.name || ('foto-prenda-' + (index + 1) + '.jpg');
-        document.body.appendChild(link); link.click(); link.remove();
-        window.setTimeout(function() { URL.revokeObjectURL(url); }, 2000 + index * 250);
-      });
-      const facebookWindow = window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
-      setFeedback('Texto copiado y ' + files.length + ' fotografía(s) preparada(s). ' +
-        (facebookWindow ? 'Facebook se abrió en otra pestaña.' : 'Abrí Facebook para completar la publicación.') +
-        ' Adjuntá las fotos y pegá el texto.', false);
-    } catch (error) {
-      if (error && error.name === 'AbortError') return;
-      setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
+  async function prepareCatalogShare(item) {
+    const text = buildCatalogShareText(item);
+    const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
+    const files = [];
+    for (let index = 0; index < photos.length; index += 1) {
+      const response = await fetch(photos[index].signed_url);
+      if (!response.ok) throw new Error('No se pudo preparar la fotografía ' + (index + 1) + ' para compartir.');
+      const blob = await response.blob();
+      const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      files.push(new File([blob], 'feritapp-' + (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (index + 1) + '.' + extension, { type: blob.type || 'image/jpeg' }));
     }
+    return { text, files };
+  }
+
+  async function completeCatalogShare(item, prepared) {
+    const shareData = prepared.files.length
+      ? { title: item.article || 'Prenda de FeritApp', text: prepared.text, files: prepared.files }
+      : { title: item.article || 'Prenda de FeritApp', text: prepared.text };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      try {
+        // Invocar share antes de cualquier await para conservar la activación del toque.
+        const sharePromise = navigator.share(shareData);
+        await sharePromise;
+        setFeedback('Se abrió el menú para compartir. Elegí Facebook para publicar la prenda.', false);
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        setFeedback(error && error.message ? error.message : 'No se pudo abrir el menú para compartir.', true);
+      }
+      return;
+    }
+
+    // Abrir Facebook mientras el clic del usuario todavía está activo.
+    const facebookWindow = window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
+    try { await navigator.clipboard.writeText(prepared.text); }
+    catch (error) {
+      const temporary = document.createElement('textarea');
+      temporary.value = prepared.text; temporary.setAttribute('readonly', '');
+      temporary.style.position = 'fixed'; temporary.style.opacity = '0';
+      document.body.appendChild(temporary); temporary.select(); document.execCommand('copy'); temporary.remove();
+    }
+    prepared.files.forEach(function(file, index) {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url; link.download = file.name || ('foto-prenda-' + (index + 1) + '.jpg');
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(function() { URL.revokeObjectURL(url); }, 2000 + index * 250);
+    });
+    setFeedback('Texto copiado y ' + prepared.files.length + ' fotografía(s) preparada(s). ' +
+      (facebookWindow ? 'Facebook se abrió en otra pestaña.' : 'Abrí Facebook para completar la publicación.') +
+      ' Adjuntá las fotos y pegá el texto.', false);
   }
 
   function renderItems(items) {
@@ -666,11 +674,39 @@ export function initCatalogView() {
 
       if (activeTab === 'active') {
         let shareAction;
+        let preparedShare = null;
         shareAction = createAction('Compartir en Facebook', 'secondary-btn catalog-action-share', async function() {
+          if (preparedShare) {
+            const prepared = preparedShare;
+            preparedShare = null;
+            shareAction.disabled = true;
+            shareAction.textContent = 'Abriendo…';
+            try { await completeCatalogShare(item, prepared); }
+            finally { shareAction.disabled = false; shareAction.textContent = 'Compartir en Facebook'; }
+            return;
+          }
+
+          const hasPhotos = (item.photos || []).some(function(photo) { return photo.signed_url; });
+          if (!hasPhotos) {
+            shareAction.disabled = true;
+            shareAction.textContent = 'Abriendo…';
+            try { await completeCatalogShare(item, { text: buildCatalogShareText(item), files: [] }); }
+            finally { shareAction.disabled = false; shareAction.textContent = 'Compartir en Facebook'; }
+            return;
+          }
+
           shareAction.disabled = true;
           shareAction.textContent = 'Preparando…';
-          try { await shareCatalogItem(item); }
-          finally { shareAction.disabled = false; shareAction.textContent = 'Compartir en Facebook'; }
+          try {
+            preparedShare = await prepareCatalogShare(item);
+            shareAction.textContent = 'Compartir ahora';
+            setFeedback('Las fotografías están listas. Tocá «Compartir ahora» para abrir el menú o continuar en Facebook.', false);
+          } catch (error) {
+            setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
+            shareAction.textContent = 'Compartir en Facebook';
+          } finally {
+            shareAction.disabled = false;
+          }
         });
         actions.appendChild(shareAction);
       }
