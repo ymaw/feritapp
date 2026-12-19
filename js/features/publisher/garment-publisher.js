@@ -901,7 +901,7 @@ export function initGarmentPublisher({ showToast }) {
     if (!editedText) return;
     postText.value = editedText;
     postText.dataset.userEdited = 'true';
-    transcriptField.value = editedText.replace(/^[^\\p{L}\\p{N}]+/u, '');
+    transcriptField.value = editedText.replace(/[✨💰🛍️]/gu, ' ').replace(/^[^\\p{L}\\p{N}]+/u, '');
     interpretTranscript({ forceReplace: true });
   }
 
