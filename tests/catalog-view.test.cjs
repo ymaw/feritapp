@@ -81,8 +81,12 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /feritapp:sales-loaded/);
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
-  assert.match(view, /async function shareCatalogItem\(item\)/);
-  assert.match(view, /navigator\.share\(shareData\)/);
+  assert.match(view, /async function prepareCatalogShare\(item\)/);
+  assert.match(view, /async function completeCatalogShare\(item, prepared\)/);
+  assert.match(view, /const sharePromise = navigator\.share\(shareData\)/);
+  assert.match(view, /Compartir ahora/);
+  assert.match(view, /const facebookWindow = window\.open\('https:\/\/www\.facebook\.com\//);
+  assert.match(view, /Tocá «Compartir ahora»/);
   assert.match(view, /Elegí Facebook para publicar la prenda/);
   assert.match(view, /fetch\(photos\[index\]\.signed_url\)/);
   assert.match(view, /Marcar publicada/);
