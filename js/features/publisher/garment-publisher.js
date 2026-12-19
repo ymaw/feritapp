@@ -43,6 +43,7 @@ export function initGarmentPublisher({ showToast }) {
   const cameraInput = document.getElementById('publisherCamera');
   const photoPreview = document.getElementById('publisherPhotoPreview');
   const postText = document.getElementById('publisherPostText');
+  const postTextPreview = document.getElementById('publisherPostTextPreview');
   const feedback = document.getElementById('publisherFeedback');
   const photoStatus = document.getElementById('publisherPhotoStatus');
   if (!category || !photoInput || !cameraInput || !photoPreview || !postText) return;
@@ -437,9 +438,14 @@ export function initGarmentPublisher({ showToast }) {
       activeRecognition.onend = function() {
         isDictating = false;
         updateDictationControls();
-        dictationStatus.textContent = transcriptField.value.trim()
-          ? 'Transcripción lista. Revisá y corregí el texto; después pulsá «Interpretar y completar campos» para aplicarlo.'
-          : 'No se obtuvo una transcripción. Podés volver a intentarlo o completar los datos manualmente.';
+        if (transcriptField.value.trim()) {
+          const interpreted = interpretTranscript();
+          dictationStatus.textContent = interpreted
+            ? 'Interpretación lista. Revisá el resultado en la vista previa antes de guardar.'
+            : 'No se detectaron datos suficientes. Podés volver a dictar o completar los datos desde la vista previa.';
+        } else {
+          dictationStatus.textContent = 'No se obtuvo una transcripción. Podés volver a intentarlo.';
+        }
       };
       try { activeRecognition.stop(); } catch (error) {
         isDictating = false;
@@ -448,9 +454,14 @@ export function initGarmentPublisher({ showToast }) {
     } else {
       isDictating = false;
       updateDictationControls();
-      dictationStatus.textContent = transcriptField.value.trim()
-        ? 'Transcripción lista. Revisá y corregí el texto; después pulsá «Interpretar y completar campos» para aplicarlo.'
-        : 'No se obtuvo una transcripción. Podés volver a intentarlo o completar los datos manualmente.';
+      if (transcriptField.value.trim()) {
+        const interpreted = interpretTranscript();
+        dictationStatus.textContent = interpreted
+          ? 'Interpretación lista. Revisá el resultado en la vista previa antes de guardar.'
+          : 'No se detectaron datos suficientes. Podés volver a dictar o completar los datos desde la vista previa.';
+      } else {
+        dictationStatus.textContent = 'No se obtuvo una transcripción. Podés volver a intentarlo.';
+      }
     }
   });
 
@@ -589,13 +600,6 @@ export function initGarmentPublisher({ showToast }) {
     }
     updateCategoryTemplate();
     refreshLivePreview();
-    const formDetails = document.querySelector('#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-collapsible');
-    if (formDetails) {
-      formDetails.open = true;
-      window.requestAnimationFrame(function() {
-        formDetails.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      });
-    }
     transcriptField.value = transcript;
     updateDictationControls();
     dictationStatus.textContent = applied.length
@@ -845,6 +849,7 @@ export function initGarmentPublisher({ showToast }) {
         return (items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '') + buildGarmentPost(item.data);
       }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
     } else if (!items.length && !postText.dataset.userEdited) postText.value = '';
+    if (postTextPreview) postTextPreview.textContent = postText.value.trim() || 'La descripción de la publicación aparecerá acá.';
   }
   ['publisherCategory','publisherGarmentName','publisherPrice'].forEach(function(id) {
     const field = document.getElementById(id);
@@ -1074,6 +1079,7 @@ export function initGarmentPublisher({ showToast }) {
       return heading + buildGarmentPost(item.data);
     }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
     delete postText.dataset.userEdited;
+    if (postTextPreview) postTextPreview.textContent = postText.value;
     feedback.textContent = items.length > 1
       ? 'Plantilla generada con ' + items.length + ' prendas. Revisá el texto y las fotografías antes de compartir.'
       : 'Plantilla generada. Revisá el texto antes de compartir.';
