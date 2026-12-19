@@ -730,13 +730,15 @@ export function initCatalogView() {
     }
   }
 
-  root.addEventListener('click', function(event) {
-    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest('[data-catalog-tab]');
-    if (!button || !root.contains(button)) return;
-    event.preventDefault(); event.stopPropagation();
-    setTab(button.getAttribute('data-catalog-tab'));
-  }, true);
+  // Vincula cada pestaña directamente para que la navegación no dependa
+  // de la propagación del click a través del contenedor.
+  root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
+    button.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      setTab(button.getAttribute('data-catalog-tab'));
+    });
+  });
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
       setTab('publisher');
@@ -760,7 +762,8 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-changed', function() {
     if (repository) loadItems();
   });
-  setTab('publisher');
+  setTab('active');
+  root.dataset.catalogViewInitState = 'initialized';
 }
  + Number(item.price).toLocaleString('es-AR'));
     }
