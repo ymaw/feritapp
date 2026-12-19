@@ -433,397 +433,57 @@ export function initCatalogView() {
     if (item.size) lines.push('Talle: ' + item.size);
     if (item.observations) lines.push(item.observations);
     if (item.price !== null && item.price !== undefined && String(item.price).trim() !== '') {
-      lines.push('', '💰 Precio: 
-    itemsRoot.replaceChildren();
-    if (!items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'catalog-empty';
-      empty.textContent = activeTab === 'active'
-        ? 'Todavía no guardaste prendas. Podés crear una desde el Publicador.'
-        : 'No hay prendas archivadas.';
-      itemsRoot.appendChild(empty);
-      return;
-    }
-
-    items.forEach(function(item) {
-      const card = document.createElement('article');
-      card.className = 'catalog-item-card';
-      const media = document.createElement('div');
-      media.className = 'catalog-item-media';
-      const firstPhoto = item.photos && item.photos[0];
-      if (firstPhoto && firstPhoto.signed_url) {
-        const imageButton = document.createElement('button');
-        imageButton.type = 'button';
-        imageButton.className = 'catalog-item-image-open';
-        imageButton.setAttribute('aria-label', 'Ampliar fotografía de ' + (item.article || 'prenda'));
-        const image = document.createElement('img');
-        image.src = firstPhoto.signed_url;
-        image.alt = 'Fotografía de ' + (item.article || 'prenda');
-        image.loading = 'lazy';
-        imageButton.appendChild(image);
-        imageButton.addEventListener('click', function(event) {
-          event.stopPropagation();
-          openCatalogImage(firstPhoto.signed_url, image.alt);
-        });
-        media.appendChild(imageButton);
-      } else {
-        const placeholder = document.createElement('span');
-        placeholder.className = 'catalog-item-no-photo';
-        placeholder.textContent = firstPhoto && firstPhoto.preview_error
-          ? 'Fotografía guardada · vista previa no disponible'
-          : 'Sin fotografía';
-        media.appendChild(placeholder);
-      }
-
-      const summary = document.createElement('button');
-      summary.type = 'button';
-      summary.className = 'catalog-item-summary';
-      summary.setAttribute('aria-expanded', 'false');
-      summary.setAttribute('aria-label', 'Ver detalles de ' + (item.article || 'prenda'));
-
-      const summaryCopy = document.createElement('span');
-      summaryCopy.className = 'catalog-item-summary-copy';
-      const summaryTitle = document.createElement('strong');
-      summaryTitle.className = 'catalog-item-summary-title';
-      summaryTitle.textContent = item.article || 'Prenda';
-      summaryCopy.appendChild(summaryTitle);
-
-      const thumbnail = document.createElement('span');
-      thumbnail.className = 'catalog-item-thumbnail';
-      if (firstPhoto && firstPhoto.signed_url) {
-        const thumbnailImage = document.createElement('img');
-        thumbnailImage.src = firstPhoto.signed_url;
-        thumbnailImage.alt = '';
-        thumbnailImage.loading = 'lazy';
-        thumbnailImage.decoding = 'async';
-        thumbnail.appendChild(thumbnailImage);
-      } else {
-        thumbnail.textContent = '👕';
-        thumbnail.setAttribute('aria-hidden', 'true');
-      }
-
-      const summaryBadges = document.createElement('span');
-      summaryBadges.className = 'catalog-item-summary-badges';
-      const priceBadge = document.createElement('span');
-      priceBadge.className = 'catalog-status-badge catalog-price-badge';
-      priceBadge.textContent = '$' + Number(item.price || 0).toLocaleString('es-AR');
-      const publicationBadge = document.createElement('span');
-      publicationBadge.className = 'catalog-status-badge ' +
-        (item.publication_status === 'published' ? 'is-published' : 'is-unpublished');
-      publicationBadge.textContent = item.publication_status === 'published' ? 'Publicado' : 'Sin publicar';
-      const clientBadge = document.createElement('span');
-      clientBadge.className = 'catalog-status-badge catalog-client-badge';
-      clientBadge.textContent = item.sale && item.sale.cliente ? item.sale.cliente : 'Sin cliente';
-      summaryBadges.append(priceBadge, publicationBadge, clientBadge);
-
-      const disclosure = document.createElement('span');
-      disclosure.className = 'catalog-item-disclosure';
-      disclosure.setAttribute('aria-hidden', 'true');
-      disclosure.textContent = '⌄';
-      summary.append(summaryCopy, thumbnail, summaryBadges, disclosure);
-
-      const details = document.createElement('div');
-      details.className = 'catalog-item-details';
-      details.hidden = true;
-      summary.addEventListener('click', function() {
-        const expanded = !card.classList.contains('is-expanded');
-        card.classList.toggle('is-expanded', expanded);
-        details.hidden = !expanded;
-        summary.setAttribute('aria-expanded', String(expanded));
-      });
-
-      const content = document.createElement('div');
-      content.className = 'catalog-item-content';
-      const heading = document.createElement('h3');
-      heading.textContent = item.article || 'Prenda';
-      const meta = document.createElement('p');
-      meta.className = 'catalog-item-meta';
-      meta.textContent = [item.category, item.brand, item.size ? 'Talle ' + item.size : ''].filter(Boolean).join(' · ');
-      const price = document.createElement('strong');
-      price.className = 'catalog-item-price';
-      price.textContent = '$' + Number(item.price || 0).toLocaleString('es-AR');
-      const publication = document.createElement('span');
-      publication.className = 'catalog-publication-state';
-      publication.textContent = item.publication_status === 'published' ? 'Publicada en Facebook' : 'Sin publicar';
-      publication.classList.toggle('is-unpublished', item.publication_status !== 'published');
-      const measurements = item.measurements && typeof item.measurements === 'object'
-        ? item.measurements : {};
-      const measurementLabels = {
-        waist: 'Cintura', rise: 'Tiro', front_rise: 'Tiro',
-        frontRise: 'Tiro', 'front rise': 'Tiro', 'front-rise': 'Tiro',
-        hip: 'Cadera', length: 'Largo', boot: 'Bota', armhole: 'Sisa',
-        height: 'Alto', shoulders: 'Hombros'
-      };
-      const measurementEntries = Object.entries(measurements).filter(function(entry) {
-        return entry[1] !== null && entry[1] !== undefined && String(entry[1]).trim() !== '';
-      });
-      let measurementsPreview = null;
-      if (measurementEntries.length) {
-        measurementsPreview = document.createElement('section');
-        measurementsPreview.className = 'catalog-item-measurements';
-        const measurementsTitle = document.createElement('h4');
-        measurementsTitle.textContent = 'Medidas (cm)';
-        const measurementsGrid = document.createElement('div');
-        measurementsGrid.className = 'catalog-item-measurements-grid';
-        measurementEntries.forEach(function(entry) {
-          const key = entry[0];
-          const value = entry[1];
-          const measurement = document.createElement('div');
-          measurement.className = 'catalog-item-measurement';
-          const label = document.createElement('span');
-          label.textContent = measurementLabels[key] || key.replace(/[_-]+/g, ' ').replace(/\\b\\w/g, function(letter) { return letter.toUpperCase(); });
-          if (['front_rise', 'frontRise', 'front rise', 'front-rise'].includes(key)) measurement.classList.add('catalog-item-measurement--long-label');
-          const amount = document.createElement('strong');
-          amount.textContent = String(value) + ' cm';
-          measurement.append(label, amount);
-          measurementsGrid.appendChild(measurement);
-        });
-        measurementsPreview.append(measurementsTitle, measurementsGrid);
-      }
-      const commercial = document.createElement('div');
-      commercial.className = 'catalog-commercial-readonly';
-      const sale = item.sale;
-      const commercialLines = sale
-        ? [
-            'Cliente: ' + (sale.cliente || 'Sin cliente'),
-            'Pago: ' + (sale.pagado ? 'Abonado' : 'Pendiente'),
-            'Entrega: ' + (sale.entregado ? 'Entregado' : 'Pendiente')
-          ]
-        : ['Sin cliente', 'Sin venta'];
-      commercialLines.forEach(function(line) {
-        const detail = document.createElement('span');
-        detail.textContent = line;
-        commercial.appendChild(detail);
-      });
-      const actions = document.createElement('div');
-      actions.className = 'catalog-item-actions';
-
-      if (activeTab === 'active') {
-        const shareAction = createAction('Compartir en Facebook', 'secondary-btn', async function(event) {
-          event.stopPropagation();
-          shareAction.disabled = true;
-          shareAction.textContent = 'Preparando…';
-          try {
-            await shareCatalogItem(item);
-          } catch (error) {
-            if (!error || error.name !== 'AbortError') {
-              setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación. Intentá nuevamente.', true);
-            }
-          } finally {
-            shareAction.disabled = false;
-            shareAction.textContent = 'Compartir en Facebook';
-          }
-        });
-        shareAction.classList.add('catalog-action-publish');
-        actions.appendChild(shareAction);
-      }
-
-      actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
-        'secondary-btn',
-        async function() {
-          const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
-          const prompt = nextStatus === 'published'
-            ? 'Confirmá solamente si ya terminaste de publicar esta prenda en Facebook.'
-            : '¿Querés marcar esta prenda como sin publicar?';
-          if (!await confirmCatalogAction('Confirmar publicación', prompt, nextStatus === 'published' ? 'Sí, ya la publiqué' : 'Marcar sin publicar')) return;
-          await runItemAction(
-            function() { return repository.setPublicationStatus(item.id, nextStatus); },
-            nextStatus === 'published' ? 'Prenda marcada como publicada.' : 'Estado actualizado a Sin publicar.'
-          );
-        }
-      ));
-      actions.lastElementChild?.classList.add('catalog-action-publish');
-
-      if (activeTab === 'active') {
-        const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
-        const assignmentAction = createAction(
-          assignmentBlocked ? 'No disponible' : (sale ? 'Cliente' : 'Cliente'),
-          'secondary-btn',
-          async function() {
-            const choice = await requestClientAssignment(item, Boolean(sale));
-            if (!choice) return;
-            if (choice.action === 'remove') {
-              const confirmed = await confirmCatalogAction(
-                'Quitar cliente',
-                'La venta vinculada se eliminará de Ventas y la prenda volverá a Stock. Esta acción solo está disponible si todavía no está abonada ni entregada.',
-                'Quitar cliente'
-              );
-              if (!confirmed) return;
-              await runItemAction(async function() {
-                await repository.unassignItem(item.id);
-                window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
-              }, 'Cliente quitado. La prenda volvió a Stock.', false);
-              return;
-            }
-            await runItemAction(async function() {
-              await repository.assignItem(item.id, choice.value);
-              window.dispatchEvent(new CustomEvent('feritapp:sales-reload-requested'));
-            }, sale ? 'Prenda reasignada. La venta existente se conservó.' : 'Prenda asignada y venta creada.', false);
-          }
-        );
-        if (assignmentBlocked) {
-          assignmentAction.disabled = true;
-          assignmentAction.title = sale.pagado
-            ? 'No se puede reasignar una prenda abonada.'
-            : 'No se puede reasignar una prenda entregada.';
-        }
-        assignmentAction.classList.add('catalog-action-client');
-        actions.appendChild(assignmentAction);
-        const archiveAction = createAction('Archivar', 'secondary-btn', function() {
-          runItemAction(function() { return repository.archiveItem(item.id); }, 'Prenda archivada.');
-        });
-        archiveAction.classList.add('catalog-action-archive');
-        actions.appendChild(archiveAction);
-      } else {
-        actions.appendChild(createAction('Restaurar al Stock', 'secondary-btn', function() {
-          runItemAction(function() { return repository.restoreItem(item.id); }, 'Prenda restaurada al Stock.');
-        }));
-      }
-      content.append(heading, media, meta, price, publication);
-      if (measurementsPreview) content.appendChild(measurementsPreview);
-      content.append(commercial, actions);
-
-      const quickActions = document.createElement('div');
-      quickActions.className = 'catalog-item-quick-actions';
-      quickActions.append(
-        createAction('Editar', 'secondary-btn', function(event) {
-          event.stopPropagation();
-          openEditor(card, item);
-        }),
-        createAction('Eliminar', 'catalog-delete-btn', function(event) {
-          event.stopPropagation();
-          requestDeleteItem(item);
-        })
-      );
-      details.appendChild(content);
-      card.append(summary, quickActions, details);
-      itemsRoot.appendChild(card);
-    });
-  }
-
-  async function runItemAction(action, successMessage, reloadAfterAction) {
-    try {
-      await action();
-      if (successMessage) setFeedback(successMessage);
-      if (reloadAfterAction !== false) await loadItems();
-    } catch (error) {
-      setFeedback(error && error.message ? error.message : 'No se pudo completar la operación.', true);
-    }
-  }
-
-  async function loadItems() {
-    if (!repository) return;
-    const requestVersion = ++loadVersion;
-    const requestedTab = activeTab;
-    itemsRoot.textContent = 'Cargando prendas…';
-    try {
-      const items = await repository.listItems({ lifecycleStatus: requestedTab });
-      if (requestVersion !== loadVersion || requestedTab !== activeTab) return;
-      renderItems(items);
-    } catch (error) {
-      if (requestVersion !== loadVersion || requestedTab !== activeTab) return;
-      itemsRoot.replaceChildren();
-      const message = document.createElement('p');
-      message.className = 'catalog-empty is-error';
-      message.textContent = error && error.message ? error.message : 'No se pudieron cargar las prendas.';
-      itemsRoot.appendChild(message);
-    }
-  }
-
-  root.addEventListener('click', function(event) {
-    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest('[data-catalog-tab]');
-    if (!button || !root.contains(button)) return;
-    event.preventDefault(); event.stopPropagation();
-    setTab(button.getAttribute('data-catalog-tab'));
-  }, true);
-  if (newItemButton) {
-    newItemButton.addEventListener('click', function() {
-      setTab('publisher');
-      const panel = document.getElementById('viewPublisher');
-      if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }
-
-  window.addEventListener('feritapp:catalog-ready', function(event) {
-    repository = event && event.detail && event.detail.repository;
-    if (repository) loadItems();
-  });
-  window.addEventListener('feritapp:catalog-view-enter', loadItems);
-  window.addEventListener('feritapp:catalog-item-saved', function() {
-    if (activeTab === 'active') loadItems();
-  });
-  window.addEventListener('feritapp:catalog-item-updated', loadItems);
-  window.addEventListener('feritapp:sales-loaded', function() {
-    if (repository) loadItems();
-  });
-  window.addEventListener('feritapp:sales-changed', function() {
-    if (repository) loadItems();
-  });
-  setTab('active');
-  root.dataset.catalogViewInitState = 'initialized';
-}
- + Number(item.price).toLocaleString('es-AR'));
+      lines.push('', '💰 Precio: $' + Number(item.price).toLocaleString('es-AR'));
     }
     return lines.join('\n');
   }
 
-  async function shareCatalogItem(item) {
-    const text = buildCatalogShareText(item);
-    const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
-    const files = [];
-    for (let index = 0; index < photos.length; index += 1) {
-      const response = await fetch(photos[index].signed_url);
-      if (!response.ok) throw new Error('No se pudo preparar la fotografía ' + (index + 1) + ' para compartir.');
-      const blob = await response.blob();
-      const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-      files.push(new File([blob], 'feritapp-' + (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (index + 1) + '.' + extension, {
-        type: blob.type || 'image/jpeg'
-      }));
-    }
-
-    if (navigator.share) {
-      const shareData = files.length
-        ? { title: item.article || 'Prenda de FeritApp', text: text, files: files }
-        : { title: item.article || 'Prenda de FeritApp', text: text };
-      if (!navigator.canShare || navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-        setFeedback('Se abrió el menú para compartir. Elegí Facebook para publicar la prenda.', false);
-        return;
-      }
-    }
-
+  async function shareCatalogItem(item, button) {
+    const originalLabel = button ? button.textContent : '';
+    if (button) { button.disabled = true; button.textContent = 'Preparando…'; }
     try {
-      await navigator.clipboard.writeText(text);
+      const text = buildCatalogShareText(item);
+      const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
+      const files = [];
+      for (let index = 0; index < photos.length; index += 1) {
+        const response = await fetch(photos[index].signed_url);
+        if (!response.ok) throw new Error('No se pudo preparar la fotografía ' + (index + 1) + ' para compartir.');
+        const blob = await response.blob();
+        const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+        files.push(new File([blob], 'feritapp-' + (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (index + 1) + '.' + extension, { type: blob.type || 'image/jpeg' }));
+      }
+      if (navigator.share) {
+        const shareData = files.length ? { title: item.article || 'Prenda de FeritApp', text, files } : { title: item.article || 'Prenda de FeritApp', text };
+        if (!navigator.canShare || navigator.canShare(shareData)) {
+          await navigator.share(shareData);
+          setFeedback('Se abrió el menú para compartir. Elegí Facebook para publicar la prenda.', false);
+          return;
+        }
+      }
+      try { await navigator.clipboard.writeText(text); }
+      catch (error) {
+        const temporary = document.createElement('textarea');
+        temporary.value = text; temporary.setAttribute('readonly', '');
+        temporary.style.position = 'fixed'; temporary.style.opacity = '0';
+        document.body.appendChild(temporary); temporary.select(); document.execCommand('copy'); temporary.remove();
+      }
+      files.forEach(function(file, index) {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url; link.download = file.name || ('foto-prenda-' + (index + 1) + '.jpg');
+        document.body.appendChild(link); link.click(); link.remove();
+        window.setTimeout(function() { URL.revokeObjectURL(url); }, 2000 + index * 250);
+      });
+      const facebookWindow = window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
+      setFeedback('Texto copiado y ' + files.length + ' fotografía(s) preparada(s). ' +
+        (facebookWindow ? 'Facebook se abrió en otra pestaña.' : 'Abrí Facebook para completar la publicación.') +
+        ' Adjuntá las fotos y pegá el texto.', false);
     } catch (error) {
-      const temporary = document.createElement('textarea');
-      temporary.value = text;
-      temporary.setAttribute('readonly', '');
-      temporary.style.position = 'fixed';
-      temporary.style.opacity = '0';
-      document.body.appendChild(temporary);
-      temporary.select();
-      document.execCommand('copy');
-      temporary.remove();
+      if (error && error.name === 'AbortError') return;
+      setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
+    } finally {
+      if (button) { button.disabled = false; button.textContent = originalLabel; }
     }
-    files.forEach(function(file, index) {
-      const url = URL.createObjectURL(file);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = file.name || ('foto-prenda-' + (index + 1) + '.jpg');
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(function() { URL.revokeObjectURL(url); }, 2000 + index * 250);
-    });
-    const facebookWindow = window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
-    setFeedback(
-      'Texto copiado y ' + files.length + ' fotografía(s) preparada(s). ' +
-      (facebookWindow ? 'Facebook se abrió en otra pestaña.' : 'Abrí Facebook para completar la publicación.') +
-      ' Adjuntá las fotos y pegá el texto.',
-      false
-    );
   }
 
   function renderItems(items) {
@@ -992,7 +652,7 @@ export function initCatalogView() {
       actions.className = 'catalog-item-actions';
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
+        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
@@ -1007,6 +667,14 @@ export function initCatalogView() {
         }
       ));
       actions.lastElementChild?.classList.add('catalog-action-publish');
+
+      if (activeTab === 'active') {
+        let shareAction;
+        shareAction = createAction('Compartir en Facebook', 'secondary-btn catalog-action-share', function() {
+          shareCatalogItem(item, shareAction);
+        });
+        actions.appendChild(shareAction);
+      }
 
       if (activeTab === 'active') {
         const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
@@ -1134,5 +802,6 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-changed', function() {
     if (repository) loadItems();
   });
-  setTab('publisher');
+  setTab('active');
+  root.dataset.catalogViewInitState = 'initialized';
 }
