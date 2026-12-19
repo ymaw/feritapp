@@ -2875,3 +2875,13 @@ body.catalog-image-viewer-open {
   font-size: 11px !important;
   line-height: 1.35 !important;
 }
+
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick {
+  border-color: #1877f2 !important;
+  background: #1877f2 !important;
+  color: #fff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+}
