@@ -202,7 +202,7 @@ assert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);
 assert.match(parserSource, /suela/);
 assert.match(moduleSource, /label: 'Tiro'/);
 assert.match(css, /max-height:220px/);
-assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Editar datos \\(opcional\\)/);
+assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Editar datos \(opcional\)/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Vista Previa/);
 assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
 assert.match(css, /publisher-photo-upload/);
