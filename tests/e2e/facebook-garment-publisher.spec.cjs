@@ -859,7 +859,7 @@ test('required garment fields are identified and save guides the user to each mi
 
   await expect(page.locator('#publisherFeedback')).toContainText('Categoría');
   await expect(page.locator('#publisherCategoryTrigger')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('#publisherCategory').locator('xpath=..')).toHaveClass(/has-validation-error/);
+  await expect(page.locator('#publisherCategory').locator('xpath=ancestor::div[contains(@class, "publisher-field-required")]')).toHaveClass(/has-validation-error/);
 
   await page.locator('#publisherCategory').selectOption({ label: 'Vestidos' });
   await expect(page.locator('#publisherCategoryTrigger')).not.toHaveAttribute('aria-invalid', 'true');
@@ -881,7 +881,8 @@ test('mobile category picker uses FeritApp overlay without moving the page or op
   await page.locator('#publisherCategoryTrigger').click();
   await expect(page.locator('#publisherCategoryMenu')).toBeVisible();
   await expect(page.locator('#publisherCategorySearch')).not.toBeFocused();
-  await expect(page.locator('#publisherCategory')).toBeHidden();
+  await expect(page.locator('#publisherCategory')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#publisherCategory')).toHaveClass(/publisher-category-native/);
   await expect.poll(() => page.locator('#publisherCategoryMenu').evaluate(element => getComputedStyle(element).position)).toBe('fixed');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
   await expect(page.locator('#publisherCategoryOptions .publisher-category-option')).toHaveCount(12);
