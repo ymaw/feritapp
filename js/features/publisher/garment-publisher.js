@@ -938,6 +938,14 @@ export function initGarmentPublisher({ showToast }) {
   let pendingCatalogPhotos = [];
   let pendingCatalogPhotoIndex = 0;
   let pendingCatalogCreated = false;
+  function setPublisherFeedback(message, state) {
+    if (!feedback) return;
+    feedback.textContent = message || '';
+    feedback.classList.remove('is-saving', 'is-success', 'is-error');
+    if (state) feedback.classList.add('is-' + state);
+    feedback.setAttribute('role', state === 'error' ? 'alert' : 'status');
+  }
+
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
@@ -961,27 +969,16 @@ export function initGarmentPublisher({ showToast }) {
         });
         const invalidPrice = rawPrice && (!Number.isSafeInteger(price) || price < 0);
         if (missing.length || invalidPrice) {
-          const firstInvalid = missing[0] || requiredFields[2];
-          const fieldElement = document.getElementById(firstInvalid.focusId || firstInvalid.id);
-          const fieldContainer = fieldElement && fieldElement.closest('.field');
-          if (fieldContainer) fieldContainer.classList.add('has-validation-error');
-          const focusElement = fieldElement;
-          if (focusElement) {
-            focusElement.setAttribute('aria-invalid', 'true');
-            fieldContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            window.setTimeout(function() {
-              try { focusElement.focus({ preventScroll: true }); } catch (error) { focusElement.focus(); }
-            }, 180);
-          }
-          feedback.textContent = invalidPrice && !missing.length
-            ? 'El precio debe ser un número válido en pesos. Revisá el campo resaltado.'
-            : 'Faltan completar campos obligatorios: ' + missing.map(function(field) { return field.label; }).join(', ') + '. Te llevamos al primero.';
+          const missingLabels = missing.map(function(field) { return field.label; });
+          setPublisherFeedback(invalidPrice && !missing.length
+            ? 'El precio ingresado no es válido. Revisá el importe e intentá nuevamente.'
+            : 'Todavía no se puede guardar. Falta completar: ' + missingLabels.join(', ') + '.', 'error');
           return;
         }
       }
       const repository = window.FeritCatalogRepository;
       if (!repository) {
-        feedback.textContent = 'Iniciá sesión y esperá a que Prendas esté disponible para guardar.';
+        setPublisherFeedback('No se puede guardar todavía. Iniciá sesión y esperá a que Prendas esté disponible.', 'error');
         return;
       }
       const measurements = {};
@@ -995,7 +992,10 @@ export function initGarmentPublisher({ showToast }) {
         measurements[keys[measurement.label] || measurement.label] = measurement.value;
       });
       saveToCatalogButton.disabled = true;
-      saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentando…' : 'Guardando…';
+      saveToCatalogButton.classList.add('is-saving');
+      saveToCatalogButton.setAttribute('aria-busy', 'true');
+      saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentando…' : 'Guardando prenda…';
+      setPublisherFeedback('Estamos guardando la prenda y sus fotografías. Esto puede tardar unos segundos.', 'saving');
       let photoPreviewWarning = false;
       try {
         if (!pendingCatalogItemId) {
@@ -1041,17 +1041,19 @@ export function initGarmentPublisher({ showToast }) {
         if (clientField) clientField.value = '';
         refreshLivePreview();
         window.dispatchEvent(new CustomEvent('feritapp:catalog-item-saved', { detail: { itemId: savedId } }));
-        feedback.textContent = photoPreviewWarning
-          ? 'Prenda guardada' + (clientName ? ' y asignada a ' + clientName : '') + ', pero la vista previa temporal no pudo generarse. Revisá Stock más tarde.'
-          : 'Prenda guardada' + (clientName ? ' y asignada a ' + clientName : ' en Stock') + '. La publicación en Facebook sigue siendo una acción independiente.';
+        setPublisherFeedback(photoPreviewWarning
+          ? '¡Prenda guardada! Se guardó' + (clientName ? ' y se asignó a ' + clientName : ' en Stock') + ', pero no pudo generarse la vista previa temporal. Podés revisarla en Stock.'
+          : '¡Prenda guardada correctamente!' + (clientName ? ' Asignada a ' + clientName + '.' : ' Ya está disponible en Stock.'), 'success');
       } catch (error) {
-        feedback.textContent = pendingCatalogCreated
-          ? 'La prenda quedó creada, pero falta completar un paso del guardado. No se va a duplicar: podés reintentar con este mismo formulario. ' +
+        setPublisherFeedback(pendingCatalogCreated
+          ? 'La prenda se creó, pero falta completar un paso del guardado. Podés reintentar sin generar duplicados. ' +
             (error && error.message ? error.message : '')
-          : 'No se pudo confirmar la creación de la prenda. Podés reintentar y se conservará el mismo identificador para evitar duplicados. ' +
-            (error && error.message ? error.message : '');
+          : 'No se pudo guardar la prenda. Conservamos tus datos y fotografías para que puedas volver a intentarlo. ' +
+            (error && error.message ? error.message : ''), 'error');
       } finally {
         saveToCatalogButton.disabled = false;
+        saveToCatalogButton.classList.remove('is-saving');
+        saveToCatalogButton.removeAttribute('aria-busy');
         saveToCatalogButton.textContent = pendingCatalogItemId ? 'Reintentar guardado' : 'Guardar prenda';
       }
     });
