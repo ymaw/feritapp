@@ -41,14 +41,16 @@ test('Publicador saves the garment, optional photo and optional client link into
   assert.match(publisher, /feritapp:catalog-item-saved/);
 });
 
-test('Interpretar opens and scrolls to garment data; publisher cards start collapsed', () => {
+test('Publisher keeps structured data collapsed and reviews the automatically interpreted post', () => {
   const html = read('index.html');
   const publisher = read('js/features/publisher/garment-publisher.js');
-  const cards = [...html.matchAll(/<details class="publisher-collapsible"[^>]*>/g)].map(match => match[0]);
+  const cards = [...html.matchAll(/<details class="publisher-collapsible[^"]*"[^>]*>/g)].map(match => match[0]);
   assert.equal(cards.length, 2);
-  assert.ok(cards.every(card => !/\sopen(?:\s|>)/.test(card)));
-  assert.match(publisher, /formDetails\.open = true/);
-  assert.match(publisher, /formDetails\.scrollIntoView/);
+  assert.ok(cards.some(card => card.includes('publisher-data-editor') && !/\\sopen(?:\\s|>)/.test(card)));
+  assert.ok(cards.some(card => /\\sopen(?:\\s|>)/.test(card)));
+  assert.match(html, /id="publisherPostTextPreview"[^>]*contenteditable="true"/);
+  assert.match(publisher, /const interpreted = interpretTranscript\\(\\)/);
+  assert.doesNotMatch(publisher, /formDetails\\.scrollIntoView/);
 });
 
 test('Notes desktop hero and content share the same centered rail', () => {
