@@ -41,14 +41,16 @@ test('Publicador saves the garment, optional photo and optional client link into
   assert.match(publisher, /feritapp:catalog-item-saved/);
 });
 
-test('Interpretar opens and scrolls to garment data; publisher cards start collapsed', () => {
+test('Publisher keeps structured data collapsed and reviews the automatically interpreted post', () => {
   const html = read('index.html');
   const publisher = read('js/features/publisher/garment-publisher.js');
-  const cards = [...html.matchAll(/<details class="publisher-collapsible"[^>]*>/g)].map(match => match[0]);
+  const cards = [...html.matchAll(/<details class="publisher-collapsible[^"]*"[^>]*>/g)].map(match => match[0]);
   assert.equal(cards.length, 2);
+  assert.ok(cards.some(card => card.includes('publisher-data-editor') && /\shidden(?:\s|>)/.test(card)));
   assert.ok(cards.every(card => !/\sopen(?:\s|>)/.test(card)));
-  assert.match(publisher, /formDetails\.open = true/);
-  assert.match(publisher, /formDetails\.scrollIntoView/);
+  assert.match(html, /id="publisherPostTextPreview"[^>]*contenteditable="true"/);
+  assert.match(publisher, /const interpreted = interpretTranscript\(\)/);
+  assert.doesNotMatch(publisher, /formDetails\\.scrollIntoView/);
 });
 
 test('Notes desktop hero and content share the same centered rail', () => {
@@ -81,6 +83,19 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /feritapp:sales-loaded/);
   assert.match(view, /repository\.updateItem\(item\.id/);
   assert.match(view, /repository\.setPublicationStatus\(item\.id, nextStatus\)/);
+  assert.match(view, /async function prepareCatalogShare\(item\)/);
+  assert.match(view, /async function completeCatalogShare\(item, prepared\)/);
+  assert.match(view, /const sharePromise = navigator\.share\(shareData\)/);
+  assert.match(view, /catalog-action-share-quick/);
+  assert.match(view, /quickActions\.appendChild\(shareAction\)/);
+  assert.match(view, /createAction\('f', 'secondary-btn catalog-action-share-quick'/);
+  assert.match(view, /Compartir ' \+ \(item\.article \|\| 'prenda'\) \+ ' en Facebook/);
+  assert.match(view, /preparedShare = await prepareCatalogShare\(item\)/);
+  assert.match(view, /const facebookWindow = window.open\('https:\/\/www\.facebook\.com\//);
+  assert.match(view, /Elegí Facebook para publicar la prenda/);
+  assert.match(view, /fetch\(photos\[index\]\.signed_url\)/);
+  assert.match(view, /Marcar publicada/);
+
   assert.match(view, /formData\.get\('measurement:' \+ key\)/);
   assert.match(view, /heading\.textContent = item\.article/);
   assert.match(view, /catalog-item-summary/);
@@ -111,10 +126,10 @@ test('asset cache versions are advanced for the unified view', () => {
   const html = read('index.html');
   const entry = read('js/features/catalog/entry.js');
   assert.match(html, /script\.js\?v=12\.162-auth-bootstrap-fix/);
-  assert.match(html, /publisher\/entry\.js\?v=14/);
+  assert.match(html, /publisher\/entry\.js\?v=16/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
-  assert.match(entry, /catalog-view\.js\?v=15/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=37/);
+  assert.match(entry, /catalog-view\.js\?v=17/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=45/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -167,7 +182,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=37/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=45/);
 });
 
 
@@ -327,7 +342,7 @@ test('Stock action buttons stay compact in three columns on mobile and desktop',
   assert.match(css, /\.catalog-item-actions\s*\{[\s\S]*?display:\s*grid\s*!important[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)\s*!important/);
   assert.match(css, /\.catalog-item-actions button\s*\{[\s\S]*?min-height:\s*38px\s*!important[\s\S]*?height:\s*auto\s*!important[\s\S]*?padding:\s*7px 5px\s*!important/);
   assert.match(css, /@media\s*\(max-width:\s*380px\)[\s\S]*?min-height:\s*36px\s*!important/);
-  assert.match(index, /facebook-garment-publisher\.css\?v=37/);
+  assert.match(index, /facebook-garment-publisher\.css\?v=45/);
 });
 
 
@@ -351,7 +366,7 @@ test('Publisher persists every selected photo when saving a garment to Stock', (
 test('Stock action labels and measurement values remain readable in narrow cards', () => {
   const view = read('js/features/catalog/catalog-view.js');
   const css = read('css/facebook-garment-publisher.css');
-  assert.match(view, /\? 'Sin publicar' : 'Publicar'/);
+  assert.match(view, /\? 'Marcar sin publicar' : 'Marcar publicada'/);
   assert.match(view, /assignmentBlocked \? 'No disponible' : \(sale \? 'Cliente' : 'Cliente'\)/);
   assert.match(css, /white-space:nowrap!important/);
   assert.match(css, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
@@ -400,4 +415,12 @@ test('Stock photo field does not repeat explanatory legend', () => {
   const source = read('js/features/catalog/catalog-view.js');
   assert.doesNotMatch(source, /Se agregan a las fotografías existentes/);
   assert.match(source, /photoField\.append\(photoLabel, photoPicker\)/);
+});
+
+
+test('Stock Facebook quick action follows FeritApp theme and adjacent quick-action height', () => {
+  const css = read('css/facebook-garment-publisher.css');
+  assert.match(css, /catalog-action-share-quick[\s\S]*?height: 29px !important/);
+  assert.match(css, /catalog-action-share-quick[\s\S]*?background: color-mix\(in srgb, var\(--primary-soft\) 10%, var\(--surface\)\)/);
+  assert.doesNotMatch(css, /catalog-action-share-quick[\s\S]*?#1877f2/);
 });

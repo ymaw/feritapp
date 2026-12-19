@@ -2636,3 +2636,344 @@ body.catalog-image-viewer-open {
     gap:3px 10px!important;padding:9px 10px!important;
   }
 }
+
+
+/* Campos obligatorios y selector de categorías FeritApp (incluido mobile). */
+#viewPublisher .publisher-field-required>label{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+#viewPublisher .publisher-required-indicator{
+  flex:0 0 auto;color:var(--primary-soft);font-size:10px;font-weight:800;
+  letter-spacing:.045em;text-transform:uppercase;
+}
+#viewPublisher .publisher-required-hint{
+  display:block;margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.4;
+}
+#viewPublisher .publisher-field-required.has-validation-error input,
+#viewPublisher .publisher-field-required.has-validation-error select,
+#viewPublisher .publisher-field-required.has-validation-error .publisher-category-trigger{
+  border-color:#d94b61!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,#d94b61 18%,transparent)!important;
+}
+#viewPublisher .publisher-field-required.has-validation-error>label{
+  color:#d94b61;
+}
+#viewPublisher .publisher-category-picker{position:relative;width:100%;min-width:0;}
+#viewPublisher .publisher-category-native{
+  position:absolute!important;width:1px!important;height:1px!important;min-height:1px!important;
+  padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;border:0!important;opacity:0!important;pointer-events:none!important;
+}
+#viewPublisher .publisher-category-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--surface-2);color:var(--text);
+  font:inherit;font-weight:650;text-align:left;cursor:pointer;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+#viewPublisher .publisher-category-trigger:focus-visible{
+  outline:none;border-color:var(--primary-soft);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-soft) 20%,transparent);
+}
+#viewPublisher .publisher-category-trigger.has-value{border-color:color-mix(in srgb,var(--primary-soft) 55%,var(--border));}
+#viewPublisher .publisher-category-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#viewPublisher .publisher-category-chevron{flex:0 0 auto;color:var(--primary-soft);font-size:20px;line-height:1;transition:transform .18s ease;}
+#viewPublisher .publisher-category-picker.is-open .publisher-category-chevron{transform:rotate(180deg);}
+.publisher-category-menu[hidden]{display:none!important;}
+.publisher-category-menu{
+  z-index:14000;display:flex;flex-direction:column;gap:9px;box-sizing:border-box;
+  padding:10px;border:1px solid color-mix(in srgb,var(--primary-soft) 45%,var(--border));
+  border-radius:14px;background:var(--surface-2);color:var(--text);
+  box-shadow:0 16px 44px rgba(15,10,35,.24);overscroll-behavior:contain;
+}
+.publisher-category-search{
+  flex:0 0 auto;width:100%;min-height:42px;box-sizing:border-box;padding:9px 12px;
+  border:1px solid var(--border);border-radius:10px;background:var(--surface);
+  color:var(--text);font:inherit;outline:none;
+}
+.publisher-category-search:focus{border-color:var(--primary-soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary-soft) 16%,transparent);}
+.publisher-category-options{display:grid;gap:4px;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;}
+.publisher-category-option{
+  display:block;width:100%;min-height:42px;padding:10px 12px;border:0;border-radius:9px;
+  background:transparent;color:var(--text);font:inherit;font-weight:600;text-align:left;cursor:pointer;
+}
+.publisher-category-option:hover,.publisher-category-option:focus-visible{
+  outline:none;background:color-mix(in srgb,var(--primary-soft) 12%,var(--surface));
+}
+.publisher-category-option.is-selected{
+  background:color-mix(in srgb,var(--primary-soft) 18%,var(--surface));
+  color:var(--primary-soft);font-weight:800;
+}
+@media(max-width:899px){
+  .publisher-category-menu{padding:9px;border-radius:13px;box-shadow:0 12px 34px rgba(15,10,35,.3);}
+  .publisher-category-option{min-height:46px;padding:12px;}
+}
+
+
+/* Estados de guardado: feedback claro, breve y alineado a la identidad FeritApp. */
+#viewPublisher .publisher-feedback{
+  display:flex;align-items:flex-start;gap:8px;min-height:0;padding:0;
+  border-radius:11px;line-height:1.45;transition:background-color .18s ease,color .18s ease,padding .18s ease;
+}
+#viewPublisher .publisher-feedback.is-saving,
+#viewPublisher .publisher-feedback.is-success,
+#viewPublisher .publisher-feedback.is-error{margin-top:12px;padding:11px 13px;}
+#viewPublisher .publisher-feedback.is-saving{color:var(--primary-soft);background:color-mix(in srgb,var(--primary-soft) 10%,var(--surface));}
+#viewPublisher .publisher-feedback.is-success{color:var(--primary-soft);background:color-mix(in srgb,var(--primary-soft) 13%,var(--surface));font-weight:650;}
+#viewPublisher .publisher-feedback.is-error{color:#c7475a;background:color-mix(in srgb,#d94b61 9%,var(--surface));}
+#viewPublisher .publisher-feedback.is-saving::before{content:"";flex:0 0 14px;width:14px;height:14px;margin-top:1px;border:2px solid color-mix(in srgb,var(--primary-soft) 28%,transparent);border-top-color:var(--primary-soft);border-radius:50%;animation:publisher-save-spin .75s linear infinite;}
+#viewPublisher .publisher-feedback.is-success::before{content:"✓";flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:var(--primary-soft);color:#fff;font-size:12px;font-weight:800;}
+#viewPublisher .publisher-feedback.is-error::before{content:"!";flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,#d94b61 16%,transparent);font-size:12px;font-weight:800;}
+#viewPublisher #publisherSaveToCatalog.is-saving{opacity:.82;cursor:wait;}
+#viewPublisher #publisherSaveToCatalog:disabled{pointer-events:none;}
+@keyframes publisher-save-spin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){#viewPublisher .publisher-feedback.is-saving::before{animation:none;border-top-color:color-mix(in srgb,var(--primary-soft) 55%,transparent);}}
+
+
+/* Ajustes de interfaz solicitados: acciones pequeñas y texto de publicación no visible. */
+#viewPublisher .publisher-share-actions {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  align-items: center;
+  gap: 7px !important;
+  width: 100%;
+}
+#viewPublisher .publisher-share-actions > button {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  height: 38px !important;
+  padding: 6px 7px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+  white-space: normal !important;
+  box-shadow: none !important;
+}
+#viewPublisher .publisher-post-text-storage {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  max-height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick {
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--primary-soft) 36%, var(--border)) !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--primary-soft) 8%, var(--surface)) !important;
+  color: var(--primary-soft) !important;
+  font-size: 17px !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+@media (max-width: 520px) {
+  #viewPublisher .publisher-share-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #viewPublisher .publisher-share-actions > button { min-height: 36px !important; height: 36px !important; padding: 5px 4px !important; font-size: 10px !important; }
+}
+
+
+/* Publicador compacto: los datos estructurados y la transcripción quedan internos.
+   La revisión del contenido se concentra en la vista previa visible. */
+#viewPublisher .publisher-transcript-panel {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  max-height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+#viewPublisher .publisher-post-preview {
+  margin: 12px 0 14px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#viewPublisher .publisher-photo-field {
+  margin-top: 0;
+}
+#viewPublisher .publisher-dictation-caption {
+  display: none;
+}
+
+#viewPublisher .publisher-post-preview:focus-visible {
+  outline: 2px solid var(--primary-soft);
+  outline-offset: 2px;
+}
+
+
+/* Publicador: datos estructurados internos y controles fotográficos compactos. */
+#viewPublisher .publisher-data-editor[hidden] {
+  display: none !important;
+}
+#viewPublisher .publisher-photo-field {
+  margin: 8px 0 10px !important;
+  padding: 0 !important;
+}
+#viewPublisher .publisher-photo-field > label {
+  display: none !important;
+}
+#viewPublisher .publisher-photo-upload {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+#viewPublisher .publisher-photo-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+#viewPublisher .publisher-photo-action {
+  flex: 1 1 120px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 6px 11px !important;
+  border-radius: 9px !important;
+  font-size: 12px !important;
+}
+#viewPublisher .publisher-photo-hint {
+  display: none !important;
+}
+#viewPublisher .publisher-photo-status {
+  margin: 4px 0 0 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick {
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 29px !important;
+  min-height: 29px !important;
+  padding: 0 !important;
+  border: 1px solid color-mix(in srgb, var(--primary-soft) 42%, var(--border)) !important;
+  background: color-mix(in srgb, var(--primary-soft) 10%, var(--surface)) !important;
+  color: var(--primary-soft) !important;
+  font-family: var(--body) !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+}
+
+
+/* Fotografías compactas dentro de la vista previa, sin ocupar el formulario. */
+#viewPublisher .publisher-photo-tools {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 0 8px !important;
+  padding: 0 !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-upload {
+  width: auto !important;
+  flex: 0 0 auto !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-actions {
+  width: auto !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-action {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 29px !important;
+  height: 29px !important;
+  padding: 4px 9px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status {
+  min-width: 0 !important;
+  margin: 0 !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status:empty { display:none !important; }
+@media(max-width:380px) {
+  #viewPublisher .publisher-photo-tools { gap: 5px !important; }
+  #viewPublisher .publisher-photo-tools .publisher-photo-action { padding-inline: 7px !important; font-size: 10px !important; }
+}
+
+
+/* Publicador: carga de fotos como tarjeta compacta y acciones secundarias discretas. */
+#viewPublisher .publisher-photo-tools{
+  box-sizing:border-box!important;display:flex!important;flex-wrap:wrap!important;
+  align-items:center!important;gap:7px 10px!important;width:100%!important;
+  margin:4px 0 10px!important;padding:9px 11px!important;
+  border:1px dashed color-mix(in srgb,var(--primary-soft) 58%,var(--border))!important;
+  border-radius:12px!important;
+  background:color-mix(in srgb,var(--primary-soft) 5%,var(--surface))!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-actions{
+  display:flex!important;flex:0 1 auto!important;flex-wrap:wrap!important;
+  gap:7px!important;width:auto!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-action{
+  min-height:30px!important;height:30px!important;padding:4px 10px!important;
+  border:1px solid color-mix(in srgb,var(--primary-soft) 34%,var(--border))!important;
+  border-radius:8px!important;background:var(--surface)!important;
+  color:var(--primary-soft)!important;font-size:11px!important;font-weight:700!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status{
+  flex:1 1 100%!important;margin:0!important;color:var(--muted)!important;font-size:10px!important;
+}
+#viewPublisher .publisher-queue-actions{
+  display:flex!important;justify-content:flex-start!important;margin:8px 0 0!important;
+}
+#viewPublisher .publisher-queue-actions #publisherAddGarment{
+  width:auto!important;min-width:0!important;min-height:32px!important;height:32px!important;
+  padding:5px 10px!important;border-radius:8px!important;font-size:11px!important;
+  font-weight:650!important;box-shadow:none!important;
+}
+
+#viewPublisher .publisher-template-tools{
+  display:flex!important;justify-content:flex-end!important;align-items:center!important;
+  margin:2px 0 5px!important;
+}
+#viewPublisher .publisher-template-reset{
+  width:auto!important;min-height:27px!important;height:27px!important;padding:3px 8px!important;
+  border:1px solid var(--border)!important;border-radius:7px!important;
+  background:transparent!important;color:var(--muted)!important;
+  font-size:10px!important;font-weight:650!important;box-shadow:none!important;
+}
+#viewPublisher .publisher-template-reset:hover{
+  border-color:var(--primary-soft)!important;color:var(--primary-soft)!important;
+}

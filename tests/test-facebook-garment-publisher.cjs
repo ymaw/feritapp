@@ -78,16 +78,15 @@ assert.match(html, /id="publisherUseTranscript"/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /activeRecognition\.interimResults = true/);
 assert.match(moduleSource, /activeRecognition\.onresult = updateTranscript/);
-assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Transcripción lista/);
+assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Interpretación lista/);
 assert.match(moduleSource, /parseGarmentDictation\(transcript\)/);
 assert.match(moduleSource, /Interpretar y completar campos/);
 assert.match(html, /Dictá la prenda y revisá los datos sugeridos/i);
 assert.match(css, /publisher-dictation/);
 
-assert.match(html, /id="publisherAddGarment"/);
-assert.match(html, /id="publisherQueuedGarments"/);
-assert.match(moduleSource, /queuedGarments\.push/);
-assert.match(moduleSource, /PRENDA/);
+assert.doesNotMatch(html, /id="publisherAddGarment"/);
+assert.doesNotMatch(html, /id="publisherQueuedGarments"/);
+assert.doesNotMatch(moduleSource, /queuedGarments/);
 assert.match(moduleSource, /navigator\.canShare\(\{ files: photos \}\)/);
 
 assert.doesNotMatch(html, /publisherMicTest(Start|Stop)/);
@@ -98,7 +97,7 @@ assert.match(html, /id="publisherAudioVisualizer"/);
 assert.match(moduleSource, /activeRecognition\.continuous = true/);
 assert.match(moduleSource, /Pausa breve detectada\. Retomando la escucha/);
 assert.match(moduleSource, /function renderPreviewPhotos\(\)/);
-assert.match(moduleSource, /remove\.addEventListener\('click',[\s\S]*?renderPreviewPhotos\(\);[\s\S]*?refreshLivePreview\(\);/);
+assert.match(moduleSource, /removePhoto\.addEventListener\('click',[\s\S]*?group\.removeAt\(group\.index\); renderPreviewPhotos\(\); refreshLivePreview\(\);/);
 assert.match(moduleSource, /photos\.forEach/);
 assert.match(css, /publisher-photo-preview\.is-gallery/);
 assert.match(html, /id="publisherOpenPreview"/);
@@ -111,9 +110,18 @@ assert.match(moduleSource, /event\.key !== 'Tab'/);
 assert.match(moduleSource, /event\.shiftKey/);
 assert.match(moduleSource, /previewReturnFocus/);
 
-assert.match(moduleSource, /function interpretTranscript\(\)/);
-assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Transcripción lista/);
+assert.ok(moduleSource.includes("import { parseGarmentDictation } from './dictation-parser.js';"));
+assert.match(moduleSource, /parseGarmentDictation\(transcript\)/);
+assert.match(moduleSource, /activeRecognition\.onend = function\(\)[\s\S]*?Interpretación lista/);
 assert.match(html, /id="publisherCategory" class="publisher-category-select"/);
+assert.match(html, /Categoría \(opcional\)/);
+assert.match(html, /Prenda \/ artículo \(opcional\)/);
+assert.doesNotMatch(html, /id="publisherCategory"[^>]*required/);
+assert.doesNotMatch(html, /id="publisherGarmentName"[^>]*required/);
+assert.match(html, /id="publisherPrice"[^>]*required/);
+assert.match(moduleSource, /No se puede guardar la prenda: falta ingresar el precio/);
+assert.match(moduleSource, /category: data\.category \|\| 'Otros'/);
+assert.match(moduleSource, /article: data\.garmentName \|\| 'Prenda'/);
 assert.match(html, /id="publisherPhoto" class="publisher-photo-input" type="file"[^>]*multiple/);
 assert.doesNotMatch(html, /id="publisherPhoto"[^>]*required/);
 assert.match(moduleSource, /pendingCatalogPhotos = selectedPhotos\.slice\(\)/);
@@ -143,7 +151,6 @@ assert.match(moduleSource, /foto\(s\) cargada\(s\) correctamente para esta prend
 assert.match(moduleSource, /navigator\.canShare\(combinedShare\)/);
 assert.match(moduleSource, /text: text, files: photos/);
 assert.match(moduleSource, /selectedPhotos\.push\(file\)/);
-assert.match(moduleSource, /photos\.push\.apply\(photos, selectedPhotos\)/);
 assert.match(moduleSource, /publisher-photo-gallery/);
 assert.match(moduleSource, /Fotografía siguiente/);
 assert.match(css, /publisher-gallery-controls/);
@@ -202,9 +209,9 @@ assert.match(parserSource, /zapat\(\?:o\|os\|ito\|itos\)/);
 assert.match(parserSource, /suela/);
 assert.match(moduleSource, /label: 'Tiro'/);
 assert.match(css, /max-height:220px/);
-assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Datos de la prenda/);
+assert.match(html, /class="publisher-collapsible publisher-data-editor" hidden/);
 assert.match(html, /<summary class="publisher-card-heading[^"]*">[\s\S]*?Vista Previa/);
-assert.ok(html.indexOf('id="publisherObservations"') < html.indexOf('id="publisherPhoto"'));
+assert.ok(html.indexOf('id="publisherPhoto"') > html.indexOf('id="publisherPreviewTitle"'));
 assert.match(css, /publisher-photo-upload/);
 assert.match(css, /#278c72/);
 assert.match(moduleSource, /resizeObservationsField/);
@@ -216,7 +223,7 @@ assert.match(html, /class="catalog-toolbar view-hero sales-heading-card catalog-
 assert.equal((html.match(/class="catalog-hero-divider"/g) || []).length, 3);
 assert.doesNotMatch(html, /sales-heading-mark[^>]*>✦|sales-heading-mark[^>]*>▦/);
 assert.match(css, /catalog-hero-divider/);
-assert.match(html, /facebook-garment-publisher\.css\?v=37/);
+assert.match(html, /facebook-garment-publisher\.css\?v=45/);
 
 
 assert.match(script, /catalog:\{label:'Prendas',icon:'<svg/);
@@ -242,3 +249,9 @@ const visibilityHandler = moduleSource.match(/document\.addEventListener\('visib
 assert.ok(visibilityHandler, 'Debe existir el manejador de visibilidad del dictado.');
 assert.doesNotMatch(visibilityHandler[1], /abortDictationForLifecycle/);
 assert.doesNotMatch(audioModule, /visibilitychange', function\(\) \{[\s\S]*?stop\(\)/);
+
+assert.match(moduleSource, /postTextPreview\.addEventListener\('input'/);
+assert.match(moduleSource, /parseGarmentDictation\(title\)/);
+assert.match(moduleSource, /readLabel\('Marca'\)/);
+assert.match(moduleSource, /setField\('publisherPrice', rawPrice\)/);
+assert.match(moduleSource, /categoryField\.value = option \? option\.value : ''/);

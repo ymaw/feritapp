@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true, expandPublisherPreview = true } = {}) {
+async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true, expandPublisherPreview = true, exposeInternalsForTests = true } = {}) {
   await page.addInitScript(({ standalone }) => {
     Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
     const originalMatchMedia = window.matchMedia.bind(window);
@@ -32,6 +32,14 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     window.supabase = {
       createClient: () => ({
         auth,
+        storage: {
+          from: () => ({
+            upload: async () => ({ data: { path: 'qa/photo.jpg' }, error: null }),
+            createSignedUrl: async () => ({ data: { signedUrl: 'https://example.test/qa/photo.jpg' }, error: null }),
+            remove: async () => ({ data: [], error: null })
+          })
+        },
+        functions: { invoke: async () => ({ data: null, error: null }) },
         from: table => ({
           select: () => ({
             order: async () => ({ data: Array.isArray(rows[table]) ? rows[table] : [], error: null }),
@@ -69,7 +77,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
   await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
   await page.route('https://fonts.gstatic.com/**', route => route.abort());
-  const publisherDiagnostics = { pageErrors: [], consoleErrors: [], failedRequests: [], moduleResponses: [] };
+  const publisherDiagnostics = { pageErrors: [], consoleErrors: [], failedRequests: [], moduleResponses: [], catalogModuleResponses: [] };
   page.on('pageerror', error => publisherDiagnostics.pageErrors.push(error.stack || error.message));
   page.on('console', message => {
     if (message.type() === 'error') publisherDiagnostics.consoleErrors.push(message.text());
@@ -112,76 +120,143 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     ].join('\\n'));
   }
   await expect(page.locator('#appRoot')).toBeVisible();
+  try {
+    await expect(page.locator('#viewCatalog')).toHaveAttribute('data-catalog-view-init-state', 'initialized');
+  } catch (error) {
+    const catalogRuntime = await page.evaluate(() => ({
+      readyState: document.readyState,
+      catalogElements: ['viewCatalog', 'catalogItems', 'catalogFeedback', 'catalogListTitle', 'catalogListDescription'].map(id => ({ id, exists: Boolean(document.getElementById(id)) })),
+      catalogScripts: Array.from(document.scripts).filter(script => script.src.includes('/catalog/')).map(script => script.src)
+    })).catch(e => ({ evaluationError: e.message }));
+    throw new Error([error.message, 'Catalog diagnostics: ' + JSON.stringify({ catalogRuntime, ...publisherDiagnostics })].join('\\n'));
+  }
   await page.locator('[data-view="catalog"]:visible').first().click();
-  await page.locator('#viewCatalog [data-catalog-tab="publisher"]').click();
+  await expect(page.locator('#viewCatalog')).toBeVisible();
+  const publisherTab = page.locator('#viewCatalog [data-catalog-tab="publisher"]:visible');
+  await expect(publisherTab).toBeVisible();
+  await publisherTab.click();
+  await expect(publisherTab).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#viewPublisher')).toBeVisible();
   if (expandPublisherForm) {
-    const formDetails = page.locator('#viewPublisher .publisher-card').filter({ has: page.locator('#publisherCategory') }).locator('details.publisher-collapsible').first();
-    if (!(await formDetails.evaluate(element => element.open))) await formDetails.locator(':scope > summary').click();
+    // El editor de datos es interno y comienza oculto; las pruebas que necesitan
+    // ejercitar sus campos lo habilitan explícitamente sin simular un clic invisible.
+    const formDetails = page.locator('#viewPublisher details.publisher-data-editor');
+    await formDetails.evaluate(element => {
+      element.hidden = false;
+      element.open = true;
+    });
   }
   if (expandPublisherPreview) {
     const previewDetails = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
     if (!(await previewDetails.evaluate(element => element.open))) await previewDetails.locator(':scope > summary').click();
   }
+  // Las pruebas históricas pueden seguir ejercitando el editor interno; la interfaz real
+  // lo mantiene oculto y existe un E2E dedicado para verificar ese estado.
+  if (exposeInternalsForTests) {
+    await page.locator('#viewPublisher .publisher-data-editor').evaluate(element => { element.hidden = false; });
+    await page.addStyleTag({ content: `
+      #viewPublisher .publisher-transcript-panel {
+        position: static !important; width: auto !important; height: auto !important;
+        min-height: 0 !important; max-height: none !important; margin: 0 !important;
+        padding: initial !important; overflow: visible !important; opacity: 1 !important;
+        white-space: normal !important; clip: auto !important; clip-path: none !important; border: initial !important;
+      }
+    ` });
+  }
 }
 
-test('publisher stages garments with separate photo previews, removes safely and shares all files', async ({ page }) => {
-  await openAuthenticatedApp(page);
-  const image = {
-    name: 'capri.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64')
-  };
-
-  await page.locator('#publisherCategory').selectOption({ label: 'Pantalones' });
-  await page.locator('#publisherGarmentName').fill('Capri negro');
-  await page.locator('#publisherBrand').fill('Ossira');
-  await page.locator('#publisherWaist').fill('42');
-  await page.locator('#publisherPhoto').setInputFiles([image, { ...image, name: 'capri-detalle.png' }]);
-  await expect(page.locator('#publisherPhotoPreview img')).toBeVisible();
-  await expect(page.locator('#publisherPhotoStatus')).toHaveText('2 foto(s) cargada(s) correctamente para esta prenda.');
-  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
-  await page.getByRole('button', { name: 'Fotografía anterior' }).click();
-  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('1 / 2');
-  await page.getByRole('button', { name: 'Fotografía siguiente' }).click();
-  await expect(page.locator('.publisher-gallery-controls span')).toHaveText('2 / 2');
-  await page.locator('#publisherAddGarment').click();
-
-  await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(1);
-  await expect(page.locator('#publisherQueuedGarments img')).toHaveCount(1);
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(1);
-  await expect(page.locator('#publisherMeasurements')).toBeHidden();
-
-  await page.locator('#publisherCategory').selectOption({ label: 'Remeras' });
-  await page.locator('#publisherGarmentName').fill('Remera modal');
-  await page.locator('#publisherPhoto').setInputFiles({ ...image, name: 'remera.png' });
-  await page.locator('#publisherAddGarment').click();
-  await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(2);
-  await expect(page.locator('#publisherQueuedGarments img')).toHaveCount(2);
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(2);
-
-  await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Capri negro[\s\S]*Remera modal/);
-  await page.locator('#publisherShare').click();
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(3);
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Capri negro');
-  await expect(page.locator('#publisherFeedback')).toContainText('junto con el texto de la publicación');
-
-  await page.locator('#publisherQueuedGarments .publisher-queued-item').first().getByRole('button', { name: /Quitar Capri negro/ }).click();
-  await expect(page.locator('#publisherQueuedGarments .publisher-queued-item')).toHaveCount(1);
-  await expect(page.locator('#publisherQueuedGarments img')).toHaveCount(1);
-  await expect(page.locator('#publisherPhotoPreview img')).toHaveCount(1);
-
-  await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Remera modal/);
-  await expect(page.locator('#publisherPostText')).not.toHaveValue(/Capri negro/);
-
-  await page.locator('#publisherShare').click();
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(1);
-  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Remera modal');
-  await expect(page.locator('#publisherFeedback')).toContainText('junto con el texto de la publicación');
+test('publisher keeps raw transcript and structured garment fields out of the default view', async ({ page }) => {
+  await openAuthenticatedApp(page, { expandPublisherForm: false, exposeInternalsForTests: false });
+  const formDetails = page.locator('#viewPublisher .publisher-data-editor');
+  await expect(formDetails).toBeHidden();
+  await expect(page.locator('#publisherTranscript')).toBeAttached();
+  await expect(page.locator('#viewPublisher .publisher-transcript-panel')).toHaveCSS('opacity', '0');
+  await expect(page.locator('#publisherChoosePhoto')).toBeVisible();
+  await expect(page.locator('#publisherPostTextPreview')).toBeVisible();
+  await expect(page.locator('#publisherPostTextPreview')).toHaveAttribute('contenteditable', 'true');
 });
 
+test('stopping voice dictation interprets automatically and updates the visible preview', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.locator('#publisherDictationStart').click();
+  await page.locator('#publisherDictationStop').click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
+  await expect(page.locator('#publisherBrand')).toHaveValue('Ossira');
+  await expect(page.locator('#publisherPostTextPreview')).toContainText('Vestido negro');
+  await expect(page.locator('#publisherDictationStatus')).toContainText('Interpretación lista');
+});
+
+test('edits in the publication preview synchronize immediately with structured Stock data', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    window.__savedGarmentPayload = null;
+    window.FeritCatalogRepository = {
+      createItem: async payload => { window.__savedGarmentPayload = payload; },
+      uploadPhoto: async () => ({ preview_error: false }),
+      assignItem: async () => ({})
+    };
+  });
+  const preview = page.locator('#publisherPostTextPreview');
+  await preview.fill('✨ Vestido azul\nMarca: Nueva\nTalle: L\n💰 Precio: $15.000');
+  await expect(page.locator('#publisherGarmentName')).toHaveValue('Vestido azul');
+  await expect(page.locator('#publisherBrand')).toHaveValue('Nueva');
+  await expect(page.locator('#publisherSize')).toHaveValue('L');
+  await expect(page.locator('#publisherPrice')).toHaveValue('15000');
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect.poll(() => page.evaluate(() => window.__savedGarmentPayload)).toMatchObject({
+    category: 'Vestidos',
+    article: 'Vestido azul',
+    brand: 'Nueva',
+    size: 'L',
+    price: 15000
+  });
+});
+
+test('publisher only requires a valid price and saves without category, article, brand or measurements', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    window.__savedGarmentPayload = null;
+    window.FeritCatalogRepository.createItem = async payload => {
+      window.__savedGarmentPayload = payload;
+      return payload;
+    };
+    window.FeritCatalogRepository.uploadPhoto = async () => ({ preview_error: false });
+    window.FeritCatalogRepository.assignItem = async () => ({});
+  });
+  await page.locator('#publisherPrice').fill('15000');
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect.poll(() => page.evaluate(() => window.__savedGarmentPayload)).toMatchObject({
+    category: 'Otros',
+    article: 'Prenda',
+    price: 15000,
+    brand: null,
+    measurements: {}
+  });
+});
+
+test('publisher blocks saving without price and shows a discreet visible explanation', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.evaluate(() => {
+    window.__saveAttempted = false;
+    window.FeritCatalogRepository.createItem = async () => { window.__saveAttempted = true; };
+  });
+  await page.locator('#publisherSaveToCatalog').click();
+  await expect(page.locator('#publisherFeedback')).toContainText('falta ingresar el precio');
+  await expect(page.locator('#publisherFeedback')).toHaveClass(/is-error/);
+  expect(await page.evaluate(() => window.__saveAttempted)).toBe(false);
+});
+
+test('publisher handles one garment per publication and has no multi-garment queue', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await expect(page.locator('#publisherAddGarment')).toHaveCount(0);
+  await expect(page.locator('#publisherQueuedGarments')).toHaveCount(0);
+  await page.locator('#publisherCategory').selectOption({ label: 'Remeras' });
+  await page.locator('#publisherGarmentName').fill('Remera individual');
+  await page.locator('#publisherPrice').fill('12000');
+  await page.locator('#publisherGenerate').click();
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Remera individual/);
+  await expect(page.locator('#publisherPostText')).not.toHaveValue(/PRENDA 1/);
+});
 
 test('mobile preview stays inline below the editor without opening a modal', async ({ page }) => {
   await openAuthenticatedApp(page);
@@ -268,7 +343,7 @@ test('publisher reuses the New Sale speech recognition flow and keeps transcript
 test('publisher does not generate an empty post when no garment is entered', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherFeedback')).toContainText('Agregá al menos una prenda');
+  await expect(page.locator('#publisherFeedback')).toContainText('Completá los datos de la prenda antes de restaurar el texto sugerido.');
   await expect(page.locator('#publisherPostText')).toHaveValue('');
 });
 
@@ -807,7 +882,7 @@ test('publisher category picker stays open during mobile viewport and scroll cha
   const menu = page.locator('#publisherCategoryMenu');
   await trigger.click();
   await expect(menu).toBeVisible();
-  await expect(page.getByRole('searchbox', { name: 'Buscar categoría' })).toBeFocused();
+  await expect(page.getByRole('searchbox', { name: 'Buscar categoría' })).not.toBeFocused();
 
   await page.evaluate(() => {
     window.dispatchEvent(new Event('resize'));
@@ -851,3 +926,89 @@ test('publisher recognizes garment diminutives and shoe measurements', async ({ 
   await expect(page.locator('#publisherPostText')).not.toHaveValue(/Tiro Delantero/i);
   await expect(page.locator('#publisherPostText')).toHaveValue(/Suela: 25 cm/);
 })
+
+
+test('price is the only required field and missing price is explained without moving or focusing the form', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.locator('#publisherSaveToCatalog').click();
+
+  await expect(page.locator('#publisherFeedback')).toContainText('falta ingresar el precio');
+  await expect(page.locator('#publisherFeedback')).toHaveClass(/is-error/);
+  await expect(page.locator('#publisherPrice')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherPrice')).not.toBeFocused();
+  await expect(page.locator('#publisherCategoryTrigger')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherGarmentName')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherCategoryTrigger')).not.toBeFocused();
+  await expect(page.locator('#publisherGarmentName')).not.toBeFocused();
+  await expect(page.locator('#publisherCategory')).not.toHaveAttribute('required', '');
+  await expect(page.locator('#publisherGarmentName')).not.toHaveAttribute('required', '');
+  await expect(page.locator('#publisherPrice')).toHaveAttribute('required', '');
+});
+
+test('mobile category picker uses FeritApp overlay without moving the page or opening the keyboard', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#publisherCategoryTrigger').scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.locator('#publisherCategoryTrigger').click();
+  await expect(page.locator('#publisherCategoryMenu')).toBeVisible();
+  await expect(page.locator('#publisherCategorySearch')).not.toBeFocused();
+  await expect(page.locator('#publisherCategory')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('#publisherCategory')).toHaveClass(/publisher-category-native/);
+  await expect.poll(() => page.locator('#publisherCategoryMenu').evaluate(element => getComputedStyle(element).position)).toBe('fixed');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  await expect(page.locator('#publisherCategoryOptions .publisher-category-option')).toHaveCount(12);
+  await page.locator('#publisherCategoryOptions').getByRole('option', { name: 'Vestidos' }).click();
+  await expect(page.locator('#publisherCategoryTrigger')).toContainText('Vestidos');
+  await expect(page.locator('#publisherCategoryMenu')).toBeHidden();
+});
+
+test('Stock prepares photos first and opens the native share menu on the next user tap', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.route('https://storage.test/**', route => route.fulfill({
+    status: 200,
+    contentType: 'image/png',
+    headers: { 'access-control-allow-origin': '*' },
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64')
+  }));
+
+  await page.evaluate(() => {
+    const item = {
+      id: 'stock-share-item',
+      category: 'Vestidos',
+      article: 'Vestido de prueba',
+      price: 35000,
+      brand: 'Ossira',
+      size: 'M',
+      observations: 'En excelente estado',
+      measurements: {},
+      publication_status: 'unpublished',
+      photos: [{ signed_url: 'https://storage.test/vestido.png' }],
+      sale: null
+    };
+    window.__qaStockItem = item;
+    window.FeritCatalogRepository.listItems = async ({ lifecycleStatus }) => lifecycleStatus === 'active' ? [item] : [];
+    window.FeritCatalogRepository.setPublicationStatus = async () => {
+      throw new Error('Compartir no debe modificar el estado de publicación.');
+    };
+  });
+
+  await page.locator('#viewCatalog [data-catalog-tab="active"]:visible').click();
+  const card = page.locator('#catalogItems .catalog-item-card');
+  await expect(card).toHaveCount(1);
+  const share = card.getByRole('button', { name: 'Compartir Vestido de prueba en Facebook' });
+  await expect(card.locator('.catalog-item-details')).toBeHidden();
+  await expect(share).toBeVisible();
+  await share.click();
+
+  await expect(share).toHaveText('✓');
+  expect(await page.evaluate(() => window.__sharePayload)).toBeNull();
+  expect(await page.evaluate(() => window.__qaStockItem.publication_status)).toBe('unpublished');
+
+  await share.click();
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.files?.length || 0)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__sharePayload?.text || '')).toContain('Vestido de prueba');
+  await expect(page.locator('#catalogFeedback')).toContainText('Elegí Facebook para publicar la prenda');
+  expect(await page.evaluate(() => window.__qaStockItem.publication_status)).toBe('unpublished');
+  await expect(card.locator('.catalog-item-details')).toBeHidden();
+});
