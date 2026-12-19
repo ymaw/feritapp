@@ -648,7 +648,7 @@ export function initCatalogView() {
       actions.className = 'catalog-item-actions';
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
+        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
