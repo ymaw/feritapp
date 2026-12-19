@@ -171,8 +171,11 @@ export function initGarmentPublisher({ showToast }) {
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
     positionPublisherCategoryMenu();
-    // Evita que el foco provoque scroll automático y cierre el menú en móviles.
-    try { categorySearch.focus({ preventScroll: true }); } catch (error) { categorySearch.focus(); }
+    // En mobile no enfocamos la búsqueda al abrir: así no aparece el teclado
+    // virtual ni se modifica el viewport/scroll antes de que el usuario lo pida.
+    if (window.matchMedia('(min-width: 900px)').matches) {
+      categorySearch.focus({ preventScroll: true });
+    }
   });
   categorySearch.addEventListener('input', function() { renderPublisherCategories(categorySearch.value); });
   categorySearch.addEventListener('keydown', function(event) {
@@ -842,6 +845,19 @@ export function initGarmentPublisher({ showToast }) {
       }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
     } else if (!items.length && !postText.dataset.userEdited) postText.value = '';
   }
+  ['publisherCategory','publisherGarmentName','publisherPrice'].forEach(function(id) {
+    const field = document.getElementById(id);
+    if (!field) return;
+    const clearValidation = function() {
+      const container = field.closest('.field');
+      if (container) container.classList.remove('has-validation-error');
+      field.removeAttribute('aria-invalid');
+      const trigger = id === 'publisherCategory' ? document.getElementById('publisherCategoryTrigger') : null;
+      if (trigger) trigger.removeAttribute('aria-invalid');
+      if (feedback && !document.querySelector('#viewPublisher .publisher-field-required.has-validation-error')) feedback.textContent = '';
+    };
+    field.addEventListener(id === 'publisherCategory' ? 'change' : 'input', clearValidation);
+  });
   ['publisherCategory','publisherGarmentName','publisherBrand','publisherSize','publisherPrice','publisherObservations','publisherWaist','publisherRise','publisherHip','publisherLength','publisherBoot','publisherSisa','publisherHeight','publisherShoulders','publisherSole'].forEach(function(id) {
     const field = document.getElementById(id);
     if (field) {
@@ -930,10 +946,41 @@ export function initGarmentPublisher({ showToast }) {
       }
       const data = collectData();
       const clientName = readValue('publisherClientName');
-      const price = Number(String(data.price || '').replace(/[^0-9]/g, ''));
-      if (!pendingCatalogItemId && (!data.category || !data.garmentName.trim() || !Number.isSafeInteger(price) || price < 0)) {
-        feedback.textContent = 'Para guardar, completá categoría, artículo y precio en pesos.';
-        return;
+      const rawPrice = String(data.price || '').replace(/[^0-9]/g, '');
+      const price = rawPrice ? Number(rawPrice) : NaN;
+      if (!pendingCatalogItemId) {
+        const requiredFields = [
+          { id: 'publisherCategory', value: data.category, label: 'Categoría', focusId: 'publisherCategoryTrigger' },
+          { id: 'publisherGarmentName', value: data.garmentName, label: 'Prenda / artículo' },
+          { id: 'publisherPrice', value: rawPrice, label: 'Precio' }
+        ];
+        document.querySelectorAll('#viewPublisher .publisher-field-required').forEach(function(field) {
+          field.classList.remove('has-validation-error');
+          const control = field.querySelector('input,select,button');
+          if (control) control.removeAttribute('aria-invalid');
+        });
+        const missing = requiredFields.filter(function(field) {
+          return !String(field.value || '').trim();
+        });
+        const invalidPrice = rawPrice && (!Number.isSafeInteger(price) || price < 0);
+        if (missing.length || invalidPrice) {
+          const firstInvalid = missing[0] || requiredFields[2];
+          const fieldElement = document.getElementById(firstInvalid.id);
+          const fieldContainer = fieldElement && fieldElement.closest('.field');
+          if (fieldContainer) fieldContainer.classList.add('has-validation-error');
+          const focusElement = document.getElementById(firstInvalid.focusId || firstInvalid.id);
+          if (focusElement) {
+            focusElement.setAttribute('aria-invalid', 'true');
+            fieldContainer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(function() {
+              try { focusElement.focus({ preventScroll: true }); } catch (error) { focusElement.focus(); }
+            }, 180);
+          }
+          feedback.textContent = invalidPrice && !missing.length
+            ? 'El precio debe ser un número válido en pesos. Revisá el campo resaltado.'
+            : 'Faltan completar campos obligatorios: ' + missing.map(function(field) { return field.label; }).join(', ') + '. Te llevamos al primero.';
+          return;
+        }
       }
       const measurements = {};
       data.measurements.forEach(function(measurement) {
