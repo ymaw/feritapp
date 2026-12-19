@@ -901,25 +901,19 @@ export function initGarmentPublisher({ showToast }) {
       const rawPrice = String(data.price || '').replace(/[^0-9]/g, '');
       const price = rawPrice ? Number(rawPrice) : NaN;
       if (!pendingCatalogItemId) {
-        const requiredFields = [
-          { id: 'publisherCategory', value: data.category, label: 'Categoría', focusId: 'publisherCategoryTrigger' },
-          { id: 'publisherGarmentName', value: data.garmentName, label: 'Prenda / artículo' },
-          { id: 'publisherPrice', value: rawPrice, label: 'Precio' }
-        ];
+        const invalidPrice = !rawPrice || !Number.isSafeInteger(price) || price < 0;
         document.querySelectorAll('#viewPublisher .publisher-field-required').forEach(function(field) {
           field.classList.remove('has-validation-error');
           const control = field.querySelector('input,select,button');
           if (control) control.removeAttribute('aria-invalid');
         });
-        const missing = requiredFields.filter(function(field) {
-          return !String(field.value || '').trim();
-        });
-        const invalidPrice = rawPrice && (!Number.isSafeInteger(price) || price < 0);
-        if (missing.length || invalidPrice) {
-          const missingLabels = missing.map(function(field) { return field.label; });
-          setPublisherFeedback(invalidPrice && !missing.length
-            ? 'El precio ingresado no es válido. Revisá el importe e intentá nuevamente.'
-            : 'Todavía no se puede guardar. Falta completar: ' + missingLabels.join(', ') + '.', 'error');
+        if (invalidPrice) {
+          setPublisherFeedback(
+            rawPrice
+              ? 'El precio ingresado no es válido. Revisá el importe e intentá nuevamente.'
+              : 'No se puede guardar la prenda: falta ingresar el precio.',
+            'error'
+          );
           return;
         }
       }
@@ -949,8 +943,8 @@ export function initGarmentPublisher({ showToast }) {
           pendingCatalogItemId = crypto.randomUUID();
           pendingCatalogPayload = {
             id: pendingCatalogItemId,
-            category: data.category,
-            article: data.garmentName,
+            category: data.category || 'Otros',
+            article: data.garmentName || 'Prenda',
             price: price,
             brand: data.brand,
             size: data.size,
