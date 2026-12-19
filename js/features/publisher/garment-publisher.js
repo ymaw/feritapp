@@ -940,11 +940,6 @@ export function initGarmentPublisher({ showToast }) {
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
-      const repository = window.FeritCatalogRepository;
-      if (!repository) {
-        feedback.textContent = 'Iniciá sesión y esperá a que Prendas esté disponible para guardar.';
-        return;
-      }
       const data = collectData();
       const clientName = readValue('publisherClientName');
       const rawPrice = String(data.price || '').replace(/[^0-9]/g, '');
@@ -982,6 +977,11 @@ export function initGarmentPublisher({ showToast }) {
             : 'Faltan completar campos obligatorios: ' + missing.map(function(field) { return field.label; }).join(', ') + '. Te llevamos al primero.';
           return;
         }
+      }
+      const repository = window.FeritCatalogRepository;
+      if (!repository) {
+        feedback.textContent = 'Iniciá sesión y esperá a que Prendas esté disponible para guardar.';
+        return;
       }
       const measurements = {};
       data.measurements.forEach(function(measurement) {
