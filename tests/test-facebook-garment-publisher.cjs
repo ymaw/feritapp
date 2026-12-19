@@ -244,5 +244,4 @@ assert.doesNotMatch(visibilityHandler[1], /abortDictationForLifecycle/);
 assert.doesNotMatch(audioModule, /visibilitychange', function\(\) \{[\s\S]*?stop\(\)/);
 
 assert.doesNotMatch(moduleSource, /applyPreviewEditsToGarmentData/);
-assert.match(moduleSource, /postTextPreview\\.addEventListener\\('input'[\\s\\S]*?interpretTranscript\\(\\{ forceReplace: true \\}\\)/);
-assert.match(moduleSource, /applyPreviewEditsToGarmentData\(\);\s*const data = collectData\(\)/);
+assert.match(moduleSource, /postTextPreview\.addEventListener\('input'[\s\S]*?interpretTranscript\(\{ forceReplace: true \}\)/);
