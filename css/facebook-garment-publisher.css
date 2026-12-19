@@ -2791,3 +2791,32 @@ body.catalog-image-viewer-open {
   #viewPublisher .publisher-share-actions { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   #viewPublisher .publisher-share-actions > button { min-height: 36px !important; height: 36px !important; padding: 5px 4px !important; font-size: 10px !important; }
 }
+
+
+/* Publicador compacto: los datos estructurados y la transcripción quedan internos.
+   La revisión del contenido se concentra en la vista previa visible. */
+#viewPublisher .publisher-transcript-panel,
+#viewPublisher [aria-labelledby="publisherFormTitle"] > details > summary,
+#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-fields-grid,
+#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-measurements-disclosure,
+#viewPublisher [aria-labelledby="publisherFormTitle"] .publisher-observations-field {
+  display: none !important;
+}
+#viewPublisher .publisher-post-preview {
+  margin: 12px 0 14px;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#viewPublisher .publisher-photo-field {
+  margin-top: 0;
+}
+#viewPublisher .publisher-dictation-caption {
+  display: none;
+}
