@@ -853,7 +853,10 @@ export function initGarmentPublisher({ showToast }) {
         return (items.length > 1 ? '🛍️ PRENDA ' + (index + 1) + '\n' : '') + buildGarmentPost(item.data);
       }).join(items.length > 1 ? '\n\n────────────\n\n' : '');
     } else if (!items.length && !postText.dataset.userEdited) postText.value = '';
-    if (postTextPreview) {\n      const previewText = postText.value.trim() || 'La descripción de la publicación aparecerá acá.';\n      if (postTextPreview.textContent !== previewText) postTextPreview.textContent = previewText;\n    }
+    if (postTextPreview) {
+      const previewText = postText.value.trim() || 'La descripción de la publicación aparecerá acá.';
+      if (postTextPreview.textContent !== previewText) postTextPreview.textContent = previewText;
+    }
   }
   ['publisherCategory','publisherGarmentName','publisherPrice'].forEach(function(id) {
     const field = document.getElementById(id);
