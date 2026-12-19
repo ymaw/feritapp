@@ -163,9 +163,14 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   let categoryScrollPosition = null;
-  categoryTrigger.addEventListener('pointerdown', function() {
+  function capturePublisherCategoryScroll() {
     categoryScrollPosition = { left: window.scrollX, top: window.scrollY };
-  }, { passive: true });
+  }
+  // Safari/WebKit puede enfocar el botón y desplazar la página antes del click.
+  // Capturamos también los eventos de mouse y toque para cubrir sus distintas rutas.
+  categoryTrigger.addEventListener('pointerdown', capturePublisherCategoryScroll, { passive: true });
+  categoryTrigger.addEventListener('mousedown', capturePublisherCategoryScroll, { passive: true });
+  categoryTrigger.addEventListener('touchstart', capturePublisherCategoryScroll, { passive: true });
   categoryTrigger.addEventListener('click', function() {
     const opening = categoryMenu.hidden;
     if (!opening) { closePublisherCategory(); return; }
@@ -181,7 +186,14 @@ export function initGarmentPublisher({ showToast }) {
     // Restauramos la posición capturada al iniciar el toque, sin abrir el teclado.
     if (!window.matchMedia('(min-width: 900px)').matches && categoryScrollPosition) {
       const position = categoryScrollPosition;
-      window.requestAnimationFrame(function() { window.scrollTo(position.left, position.top); });
+      // Dos frames cubren el desplazamiento de foco que WebKit aplica después
+      // de sintetizar el click; la restauración no enfoca el buscador ni abre teclado.
+      window.requestAnimationFrame(function() {
+        window.requestAnimationFrame(function() {
+          window.scrollTo(position.left, position.top);
+          window.setTimeout(function() { window.scrollTo(position.left, position.top); }, 0);
+        });
+      });
     }
     categoryScrollPosition = null;
     if (window.matchMedia('(min-width: 900px)').matches) {
