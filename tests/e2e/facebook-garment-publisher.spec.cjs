@@ -145,7 +145,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
         position: static !important; width: auto !important; height: auto !important;
         min-height: 0 !important; max-height: none !important; margin: 0 !important;
         padding: initial !important; overflow: visible !important; opacity: 1 !important;
-        white-space: normal !important; border: initial !important;
+        white-space: normal !important; clip: auto !important; clip-path: none !important; border: initial !important;
       }
     ` });
   }
