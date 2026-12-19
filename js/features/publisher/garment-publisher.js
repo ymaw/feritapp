@@ -882,6 +882,12 @@ export function initGarmentPublisher({ showToast }) {
     }
   });
   postText.addEventListener('input',function(){postText.dataset.userEdited='true';});
+  if (postTextPreview) {
+    postTextPreview.addEventListener('input', function() {
+      postText.value = postTextPreview.textContent.replace(/\\r/g, '').trimEnd();
+      postText.dataset.userEdited = 'true';
+    });
+  }
   let previewReturnFocus = null;
   function getPreviewFocusableElements() {
     return Array.from(previewModal.querySelectorAll(
