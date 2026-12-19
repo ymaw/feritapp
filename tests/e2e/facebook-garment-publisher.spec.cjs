@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true, expandPublisherPreview = true } = {}) {
+async function openAuthenticatedApp(page, { standalone = false, expandPublisherForm = true, expandPublisherPreview = true, exposeInternalsForTests = true } = {}) {
   await page.addInitScript(({ standalone }) => {
     Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
     const originalMatchMedia = window.matchMedia.bind(window);
@@ -137,7 +137,40 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     const previewDetails = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
     if (!(await previewDetails.evaluate(element => element.open))) await previewDetails.locator(':scope > summary').click();
   }
+  // Las pruebas históricas pueden seguir ejercitando el editor interno; la interfaz real
+  // lo mantiene oculto y existe un E2E dedicado para verificar ese estado.
+  if (exposeInternalsForTests) {
+    await page.addStyleTag({ content: `
+      #viewPublisher .publisher-transcript-panel {
+        position: static !important; width: auto !important; height: auto !important;
+        min-height: 0 !important; max-height: none !important; margin: 0 !important;
+        padding: initial !important; overflow: visible !important; opacity: 1 !important;
+        white-space: normal !important; border: initial !important;
+      }
+    ` });
+  }
 }
+
+test('publisher keeps raw transcript and structured garment fields out of the default view', async ({ page }) => {
+  await openAuthenticatedApp(page, { expandPublisherForm: false, exposeInternalsForTests: false });
+  const formDetails = page.locator('#viewPublisher .publisher-data-editor');
+  await expect(formDetails).not.toHaveAttribute('open', '');
+  await expect(page.locator('#publisherTranscript')).toBeAttached();
+  await expect(page.locator('#viewPublisher .publisher-transcript-panel')).toHaveCSS('opacity', '0');
+  await expect(page.locator('#publisherPhoto')).toBeVisible();
+  await expect(page.locator('#publisherPostTextPreview')).toBeVisible();
+  await expect(page.locator('#publisherPostTextPreview')).toHaveAttribute('contenteditable', 'true');
+});
+
+test('stopping voice dictation interprets automatically and updates the visible preview', async ({ page }) => {
+  await openAuthenticatedApp(page);
+  await page.locator('#publisherDictationStart').click();
+  await page.locator('#publisherDictationStop').click();
+  await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
+  await expect(page.locator('#publisherBrand')).toHaveValue('Ossira');
+  await expect(page.locator('#publisherPostTextPreview')).toContainText('Vestido negro');
+  await expect(page.locator('#publisherDictationStatus')).toContainText('Interpretación lista');
+});
 
 test('publisher stages garments with separate photo previews, removes safely and shares all files', async ({ page }) => {
   await openAuthenticatedApp(page);
