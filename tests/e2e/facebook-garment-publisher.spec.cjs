@@ -32,6 +32,14 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
     window.supabase = {
       createClient: () => ({
         auth,
+        storage: {
+          from: () => ({
+            upload: async () => ({ data: { path: 'qa/photo.jpg' }, error: null }),
+            createSignedUrl: async () => ({ data: { signedUrl: 'https://example.test/qa/photo.jpg' }, error: null }),
+            remove: async () => ({ data: [], error: null })
+          })
+        },
+        functions: { invoke: async () => ({ data: null, error: null }) },
         from: table => ({
           select: () => ({
             order: async () => ({ data: Array.isArray(rows[table]) ? rows[table] : [], error: null }),
