@@ -154,7 +154,7 @@ async function openAuthenticatedApp(page, { standalone = false, expandPublisherF
 test('publisher keeps raw transcript and structured garment fields out of the default view', async ({ page }) => {
   await openAuthenticatedApp(page, { expandPublisherForm: false, exposeInternalsForTests: false });
   const formDetails = page.locator('#viewPublisher .publisher-data-editor');
-  await expect(formDetails).not.toHaveAttribute('open', '');
+  await expect(formDetails).toBeHidden();
   await expect(page.locator('#publisherTranscript')).toBeAttached();
   await expect(page.locator('#viewPublisher .publisher-transcript-panel')).toHaveCSS('opacity', '0');
   await expect(page.locator('#publisherChoosePhoto')).toBeVisible();
