@@ -1,4 +1,4 @@
-import { createCatalogRepository } from './catalog-repository.js?v=4';
+import { createCatalogRepository } from './catalog-repository.js?v=5';
 import { initCatalogView } from './catalog-view.js?v=17';
 
 let activeClient = null;
