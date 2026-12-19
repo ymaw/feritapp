@@ -741,7 +741,8 @@ export function initCatalogView() {
   });
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
-      setTab('publisher');
+      setTab('active');
+  root.dataset.catalogViewInitState = 'initialized';
       const panel = document.getElementById('viewPublisher');
       if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -1105,13 +1106,13 @@ export function initCatalogView() {
     }
   }
 
-  root.addEventListener('click', function(event) {
-    const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
-    const button = target && target.closest('[data-catalog-tab]');
-    if (!button || !root.contains(button)) return;
-    event.preventDefault(); event.stopPropagation();
-    setTab(button.getAttribute('data-catalog-tab'));
-  }, true);
+  root.querySelectorAll('[data-catalog-tab]').forEach(function(button) {
+    button.addEventListener('click', function(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      setTab(button.getAttribute('data-catalog-tab'));
+    });
+  });
   if (newItemButton) {
     newItemButton.addEventListener('click', function() {
       setTab('publisher');
