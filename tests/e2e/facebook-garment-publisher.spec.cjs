@@ -157,7 +157,7 @@ test('publisher keeps raw transcript and structured garment fields out of the de
   await expect(formDetails).not.toHaveAttribute('open', '');
   await expect(page.locator('#publisherTranscript')).toBeAttached();
   await expect(page.locator('#viewPublisher .publisher-transcript-panel')).toHaveCSS('opacity', '0');
-  await expect(page.locator('#publisherPhoto')).toBeVisible();
+  await expect(page.locator('#publisherChoosePhoto')).toBeVisible();
   await expect(page.locator('#publisherPostTextPreview')).toBeVisible();
   await expect(page.locator('#publisherPostTextPreview')).toHaveAttribute('contenteditable', 'true');
 });
