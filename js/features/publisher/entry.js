@@ -1,4 +1,4 @@
-import { initGarmentPublisher } from './garment-publisher.js?v=12';
+import { initGarmentPublisher } from './garment-publisher.js?v=13';
 import { initAudioVisualizer } from './audio-visualizer.js?v=9';
 
 let initialized = false;
