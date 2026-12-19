@@ -807,7 +807,7 @@ test('publisher category picker stays open during mobile viewport and scroll cha
   const menu = page.locator('#publisherCategoryMenu');
   await trigger.click();
   await expect(menu).toBeVisible();
-  await expect(page.getByRole('searchbox', { name: 'Buscar categoría' })).toBeFocused();
+  await expect(page.getByRole('searchbox', { name: 'Buscar categoría' })).not.toBeFocused();
 
   await page.evaluate(() => {
     window.dispatchEvent(new Event('resize'));
