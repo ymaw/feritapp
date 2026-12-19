@@ -823,9 +823,9 @@ export function initGarmentPublisher({ showToast }) {
 
       // La vista previa es el texto final de la publicación. Convertimos sus
       // líneas etiquetadas a campos estructurados sin depender del flujo de dictado.
-      const lines = previewText.split(/\\n+/).map(function(line) { return line.trim(); }).filter(Boolean);
+      const lines = previewText.split(/\n+/).map(function(line) { return line.trim(); }).filter(Boolean);
       const cleanLine = function(line) {
-        return String(line || '').replace(/^[^\\p{L}\\p{N}$]+/u, '').trim();
+        return String(line || '').replace(/^[^\p{L}\p{N}$]+/u, '').trim();
       };
       const title = cleanLine(lines[0] || '');
       const titleData = parseGarmentDictation(title);
