@@ -88,6 +88,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /const sharePromise = navigator\.share\(shareData\)/);
   assert.match(view, /catalog-action-share-quick/);
   assert.match(view, /quickActions\.appendChild\(shareAction\)/);
+  assert.match(view, /createAction\('f', 'secondary-btn catalog-action-share-quick'/);
   assert.match(view, /Compartir ' \+ \(item\.article \|\| 'prenda'\) \+ ' en Facebook/);
   assert.match(view, /preparedShare = await prepareCatalogShare\(item\)/);
   assert.match(view, /const facebookWindow = window.open\('https:\/\/www\.facebook\.com\//);
@@ -128,7 +129,7 @@ test('asset cache versions are advanced for the unified view', () => {
   assert.match(html, /publisher\/entry\.js\?v=16/);
   assert.match(html, /catalog\/entry\.js\?v=9/);
   assert.match(entry, /catalog-view\.js\?v=16/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=38/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=41/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
