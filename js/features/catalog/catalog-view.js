@@ -438,9 +438,7 @@ export function initCatalogView() {
     return lines.join('\n');
   }
 
-  async function shareCatalogItem(item, button) {
-    const originalLabel = button ? button.textContent : '';
-    if (button) { button.disabled = true; button.textContent = 'Preparando…'; }
+  async function shareCatalogItem(item) {
     try {
       const text = buildCatalogShareText(item);
       const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
@@ -481,8 +479,6 @@ export function initCatalogView() {
     } catch (error) {
       if (error && error.name === 'AbortError') return;
       setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
-    } finally {
-      if (button) { button.disabled = false; button.textContent = originalLabel; }
     }
   }
 
@@ -652,7 +648,7 @@ export function initCatalogView() {
       actions.className = 'catalog-item-actions';
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
+        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
@@ -670,8 +666,11 @@ export function initCatalogView() {
 
       if (activeTab === 'active') {
         let shareAction;
-        shareAction = createAction('Compartir en Facebook', 'secondary-btn catalog-action-share', function() {
-          shareCatalogItem(item, shareAction);
+        shareAction = createAction('Compartir en Facebook', 'secondary-btn catalog-action-share', async function() {
+          shareAction.disabled = true;
+          shareAction.textContent = 'Preparando…';
+          try { await shareCatalogItem(item); }
+          finally { shareAction.disabled = false; shareAction.textContent = 'Compartir en Facebook'; }
         });
         actions.appendChild(shareAction);
       }
