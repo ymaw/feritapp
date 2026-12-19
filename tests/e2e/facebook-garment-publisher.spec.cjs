@@ -343,7 +343,7 @@ test('publisher reuses the New Sale speech recognition flow and keeps transcript
 test('publisher does not generate an empty post when no garment is entered', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherFeedback')).toContainText('Agregá al menos una prenda');
+  await expect(page.locator('#publisherFeedback')).toContainText('Completá los datos de la prenda antes de restaurar el texto sugerido.');
   await expect(page.locator('#publisherPostText')).toHaveValue('');
 });
 
