@@ -79,6 +79,7 @@ export function initGarmentPublisher({ showToast }) {
   categoryMenu.hidden = true;
   const categorySearch = document.createElement('input');
   categorySearch.type = 'search';
+  categorySearch.id = 'publisherCategorySearch';
   categorySearch.className = 'publisher-category-search';
   categorySearch.placeholder = 'Buscar categoría…';
   categorySearch.setAttribute('aria-label', 'Buscar categoría');
