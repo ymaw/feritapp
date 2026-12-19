@@ -853,24 +853,26 @@ test('publisher recognizes garment diminutives and shoe measurements', async ({ 
 })
 
 
-test('required garment fields are identified and save guides the user to each missing field', async ({ page }) => {
+test('required garment fields explain what prevents saving without moving or focusing the form', async ({ page }) => {
   await openAuthenticatedApp(page);
   await page.locator('#publisherSaveToCatalog').click();
 
   await expect(page.locator('#publisherFeedback')).toContainText('Categoría');
-  await expect(page.locator('#publisherCategoryTrigger')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.locator('#publisherCategory').locator('xpath=ancestor::div[contains(@class, "publisher-field-required")]')).toHaveClass(/has-validation-error/);
+  await expect(page.locator('#publisherFeedback')).toHaveClass(/is-error/);
+  await expect(page.locator('#publisherCategoryTrigger')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherCategoryTrigger')).not.toBeFocused();
 
   await page.locator('#publisherCategory').selectOption({ label: 'Vestidos' });
-  await expect(page.locator('#publisherCategoryTrigger')).not.toHaveAttribute('aria-invalid', 'true');
   await page.locator('#publisherSaveToCatalog').click();
   await expect(page.locator('#publisherFeedback')).toContainText('Prenda / artículo');
-  await expect(page.locator('#publisherGarmentName')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherGarmentName')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherGarmentName')).not.toBeFocused();
 
   await page.locator('#publisherGarmentName').fill('Vestido de prueba');
   await page.locator('#publisherSaveToCatalog').click();
   await expect(page.locator('#publisherFeedback')).toContainText('Precio');
-  await expect(page.locator('#publisherPrice')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherPrice')).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#publisherPrice')).not.toBeFocused();
 });
 
 test('mobile category picker uses FeritApp overlay without moving the page or opening the keyboard', async ({ page }) => {
