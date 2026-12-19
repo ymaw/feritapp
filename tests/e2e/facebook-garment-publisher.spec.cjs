@@ -912,6 +912,7 @@ test('Stock prepares photos first and opens the native share menu on the next us
   await page.route('https://storage.test/**', route => route.fulfill({
     status: 200,
     contentType: 'image/png',
+    headers: { 'access-control-allow-origin': '*' },
     body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64')
   }));
 
