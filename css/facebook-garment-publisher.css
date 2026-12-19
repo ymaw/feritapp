@@ -2931,3 +2931,35 @@ body.catalog-image-viewer-open {
   #viewPublisher .publisher-photo-tools { gap: 5px !important; }
   #viewPublisher .publisher-photo-tools .publisher-photo-action { padding-inline: 7px !important; font-size: 10px !important; }
 }
+
+
+/* Publicador: carga de fotos como tarjeta compacta y acciones secundarias discretas. */
+#viewPublisher .publisher-photo-tools{
+  box-sizing:border-box!important;display:flex!important;flex-wrap:wrap!important;
+  align-items:center!important;gap:7px 10px!important;width:100%!important;
+  margin:4px 0 10px!important;padding:9px 11px!important;
+  border:1px dashed color-mix(in srgb,var(--primary-soft) 58%,var(--border))!important;
+  border-radius:12px!important;
+  background:color-mix(in srgb,var(--primary-soft) 5%,var(--surface))!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-actions{
+  display:flex!important;flex:0 1 auto!important;flex-wrap:wrap!important;
+  gap:7px!important;width:auto!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-action{
+  min-height:30px!important;height:30px!important;padding:4px 10px!important;
+  border:1px solid color-mix(in srgb,var(--primary-soft) 34%,var(--border))!important;
+  border-radius:8px!important;background:var(--surface)!important;
+  color:var(--primary-soft)!important;font-size:11px!important;font-weight:700!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status{
+  flex:1 1 100%!important;margin:0!important;color:var(--muted)!important;font-size:10px!important;
+}
+#viewPublisher .publisher-queue-actions{
+  display:flex!important;justify-content:flex-start!important;margin:8px 0 0!important;
+}
+#viewPublisher .publisher-queue-actions #publisherAddGarment{
+  width:auto!important;min-width:0!important;min-height:32px!important;height:32px!important;
+  padding:5px 10px!important;border-radius:8px!important;font-size:11px!important;
+  font-weight:650!important;box-shadow:none!important;
+}
