@@ -514,7 +514,8 @@ export function initGarmentPublisher({ showToast }) {
 
   useTranscript.textContent = 'Interpretar y completar campos';
 
-  function interpretTranscript() {
+  function interpretTranscript(options) {
+    const forceReplace = Boolean(options && options.forceReplace);
     const transcript = transcriptField.value.trim();
     if (!transcript || isDictating) return false;
     const parsed = parseGarmentDictation(transcript);
@@ -527,7 +528,7 @@ export function initGarmentPublisher({ showToast }) {
     if (categoryElement) {
       const previousCategory = interpretedFieldValues.get('publisherCategory');
       const currentCategory = categoryElement.value.trim();
-      const categoryCanBeReplaced = !currentCategory || (previousCategory !== undefined && currentCategory === previousCategory);
+      const categoryCanBeReplaced = forceReplace || !currentCategory || (previousCategory !== undefined && currentCategory === previousCategory);
       const categoryAliases = {
         remera: 'remeras', remerita: 'remeras', remeritas: 'remeras',
         remerito: 'remeras', remeritos: 'remeras'
@@ -572,7 +573,7 @@ export function initGarmentPublisher({ showToast }) {
       const previousValue = interpretedFieldValues.get(pair[1]);
       const currentValue = element.value.trim();
       const isUnchangedInterpretation = previousValue !== undefined && currentValue === previousValue;
-      const canReplace = !currentValue || isUnchangedInterpretation;
+      const canReplace = forceReplace || !currentValue || isUnchangedInterpretation;
       if (!canReplace) return;
       if (value) {
         element.value = value;
@@ -592,7 +593,7 @@ export function initGarmentPublisher({ showToast }) {
       const currentObservations = observations.value.trim();
       const previousGenerated = interpretedObservations;
       const isPreviousInterpretation = previousGenerated !== null && currentObservations === previousGenerated;
-      if (!currentObservations || isPreviousInterpretation) {
+      if (forceReplace || !currentObservations || isPreviousInterpretation) {
         observations.value = parsed.observations.slice(0, 1200);
         interpretedObservations = parsed.observations ? observations.value : null;
         observations.classList.toggle('is-interpreted', Boolean(parsed.observations));
@@ -891,6 +892,19 @@ export function initGarmentPublisher({ showToast }) {
       postText.dataset.userEdited = 'true';
     });
   }
+  // La vista previa editable es la única fuente visible de correcciones.
+  // Antes de persistir, volver a interpretar ese texto para que los cambios
+  // reconocibles actualicen también los campos estructurados del catálogo.
+  function applyPreviewEditsToGarmentData() {
+    if (!postTextPreview || !postTextPreview.isContentEditable) return;
+    const editedText = postTextPreview.textContent.replace(/\\r/g, '').trim();
+    if (!editedText) return;
+    postText.value = editedText;
+    postText.dataset.userEdited = 'true';
+    transcriptField.value = editedText;
+    interpretTranscript({ forceReplace: true });
+  }
+
   let previewReturnFocus = null;
   function getPreviewFocusableElements() {
     return Array.from(previewModal.querySelectorAll(
@@ -963,6 +977,7 @@ export function initGarmentPublisher({ showToast }) {
   const saveToCatalogButton = document.getElementById('publisherSaveToCatalog');
   if (saveToCatalogButton) {
     saveToCatalogButton.addEventListener('click', async function() {
+      applyPreviewEditsToGarmentData();
       const data = collectData();
       const clientName = readValue('publisherClientName');
       const rawPrice = String(data.price || '').replace(/[^0-9]/g, '');
