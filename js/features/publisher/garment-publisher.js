@@ -386,6 +386,7 @@ export function initGarmentPublisher({ showToast }) {
     if (!SpeechRecognition || dictationRequested || isDictating) return;
     finalTranscriptParts = [];
     dictationErrorMessage = '';
+    delete postText.dataset.userEdited;
     transcriptField.value = '';
     dictationRequested = true;
     dictationPaused = false;
@@ -653,6 +654,8 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   function resetCurrentGarment() {
+    if (postText) { postText.value = ''; delete postText.dataset.userEdited; }
+    if (postTextPreview) postTextPreview.textContent = 'La descripción de la publicación aparecerá acá.';
     dictationRequestsMeasurements = false;
     interpretedFieldValues.clear();
     interpretedObservations = null;
