@@ -673,45 +673,6 @@ export function initCatalogView() {
       actions.lastElementChild?.classList.add('catalog-action-publish');
 
       if (activeTab === 'active') {
-        let shareAction;
-        let preparedShare = null;
-        shareAction = createAction('Compartir en Facebook', 'secondary-btn catalog-action-share', async function() {
-          if (preparedShare) {
-            const prepared = preparedShare;
-            preparedShare = null;
-            shareAction.disabled = true;
-            shareAction.textContent = 'Abriendo…';
-            try { await completeCatalogShare(item, prepared); }
-            finally { shareAction.disabled = false; shareAction.textContent = 'Compartir en Facebook'; }
-            return;
-          }
-
-          const hasPhotos = (item.photos || []).some(function(photo) { return photo.signed_url; });
-          if (!hasPhotos) {
-            shareAction.disabled = true;
-            shareAction.textContent = 'Abriendo…';
-            try { await completeCatalogShare(item, { text: buildCatalogShareText(item), files: [] }); }
-            finally { shareAction.disabled = false; shareAction.textContent = 'Compartir en Facebook'; }
-            return;
-          }
-
-          shareAction.disabled = true;
-          shareAction.textContent = 'Preparando…';
-          try {
-            preparedShare = await prepareCatalogShare(item);
-            shareAction.textContent = 'Compartir ahora';
-            setFeedback('Las fotografías están listas. Tocá «Compartir ahora» para abrir el menú o continuar en Facebook.', false);
-          } catch (error) {
-            setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
-            shareAction.textContent = 'Compartir en Facebook';
-          } finally {
-            shareAction.disabled = false;
-          }
-        });
-        actions.appendChild(shareAction);
-      }
-
-      if (activeTab === 'active') {
         const assignmentBlocked = Boolean(sale && (sale.pagado || sale.entregado));
         const assignmentAction = createAction(
           assignmentBlocked ? 'No disponible' : (sale ? 'Cliente' : 'Cliente'),
@@ -762,6 +723,45 @@ export function initCatalogView() {
 
       const quickActions = document.createElement('div');
       quickActions.className = 'catalog-item-quick-actions';
+      if (activeTab === 'active') {
+        let preparedShare = null;
+        const shareAction = createAction('↗', 'secondary-btn catalog-action-share-quick', async function() {
+          if (preparedShare) {
+            const prepared = preparedShare;
+            preparedShare = null;
+            shareAction.disabled = true;
+            shareAction.textContent = '…';
+            try { await completeCatalogShare(item, prepared); }
+            finally { shareAction.disabled = false; shareAction.textContent = '↗'; }
+            return;
+          }
+
+          const hasPhotos = (item.photos || []).some(function(photo) { return photo.signed_url; });
+          if (!hasPhotos) {
+            shareAction.disabled = true;
+            shareAction.textContent = '…';
+            try { await completeCatalogShare(item, { text: buildCatalogShareText(item), files: [] }); }
+            finally { shareAction.disabled = false; shareAction.textContent = '↗'; }
+            return;
+          }
+
+          shareAction.disabled = true;
+          shareAction.textContent = '…';
+          try {
+            preparedShare = await prepareCatalogShare(item);
+            shareAction.textContent = '✓';
+            setFeedback('Las fotografías están listas. Tocá el botón de compartir nuevamente para abrir el menú.', false);
+          } catch (error) {
+            setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
+            shareAction.textContent = '↗';
+          } finally {
+            shareAction.disabled = false;
+          }
+        });
+        shareAction.setAttribute('aria-label', 'Compartir ' + (item.article || 'prenda') + ' en Facebook');
+        shareAction.title = 'Compartir en Facebook';
+        quickActions.appendChild(shareAction);
+      }
       quickActions.append(
         createAction('Editar', 'secondary-btn', function(event) {
           event.stopPropagation();
