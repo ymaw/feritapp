@@ -195,6 +195,7 @@ export function initGarmentPublisher({ showToast }) {
       const body = document.body;
       const previousBehavior = root.style.scrollBehavior;
       const previousAnchor = root.style.overflowAnchor;
+      const previousBodyAnchor = body.style.overflowAnchor;
       root.style.scrollBehavior = 'auto';
       root.style.overflowAnchor = 'none';
       body.style.overflowAnchor = 'none';
@@ -210,7 +211,7 @@ export function initGarmentPublisher({ showToast }) {
           restoreScroll();
           root.style.scrollBehavior = previousBehavior;
           root.style.overflowAnchor = previousAnchor;
-          body.style.overflowAnchor = '';
+          body.style.overflowAnchor = previousBodyAnchor;
         });
       });
     }
