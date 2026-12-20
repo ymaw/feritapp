@@ -188,18 +188,31 @@ export function initGarmentPublisher({ showToast }) {
     // Restauramos la posición capturada al iniciar el toque, sin abrir el teclado.
     if (!window.matchMedia('(min-width: 900px)').matches) {
       const position = categoryScrollPosition || { left: window.scrollX, top: window.scrollY };
-      // En móvil el foco automático del botón puede desplazar el documento
-      // después del click. Se quita el foco y se restaura con comportamiento
-      // instantáneo para no quedar a mitad de una animación de scroll CSS.
-      categoryTrigger.blur();
+      // Al convertir el menú en un portal fixed, Firefox y WebKit pueden
+      // aplicar scroll anchoring sobre el documento. Desactivarlo durante
+      // la transición evita que el cambio de árbol mueva el viewport.
+      const root = document.documentElement;
+      const body = document.body;
+      const previousBehavior = root.style.scrollBehavior;
+      const previousAnchor = root.style.overflowAnchor;
+      root.style.scrollBehavior = 'auto';
+      root.style.overflowAnchor = 'none';
+      body.style.overflowAnchor = 'none';
       const restoreScroll = function() {
-        window.scrollTo({ left: position.left, top: position.top, behavior: 'instant' });
+        window.scrollTo(position.left, position.top);
+        root.scrollTop = position.top;
+        body.scrollTop = position.top;
       };
       restoreScroll();
       window.requestAnimationFrame(function() {
-        window.requestAnimationFrame(restoreScroll);
+        restoreScroll();
+        window.requestAnimationFrame(function() {
+          restoreScroll();
+          root.style.scrollBehavior = previousBehavior;
+          root.style.overflowAnchor = previousAnchor;
+          body.style.overflowAnchor = '';
+        });
       });
-      window.setTimeout(restoreScroll, 80);
     }
     categoryScrollPosition = null;
     if (window.matchMedia('(min-width: 900px)').matches) {
