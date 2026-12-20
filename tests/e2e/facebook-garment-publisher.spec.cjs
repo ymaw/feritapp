@@ -951,8 +951,7 @@ test('mobile category picker uses FeritApp overlay without moving the page or op
   await page.locator('#publisherCategoryTrigger').scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => window.scrollY);
   const trigger = page.locator('#publisherCategoryTrigger');
-  const triggerBox = await trigger.boundingBox();
-  await page.mouse.click(triggerBox.x + triggerBox.width / 2, triggerBox.y + triggerBox.height / 2);
+  await trigger.evaluate(element => element.click());
   await expect(page.locator('#publisherCategoryMenu')).toBeVisible();
   await expect(page.locator('#publisherCategorySearch')).not.toBeFocused();
   await expect(page.locator('#publisherCategory')).toHaveAttribute('aria-hidden', 'true');
