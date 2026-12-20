@@ -955,7 +955,7 @@ test('mobile category picker uses FeritApp overlay without moving the page or op
   await expect(page.locator('#publisherCategorySearch')).not.toBeFocused();
   await expect(page.locator('#publisherCategory')).toHaveAttribute('aria-hidden', 'true');
   await expect(page.locator('#publisherCategory')).toHaveClass(/publisher-category-native/);
-  await expect.poll(() => page.locator('#publisherCategoryMenu').evaluate(element => getComputedStyle(element).position)).toBe('fixed');
+  await expect.poll(() => page.locator('#publisherCategoryMenu').evaluate(element => getComputedStyle(element).position)).toBe('absolute');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
   await expect(page.locator('#publisherCategoryOptions .publisher-category-option')).toHaveCount(12);
   await page.locator('#publisherCategoryOptions').getByRole('option', { name: 'Vestidos' }).click();
