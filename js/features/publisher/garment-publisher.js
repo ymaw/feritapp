@@ -163,14 +163,16 @@ export function initGarmentPublisher({ showToast }) {
   }
 
   let categoryScrollPosition = null;
-  function capturePublisherCategoryScroll() {
+  function capturePublisherCategoryScroll(event) {
+    // Evita el enfoque automático del puntero: Safari/WebKit puede desplazar
+    // la página al enfocar el botón antes de que se ejecute el manejador click.
+    if (event && event.cancelable) event.preventDefault();
     categoryScrollPosition = { left: window.scrollX, top: window.scrollY };
   }
-  // Safari/WebKit puede enfocar el botón y desplazar la página antes del click.
-  // Capturamos también los eventos de mouse y toque para cubrir sus distintas rutas.
-  categoryTrigger.addEventListener('pointerdown', capturePublisherCategoryScroll, { passive: true });
-  categoryTrigger.addEventListener('mousedown', capturePublisherCategoryScroll, { passive: true });
-  categoryTrigger.addEventListener('touchstart', capturePublisherCategoryScroll, { passive: true });
+  // El teclado conserva la navegación y el foco normal; solo se cancela el
+  // comportamiento de foco predeterminado para interacciones de puntero.
+  categoryTrigger.addEventListener('pointerdown', capturePublisherCategoryScroll);
+  categoryTrigger.addEventListener('mousedown', capturePublisherCategoryScroll);
   categoryTrigger.addEventListener('click', function() {
     const opening = categoryMenu.hidden;
     if (!opening) { closePublisherCategory(); return; }
