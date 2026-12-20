@@ -442,11 +442,23 @@ export function initCatalogView() {
     const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
     const files = [];
     for (let index = 0; index < photos.length; index += 1) {
-      const response = await fetch(photos[index].signed_url);
-      if (!response.ok) throw new Error('No se pudo preparar la fotografía ' + (index + 1) + ' para compartir.');
+      // Las URL firmadas de Storage son recursos públicos temporales:
+      // no deben arrastrar cookies de la sesión de la app a otro origen.
+      const response = await fetch(photos[index].signed_url, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store'
+      });
+      if (!response.ok) {
+        throw new Error('No se pudo descargar la fotografía ' + (index + 1) + ' (HTTP ' + response.status + ').');
+      }
       const blob = await response.blob();
-      const extension = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-      files.push(new File([blob], 'feritapp-' + (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + (index + 1) + '.' + extension, { type: blob.type || 'image/jpeg' }));
+      if (!blob.size) throw new Error('La fotografía ' + (index + 1) + ' llegó vacía y no se puede compartir.');
+      const mimeType = blob.type || photos[index].mime_type || 'image/jpeg';
+      const extension = (mimeType.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const safeName = (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      files.push(new File([blob], 'feritapp-' + safeName + '-' + (index + 1) + '.' + extension, { type: mimeType }));
     }
     return { text, files };
   }
@@ -751,7 +763,9 @@ export function initCatalogView() {
             shareAction.textContent = '✓';
             setFeedback('Las fotografías están listas. Tocá el botón de compartir nuevamente para abrir el menú.', false);
           } catch (error) {
-            setFeedback(error && error.message ? error.message : 'No se pudo preparar la publicación.', true);
+            const message = error && error.message ? error.message : 'No se pudo preparar la publicación.';
+            setFeedback(message, true);
+            shareAction.title = message;
             shareAction.textContent = 'f';
           } finally {
             shareAction.disabled = false;
