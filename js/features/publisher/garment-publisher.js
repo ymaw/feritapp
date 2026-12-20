@@ -178,9 +178,10 @@ export function initGarmentPublisher({ showToast }) {
     if (!opening) { closePublisherCategory(); return; }
     renderPublisherCategories('');
     categorySearch.value = '';
-    document.body.appendChild(categoryMenu);
+    // Fijar el menú antes de moverlo al body evita un frame en el flujo normal.
     categoryMenu.style.position = 'fixed';
     categoryMenu.hidden = false;
+    document.body.appendChild(categoryMenu);
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
     positionPublisherCategoryMenu();
@@ -200,9 +201,10 @@ export function initGarmentPublisher({ showToast }) {
       root.style.overflowAnchor = 'none';
       body.style.overflowAnchor = 'none';
       const restoreScroll = function() {
+        // window.scrollTo es la única API que debe escribir el scroll del
+        // documento. Escribir también body.scrollTop/root.scrollTop provoca
+        // desplazamientos acumulados en Firefox y WebKit (doble scroller).
         window.scrollTo(position.left, position.top);
-        root.scrollTop = position.top;
-        body.scrollTop = position.top;
       };
       restoreScroll();
       window.requestAnimationFrame(function() {
