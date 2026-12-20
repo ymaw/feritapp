@@ -186,16 +186,20 @@ export function initGarmentPublisher({ showToast }) {
     positionPublisherCategoryMenu();
     // Algunos motores desplazan la página al dar foco al botón antes del click.
     // Restauramos la posición capturada al iniciar el toque, sin abrir el teclado.
-    if (!window.matchMedia('(min-width: 900px)').matches && categoryScrollPosition) {
-      const position = categoryScrollPosition;
-      // Dos frames cubren el desplazamiento de foco que WebKit aplica después
-      // de sintetizar el click; la restauración no enfoca el buscador ni abre teclado.
+    if (!window.matchMedia('(min-width: 900px)').matches) {
+      const position = categoryScrollPosition || { left: window.scrollX, top: window.scrollY };
+      // En móvil el foco automático del botón puede desplazar el documento
+      // después del click. Se quita el foco y se restaura con comportamiento
+      // instantáneo para no quedar a mitad de una animación de scroll CSS.
+      categoryTrigger.blur();
+      const restoreScroll = function() {
+        window.scrollTo({ left: position.left, top: position.top, behavior: 'instant' });
+      };
+      restoreScroll();
       window.requestAnimationFrame(function() {
-        window.requestAnimationFrame(function() {
-          window.scrollTo(position.left, position.top);
-          window.setTimeout(function() { window.scrollTo(position.left, position.top); }, 0);
-        });
+        window.requestAnimationFrame(restoreScroll);
       });
+      window.setTimeout(restoreScroll, 80);
     }
     categoryScrollPosition = null;
     if (window.matchMedia('(min-width: 900px)').matches) {
