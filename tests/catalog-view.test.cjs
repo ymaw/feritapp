@@ -93,7 +93,7 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /preparedShare = await prepareCatalogShare\(item\)/);
   assert.match(view, /const facebookWindow = window.open\('https:\/\/www\.facebook\.com\//);
   assert.match(view, /Elegí Facebook para publicar la prenda/);
-  assert.match(view, /fetch\(photos\[index\]\.signed_url\)/);
+  assert.match(view, /fetch\(photos\[index\]\.signed_url,/);
   assert.match(view, /Marcar publicada/);
 
   assert.match(view, /formData\.get\('measurement:' \+ key\)/);
