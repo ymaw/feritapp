@@ -3116,3 +3116,19 @@ body.catalog-image-viewer-open {
     margin-left:3px!important;
   }
 }
+
+
+/* Stock: el acceso rápido a Facebook comparte exactamente la caja táctil de Editar y Eliminar. */
+#viewCatalog .catalog-item-quick-actions .catalog-action-share-quick {
+  box-sizing: border-box !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  flex: 0 0 34px !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 9px !important;
+}
