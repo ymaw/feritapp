@@ -3078,3 +3078,41 @@ body.catalog-image-viewer-open {
   color:#d94b61!important;
   border-color:#d94b61!important;
 }
+
+
+/* Publicador: orden final de la revisión y separación visible del estado de fotos. */
+#viewPublisher .publisher-photo-tools {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  column-gap:14px!important;
+  row-gap:8px!important;
+  margin:12px 0 12px!important;
+  padding:7px 10px!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-upload,
+#viewPublisher .publisher-photo-tools .publisher-photo-actions {
+  flex:0 0 auto!important;
+  width:auto!important;
+  gap:8px!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status {
+  flex:0 0 auto!important;
+  margin:0 0 0 4px!important;
+  padding-left:2px!important;
+  white-space:nowrap!important;
+}
+#viewPublisher .publisher-photo-tools + .publisher-share-actions {
+  margin-top:8px!important;
+}
+@media(max-width:360px) {
+  #viewPublisher .publisher-photo-tools {
+    column-gap:11px!important;
+    padding-inline:8px!important;
+  }
+  #viewPublisher .publisher-photo-tools .publisher-photo-status {
+    margin-left:3px!important;
+  }
+}
