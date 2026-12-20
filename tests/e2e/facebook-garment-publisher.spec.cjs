@@ -965,7 +965,7 @@ test('mobile category picker uses FeritApp overlay without moving the page or op
 
 test('Stock prepares photos first and opens the native share menu on the next user tap', async ({ page }) => {
   await openAuthenticatedApp(page);
-  await page.route('https://storage.test/**', route => route.fulfill({
+  await page.route('https://tzajchnflgvdbmiwfyvj.supabase.co/storage/**', route => route.fulfill({
     status: 200,
     contentType: 'image/png',
     headers: { 'access-control-allow-origin': '*' },
@@ -983,7 +983,7 @@ test('Stock prepares photos first and opens the native share menu on the next us
       observations: 'En excelente estado',
       measurements: {},
       publication_status: 'unpublished',
-      photos: [{ signed_url: 'https://storage.test/vestido.png' }],
+      photos: [{ signed_url: 'https://tzajchnflgvdbmiwfyvj.supabase.co/storage/v1/object/sign/catalog/vestido.png?token=qa' }],
       sale: null
     };
     window.__qaStockItem = item;
