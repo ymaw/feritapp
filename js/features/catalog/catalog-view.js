@@ -755,6 +755,8 @@ export function initCatalogView() {
             shareAction.textContent = 'f';
           } finally {
             shareAction.disabled = false;
+            // Mantener la marca visual mientras exista una preparación pendiente.
+            shareAction.textContent = preparedShare ? '✓' : 'f';
           }
         });
         shareAction.setAttribute('aria-label', 'Compartir ' + (item.article || 'prenda') + ' en Facebook');
