@@ -777,16 +777,22 @@ export function initCatalogView() {
         shareAction.title = 'Compartir en Facebook';
         quickActions.appendChild(shareAction);
       }
-      quickActions.append(
-        createAction('Editar', 'secondary-btn', function(event) {
-          event.stopPropagation();
-          openEditor(card, item);
-        }),
-        createAction('Eliminar', 'catalog-delete-btn', function(event) {
-          event.stopPropagation();
-          requestDeleteItem(item);
-        })
-      );
+      const editAction = createAction('Editar', 'secondary-btn catalog-action-icon catalog-action-edit', function(event) {
+        event.stopPropagation();
+        openEditor(card, item);
+      });
+      editAction.setAttribute('aria-label', 'Editar prenda');
+      editAction.title = 'Editar prenda';
+      editAction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span class="catalog-action-label">Editar</span>';
+
+      const deleteAction = createAction('Eliminar', 'catalog-delete-btn catalog-action-icon catalog-action-delete', function(event) {
+        event.stopPropagation();
+        requestDeleteItem(item);
+      });
+      deleteAction.setAttribute('aria-label', 'Eliminar prenda');
+      deleteAction.title = 'Eliminar prenda';
+      deleteAction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span class="catalog-action-label">Eliminar</span>';
+      quickActions.append(editAction, deleteAction);
       details.appendChild(content);
       card.append(summary, quickActions, details);
       itemsRoot.appendChild(card);
