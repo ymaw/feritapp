@@ -2977,3 +2977,104 @@ body.catalog-image-viewer-open {
 #viewPublisher .publisher-template-reset:hover{
   border-color:var(--primary-soft)!important;color:var(--primary-soft)!important;
 }
+
+
+/* Publicador: controles de fotos al final de la revisión y en una franja compacta. */
+#viewPublisher .publisher-photo-tools {
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:12px 0 0!important;
+  padding:6px 8px!important;
+  border:1px dashed color-mix(in srgb,var(--primary-soft) 48%,var(--border))!important;
+  border-radius:10px!important;
+  background:color-mix(in srgb,var(--primary-soft) 4%,var(--surface))!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-upload,
+#viewPublisher .publisher-photo-tools .publisher-photo-actions {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  flex-wrap:nowrap!important;
+  gap:6px!important;
+  width:auto!important;
+  margin:0!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-action {
+  flex:0 0 auto!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:30px!important;
+  height:30px!important;
+  padding:4px 9px!important;
+  font-size:11px!important;
+  white-space:nowrap!important;
+}
+#viewPublisher .publisher-photo-tools .publisher-photo-status {
+  flex:0 1 auto!important;
+  min-width:0!important;
+  margin:0 0 0 2px!important;
+  font-size:10px!important;
+  line-height:1.25!important;
+  white-space:nowrap!important;
+}
+@media(max-width:360px) {
+  #viewPublisher .publisher-photo-tools {gap:5px!important;padding:6px!important;}
+  #viewPublisher .publisher-photo-tools .publisher-photo-action {padding-inline:7px!important;font-size:10px!important;}
+}
+
+/* Stock: acciones compactas con iconos claros y objetivos táctiles accesibles. */
+#viewCatalog .catalog-item-quick-actions .catalog-action-icon {
+  display:inline-flex!important;
+  flex:0 0 34px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  width:34px!important;
+  min-width:34px!important;
+  max-width:34px!important;
+  height:34px!important;
+  min-height:34px!important;
+  padding:0!important;
+  border:1px solid var(--border)!important;
+  border-radius:9px!important;
+  background:var(--surface-2)!important;
+  color:var(--muted)!important;
+  box-shadow:none!important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-icon svg {
+  display:block!important;
+  width:17px!important;
+  height:17px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-icon .catalog-action-label {
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  padding:0!important;
+  margin:-1px!important;
+  overflow:hidden!important;
+  clip:rect(0,0,0,0)!important;
+  white-space:nowrap!important;
+  border:0!important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-edit:hover,
+#viewCatalog .catalog-item-quick-actions .catalog-action-edit:focus-visible {
+  color:var(--primary-soft)!important;
+  border-color:var(--primary-soft)!important;
+}
+#viewCatalog .catalog-item-quick-actions .catalog-action-delete:hover,
+#viewCatalog .catalog-item-quick-actions .catalog-action-delete:focus-visible {
+  color:#d94b61!important;
+  border-color:#d94b61!important;
+}
