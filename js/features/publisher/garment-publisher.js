@@ -110,9 +110,10 @@ export function initGarmentPublisher({ showToast }) {
     categoryMenu.hidden = true;
     categoryTrigger.setAttribute('aria-expanded', 'false');
     categoryPicker.classList.remove('is-open');
-    if (categoryMenu.parentNode !== categoryPicker) categoryPicker.appendChild(categoryMenu);
+    categoryMenu.style.removeProperty('position');
     categoryMenu.style.removeProperty('top');
     categoryMenu.style.removeProperty('left');
+    categoryMenu.style.removeProperty('bottom');
     categoryMenu.style.removeProperty('width');
     categoryMenu.style.removeProperty('height');
     categoryMenu.style.removeProperty('max-height');
@@ -152,72 +153,24 @@ export function initGarmentPublisher({ showToast }) {
     const placeBelow = availableBelow >= Math.min(desiredHeight, 220) || availableBelow >= availableAbove;
     const available = placeBelow ? availableBelow : availableAbove;
     const menuHeight = Math.min(desiredHeight, Math.max(160, available));
-    const top = placeBelow
-      ? Math.max(8, Math.min(triggerRect.bottom + 6, viewportHeight - menuHeight - 8))
-      : Math.max(8, triggerRect.top - menuHeight - 6);
-    categoryMenu.style.top = top + 'px';
-    categoryMenu.style.left = Math.max(8, Math.min(triggerRect.left, window.innerWidth - triggerRect.width - 8)) + 'px';
-    categoryMenu.style.width = Math.min(triggerRect.width, window.innerWidth - 16) + 'px';
+    categoryMenu.style.position = 'absolute';
+    categoryMenu.style.left = '0';
+    categoryMenu.style.width = '100%';
     categoryMenu.style.height = menuHeight + 'px';
     categoryMenu.style.maxHeight = menuHeight + 'px';
+    categoryMenu.style.top = placeBelow ? (categoryTrigger.offsetHeight + 6) + 'px' : 'auto';
+    categoryMenu.style.bottom = placeBelow ? 'auto' : (categoryPicker.offsetHeight + 6) + 'px';
   }
 
-  let categoryScrollPosition = null;
-  function capturePublisherCategoryScroll(event) {
-    // Evita el enfoque automático del puntero: Safari/WebKit puede desplazar
-    // la página al enfocar el botón antes de que se ejecute el manejador click.
-    if (event && event.cancelable) event.preventDefault();
-    categoryScrollPosition = { left: window.scrollX, top: window.scrollY };
-  }
-  // El teclado conserva la navegación y el foco normal; solo se cancela el
-  // comportamiento de foco predeterminado para interacciones de puntero.
-  categoryTrigger.addEventListener('pointerdown', capturePublisherCategoryScroll);
-  categoryTrigger.addEventListener('mousedown', capturePublisherCategoryScroll);
   categoryTrigger.addEventListener('click', function() {
     const opening = categoryMenu.hidden;
     if (!opening) { closePublisherCategory(); return; }
     renderPublisherCategories('');
     categorySearch.value = '';
-    // Fijar el menú antes de moverlo al body evita un frame en el flujo normal.
-    categoryMenu.style.position = 'fixed';
     categoryMenu.hidden = false;
-    document.body.appendChild(categoryMenu);
     categoryTrigger.setAttribute('aria-expanded', 'true');
     categoryPicker.classList.add('is-open');
     positionPublisherCategoryMenu();
-    // Algunos motores desplazan la página al dar foco al botón antes del click.
-    // Restauramos la posición capturada al iniciar el toque, sin abrir el teclado.
-    if (!window.matchMedia('(min-width: 900px)').matches) {
-      const position = categoryScrollPosition || { left: window.scrollX, top: window.scrollY };
-      // Al convertir el menú en un portal fixed, Firefox y WebKit pueden
-      // aplicar scroll anchoring sobre el documento. Desactivarlo durante
-      // la transición evita que el cambio de árbol mueva el viewport.
-      const root = document.documentElement;
-      const body = document.body;
-      const previousBehavior = root.style.scrollBehavior;
-      const previousAnchor = root.style.overflowAnchor;
-      const previousBodyAnchor = body.style.overflowAnchor;
-      root.style.scrollBehavior = 'auto';
-      root.style.overflowAnchor = 'none';
-      body.style.overflowAnchor = 'none';
-      const restoreScroll = function() {
-        // window.scrollTo es la única API que debe escribir el scroll del
-        // documento. Escribir también body.scrollTop/root.scrollTop provoca
-        // desplazamientos acumulados en Firefox y WebKit (doble scroller).
-        window.scrollTo(position.left, position.top);
-      };
-      restoreScroll();
-      window.requestAnimationFrame(function() {
-        restoreScroll();
-        window.requestAnimationFrame(function() {
-          restoreScroll();
-          root.style.scrollBehavior = previousBehavior;
-          root.style.overflowAnchor = previousAnchor;
-          body.style.overflowAnchor = previousBodyAnchor;
-        });
-      });
-    }
-    categoryScrollPosition = null;
     if (window.matchMedia('(min-width: 900px)').matches) {
       categorySearch.focus({ preventScroll: true });
     }
