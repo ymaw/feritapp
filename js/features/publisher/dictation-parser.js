@@ -85,11 +85,11 @@ function normalizeNoisyTalle(value) {
 
 
 function normalizeNoisyMeasurementLabels(value) {
-  const number = '(?:' + NUMBER_PHRASE_SOURCE + '|\\\\d+(?:[,.]\\\\d+)?)';
-  const afterLabel = new RegExp('\\\\bcadena(?=\\\\s*[:=]?\\\\s*' + number + '(?:\\\\s*(?:cm|centimetros?))?\\\\b)', 'giu');
+  const number = '(?:' + NUMBER_PHRASE_SOURCE + '|\\d+(?:[,.]\\d+)?)';
+  const afterLabel = new RegExp('\\bcadena(?=\\s*[:=]?\\s*' + number + '(?:\\s*(?:cm|centimetros?))?\\b)', 'giu');
   return String(value || '')
     .replace(afterLabel, 'cadera')
-    .replace(new RegExp('(' + number + '(?:\\\\s*(?:cm|centimetros?))?\\\\s+de\\\\s+)cadena\\\\b', 'giu'), '$1cadera');
+    .replace(new RegExp('(' + number + '(?:\\s*(?:cm|centimetros?))?\\s+de\\s+)cadena\\b', 'giu'), '$1cadera');
 }
 
 function clean(value) {
