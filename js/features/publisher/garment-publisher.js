@@ -21,18 +21,18 @@ function buildGarmentPost(data) {
   const lines = [];
   const title = data.garmentName || data.category || 'Prenda';
   lines.push('✨ ' + title);
+  if (data.price) lines.push('Precio: ' + data.price);
   if (data.brand) lines.push('Marca: ' + data.brand);
   if (data.size) lines.push('Talle: ' + data.size);
-  if (data.observations) lines.push(data.observations);
   const measurements = (data.measurements || []).filter(function(item) { return item.value; });
   if (measurements.length) {
     lines.push('');
     lines.push('Medidas:');
-    measurements.forEach(function(item) { lines.push('• ' + item.label + ': ' + item.value + ' cm'); });
+    measurements.forEach(function(item) { lines.push('* ' + item.label + ': ' + item.value + ' cm'); });
   }
-  if (data.price) {
-    lines.push('');
-    lines.push('💰 Precio: ' + data.price);
+  if (data.observations) {
+    if (measurements.length) lines.push('');
+    lines.push(data.observations);
   }
   return lines.join('\n');
 }
