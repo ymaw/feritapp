@@ -128,7 +128,7 @@ export function parseGarmentDictation(transcript) {
     const garmentPhrase = text.slice(match.index).split(/[,;.]|\b(?:es|son|tiene|tienen|le\s+falta|le\s+faltan|falta|faltan|presenta|presentan|se\s+encuentra|se\s+encuentran|est[aá]|se\s+observa|se\s+observan|cuenta\s+con|incluye|marca|talle|precio|cintura|tiro|cadera|sisa|medidas?)\b/i)[0];
     let cleanedGarmentPhrase = clean(garmentPhrase);
     const categoryToken = clean(match[0]).toLocaleLowerCase('es');
-    const garmentWords = cleanedGarmentPhrase.split(/\\s+/);
+    const garmentWords = cleanedGarmentPhrase.split(/\s+/);
     if (garmentWords.length > 1 && garmentWords[garmentWords.length - 1].toLocaleLowerCase('es') === categoryToken) {
       garmentWords.pop();
       cleanedGarmentPhrase = garmentWords.join(' ');
