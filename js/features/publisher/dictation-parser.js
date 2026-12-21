@@ -210,6 +210,11 @@ export function parseGarmentDictation(transcript) {
     const normalizedRemainder = remainder.trimStart();
     if (normalizedRemainder.toLocaleLowerCase('es').startsWith(garmentPrefix.toLocaleLowerCase('es'))) {
       remainder = normalizedRemainder.slice(garmentPrefix.length);
+      const repeatedCategoryToken = clean(text.match(categoryRule[1])?.[0] || '');
+      if (repeatedCategoryToken) {
+        const repeatedCategory = new RegExp('^\\s*' + repeatedCategoryToken + '\\b\\s*', 'i');
+        remainder = remainder.replace(repeatedCategory, ' ');
+      }
     }
   }
   remainder = remainder.replace(/\bmedidas?\b/giu, ' ');
