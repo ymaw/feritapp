@@ -263,3 +263,14 @@ assert.match(moduleSource, /parseGarmentDictation\(title\)/);
 assert.match(moduleSource, /readLabel\('Marca'\)/);
 assert.match(moduleSource, /setField\('publisherPrice', rawPrice\)/);
 assert.match(moduleSource, /categoryField\.value = option \? option\.value : ''/);
+
+
+(async function verifyDictationRegression() {
+  const { parseGarmentDictation } = await import('../js/features/publisher/dictation-parser.js');
+  const parsed = parseGarmentDictation('Pantalón negro pantalón bota 57 largo 22 cadena 31 es muy hermoso perfecto para Estas fiestas y cuenta con un pequeño detalle en la nalga izquierda');
+  assert.equal(parsed.garmentName, 'Pantalón negro');
+  assert.equal(parsed.boot, '57');
+  assert.equal(parsed.length, '22');
+  assert.equal(parsed.hip, '31');
+  assert.equal(parsed.observations, 'Es muy hermoso, perfecto para estas fiestas. Cuenta con un pequeño detalle en la nalga izquierda.');
+})().catch(function(error) { console.error(error); process.exitCode = 1; });
