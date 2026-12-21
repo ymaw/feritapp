@@ -69,6 +69,14 @@ assert.match(html, /id="publisherDictationStart"[^>]*aria-label="Iniciar dictado
 assert.match(html, /publisher-control-label">Iniciar dictado/);
 assert.match(css, /publisher-preview-card\s*\{[^}]*position:\s*sticky/);
 
+
+assert.match(parserSource, /normalizeNoisyMeasurementLabels/);
+assert.match(parserSource, /hermoso, perfecto/);
+assert.match(parserSource, /cuenta\\s\+con/);
+assert.match(moduleSource, /Precio: ' \+ data\.price/);
+assert.match(moduleSource, /lines\.push\('\* ' \+ item\.label/);
+assert.ok(moduleSource.indexOf("if (data.observations)") > moduleSource.indexOf("measurements.forEach"));
+
 console.log('Publicador: estructura, categorías, vista previa, privacidad y rutas de compartir verificadas.');
 
 assert.match(html, /id="publisherDictationStart"/);
