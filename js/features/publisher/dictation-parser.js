@@ -231,7 +231,7 @@ export function parseGarmentDictation(transcript) {
     .replace(/\bhermosa\s+perfecta\b/giu, 'hermosa, perfecta')
     .replace(/\s+y\s+(?=(?:cuenta\s+con|tiene|presenta|incluye|se\s+observa|se\s+encuentra)\b)/giu, '. ')
     .replace(/\bpara\s+([A-ZÁÉÍÓÚÜÑ])/gu, function(_, letter) { return 'para ' + letter.toLocaleLowerCase('es'); });
-  observationText = capitalizeFirstWord(observationText);
+  observationText = observationText.replace(/([.!?]\\s+)(\\p{L})/gu, function(_, punctuation, letter) { return punctuation + letter.toLocaleUpperCase('es'); });\n  observationText = capitalizeFirstWord(observationText);
   if (observationText && !/[.!?…]$/.test(observationText)) observationText += '.';
   result.observations = observationText;
   return result;
