@@ -466,7 +466,7 @@ test('dictation maps dress measurements including sisa and keeps grouped ARS pri
   await expect(page.locator('#publisherObservations')).toHaveValue('');
 
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Precio: \\$35\\.000[\\s\\S]*Cintura: 38 cm[\\s\\S]*Largo: 37 cm[\\s\\S]*Sisa: 25 cm/);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Precio: \$35\.000[\s\S]*Cintura: 38 cm[\s\S]*Largo: 37 cm[\s\S]*Sisa: 25 cm/);
   await expect(page.locator('#publisherPostText')).not.toContainText('38 ,000');
 });
 
@@ -509,7 +509,7 @@ test('manual publisher works in installed PWA standalone mode without dictation'
   });
 
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Vestido largo[\\s\\S]*Precio: \\$35\\.000[\\s\\S]*Marca: Ossira[\\s\\S]*Talle: M[\\s\\S]*Medidas:[\\s\\S]*Cintura: 38 cm/);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Vestido largo[\s\S]*Precio: \$35\.000[\s\S]*Marca: Ossira[\s\S]*Talle: M[\s\S]*Medidas:[\s\S]*Cintura: 38 cm/);
   const previewDetails = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
   if (!(await previewDetails.evaluate(element => element.open))) await previewDetails.locator(':scope > summary').click();
   await page.locator('#publisherShare').click();
@@ -710,7 +710,7 @@ test('dictation fills numeric garment sizes, recognizes spoken prices ending in 
   await expect(page.locator('#publisherBoot')).toHaveValue('18');
 
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Precio: \\$30\\.000[\\s\\S]*Talle: 38[\\s\\S]*Bota: 18 cm/);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Precio: \$30\.000[\s\S]*Talle: 38[\s\S]*Bota: 18 cm/);
 });
 
 test('Bota measurement is available for dresses, trousers and skirts', async ({ page }) => {
