@@ -466,7 +466,7 @@ test('dictation maps dress measurements including sisa and keeps grouped ARS pri
   await expect(page.locator('#publisherObservations')).toHaveValue('');
 
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Cintura: 38 cm[\s\S]*Largo: 37 cm[\s\S]*Sisa: 25 cm[\s\S]*Precio: \$35\.000/);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Precio: \\$35\\.000[\\s\\S]*Cintura: 38 cm[\\s\\S]*Largo: 37 cm[\\s\\S]*Sisa: 25 cm/);
   await expect(page.locator('#publisherPostText')).not.toContainText('38 ,000');
 });
 
@@ -483,7 +483,7 @@ test('dictation keeps grouped currency price intact before following observation
   await expect(page.locator('#publisherLength')).toHaveValue('102');
   await expect(page.locator('#publisherHip')).toHaveValue('45');
   await expect(page.locator('#publisherPrice')).toHaveValue('50000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('Es muy hermoso y tiene un pequeño detalle en la espalda que dejó detallado en foto');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Es muy hermoso y tiene un pequeño detalle en la espalda que dejó detallado en foto.');
   await expect(page.locator('#publisherObservations')).not.toContainText('000');
 });
 
@@ -509,7 +509,7 @@ test('manual publisher works in installed PWA standalone mode without dictation'
   });
 
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Vestido largo[\s\S]*Marca: Ossira[\s\S]*Medidas:[\s\S]*Cintura: 38 cm[\s\S]*Precio: \$35\.000/);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Vestido largo[\\s\\S]*Precio: \\$35\\.000[\\s\\S]*Marca: Ossira[\\s\\S]*Talle: M[\\s\\S]*Medidas:[\\s\\S]*Cintura: 38 cm/);
   const previewDetails = page.locator('#viewPublisher .publisher-preview-card details.publisher-collapsible');
   if (!(await previewDetails.evaluate(element => element.open))) await previewDetails.locator(':scope > summary').click();
   await page.locator('#publisherShare').click();
@@ -524,7 +524,7 @@ test('reinterpreting edited transcript replaces generated values and observation
   await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
   await expect(page.locator('#publisherGarmentName')).toHaveValue('Vestido negro');
   await expect(page.locator('#publisherPrice')).toHaveValue('35000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('Tiene botones completos y tela suave');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Tiene botones completos y tela suave.');
 
   await page.locator('#publisherTranscript').fill('Pantalón azul, marca Kosiuko, talle L, precio cuarenta y dos mil pesos, cintura 44 cm. Presenta una pequeña marca en el bolsillo.');
   await page.locator('#publisherUseTranscript').click();
@@ -534,7 +534,7 @@ test('reinterpreting edited transcript replaces generated values and observation
   await expect(page.locator('#publisherSize')).toHaveValue('L');
   await expect(page.locator('#publisherPrice')).toHaveValue('42000');
   await expect(page.locator('#publisherWaist')).toHaveValue('44');
-  await expect(page.locator('#publisherObservations')).toHaveValue('Presenta una pequeña marca en el bolsillo');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Presenta una pequeña marca en el bolsillo.');
   await expect(page.locator('#publisherObservations')).not.toContainText('botones completos');
 
   // Los cambios manuales posteriores tienen prioridad sobre una nueva interpretación.
@@ -633,20 +633,20 @@ test('dictation separates garment names from positive descriptions, details and 
   await interpret.click();
   await expect(page.locator('#publisherCategory')).toHaveValue('Vestidos');
   await expect(garment).toHaveValue('Vestido negro');
-  await expect(observations).toHaveValue('Es muy hermoso, tiene un detalle en el bolsillo izquierdo y le falta un botón');
+  await expect(observations).toHaveValue('Es muy hermoso, tiene un detalle en el bolsillo izquierdo y le falta un botón.');
 
   await transcript.fill('Camisa blanca tiene una pequeña mancha en el puño derecho.');
   await interpret.click();
   await expect(page.locator('#publisherCategory')).toHaveValue('Camisas');
   await expect(garment).toHaveValue('Camisa blanca');
-  await expect(observations).toHaveValue('Tiene una pequeña mancha en el puño derecho');
+  await expect(observations).toHaveValue('Tiene una pequeña mancha en el puño derecho.');
   await expect(observations).not.toContainText('es muy hermoso');
 
   await transcript.fill('Pollera azul. Presenta desgaste leve en la cintura y le faltan dos botones.');
   await interpret.click();
   await expect(page.locator('#publisherCategory')).toHaveValue('Polleras');
   await expect(garment).toHaveValue('Pollera azul');
-  await expect(observations).toHaveValue('Presenta desgaste leve en la cintura y le faltan dos botones');
+  await expect(observations).toHaveValue('Presenta desgaste leve en la cintura y le faltan dos botones.');
   await expect(observations).not.toContainText('pequeña mancha');
 });
 
@@ -710,7 +710,7 @@ test('dictation fills numeric garment sizes, recognizes spoken prices ending in 
   await expect(page.locator('#publisherBoot')).toHaveValue('18');
 
   await page.locator('#publisherGenerate').click();
-  await expect(page.locator('#publisherPostText')).toHaveValue(/Talle: 38[\s\S]*Bota: 18 cm[\s\S]*Precio: \$30\.000/);
+  await expect(page.locator('#publisherPostText')).toHaveValue(/Precio: \\$30\\.000[\\s\\S]*Talle: 38[\\s\\S]*Bota: 18 cm/);
 });
 
 test('Bota measurement is available for dresses, trousers and skirts', async ({ page }) => {
@@ -810,7 +810,7 @@ test('dictation recognizes single-letter size before measurements and extracts A
   await expect(page.locator('#publisherRise')).toHaveValue('38');
   await expect(page.locator('#publisherHeight')).toHaveValue('45');
   await expect(page.locator('#publisherPrice')).toHaveValue('35000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('Hermoso vestido para una salida casual');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Hermoso vestido para una salida casual.');
   await expect(page.locator('#publisherObservations')).not.toHaveValue(/talle|medidas|cadera|tiro|alto|35|38|45/i);
 
   await page.locator('#publisherTranscript').fill('Vestido azul talle M hombros 39 cm alto 90 cm');
@@ -832,7 +832,7 @@ test('dictation assigns adjacent measurements independently and normalizes capit
   await expect(page.locator('#publisherRise')).toHaveValue('38');
   await expect(page.locator('#publisherHeight')).toHaveValue('45');
   await expect(page.locator('#publisherPrice')).toHaveValue('40000');
-  await expect(page.locator('#publisherObservations')).toHaveValue('Hermoso vestido para salida');
+  await expect(page.locator('#publisherObservations')).toHaveValue('Hermoso vestido para salida.');
 });
 
 test('dictation recovers talle when speech recognition transcribes calle before a known size', async ({ page }) => {
