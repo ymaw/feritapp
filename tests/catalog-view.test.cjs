@@ -129,9 +129,9 @@ test('asset cache versions are advanced for the unified view', () => {
   const entry = read('js/features/catalog/entry.js');
   assert.match(html, /script\.js\?v=12\.162-auth-bootstrap-fix/);
   assert.match(html, /publisher\/entry\.js\?v=16/);
-  assert.match(html, /catalog\/entry\.js\?v=9/);
+  assert.match(html, /catalog\/entry\.js\?v=10/);
   assert.match(entry, /catalog-view\.js\?v=18/);
-  assert.match(html, /facebook-garment-publisher\.css\?v=46/);
+  assert.match(html, /facebook-garment-publisher\.css\?v=47/);
 });
 
 test('each Prendas header has one explicit accent and no duplicate pseudo or border accent', () => {
@@ -184,7 +184,7 @@ test('New garment action sits in its own Prendas toolbar, outside Stock and tabs
   assert.match(css, /#viewCatalog > \.catalog-create-action[\s\S]*?justify-content: flex-end/);
   assert.match(css, /#sidebar \.sidebar-item\[data-nav-key="catalog"\][\s\S]*?align-items: center[\s\S]*?gap: \.28em/);
   assert.match(css, /\.sidebar-garment-icon[\s\S]*?flex: 0 0 1em[\s\S]*?width: 1em/);
-  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=46/);
+  assert.match(read('index.html'), /facebook-garment-publisher\.css\?v=47/);
 });
 
 
@@ -347,7 +347,7 @@ test('Stock action buttons stay compact in three columns on mobile and desktop',
   assert.match(css, /#viewCatalog \.catalog-item-quick-actions button\s*\{[\s\S]*?max-width:\s*132px\s*!important/);
   assert.match(css, /\.catalog-item-actions button\s*\{[\s\S]*?min-height:\s*38px\s*!important[\s\S]*?height:\s*auto\s*!important[\s\S]*?padding:\s*7px 5px\s*!important/);
   assert.match(css, /@media\s*\(max-width:\s*380px\)[\s\S]*?min-height:\s*36px\s*!important/);
-  assert.match(index, /facebook-garment-publisher\.css\?v=46/);
+  assert.match(index, /facebook-garment-publisher\.css\?v=47/);
 });
 
 
