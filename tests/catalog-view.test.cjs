@@ -204,7 +204,9 @@ test('Stock summary orders title, thumbnail and badges and exposes quick edit/de
   const view = read('js/features/catalog/catalog-view.js');
   const css = read('css/facebook-garment-publisher.css');
   assert.match(view, /content\.append\(heading, media, meta, price, publication\)/);
-  assert.match(view, /quickActions\.append\([\s\S]*?Editar[\s\S]*?Eliminar/);
+  assert.match(view, /quickActions\.append\(editAction, deleteAction\)/);
+  assert.match(view, /editAction\.innerHTML = '<svg[\s\S]*?Editar/);
+  assert.match(view, /deleteAction\.innerHTML = '<svg[\s\S]*?Eliminar/);
   assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Editar prenda'/);
   assert.doesNotMatch(view, /actions\.appendChild\(createAction\('Eliminar definitivamente'/);
   assert.match(view, /catalog-item-measurement--long-label/);
@@ -339,7 +341,8 @@ test('expanded Stock cards use compact mobile layout and wider desktop layout wi
 test('Stock action buttons stay compact in three columns on mobile and desktop', () => {
   const css = read('css/facebook-garment-publisher.css');
   const index = read('index.html');
-  assert.match(css, /\.catalog-item-actions\s*\{[\s\S]*?display:\s*grid\s*!important[\s\S]*?grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)\s*!important/);
+  assert.match(css, /#viewCatalog \.catalog-item-quick-actions\s*\{[\s\S]*?display:\s*flex\s*!important/);
+  assert.match(css, /#viewCatalog \.catalog-item-quick-actions button\s*\{[\s\S]*?max-width:\s*132px\s*!important/);
   assert.match(css, /\.catalog-item-actions button\s*\{[\s\S]*?min-height:\s*38px\s*!important[\s\S]*?height:\s*auto\s*!important[\s\S]*?padding:\s*7px 5px\s*!important/);
   assert.match(css, /@media\s*\(max-width:\s*380px\)[\s\S]*?min-height:\s*36px\s*!important/);
   assert.match(index, /facebook-garment-publisher\.css\?v=46/);
