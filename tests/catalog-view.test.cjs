@@ -119,7 +119,9 @@ test('catalog view toggles its embedded publisher and Stock panels', () => {
   assert.match(view, /measurementsPreview\) content\.appendChild/);
   assert.match(css, /#viewCatalog \.catalog-item-measurements-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(view, /catalog-status-badge/);
-  assert.doesNotMatch(view, /\.innerHTML\s*=/);
+  assert.match(view, /editAction\.innerHTML = '<svg[\s\S]*?Editar/);
+  assert.match(view, /deleteAction\.innerHTML = '<svg[\s\S]*?Eliminar/);
+  assert.doesNotMatch(view, /\.innerHTML\s*=\s*(?:item|data|record)\./);
 });
 
 test('asset cache versions are advanced for the unified view', () => {
