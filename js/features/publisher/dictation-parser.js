@@ -229,7 +229,7 @@ export function parseGarmentDictation(transcript) {
     .replace(/([,;]){2,}/g, '$1')
     .replace(/\bhermoso\s+perfecto\b/giu, 'hermoso, perfecto')
     .replace(/\bhermosa\s+perfecta\b/giu, 'hermosa, perfecta')
-    .replace(/\s+y\s+(?=cuenta\s+con\b/giu, '. ')
+    .replace(/\s+y\s+(?=cuenta\s+con\b)/giu, '. ')
     .replace(/\bpara\s+([A-ZÁÉÍÓÚÜÑ])/gu, function(_, letter) { return 'para ' + letter.toLocaleLowerCase('es'); });
   observationText = observationText.replace(/([.!?]\s+)(\p{L})/gu, function(_, punctuation, letter) { return punctuation + letter.toLocaleUpperCase('es'); });
   observationText = capitalizeFirstWord(observationText);
