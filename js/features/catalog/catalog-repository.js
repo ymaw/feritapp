@@ -46,10 +46,11 @@ function requireClient(client) {
 
 function normalizeItem(input) {
   if (!input || typeof input !== 'object') throw new TypeError('Datos de prenda invalidos.');
-  const category = String(input.category || '').trim();
-  const article = String(input.article || '').trim();
+  // El precio es el único dato obligatorio. La categoría y el artículo
+  // reciben valores neutros para mantener la ficha utilizable en Stock.
+  const category = String(input.category || '').trim() || 'Otros';
+  const article = String(input.article || '').trim() || 'Prenda';
   const price = Number(input.price);
-  if (!category || !article) throw new TypeError('La categoria y el articulo son obligatorios.');
   if (!Number.isSafeInteger(price) || price < 0) {
     throw new TypeError('El precio debe ser un importe entero no negativo en pesos.');
   }
@@ -406,7 +407,9 @@ export function createCatalogRepository(client, options) {
     return runCleanupWorker();
   }
 
-  return Object.freeze({
+  // El repositorio conserva una API de métodos reemplazables para facilitar
+  // pruebas de integración aisladas sin alterar la instancia de Supabase.
+  return {
     createItem,
     updateItem,
     setPublicationStatus,
@@ -419,7 +422,7 @@ export function createCatalogRepository(client, options) {
     unassignItem,
     deleteItem,
     processPendingPhotoCleanup: runCleanupWorker
-  });
+  };
 }
 
 export const CATALOG_PHOTO_BUCKET = BUCKET;

@@ -1,4 +1,4 @@
-import { initGarmentPublisher } from './garment-publisher.js?v=10';
+import { initGarmentPublisher } from './garment-publisher.js?v=20';
 import { initAudioVisualizer } from './audio-visualizer.js?v=9';
 
 let initialized = false;
@@ -15,14 +15,12 @@ const REQUIRED_PUBLISHER_ELEMENTS = [
   'publisherPhotoPreview',
   'publisherPostText',
   'publisherFeedback',
-  'publisherQueuedGarments',
   'publisherDictationStart',
   'publisherDictationStop',
   'publisherTranscript',
   'publisherDictationStatus',
   'publisherUseTranscript',
   'publisherMeasurements',
-  'publisherAddGarment',
   'publisherGenerate',
   'publisherCopy',
   'publisherShare',

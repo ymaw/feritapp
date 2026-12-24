@@ -224,7 +224,6 @@ export function initCatalogView() {
       control.placeholder = '$ 0';
       control.setAttribute('aria-label', 'Precio en pesos');
     }
-    if (name === 'category' || name === 'article') control.required = true;
     wrapper.append(label, control);
     return wrapper;
   }
@@ -360,8 +359,8 @@ export function initCatalogView() {
       save.textContent = 'Guardando…';
       try {
         await repository.updateItem(item.id, {
-          category: item.sale ? item.category : formData.get('category'),
-          article: item.sale ? item.article : formData.get('article'),
+          category: item.sale ? item.category : (formData.get('category') || 'Otros'),
+          article: item.sale ? item.article : (formData.get('article') || 'Prenda'),
           price,
           brand: formData.get('brand'),
           size: formData.get('size'),
@@ -424,6 +423,82 @@ export function initCatalogView() {
     });
     document.addEventListener('keydown', onKeydown);
     close.focus();
+  }
+
+
+  function buildCatalogShareText(item) {
+    const lines = ['✨ ' + (item.article || item.category || 'Prenda')];
+    if (item.brand) lines.push('Marca: ' + item.brand);
+    if (item.size) lines.push('Talle: ' + item.size);
+    if (item.observations) lines.push(item.observations);
+    if (item.price !== null && item.price !== undefined && String(item.price).trim() !== '') {
+      lines.push('', '💰 Precio: $' + Number(item.price).toLocaleString('es-AR'));
+    }
+    return lines.join('\n');
+  }
+
+  async function prepareCatalogShare(item) {
+    const text = buildCatalogShareText(item);
+    const photos = (item.photos || []).filter(function(photo) { return photo.signed_url; });
+    const files = [];
+    for (let index = 0; index < photos.length; index += 1) {
+      // Las URL firmadas de Storage son recursos públicos temporales:
+      // no deben arrastrar cookies de la sesión de la app a otro origen.
+      const response = await fetch(photos[index].signed_url, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        cache: 'no-store'
+      });
+      if (!response.ok) {
+        throw new Error('No se pudo descargar la fotografía ' + (index + 1) + ' (HTTP ' + response.status + ').');
+      }
+      const blob = await response.blob();
+      if (!blob.size) throw new Error('La fotografía ' + (index + 1) + ' llegó vacía y no se puede compartir.');
+      const mimeType = blob.type || photos[index].mime_type || 'image/jpeg';
+      const extension = (mimeType.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+      const safeName = (item.article || 'prenda').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      files.push(new File([blob], 'feritapp-' + safeName + '-' + (index + 1) + '.' + extension, { type: mimeType }));
+    }
+    return { text, files };
+  }
+
+  async function completeCatalogShare(item, prepared) {
+    const shareData = prepared.files.length
+      ? { title: item.article || 'Prenda de FeritApp', text: prepared.text, files: prepared.files }
+      : { title: item.article || 'Prenda de FeritApp', text: prepared.text };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      try {
+        // Invocar share antes de cualquier await para conservar la activación del toque.
+        const sharePromise = navigator.share(shareData);
+        await sharePromise;
+        setFeedback('Se abrió el menú para compartir. Elegí Facebook para publicar la prenda.', false);
+      } catch (error) {
+        if (error && error.name === 'AbortError') return;
+        setFeedback(error && error.message ? error.message : 'No se pudo abrir el menú para compartir.', true);
+      }
+      return;
+    }
+
+    // Abrir Facebook mientras el clic del usuario todavía está activo.
+    const facebookWindow = window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
+    try { await navigator.clipboard.writeText(prepared.text); }
+    catch (error) {
+      const temporary = document.createElement('textarea');
+      temporary.value = prepared.text; temporary.setAttribute('readonly', '');
+      temporary.style.position = 'fixed'; temporary.style.opacity = '0';
+      document.body.appendChild(temporary); temporary.select(); document.execCommand('copy'); temporary.remove();
+    }
+    prepared.files.forEach(function(file, index) {
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url; link.download = file.name || ('foto-prenda-' + (index + 1) + '.jpg');
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(function() { URL.revokeObjectURL(url); }, 2000 + index * 250);
+    });
+    setFeedback('Texto copiado y ' + prepared.files.length + ' fotografía(s) preparada(s). ' +
+      (facebookWindow ? 'Facebook se abrió en otra pestaña.' : 'Abrí Facebook para completar la publicación.') +
+      ' Adjuntá las fotos y pegá el texto.', false);
   }
 
   function renderItems(items) {
@@ -592,7 +667,7 @@ export function initCatalogView() {
       actions.className = 'catalog-item-actions';
 
       actions.appendChild(createAction(
-        item.publication_status === 'published' ? 'Sin publicar' : 'Publicar',
+        item.publication_status === 'published' ? 'Marcar sin publicar' : 'Marcar publicada',
         'secondary-btn',
         async function() {
           const nextStatus = item.publication_status === 'published' ? 'unpublished' : 'published';
@@ -659,16 +734,65 @@ export function initCatalogView() {
 
       const quickActions = document.createElement('div');
       quickActions.className = 'catalog-item-quick-actions';
-      quickActions.append(
-        createAction('Editar', 'secondary-btn', function(event) {
-          event.stopPropagation();
-          openEditor(card, item);
-        }),
-        createAction('Eliminar', 'catalog-delete-btn', function(event) {
-          event.stopPropagation();
-          requestDeleteItem(item);
-        })
-      );
+      if (activeTab === 'active') {
+        let preparedShare = null;
+        const shareAction = createAction('f', 'secondary-btn catalog-action-share-quick', async function() {
+          if (preparedShare) {
+            const prepared = preparedShare;
+            preparedShare = null;
+            shareAction.disabled = true;
+            shareAction.textContent = '…';
+            try { await completeCatalogShare(item, prepared); }
+            finally { shareAction.disabled = false; shareAction.textContent = 'f'; }
+            return;
+          }
+
+          const hasPhotos = (item.photos || []).some(function(photo) { return photo.signed_url; });
+          if (!hasPhotos) {
+            shareAction.disabled = true;
+            shareAction.textContent = '…';
+            try { await completeCatalogShare(item, { text: buildCatalogShareText(item), files: [] }); }
+            finally { shareAction.disabled = false; shareAction.textContent = 'f'; }
+            return;
+          }
+
+          shareAction.disabled = true;
+          shareAction.textContent = '…';
+          try {
+            preparedShare = await prepareCatalogShare(item);
+            shareAction.textContent = '✓';
+            setFeedback('Las fotografías están listas. Tocá el botón de compartir nuevamente para abrir el menú.', false);
+          } catch (error) {
+            const message = error && error.message ? error.message : 'No se pudo preparar la publicación.';
+            setFeedback(message, true);
+            shareAction.title = message;
+            shareAction.textContent = 'f';
+          } finally {
+            shareAction.disabled = false;
+            // Mantener la marca visual mientras exista una preparación pendiente.
+            shareAction.textContent = preparedShare ? '✓' : 'f';
+          }
+        });
+        shareAction.setAttribute('aria-label', 'Compartir ' + (item.article || 'prenda') + ' en Facebook');
+        shareAction.title = 'Compartir en Facebook';
+        quickActions.appendChild(shareAction);
+      }
+      const editAction = createAction('Editar', 'secondary-btn catalog-action-icon catalog-action-edit', function(event) {
+        event.stopPropagation();
+        openEditor(card, item);
+      });
+      editAction.setAttribute('aria-label', 'Editar prenda');
+      editAction.title = 'Editar prenda';
+      editAction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span class="catalog-action-label">Editar</span>';
+
+      const deleteAction = createAction('Eliminar', 'catalog-delete-btn catalog-action-icon catalog-action-delete', function(event) {
+        event.stopPropagation();
+        requestDeleteItem(item);
+      });
+      deleteAction.setAttribute('aria-label', 'Eliminar prenda');
+      deleteAction.title = 'Eliminar prenda';
+      deleteAction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg><span class="catalog-action-label">Eliminar</span>';
+      quickActions.append(editAction, deleteAction);
       details.appendChild(content);
       card.append(summary, quickActions, details);
       itemsRoot.appendChild(card);
@@ -734,5 +858,6 @@ export function initCatalogView() {
   window.addEventListener('feritapp:sales-changed', function() {
     if (repository) loadItems();
   });
-  setTab('publisher');
+  setTab('active');
+  root.dataset.catalogViewInitState = 'initialized';
 }

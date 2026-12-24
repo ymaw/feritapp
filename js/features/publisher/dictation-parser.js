@@ -35,7 +35,7 @@ const NUMBER_WORD_PATTERN = Object.keys(NUMBER_WORDS)
 const NUMBER_PHRASE_SOURCE = '(?:' + NUMBER_WORD_PATTERN + ')(?:\\s+(?:y\\s+)?(?:' + NUMBER_WORD_PATTERN + '))*(?:\\s+coma\\s+(?:' + NUMBER_WORD_PATTERN + '))?';
 const NUMBER_CAPTURE = '(' + NUMBER_PHRASE_SOURCE + '|\\d+(?:[,.]\\d+)?)';
 const PRICE_VALUE_SOURCE = '(?:\\$?\\s*\\d{1,3}(?:[.,]\\d{3})+|\\$?\\s*\\d+|' + NUMBER_PHRASE_SOURCE + ')';
-const PRICE_EXPRESSION = new RegExp('\\bprecio\\s+(?:de\\s+)?(' + PRICE_VALUE_SOURCE + ')(?:\\s*(?:pesos?|presos?))?(?=\\s*(?:[,;.]|$|[\\p{L}]))', 'iu');
+const PRICE_EXPRESSION = new RegExp('\\bprecio\\s*[:=]?\\s+(?:de\\s+)?(' + PRICE_VALUE_SOURCE + ')(?:\\s*(?:pesos?|presos?))?(?=\\s*(?:[,;.]|$|[\\p{L}]))', 'iu');
 
 function parseSpanishNumber(value) {
   const normalized = normalizeWords(value).trim();
@@ -83,6 +83,15 @@ function normalizeNoisyTalle(value) {
   return String(value || '').replace(noisyLabel, 'talle').replace(/\\b(talle)\\s+\\1\\b/giu, '$1');
 }
 
+
+function normalizeNoisyMeasurementLabels(value) {
+  const number = '(?:' + NUMBER_PHRASE_SOURCE + '|\\d+(?:[,.]\\d+)?)';
+  const afterLabel = new RegExp('\\bcadena(?=\\s*[:=]?\\s*' + number + '(?:\\s*(?:cm|centimetros?))?\\b)', 'giu');
+  return String(value || '')
+    .replace(afterLabel, 'cadera')
+    .replace(new RegExp('(' + number + '(?:\\s*(?:cm|centimetros?))?\\s+de\\s+)cadena\\b', 'giu'), '$1cadera');
+}
+
 function clean(value) {
   return String(value || '').replace(/^[\s,.;:¡!¿?y]+|[\s,.;:¡!¿?]+$/gi, '').replace(/\s+/g, ' ').trim();
 }
@@ -102,7 +111,7 @@ function numericValue(value) {
 }
 
 export function parseGarmentDictation(transcript) {
-  const text = normalizeNoisyTalle(String(transcript || '')).replace(/\s+/g, ' ').trim();
+  const text = normalizeNoisyMeasurementLabels(normalizeNoisyTalle(String(transcript || ''))).replace(/\s+/g, ' ').trim();
   const result = {
     category: '', garmentName: '', brand: '', size: '', price: '',
     waist: '', rise: '', hip: '', length: '', sole: '', observations: '', useMeasurementTemplate: false
@@ -116,13 +125,20 @@ export function parseGarmentDictation(transcript) {
     const match = text.match(categoryRule[1]);
     // Tomar la descripción inmediata completa hasta el primer dato estructurado.
     // Ej.: "Vestido negro, marca..." => "Vestido negro".
-    const garmentPhrase = text.slice(match.index).split(/[,;.]|\b(?:es|son|tiene|tienen|le\s+falta|le\s+faltan|falta|faltan|presenta|presentan|se\s+encuentra|se\s+encuentran|est[aá]|se\s+observa|se\s+observan|cuenta\s+con|incluye|marca|talle|precio|cintura|tiro|cadera|sisa|medidas?)\b/i)[0];
-    result.garmentName = capitalizeFirstWord(clean(garmentPhrase));
+    const garmentPhrase = text.slice(match.index).split(/[,;.]|\b(?:es|son|tiene|tienen|le\s+falta|le\s+faltan|falta|faltan|presenta|presentan|se\s+encuentra|se\s+encuentran|est[aá]|se\s+observa|se\s+observan|cuenta\s+con|incluye|marca|talle|precio|cintura|tiro|cadera|sisa|bota|suela|alto|altura|hombros?|medidas?)\b/i)[0];
+    let cleanedGarmentPhrase = clean(garmentPhrase);
+    const categoryToken = clean(match[0]).toLocaleLowerCase('es');
+    const garmentWords = cleanedGarmentPhrase.split(/\s+/);
+    if (garmentWords.length > 1 && garmentWords[garmentWords.length - 1].toLocaleLowerCase('es') === categoryToken) {
+      garmentWords.pop();
+      cleanedGarmentPhrase = garmentWords.join(' ');
+    }
+    result.garmentName = capitalizeFirstWord(cleanedGarmentPhrase);
   }
 
-  const brandExpression = /\bmarca\s+([\p{L}0-9][\p{L}0-9 .'-]{0,39}?)(?=\s*(?:[,;.:]|\b(?:talle|taye|tali|tale|medida|medidas)\b|\bprecio\b|\bcintura\b|\btiro\b|\bcadera\b|\blargo\b|\bsisa\b)|$)/iu;
+  const brandExpression = /\bmarca\s*[:=]?\s+([\p{L}0-9][\p{L}0-9 .'-]{0,39}?)(?=\s*(?:[,;.:]|\b(?:talle|taye|tali|tale|medida|medidas)\b|\bprecio\b|\bcintura\b|\btiro\b|\bcadera\b|\blargo\b|\bsisa\b)|$)/iu;
   result.brand = capitalizeFirstWord(normalizeSpokenNumbersInText(firstCapture(text, brandExpression)));
-  const sizeExpression = new RegExp('\\b(?:talle|taye|tali|tale|taile)\\s+(' + NUMBER_PHRASE_SOURCE + '|[\\p{L}0-9-]{1,12})(?=\\s*(?:[,;.]|\\b(?:precio|cintura|tiro|cadera|largo|sisa|hombros?|alto|altura|bota|suela|medidas?|marca)\\b|$))', 'iu');
+  const sizeExpression = new RegExp('\\b(?:talle|taye|tali|tale|taile)\\s*[:=]?\\s+(' + NUMBER_PHRASE_SOURCE + '|[\\p{L}0-9-]{1,12})(?=\\s*(?:[,;.]|\\b(?:precio|cintura|tiro|cadera|largo|sisa|hombros?|alto|altura|bota|suela|medidas?|marca)\\b|$))', 'iu');
   const rawSize = firstCapture(text, sizeExpression);
   const parsedSize = parseSpanishNumber(rawSize);
   result.size = parsedSize || (rawSize.length === 1 && /\p{L}/u.test(rawSize) ? rawSize.toLocaleUpperCase('es') : rawSize);
@@ -148,7 +164,7 @@ export function parseGarmentDictation(transcript) {
   ];
   const measurementLabelSource = measurementNames.map(([, label]) => label).join('|');
   const measurementExpressions = measurementNames.flatMap(([key, label]) => [
-    [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i'), 'label-before-number'],
+    [key, new RegExp('\\b(?:de\\s+)?' + label + '\\s*[:=]?\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?' + measurementBoundary, 'i'), 'label-before-number'],
     [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label + measurementBoundary, 'i'), 'number-before-label'],
     [key, new RegExp('\\b' + NUMBER_CAPTURE + '\\s+de\\s+' + label + measurementBoundary, 'i'), 'number-before-label']
   ]);
@@ -183,7 +199,7 @@ export function parseGarmentDictation(transcript) {
     sizeExpression,
     PRICE_EXPRESSION,
     ...measurementNames.flatMap(([key, label]) => [
-      new RegExp('\\b(?:de\\s+)?' + label + '\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?', 'iu'),
+      new RegExp('\\b(?:de\\s+)?' + label + '\\s*[:=]?\\s+(?:de\\s+)?' + NUMBER_CAPTURE + '(?:\\s*(?:cm|centimetros?))?', 'iu'),
       new RegExp('\\b' + NUMBER_CAPTURE + '\\s*(?:cm|centimetros?)\\s+(?:de\\s+)?' + label, 'iu'),
       new RegExp('\\b' + NUMBER_CAPTURE + '\\s+(?:de\\s+)?' + label, 'iu')
     ])
@@ -194,6 +210,11 @@ export function parseGarmentDictation(transcript) {
     const normalizedRemainder = remainder.trimStart();
     if (normalizedRemainder.toLocaleLowerCase('es').startsWith(garmentPrefix.toLocaleLowerCase('es'))) {
       remainder = normalizedRemainder.slice(garmentPrefix.length);
+      const repeatedCategoryToken = clean(text.match(categoryRule[1])?.[0] || '');
+      if (repeatedCategoryToken) {
+        const repeatedCategory = new RegExp('^\\s*' + repeatedCategoryToken + '\\b\\s*', 'i');
+        remainder = remainder.replace(repeatedCategory, ' ');
+      }
     }
   }
   remainder = remainder.replace(/\bmedidas?\b/giu, ' ');
@@ -202,6 +223,17 @@ export function parseGarmentDictation(transcript) {
   remainder = remainder.replace(/\s+\b(?:de|del|y|con)\b\s*$/i, ' ');
   remainder = remainder.replace(/^\s*(?:es\s+)?(?:un|una|el|la)\s+/i, ' ');
   remainder = remainder.replace(/\b(?:y|con)\s*(?=[,.;])/gi, ' ');
-  result.observations = capitalizeFirstWord(clean(remainder));
+  let observationText = clean(remainder);
+  observationText = observationText
+    .replace(/\s+([,.;!?])/g, '$1')
+    .replace(/([,;]){2,}/g, '$1')
+    .replace(/\bhermoso\s+perfecto\b/giu, 'hermoso, perfecto')
+    .replace(/\bhermosa\s+perfecta\b/giu, 'hermosa, perfecta')
+    .replace(/\s+y\s+(?=cuenta\s+con\b)/giu, '. ')
+    .replace(/\bpara\s+([A-ZÁÉÍÓÚÜÑ])/gu, function(_, letter) { return 'para ' + letter.toLocaleLowerCase('es'); });
+  observationText = observationText.replace(/([.!?]\s+)(\p{L})/gu, function(_, punctuation, letter) { return punctuation + letter.toLocaleUpperCase('es'); });
+  observationText = capitalizeFirstWord(observationText);
+  if (observationText && !/[.!?…]$/.test(observationText)) observationText += '.';
+  result.observations = observationText;
   return result;
 }
