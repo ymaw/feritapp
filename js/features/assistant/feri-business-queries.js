@@ -71,7 +71,7 @@ function resolveSalesPeriod(question, referenceDate = new Date(), weekStartDay =
       return range(start, end, 'del ' + start.toLocaleDateString('es-AR') + ' al ' + inclusiveEnd.toLocaleDateString('es-AR'));
     }
   }
-  const namedRange = q.match(/(?:desde|del|entre(?: el)?)\s+(?:el\s+)?(\d{1,2})\s+(?:al|a|hasta|y)\s+(?:el\s+)?(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  const namedRange = /\bsemana\s+del\s+\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+/.test(q) ? null : q.match(/(?:desde|del|entre(?: el)?)\s+(?:el\s+)?(\d{1,2})\s+(?:al|a|hasta|y)\s+(?:el\s+)?(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
   if (namedRange) {
     const monthName = namedRange[3] === 'setiembre' ? 'septiembre' : namedRange[3];
     const month = monthNames.indexOf(monthName);
@@ -192,6 +192,7 @@ export function answerBusinessQuestion(question, snapshot) {
     .replace(/\b(?:desde|del|entre)\s+(?:el\s+)?\d{1,2}\s+(?:al|a|hasta|y)\s+(?:el\s+)?\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
     .replace(/\b(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '')
     .replace(/\bsemana(?: del)?\s+\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
+    .replace(/\b(?:la\s+)?semana\b/g, '')
     .replace(/\b(?:el\s+)?(?:mes pasado|mes anterior|ultimo mes|este mes|mes actual)\b/g, '')
     .replace(/\b(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
     .replace(/^(?:(?:cuanto|cuanta|cuantos|cuantas|articulos?|que articulos|que cosas|que|mostrame|decime|quiero saber|vendi|vendio|compro|compra|compras|total|facture|facturacion|ventas?)\s+)+/g, '')
@@ -218,6 +219,7 @@ export function answerBusinessQuestion(question, snapshot) {
       .replace(/\b(?:el\s+)?(?:mes\s+pasado|mes\s+anterior|ultimo\s+mes|este\s+mes|mes\s+actual)\b/g,'')
       .replace(/\b(?:semana\s+\d{1,2}\s+de\s+)?(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
       .replace(/\b(?:del?\s+)?\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g,'')
+      .replace(/\b(?:la\s+)?semana\b/g,'')
       .replace(/^(?:de|para|a)\s+/,'')
       .replace(/\s+(?:de|para|a|la|el)$/,'')
       .replace(/\s+/g,' ').trim();
