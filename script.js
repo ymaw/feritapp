@@ -719,14 +719,26 @@ document.addEventListener('DOMContentLoaded', function(){
   async function saveNavigationSlots(){
     const selected = [1,2,3,4].map(function(i){return document.getElementById('navigationSlot'+i+'Trigger').dataset.value;});
     if(new Set(selected).size !== 4){ showToast('Elegí cuatro accesos diferentes.'); return; }
+    if(!sb){ showToast('No hay conexión con el servicio de guardado. Iniciá sesión nuevamente.'); return; }
     const button = document.getElementById('saveNavigationBtn');
     button.disabled = true;
     try{
-      const result = await sb.from('user_settings').upsert({navigation_slots:selected},{onConflict:'user_id'});
+      // Confirmar la escritura leyendo el valor persistido; no actualizar la barra
+      // ni mostrar éxito hasta comprobar que Supabase devolvió los cuatro accesos.
+      const result = await sb.from('user_settings')
+        .upsert({navigation_slots:selected},{onConflict:'user_id'})
+        .select('navigation_slots')
+        .single();
       if(result.error) throw result.error;
-      navigationSlots = selected;
+      const persistedSlots = result.data && result.data.navigation_slots;
+      if(!Array.isArray(persistedSlots)
+        || persistedSlots.length !== 4
+        || persistedSlots.some(function(key,index){return key !== selected[index];})){
+        throw new Error('La base no confirmó la configuración de navegación solicitada.');
+      }
+      navigationSlots = persistedSlots.slice();
       applyNavigationSlots();
-      showToast('Navegación personalizada');
+      showToast('Navegación personalizada y guardada');
       showSettingsMenu();
     }catch(error){
       console.error('No se pudieron guardar los accesos:',error);
@@ -739,7 +751,7 @@ document.addEventListener('DOMContentLoaded', function(){
         ? 'Falta aplicar la migración de preferencias de navegación en Supabase.'
         : outdatedNavigationConstraint
           ? 'La base todavía no admite alguno de los accesos seleccionados. Aplicá la actualización de navegación.'
-          : 'No se pudo guardar la personalización. Revisá tu conexión e intentá nuevamente.');
+          : 'No se pudo confirmar el guardado. Tus accesos anteriores siguen activos; revisá la conexión e intentá nuevamente.');
     }finally{ button.disabled = false; }
   }
 
