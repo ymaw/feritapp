@@ -110,6 +110,14 @@ assert.match(api.answerBusinessQuestion('¿Cuánto vendí en noviembre de 2026?'
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí en octubre?', snapshot), /Tus ventas octubre de 2026:.*31\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana del 1 al 7 de diciembre de 2026?', snapshot), /Tus ventas la semana del 1 al 7 de diciembre:.*7\.000/);
 assert.match(api.answerBusinessQuestion('¿Cuánto vendí la semana pasada?', snapshot), /Tus ventas la semana pasada:/);
+assert.equal(api.canHandleBusinessQuestion('¿Cuánto vendí esta quincena?'), true);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí esta quincena?', snapshot), /Tus ventas esta quincena:.*42\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí del 10 al 20 de noviembre de 2026?', snapshot), /Tus ventas del 10 al 20 de noviembre de 2026:.*37\\.000/);
+assert.match(api.answerBusinessQuestion('¿Cuánto vendí desde el 14/10/2026 hasta el 15/10/2026?', snapshot), /Tus ventas del 14\\/10\\/2026 al 15\\/10\\/2026:.*22\\.000/);
+const datedDeliveries = api.answerBusinessQuestion('¿Qué entregas pendientes tengo del 10 al 15 de octubre de 2026?', snapshot);
+assert.match(datedDeliveries, /Tenés 1 artículo pendiente de entrega para 1 cliente/);
+assert.match(datedDeliveries, /Alma Victoria: 1 artículo · Campera/);
+
 
 
 assert.equal(api.canHandleBusinessQuestion('¿Cuánto compró Alma Victoria la semana pasada?'), true);
