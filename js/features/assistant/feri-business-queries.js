@@ -42,6 +42,68 @@ function resolveSalesPeriod(question, referenceDate = new Date(), weekStartDay =
   };
   const range = (start, end, label) => ({ start, end, label });
   const monthNames = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const validDate = (year, month, day) => {
+    const date = new Date(year, month, day);
+    return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day ? date : null;
+  };
+  const parseNumericDate = value => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const [year, month, day] = value.split('-').map(Number);
+      return validDate(year, month - 1, day);
+    }
+    const parts = value.split(/[/-]/).map(Number);
+    if (parts.length < 2 || parts.length > 3) return null;
+    const day = parts[0], month = parts[1] - 1;
+    let year = parts[2] || now.getFullYear();
+    if (year < 100) year += 2000;
+    return validDate(year, month, day);
+  };
+  const numericRange = q.match(/(?:desde|del|entre(?: el)?)\s+(?:el\s+)?(\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\d{4}-\d{2}-\d{2})\s+(?:hasta|al|a|y)\s+(?:el\s+)?(\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\d{4}-\d{2}-\d{2})/);
+  if (numericRange) {
+    const start = parseNumericDate(numericRange[1]);
+    let inclusiveEnd = parseNumericDate(numericRange[2]);
+    if (start && inclusiveEnd && inclusiveEnd < start && !/[/-]\d{2,4}$/.test(numericRange[2])) {
+      inclusiveEnd = validDate(inclusiveEnd.getFullYear() + 1, inclusiveEnd.getMonth(), inclusiveEnd.getDate());
+    }
+    if (start && inclusiveEnd && inclusiveEnd >= start) {
+      const end = new Date(inclusiveEnd);
+      end.setDate(end.getDate() + 1);
+      return range(start, end, 'del ' + start.toLocaleDateString('es-AR') + ' al ' + inclusiveEnd.toLocaleDateString('es-AR'));
+    }
+  }
+  const namedRange = q.match(/(?:desde|del|entre(?: el)?)\s+(?:el\s+)?(\d{1,2})\s+(?:al|a|hasta|y)\s+(?:el\s+)?(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
+  if (namedRange) {
+    const monthName = namedRange[3] === 'setiembre' ? 'septiembre' : namedRange[3];
+    const month = monthNames.indexOf(monthName);
+    let year = Number(namedRange[4]) || now.getFullYear();
+    if (!namedRange[4] && month > now.getMonth()) year--;
+    const start = validDate(year, month, Number(namedRange[1]));
+    let inclusiveEnd = validDate(year, month, Number(namedRange[2]));
+    if (start && inclusiveEnd && inclusiveEnd < start) {
+      const nextMonth = new Date(year, month + 1, Number(namedRange[2]));
+      inclusiveEnd = nextMonth.getDate() === Number(namedRange[2]) ? nextMonth : null;
+    }
+    if (start && inclusiveEnd && inclusiveEnd >= start) {
+      const end = new Date(inclusiveEnd);
+      end.setDate(end.getDate() + 1);
+      return range(start, end, 'del ' + start.getDate() + ' al ' + inclusiveEnd.getDate() + ' de ' + monthName + ' de ' + year);
+    }
+  }
+  if (/quincena pasada|quincena anterior|ultima quincena|la quincena previa/.test(q)) {
+    if (now.getDate() <= 15) {
+      return range(new Date(now.getFullYear(), now.getMonth() - 1, 16), new Date(now.getFullYear(), now.getMonth(), 1), 'la quincena pasada');
+    }
+    return range(new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth(), 16), 'la quincena pasada');
+  }
+  if (/esta quincena|quincena actual|quincena en curso/.test(q)) {
+    const start = now.getDate() <= 15
+      ? new Date(now.getFullYear(), now.getMonth(), 1)
+      : new Date(now.getFullYear(), now.getMonth(), 16);
+    const end = now.getDate() <= 15
+      ? new Date(now.getFullYear(), now.getMonth(), 16)
+      : new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    return range(start, end, 'esta quincena');
+  }
   const explicitDays = q.match(/semana(?: del)?\s+(\d{1,2})\s+(?:al|a)\s+(\d{1,2})\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+(\d{4}))?/);
   if (explicitDays) {
     const monthName = explicitDays[3] === 'setiembre' ? 'septiembre' : explicitDays[3];
@@ -100,7 +162,7 @@ function resolveSalesPeriod(question, referenceDate = new Date(), weekStartDay =
 
 export function canHandleBusinessQuestion(question) {
   const q = norm(question);
-  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|que clientes|lista de clientes|historial de|compras? de|ultima compra|compro|le vendi|ventas? (esta semana|este mes|recientes|ultimas|de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)|en (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)|la semana pasada|semana pasada)|stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?|semana pasada|semana anterior|ultima semana|la semana previa|mes pasado|mes anterior|ultimo mes|el mes previo|(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo) semana de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/.test(q);
+  return /(cuant|cuanto|cuanta|cuantos|cuantas|total|factur|vendi|vendido|debe|deben|deuda|cobrar|cobro|pendiente|entregas? pendientes|que entregas|ultimas ventas|ultimos movimientos|clientes registrados|que clientes|lista de clientes|historial de|compras? de|ultima compra|compro|le vendi|ventas? (esta semana|este mes|recientes|ultimas|de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)|en (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)|la semana pasada|semana pasada)|stock|inventario|prendas?|catalogo|archivadas?|publicadas?|sin publicar|disponibles?|quincena|semana pasada|semana anterior|ultima semana|la semana previa|mes pasado|mes anterior|ultimo mes|el mes previo|(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo) semana de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))/.test(q);
 }
 
 export function answerBusinessQuestion(question, snapshot) {
@@ -125,6 +187,9 @@ export function answerBusinessQuestion(question, snapshot) {
     .replace(/[¿?¡!.,]/g, ' ')
     .replace(/^\s+|\s+$/g, '')
     .replace(/\b(?:la\s+)?(?:semana pasada|semana anterior|ultima semana|la semana previa|esta semana|semana actual)\b/g, '')
+    .replace(/\b(?:esta|la|ultima|pasada|anterior|actual|en curso)?\s*quincena\b/g, '')
+    .replace(/\b(?:desde|del|entre)\s+(?:el\s+)?\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\s+(?:hasta|al|a|y)\s+(?:el\s+)?\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g, '')
+    .replace(/\b(?:desde|del|entre)\s+(?:el\s+)?\d{1,2}\s+(?:al|a|hasta|y)\s+(?:el\s+)?\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
     .replace(/\b(?:primera|primer|segunda|tercera|tercer|cuarta|cuarto|quinta|quinto|ultima|ultimo)\s+semana\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\b/g, '')
     .replace(/\bsemana(?: del)?\s+\d{1,2}\s+(?:al|a)\s+\d{1,2}\s+de\s+(?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+de\s+\d{4})?\b/g, '')
     .replace(/\b(?:el\s+)?(?:mes pasado|mes anterior|ultimo mes|este mes|mes actual)\b/g, '')
@@ -199,7 +264,13 @@ export function answerBusinessQuestion(question, snapshot) {
   if (/entrega|entregar|retiro|retirar/.test(q)) {
     // La consulta usa exactamente el conjunto que la vista Entregas considera visible.
     const deliveryRows = Array.isArray(snapshot?.deliveryItems) ? snapshot.deliveryItems : [];
-    const items = pendingDelivery(deliveryRows);
+    const periodRows = requestedPeriod
+      ? all.filter(item => {
+          const date = new Date(item.fecha);
+          return !Number.isNaN(date.getTime()) && date >= requestedPeriod.start && date < requestedPeriod.end;
+        })
+      : deliveryRows;
+    const items = pendingDelivery(periodRows);
     if (!items.length) return 'No hay entregas pendientes registradas. ¡Está todo al día!';
     const grouped = new Map();
     items.forEach(item => {
