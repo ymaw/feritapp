@@ -34,11 +34,46 @@ test('repository exposes only explicit catalog operations and the private bucket
   };
   const repository = catalog.createCatalogRepository(client);
   assert.deepEqual(Object.keys(repository).sort(), [
-    'archiveItem', 'assignItem', 'createItem', 'deleteItem', 'listItems', 'processPendingPhotoCleanup',
+    'archiveItem', 'assignItem', 'createItem', 'deleteItem', 'listItems', 'listItemsForAssistant', 'processPendingPhotoCleanup',
     'removePhoto', 'restoreItem', 'setPublicationStatus', 'unassignItem', 'updateItem', 'uploadPhoto'
   ]);
   assert.equal(catalog.CATALOG_PHOTO_BUCKET, 'catalogo-prendas');
   assert.equal(catalog.CATALOG_PHOTO_MAX_BYTES, 12 * 1024 * 1024);
+});
+
+test('Feri stock reader loads only garment and linked-sale fields without requesting photos', async () => {
+  const calls = [];
+  const client = {
+    auth: { getUser: async () => ({ data: { user: { id: 'user-1' } }, error: null }) },
+    from(table) {
+      const builder = {
+        select(fields) { calls.push({ table, select: fields }); return this; },
+        eq(field, value) { calls.push({ table, eq: [field, value] }); return this; },
+        in(field, values) { calls.push({ table, in: [field, values] }); return this; },
+        order: async () => ({
+          data: table === 'catalog_items'
+            ? [{ id: 'item-1', article: 'Remera', price: 12000, lifecycle_status: 'active', publication_status: 'published' }]
+            : [{ catalog_item_id: 'item-1', cliente: 'Ana', pagado: true, entregado: false }],
+          error: null
+        })
+      };
+      return builder;
+    },
+    storage: { from() {} },
+    functions: { invoke() {} }
+  };
+  const repository = catalog.createCatalogRepository(client);
+  const items = await repository.listItemsForAssistant({ lifecycleStatus: 'all' });
+  assert.deepEqual(items, [{
+    id: 'item-1', article: 'Remera', price: 12000, lifecycle_status: 'active',
+    publication_status: 'published',
+    sale: { catalog_item_id: 'item-1', cliente: 'Ana', pagado: true, entregado: false }
+  }]);
+  assert.deepEqual(calls.filter(call => call.select).map(call => [call.table, call.select]), [
+    ['catalog_items', 'id,article,price,lifecycle_status,publication_status'],
+    ['sales', 'catalog_item_id,cliente,pagado,entregado']
+  ]);
+  assert.equal(calls.some(call => call.table === 'catalog_item_photos'), false);
 });
 
 test('catalog repository receives the existing authenticated client without creating another one', () => {
