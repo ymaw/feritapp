@@ -42,7 +42,7 @@ assert.match(app, /ready:salesLoaded/);
 assert.match(app, /error:salesLoadError/);
 assert.match(app, /clientsReady:clientsLoaded/);
 assert.match(app, /clientsError:clientsLoadError/);
-assert.match(app, /entregado_en:item.entregado_en/);
+assert.match(app, /precio:item.precio, pagado:!!item.pagado, entregado:!!item.entregado/);
 assert.match(app, /if\(res\.error\) throw res\.error/);
 assert.match(queries, /export function canHandleBusinessQuestion/);
 assert.match(queries, /export function answerBusinessQuestion/);
