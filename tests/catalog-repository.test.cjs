@@ -50,10 +50,16 @@ test('Feri stock reader loads only garment and linked-sale fields without reques
         select(fields) { calls.push({ table, select: fields }); return this; },
         eq(field, value) { calls.push({ table, eq: [field, value] }); return this; },
         in(field, values) { calls.push({ table, in: [field, values] }); return this; },
+        then(resolve, reject) {
+          return Promise.resolve({
+            data: table === 'catalog_items'
+              ? [{ id: 'item-1', article: 'Remera', price: 12000, lifecycle_status: 'active', publication_status: 'published' }]
+              : [{ catalog_item_id: 'item-1', cliente: 'Ana', pagado: true, entregado: false }],
+            error: null
+          }).then(resolve, reject);
+        },
         order: async () => ({
-          data: table === 'catalog_items'
-            ? [{ id: 'item-1', article: 'Remera', price: 12000, lifecycle_status: 'active', publication_status: 'published' }]
-            : [{ catalog_item_id: 'item-1', cliente: 'Ana', pagado: true, entregado: false }],
+          data: [{ id: 'item-1', article: 'Remera', price: 12000, lifecycle_status: 'active', publication_status: 'published' }],
           error: null
         })
       };
