@@ -115,12 +115,19 @@ function initFeri() {
       <button class="feri-close" type="button" aria-label="Cerrar Feri">×</button>
     </header>
     <div class="feri-messages" id="feriMessages" aria-live="polite">
-      <article class="feri-message feri-message-assistant">¡Hola! Puedo explicarte cómo usar FeritApp y acompañarte paso a paso. ¿Qué necesitás hacer?</article>
+      <article class="feri-message feri-message-assistant">¡Hola! Puedo responder consultas sobre tus ventas, cobros, entregas, clientes y prendas, además de explicarte cómo usar FeritApp. No hace falta que escribas las preguntas exactamente como aparecen en los ejemplos: podés expresarte con tus propias palabras.</article>
     </div>
     <div class="feri-suggestions" id="feriSuggestions">
-      <button type="button" data-prompt="Quiero conocer FeritApp">Conocer FeritApp</button>
-      <button type="button" data-prompt="¿Cómo registro una venta?">Registrar una venta</button>
-      <button type="button" data-prompt="¿Cómo creo una nota?">Crear una nota</button>
+      <button type="button" data-prompt="¿Cuánto vendí esta semana?">Consultar ventas</button>
+      <button type="button" data-prompt="¿Qué entregas tengo pendientes?">Ver entregas pendientes</button>
+      <button type="button" data-toggle-question-examples aria-expanded="false" aria-controls="feriQuestionExamples">¿Qué puedo preguntarte?</button>
+    </div>
+    <div class="feri-question-examples" id="feriQuestionExamples" hidden>
+      <section><strong>Ventas y cobros</strong><button type="button" data-prompt="¿Cuánto vendí esta semana?">¿Cuánto vendí esta semana?</button><button type="button" data-prompt="¿Cuánto vendí entre el 10 y el 20 de noviembre?">¿Cuánto vendí entre dos fechas?</button><button type="button" data-prompt="¿Qué pagos tengo pendientes?">¿Qué pagos tengo pendientes?</button></section>
+      <section><strong>Entregas</strong><button type="button" data-prompt="¿Qué entregas tengo pendientes?">¿Qué entregas tengo pendientes?</button><button type="button" data-prompt="¿Qué entregas pendientes tenía el mes pasado?">¿Qué entregas tenía pendientes el mes pasado?</button></section>
+      <section><strong>Stock y prendas</strong><button type="button" data-prompt="¿Cuántas prendas tengo disponibles?">¿Cuántas prendas tengo disponibles?</button><button type="button" data-prompt="¿Qué prendas están publicadas?">¿Qué prendas están publicadas?</button><button type="button" data-prompt="¿Qué prendas tiene Ana?">¿Qué prendas tiene Ana?</button></section>
+      <section><strong>Clientes</strong><button type="button" data-prompt="¿Qué compró Ana?">¿Qué compró Ana?</button><button type="button" data-prompt="¿Cuándo fue la última compra de Ana?">¿Cuándo fue la última compra de Ana?</button></section>
+      <p>Son ejemplos, no frases obligatorias. Podés preguntar lo mismo de otra manera o indicar un período y un cliente distintos.</p>
     </div>
     <form class="feri-composer" id="feriForm">
       <label class="feri-sr-only" for="feriInput">Escribile a Feri</label>
@@ -494,7 +501,21 @@ function initFeri() {
     // reduce el espacio disponible y tapa el contenido de FeritApp.
   });
   panel.querySelector('.feri-close').addEventListener('click', () => { panel.hidden = true; launcher.focus(); });
-  panel.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => respond(button.dataset.prompt)));
+  panel.addEventListener('click', event => {
+    const promptButton = event.target.closest('[data-prompt]');
+    if (promptButton && panel.contains(promptButton)) {
+      respond(promptButton.dataset.prompt);
+      return;
+    }
+    const toggle = event.target.closest('[data-toggle-question-examples]');
+    if (toggle) {
+      const examples = panel.querySelector('#feriQuestionExamples');
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+      examples.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? 'Ocultar ejemplos' : '¿Qué puedo preguntarte?';
+    }
+  });
   panel.querySelector('#feriForm').addEventListener('submit', event => {
     event.preventDefault();
     const value = input.value.trim();
