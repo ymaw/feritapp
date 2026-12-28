@@ -184,6 +184,6 @@ assert.match(js, /answerBusinessQuestion/);
 assert.match(js, /listItemsForAssistant/);
 assert.match(html, /id="viewHelp"/);
 assert.match(html, /data-help-tour="sales"/);
-assert.ok(script.includes("help:{label:'Ayuda',icon:'?',view:'help'}"));
+assert.match(html, /data-view="help"/);
 
 // Keep the Feri feature branch CI-triggered after reconstruction on current main.
