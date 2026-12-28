@@ -262,6 +262,30 @@ export function createCatalogRepository(client, options) {
     }));
   }
 
+  async function listItemsForAssistant(options) {
+    const userId = await currentUserId();
+    const requestedStatus = options && options.lifecycleStatus;
+    const allowedStatuses = ['active', 'archived', 'all'];
+    const lifecycleStatus = requestedStatus && allowedStatuses.includes(requestedStatus)
+      ? requestedStatus : 'active';
+    let query = client.from('catalog_items')
+      .select('id,article,price,lifecycle_status,publication_status')
+      .eq('user_id', userId);
+    if (lifecycleStatus === 'all') query = query.in('lifecycle_status', ['active', 'archived']);
+    else query = query.eq('lifecycle_status', lifecycleStatus);
+    const itemResult = await query.order('created_at', { ascending: false });
+    const items = unwrap(itemResult, 'No se pudo cargar el Stock para Feri') || [];
+    if (!items.length) return [];
+    const ids = items.map(item => item.id);
+    const salesResult = await client.from('sales')
+      .select('catalog_item_id,cliente,pagado,entregado')
+      .eq('user_id', userId)
+      .in('catalog_item_id', ids);
+    const linkedSales = unwrap(salesResult, 'No se pudo consultar el estado comercial del Stock') || [];
+    const saleByItem = new Map(linkedSales.map(sale => [sale.catalog_item_id, sale]));
+    return items.map(item => Object.assign({}, item, { sale: saleByItem.get(item.id) || null }));
+  }
+
   async function setLifecycleStatus(itemId, lifecycleStatus) {
     if (!itemId) throw new TypeError('Falta el identificador de la prenda.');
     if (lifecycleStatus !== 'active' && lifecycleStatus !== 'archived') {
@@ -414,6 +438,7 @@ export function createCatalogRepository(client, options) {
     updateItem,
     setPublicationStatus,
     listItems,
+    listItemsForAssistant,
     archiveItem,
     restoreItem,
     uploadPhoto,
