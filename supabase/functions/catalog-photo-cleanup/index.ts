@@ -1,23 +1,26 @@
 // Trusted worker for private Catalog photo cleanup.
-// Supabase Edge Gateway must keep JWT verification enabled for this function.
+// User-triggered runs require a valid Supabase access token.
+// Scheduled runs require a short-lived HMAC-SHA256 signature verified in Postgres.
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+      "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-timestamp, x-signature",
       "Access-Control-Allow-Methods": "POST, OPTIONS",
     },
   });
 
+const MAX_SCHEDULED_REQUEST_AGE_SECONDS = 300;
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
-    return new Response("ok", {
+    return new Response(null, {
       status: 204,
       headers: {
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+        "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-timestamp, x-signature",
         "Access-Control-Allow-Methods": "POST, OPTIONS",
       },
     });
@@ -27,33 +30,12 @@ Deno.serve(async (request: Request) => {
     return json(405, { error: "Method not allowed" });
   }
 
-  // The gateway validates this user's JWT (verify_jwt=true). The token is only
-  // used as proof that an authenticated app session triggered bounded cleanup.
-  if (!request.headers.get("Authorization")?.startsWith("Bearer ")) {
-    return json(401, { error: "Authentication required" });
-  }
-
   const projectUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
 
   if (!projectUrl || !serviceKey || !anonKey) {
     return json(500, { error: "Cleanup worker is not configured" });
-  }
-
-  const userCheck = await fetch(`${projectUrl}/auth/v1/user`, {
-    headers: {
-      apikey: anonKey,
-      Authorization: request.headers.get("Authorization")!,
-    },
-  });
-  if (!userCheck.ok) {
-    return json(401, { error: "Authentication required" });
-  }
-  const authenticatedUser = await userCheck.json();
-  const userId = authenticatedUser?.id;
-  if (typeof userId !== "string") {
-    return json(401, { error: "Could not resolve authenticated user" });
   }
 
   const serviceHeaders = {
@@ -74,6 +56,70 @@ Deno.serve(async (request: Request) => {
     const payload = await response.text();
     return payload ? JSON.parse(payload) : null;
   };
+
+  const timestamp = request.headers.get("x-timestamp");
+  const signature = request.headers.get("x-signature");
+  const isScheduled = timestamp !== null || signature !== null;
+  let userId: string | null = null;
+
+  if (isScheduled) {
+    // A scheduled request has no JWT. Verify its signed, fixed payload against
+    // the secret held in Vault; the secret itself never enters pg_net's queue.
+    if (
+      !timestamp ||
+      !/^\d{10,12}$/.test(timestamp) ||
+      !signature ||
+      !/^[0-9a-f]{64}$/i.test(signature)
+    ) {
+      return json(403, { error: "Forbidden" });
+    }
+
+    const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+    if (!Number.isFinite(age) || age > MAX_SCHEDULED_REQUEST_AGE_SECONDS) {
+      return json(403, { error: "Forbidden" });
+    }
+
+    const rawBody = await request.text();
+    if (rawBody !== "{}") {
+      return json(400, { error: "Invalid scheduled payload" });
+    }
+
+    try {
+      const valid = await rpc("verify_catalog_cleanup_cron_signature", {
+        p_timestamp: timestamp,
+        p_signature: signature,
+        p_body: rawBody,
+      });
+      if (valid !== true) {
+        return json(403, { error: "Forbidden" });
+      }
+    } catch {
+      return json(503, { error: "Could not verify scheduled request" });
+    }
+  } else {
+    // verify_jwt is disabled at the gateway so the signed scheduler can reach
+    // this endpoint. User-triggered calls are still independently verified
+    // against Supabase Auth before any cleanup RPC is invoked.
+    const authorization = request.headers.get("Authorization");
+    if (!authorization?.startsWith("Bearer ")) {
+      return json(401, { error: "Authentication required" });
+    }
+
+    const userCheck = await fetch(`${projectUrl}/auth/v1/user`, {
+      headers: {
+        apikey: anonKey,
+        Authorization: authorization,
+      },
+    });
+    if (!userCheck.ok) {
+      return json(401, { error: "Authentication required" });
+    }
+    const authenticatedUser = await userCheck.json();
+    if (typeof authenticatedUser?.id !== "string") {
+      return json(401, { error: "Could not resolve authenticated user" });
+    }
+    userId = authenticatedUser.id;
+  }
 
   let jobs: Array<{
     id: string;
@@ -127,5 +173,10 @@ Deno.serve(async (request: Request) => {
     }
   }
 
-  return json(200, { claimed: jobs.length, completed, retryable });
+  return json(200, {
+    mode: isScheduled ? "scheduled" : "user",
+    claimed: jobs.length,
+    completed,
+    retryable,
+  });
 });
