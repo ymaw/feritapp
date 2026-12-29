@@ -63,7 +63,7 @@ create or replace function private.verify_catalog_cleanup_cron_signature(
 )
 returns boolean
 language plpgsql
-stable
+volatile
 security definer
 set search_path = ''
 as $function$
