@@ -97,3 +97,18 @@ ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   GRANT ALL ON SEQUENCES TO anon, authenticated;
 ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
   GRANT EXECUTE ON FUNCTIONS TO anon, authenticated, PUBLIC;
+
+-- Notas existentes: reproducir los grants amplios detectados en producción.
+CREATE TABLE public.notes (id uuid PRIMARY KEY, user_id uuid NOT NULL);
+CREATE TABLE public.note_labels (id uuid PRIMARY KEY, user_id uuid NOT NULL);
+ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.note_labels ENABLE ROW LEVEL SECURITY;
+GRANT ALL PRIVILEGES ON TABLE public.notes, public.note_labels TO anon, authenticated;
+CREATE POLICY notes_owner_select ON public.notes FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
+CREATE POLICY notes_owner_insert ON public.notes FOR INSERT TO authenticated WITH CHECK (user_id = (SELECT auth.uid()));
+CREATE POLICY notes_owner_update ON public.notes FOR UPDATE TO authenticated USING (user_id = (SELECT auth.uid())) WITH CHECK (user_id = (SELECT auth.uid()));
+CREATE POLICY notes_owner_delete ON public.notes FOR DELETE TO authenticated USING (user_id = (SELECT auth.uid()));
+CREATE POLICY labels_owner_select ON public.note_labels FOR SELECT TO authenticated USING (user_id = (SELECT auth.uid()));
+CREATE POLICY labels_owner_insert ON public.note_labels FOR INSERT TO authenticated WITH CHECK (user_id = (SELECT auth.uid()));
+CREATE POLICY labels_owner_update ON public.note_labels FOR UPDATE TO authenticated USING (user_id = (SELECT auth.uid())) WITH CHECK (user_id = (SELECT auth.uid()));
+CREATE POLICY labels_owner_delete ON public.note_labels FOR DELETE TO authenticated USING (user_id = (SELECT auth.uid()));
