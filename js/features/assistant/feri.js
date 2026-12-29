@@ -1,3 +1,5 @@
+import { canHandleBusinessQuestion, answerBusinessQuestion, canHandleCatalogQuestion, answerCatalogQuestion } from './feri-business-queries.js';
+
 const tourGuides = {
   dashboard:{view:'dashboard',title:'Conocé Inicio',demoScenario:{id:'dashboard-empty',when:'no-live-records',persistence:'none'},steps:[
     {title:'Tu resumen semanal',text:'Esta tarjeta reúne los números principales de la semana: ventas, cobros, pendientes y artículos.',target:'#currentTicket',fallbackTarget:'#viewDashboard',emptyStateText:'Todavía no hay actividad semanal para resumir. Cuando registres ventas, este espacio mostrará los importes y pendientes de la semana.',mode:'card'},
@@ -113,19 +115,26 @@ function initFeri() {
       <button class="feri-close" type="button" aria-label="Cerrar Feri">×</button>
     </header>
     <div class="feri-messages" id="feriMessages" aria-live="polite">
-      <article class="feri-message feri-message-assistant">¡Hola! Puedo explicarte cómo usar FeritApp y acompañarte paso a paso. ¿Qué necesitás hacer?</article>
+      <article class="feri-message feri-message-assistant">¡Hola! Puedo responder consultas sobre tus ventas, cobros, entregas, clientes y prendas, además de explicarte cómo usar FeritApp. No hace falta que escribas las preguntas exactamente como aparecen en los ejemplos: podés expresarte con tus propias palabras.</article>
     </div>
     <div class="feri-suggestions" id="feriSuggestions">
-      <button type="button" data-prompt="Quiero conocer FeritApp">Conocer FeritApp</button>
-      <button type="button" data-prompt="¿Cómo registro una venta?">Registrar una venta</button>
-      <button type="button" data-prompt="¿Cómo creo una nota?">Crear una nota</button>
+      <button type="button" data-prompt="¿Cuánto vendí esta semana?">Consultar ventas</button>
+      <button type="button" data-prompt="¿Qué entregas tengo pendientes?">Ver entregas pendientes</button>
+      <button type="button" data-toggle-question-examples aria-expanded="false" aria-controls="feriQuestionExamples">¿Qué puedo preguntarte?</button>
+    </div>
+    <div class="feri-question-examples" id="feriQuestionExamples" hidden>
+      <section><strong>Ventas y cobros</strong><button type="button" data-prompt="¿Cuánto vendí esta semana?">¿Cuánto vendí esta semana?</button><button type="button" data-prompt="¿Cuánto vendí entre el 10 y el 20 de noviembre?">¿Cuánto vendí entre dos fechas?</button><button type="button" data-prompt="¿Qué pagos tengo pendientes?">¿Qué pagos tengo pendientes?</button></section>
+      <section><strong>Entregas</strong><button type="button" data-prompt="¿Qué entregas tengo pendientes?">¿Qué entregas tengo pendientes?</button><button type="button" data-prompt="¿Qué entregas pendientes tenía el mes pasado?">¿Qué entregas tenía pendientes el mes pasado?</button></section>
+      <section><strong>Stock y prendas</strong><button type="button" data-prompt="¿Cuántas prendas tengo disponibles?">¿Cuántas prendas tengo disponibles?</button><button type="button" data-prompt="¿Qué prendas están publicadas?">¿Qué prendas están publicadas?</button><button type="button" data-prompt="¿Qué prendas tiene Ana?">¿Qué prendas tiene Ana?</button></section>
+      <section><strong>Clientes</strong><button type="button" data-prompt="¿Qué compró Ana?">¿Qué compró Ana?</button><button type="button" data-prompt="¿Cuándo fue la última compra de Ana?">¿Cuándo fue la última compra de Ana?</button></section>
+      <p>Son ejemplos, no frases obligatorias. Podés preguntar lo mismo de otra manera o indicar un período y un cliente distintos.</p>
     </div>
     <form class="feri-composer" id="feriForm">
       <label class="feri-sr-only" for="feriInput">Escribile a Feri</label>
       <input id="feriInput" type="text" maxlength="300" placeholder="Preguntale a Feri…" autocomplete="off">
       <button type="submit" aria-label="Enviar mensaje">Enviar</button>
     </form>
-    <p class="feri-disclaimer">Ayuda guiada. Las consultas sobre datos reales del negocio todavía no están habilitadas.</p>`;
+    <p class="feri-disclaimer">Puedo ayudarte con las secciones de FeritApp y consultar información real de ventas, cobros, entregas, clientes y prendas.</p>`;
 
   const tour = document.createElement('div');
   tour.id = 'feriTour';
@@ -322,10 +331,72 @@ function initFeri() {
     launcher.focus();
   }
 
-  function respond(raw) {
+  async function respond(raw) {
     const question = normalize(raw);
     addMessage(raw, 'user');
-    const topic = helpTopics.find(item => item.keys.some(key => question.includes(normalize(key))));
+
+    // Los saludos se responden como conversación, sin forzar una sección de la app.
+    if (/^(hola|holi|buen dia|buenas|buenas tardes|buenas noches|hey|que tal|como estas|como andas)( feri)?[!,. ]*$/.test(question)) {
+      addMessage('¡Hola! 😊 Qué lindo leerte. Soy Feri, estoy acá para ayudarte con FeritApp. ¿Qué necesitás resolver hoy?', 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+
+    if (/^(ayuda|ayudame|ayúdame|necesito ayuda|faq|preguntas frecuentes|como funciona feritapp|cómo funciona feritapp)$/.test(question) || /\b(?:ayuda|faq|preguntas frecuentes)\b/.test(question)) {
+      addMessage('¡Claro! 😊 Puedo ayudarte a conocer FeritApp, resolver dudas habituales o guiarte paso a paso. ¿Qué necesitás?', 'assistant');
+      const choices = document.createElement('div');
+      choices.className = 'feri-tour-choices feri-smart-suggestions';
+      [
+        {label:'📖 Abrir Ayuda y preguntas frecuentes',run:() => { navigate('help'); panel.hidden = true; }},
+        {label:'🧭 Ver tutoriales guiados',run:() => {
+          addMessage('Elegí qué parte querés recorrer:', 'assistant');
+          const tours = document.createElement('div'); tours.className='feri-tour-choices';
+          [['Inicio','dashboard'],['Ventas','sales'],['Entregas','deliveries'],['Notas','notes'],['Prendas','catalog'],['Configuración','settings']].forEach(([label,view])=>{
+            const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',()=>startTour(view));tours.append(button);
+          });
+          messages.append(tours);messages.scrollTop=messages.scrollHeight;
+        }},
+        {label:'🛠 Problemas frecuentes',run:() => { navigate('help'); panel.hidden = true; document.getElementById('helpKnownProblems')?.scrollIntoView({behavior:'smooth',block:'start'}); }}
+      ].forEach(option => {
+        const button=document.createElement('button');button.type='button';button.textContent=option.label;button.addEventListener('click',option.run);choices.append(button);
+      });
+      messages.append(choices);messages.scrollTop=messages.scrollHeight;
+      return;
+    }
+
+    if (canHandleCatalogQuestion(raw)) {
+      const repository = window.FeritCatalogRepository;
+      if (!repository || typeof repository.listItemsForAssistant !== 'function') {
+        addMessage('Estoy conectando con el catálogo. Volvé a consultarme en unos segundos.', 'assistant');
+        messages.scrollTop = messages.scrollHeight;
+        return;
+      }
+      try {
+        const items = await repository.listItemsForAssistant({ lifecycleStatus: 'all' });
+        addMessage(answerCatalogQuestion(raw, items), 'assistant');
+      } catch (error) {
+        addMessage(error && error.message
+          ? 'No pude consultar el Stock: ' + error.message
+          : 'No pude consultar el Stock en este momento. Revisá la conexión e intentá nuevamente.', 'assistant');
+      }
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+
+    if (canHandleBusinessQuestion(raw)) {
+      const snapshot = typeof window.FeritFeriBusinessSnapshot === 'function'
+        ? window.FeritFeriBusinessSnapshot()
+        : null;
+      addMessage(answerBusinessQuestion(raw, snapshot), 'assistant');
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+    // Evita que una palabra aislada (por ejemplo, «semana») se tome como
+    // intención de abrir Inicio. Se requieren términos concretos de la sección.
+    const topic = helpTopics.find(item => item.keys.some(key => {
+      const normalizedKey = normalize(key);
+      return normalizedKey.length >= 4 && (question === normalizedKey || question.includes(normalizedKey));
+    }));
     if (topic?.tour) {
       addMessage('Elegí una sección para hacer un recorrido breve:');
       const choices = document.createElement('div');
@@ -368,8 +439,34 @@ function initFeri() {
       messages.scrollTop = messages.scrollHeight;
       return;
     }
-    addMessage('Puedo explicarte Inicio, Ventas, Entregas, Notas, Prendas y Configuración, o guiarte por sus controles paso a paso. Las consultas sobre cifras y datos reales del negocio llegarán en una próxima etapa.');
+    const suggestionGroups = [
+      { keys:['venta','vendi','ventas','factur','cobro','pago'], prompts:['¿Cuánto vendí esta semana?','¿Cuánto vendí este mes?','¿Qué pagos tengo pendientes?'] },
+      { keys:['entrega','retirar','retiro'], prompts:['¿Qué entregas tengo pendientes?','¿Qué tengo que entregar esta semana?'] },
+      { keys:['stock','prenda','inventario','catalogo'], prompts:['¿Cuántas prendas tengo disponibles?','¿Qué prendas están publicadas?','¿Qué prendas tengo en Stock?'] },
+      { keys:['cliente','compras','historial'], prompts:['¿Cuántos clientes tengo?','Mostrame el historial de compras de un cliente'] },
+      { keys:['nota','recordatorio'], prompts:['¿Cómo creo una nota?','¿Dónde veo mis recordatorios?'] }
+    ];
+    const relevant = suggestionGroups.filter(group => group.keys.some(key => question.includes(normalize(key))));
+    const prompts = relevant.length
+      ? [...new Set(relevant.flatMap(group => group.prompts))].slice(0, 3)
+      : ['Quiero consultar mis ventas','Quiero ver las entregas pendientes','Quiero conocer las secciones de FeritApp'];
+    addMessage('No terminé de entender qué necesitás. Por lo que escribiste, quizás te referís a alguna de estas opciones. Elegí una o reformulá tu consulta con un poco más de detalle:', 'assistant');
+    const choices = document.createElement('div');
+    choices.className = 'feri-tour-choices feri-smart-suggestions';
+    prompts.forEach(prompt => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = prompt;
+      button.addEventListener('click', () => respond(prompt));
+      choices.append(button);
+    });
+    messages.append(choices);
+    messages.scrollTop = messages.scrollHeight;
   }
+
+  document.querySelectorAll('[data-help-tour]').forEach(button => {
+    button.addEventListener('click', () => startTour(button.getAttribute('data-help-tour')));
+  });
 
   function offerWelcomePresentation(storeName = '') {
     const key = 'feri-welcome-offered:' + (window.feritappUserId || 'current');
@@ -404,7 +501,21 @@ function initFeri() {
     // reduce el espacio disponible y tapa el contenido de FeritApp.
   });
   panel.querySelector('.feri-close').addEventListener('click', () => { panel.hidden = true; launcher.focus(); });
-  panel.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => respond(button.dataset.prompt)));
+  panel.addEventListener('click', event => {
+    const promptButton = event.target.closest('[data-prompt]');
+    if (promptButton && panel.contains(promptButton)) {
+      respond(promptButton.dataset.prompt);
+      return;
+    }
+    const toggle = event.target.closest('[data-toggle-question-examples]');
+    if (toggle) {
+      const examples = panel.querySelector('#feriQuestionExamples');
+      const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+      examples.hidden = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded ? 'Ocultar ejemplos' : '¿Qué puedo preguntarte?';
+    }
+  });
   panel.querySelector('#feriForm').addEventListener('submit', event => {
     event.preventDefault();
     const value = input.value.trim();

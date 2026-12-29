@@ -9,7 +9,7 @@ const js = fs.readFileSync(path.join(root, 'js/features/assistant/feri.js'), 'ut
 const css = fs.readFileSync(path.join(root, 'css/feri-assistant.css'), 'utf8');
 
 assert.ok(html.includes('css/feri-assistant.css?v=17'));
-assert.ok(html.includes('js/features/assistant/feri.js?v=9'));
+assert.ok(html.includes('js/features/assistant/feri.js?v=13'));
 assert.match(js, /Hola, soy Feri/);
 assert.match(js, /Gatito Feri/);
 assert.match(js, /feri-mascot/);
@@ -177,3 +177,13 @@ assert.match(js, /data-feri-demo-only/);
 assert.match(js, /feri-demo-deliveries-list/);
 assert.match(css, /feri-demo-delivery-example/);
 assert.match(js, /feri-welcome-offered:/);
+
+// Consultas reales y centro de ayuda.
+assert.match(js, /canHandleBusinessQuestion/);
+assert.match(js, /answerBusinessQuestion/);
+assert.match(js, /listItemsForAssistant/);
+assert.match(html, /id="viewHelp"/);
+assert.match(html, /data-help-tour="sales"/);
+assert.match(html, /data-view="help"/);
+
+// Keep the Feri feature branch CI-triggered after reconstruction on current main.

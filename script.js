@@ -469,8 +469,9 @@ document.addEventListener('DOMContentLoaded', function(){
     document.getElementById('viewNotes').style.display = (view === 'notes') ? 'block' : 'none';
     document.getElementById('viewCatalog').style.display = (view === 'catalog') ? 'block' : 'none';
     document.getElementById('viewSettings').style.display = (view === 'settings') ? 'block' : 'none';
+    document.getElementById('viewHelp').style.display = (view === 'help') ? 'block' : 'none';
 
-    let titles = { dashboard:'Inicio', sales:'Ventas', clients:'Ventas', deliveries:'Entregas', ranking:'Ranking de clientes', notes:'Mis notas', publisher:'Prendas', catalog:'Prendas', settings:'Configuración' };
+    let titles = { dashboard:'Inicio', sales:'Ventas', clients:'Ventas', deliveries:'Entregas', ranking:'Ranking de clientes', notes:'Mis notas', publisher:'Prendas', catalog:'Prendas', settings:'Configuración', help:'Ayuda' };
     document.getElementById('viewHeading').textContent = titles[view] || 'Dashboard';
 
     document.querySelectorAll('.nav-item[data-view], .sidebar-item[data-view]').forEach(function(btn){
@@ -895,8 +896,34 @@ document.addEventListener('DOMContentLoaded', function(){
   ========================================================= */
 
   let sales = [];
+  let salesLoaded = false;
+  let salesLoadError = false;
+  let clientsLoaded = false;
+  let clientsLoadError = false;
   let categories = [];
   let clients = [];
+
+  // Feri recibe solo los campos necesarios de los datos ya cargados por la sesión autenticada.
+  // No recibe credenciales ni ejecuta escrituras; el alcance de las consultas lo aplica RLS.
+  window.FeritFeriBusinessSnapshot = function(){
+    const deliveryCurrentKey = weekKey(new Date());
+    const deliveryPreviousKey = previousWeekKey(new Date());
+    const deliveryTwoWeeksAgo = startOfWeek(new Date());
+    deliveryTwoWeeksAgo.setDate(deliveryTwoWeeksAgo.getDate() - 14);
+    const deliveryVisibleKeys = new Set([deliveryCurrentKey, deliveryPreviousKey, weekKey(deliveryTwoWeeksAgo)]);
+    const deliveryItems = sales.filter(function(item){
+      return isDeliveryItemVisible(item, deliveryVisibleKeys, deliveryCurrentKey);
+    });
+    const safeSale = function(item){
+      return { id:item.id, fecha:item.fecha, cliente:item.cliente, articulo:item.articulo,
+        precio:item.precio, pagado:!!item.pagado, entregado:!!item.entregado };
+    };
+    return { ready:salesLoaded, error:salesLoadError, sales:sales.map(safeSale),
+      deliveryItems:deliveryItems.map(safeSale),
+      currentWeekSales:salesForOperationalWeek(sales, weekKey(new Date())).map(safeSale),
+      previousWeekSales:salesForOperationalWeek(sales, previousWeekKey(new Date())).map(safeSale),
+      weekStartDay:weekStartDay, clients:clients.slice(), clientsReady:clientsLoaded, clientsError:clientsLoadError };
+  };
   let activeClientDetailName = '';
   let pendingReceiptItems = [];
   let pendingReceiptClient = '';
@@ -1098,11 +1125,15 @@ document.addEventListener('DOMContentLoaded', function(){
 
   async function loadSales(){
     if(!sb) return;
+    salesLoaded = false;
+    salesLoadError = false;
     try{
       let res = await sb.from('sales').select('*').order('fecha', { ascending:false });
+      if(res.error) throw res.error;
       sales = (res.data || []).map(mapRowToSale);
     }catch(e){
       sales = [];
+      salesLoadError = true;
       showToast('No se pudieron cargar las ventas.');
     }
 
@@ -1121,11 +1152,16 @@ document.addEventListener('DOMContentLoaded', function(){
       categories = defaults;
     }
 
+    clientsLoaded = false;
+    clientsLoadError = false;
     try{
       let clientsRes = await sb.from('clients').select('*').order('name', { ascending:true });
+      if(clientsRes.error) throw clientsRes.error;
       clients = (clientsRes.data || []).map(function(c){ return c.name; });
+      clientsLoaded = true;
     }catch(e){
       clients = [];
+      clientsLoadError = true;
     }
     refreshClientsDatalist();
 
@@ -1178,6 +1214,7 @@ document.addEventListener('DOMContentLoaded', function(){
 
     render();
     resetForm();
+    salesLoaded = true;
     window.dispatchEvent(new CustomEvent('feritapp:sales-loaded'));
   }
 

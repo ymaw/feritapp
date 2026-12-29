@@ -450,3 +450,12 @@
 }
 .feri-demo-delivery-item strong{font-size:12px;color:var(--text)}
 .feri-demo-delivery-item small{font-size:10px;color:var(--muted)}
+
+/* Ejemplos de consultas: accesibles desde el chat sin ocupar espacio permanente. */
+.feri-question-examples{display:grid;gap:10px;padding:0 14px 12px;max-height:34vh;overflow:auto}
+.feri-question-examples[hidden]{display:none}
+.feri-question-examples section{display:grid;grid-template-columns:1fr;gap:6px}
+.feri-question-examples section strong{font-size:11px;color:var(--muted);margin-bottom:1px}
+.feri-question-examples button{width:100%;padding:8px 10px;text-align:left;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit;font-size:11px;cursor:pointer}
+.feri-question-examples button:focus-visible,.feri-suggestions button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.feri-question-examples>p{margin:0;color:var(--muted);font-size:10px;line-height:1.45}
