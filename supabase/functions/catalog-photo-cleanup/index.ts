@@ -16,7 +16,7 @@ const MAX_SCHEDULED_REQUEST_AGE_SECONDS = 300;
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
-    return new Response("ok", {
+    return new Response(null, {
       status: 204,
       headers: {
         "Access-Control-Allow-Origin": "*",
