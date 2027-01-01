@@ -24,6 +24,8 @@
   font:500 calc(13px * var(--font-scale,1)) var(--body);
   color-scheme:light dark;
 }
+.ranking-year-filter[hidden]{display:none;}
+.ranking-year-filter select{font-variant-numeric:tabular-nums;}
 .ranking-period-caption{
   margin:0 0 12px;
   color:var(--text-muted);
