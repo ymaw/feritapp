@@ -2625,6 +2625,28 @@ document.addEventListener('DOMContentLoaded', function(){
   let rankingVisibleCount = 5;
   let rankingSortBy = 'articles';
   let rankingPeriod = 'month';
+  let rankingYear = new Date().getFullYear();
+
+  function syncRankingYearControl(){
+    const filter=document.getElementById('rankingYearFilter');
+    const control=document.getElementById('rankingYear');
+    if(!filter || !control) return;
+    filter.hidden=rankingPeriod!=='year';
+    const years=new Set([new Date().getFullYear(),rankingYear]);
+    (sales || []).forEach(function(sale){
+      const match=String(sale && sale.fecha || '').match(/^(\\d{4})/);
+      if(match) years.add(Number(match[1]));
+    });
+    const ordered=Array.from(years).filter(function(year){return Number.isInteger(year)&&year>=1900&&year<=9999;}).sort(function(a,b){return b-a;});
+    control.replaceChildren();
+    ordered.forEach(function(year){
+      const option=document.createElement('option');
+      option.value=String(year);
+      option.textContent=String(year);
+      control.appendChild(option);
+    });
+    control.value=String(rankingYear);
+  }
 
   function rankingPeriodDescription(){
     const now=new Date(),year=now.getFullYear(),month=now.getMonth();
@@ -2639,7 +2661,7 @@ document.addEventListener('DOMContentLoaded', function(){
       const first=Math.floor(month/6)*6;
       return names[first].charAt(0).toUpperCase()+names[first].slice(1)+'–'+names[first+5]+' '+year;
     }
-    return 'Año '+year;
+    return 'Año '+rankingYear;
   }
 
   function buildRankingMedalSvg(index){
@@ -2668,7 +2690,8 @@ document.addEventListener('DOMContentLoaded', function(){
   function renderTopClients(){
     const wrap=document.getElementById('topClients');
     if(!wrap) return;
-    const ranked=window.FeritRanking.getRankedClients(sales,{sortBy:rankingSortBy,period:rankingPeriod});
+    syncRankingYearControl();
+    const ranked=window.FeritRanking.getRankedClients(sales,{sortBy:rankingSortBy,period:rankingPeriod,year:rankingYear});
     const caption=document.getElementById('rankingPeriodCaption');
     if(caption) caption.textContent=rankingPeriodDescription();
     if(!ranked.length){
@@ -2746,9 +2769,16 @@ document.addEventListener('DOMContentLoaded', function(){
   if(rankingPeriodControl) rankingPeriodControl.addEventListener('change',function(){
     rankingPeriod=rankingPeriodControl.value;rankingVisibleCount=5;renderTopClients();
   });
+  const rankingYearControl=document.getElementById('rankingYear');
+  if(rankingYearControl) rankingYearControl.addEventListener('change',function(){
+    const selected=Number(rankingYearControl.value);
+    if(Number.isInteger(selected)&&selected>=1900&&selected<=9999){
+      rankingYear=selected;rankingVisibleCount=5;renderTopClients();
+    }
+  });
 
   async function shareCustomerRanking(){
-    const ranked=window.FeritRanking.getRankedClients(sales,{sortBy:rankingSortBy,period:rankingPeriod});
+    const ranked=window.FeritRanking.getRankedClients(sales,{sortBy:rankingSortBy,period:rankingPeriod,year:rankingYear});
     if(!ranked.length){showToast('Todavía no hay ventas para compartir el ranking.');return;}
     const dark=document.documentElement.getAttribute('data-theme')==='dark';
     const palette=dark?{
