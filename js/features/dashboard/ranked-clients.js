@@ -9,9 +9,11 @@
     const date=match ? new Date(Number(match[1]),Number(match[2])-1,Number(match[3])) : new Date(text);
     return Number.isNaN(date.getTime()) ? null : date;
   }
-  function getRankingPeriodRange(period,now){
+  function getRankingPeriodRange(period,now,selectedYear){
     const current=parseCalendarDate(now || new Date()) || new Date();
-    const year=current.getFullYear(),month=current.getMonth();
+    const currentYear=current.getFullYear(),month=current.getMonth();
+    const requestedYear=Number(selectedYear);
+    const year=period==='year' && Number.isInteger(requestedYear) && requestedYear>=1900 && requestedYear<=9999 ? requestedYear : currentYear;
     let startMonth=0,endMonth=12,endYear=year;
     if(period==='month'){startMonth=month;endMonth=month+1;}
     else if(period==='quarter'){startMonth=Math.floor(month/4)*4;endMonth=startMonth+4;}
@@ -23,7 +25,7 @@
   function getRankedClients(sales,options){
     options=options || {};
     const sortBy=options.sortBy || 'articles',period=options.period || 'all';
-    const range=getRankingPeriodRange(period,options.now || new Date());
+    const range=getRankingPeriodRange(period,options.now || new Date(),options.year);
     if(sortBy!=='articles' && sortBy!=='total') throw new RangeError('Criterio de ranking no válido: '+sortBy);
     const byClient=new Map();
     (sales || []).forEach(function(sale){
